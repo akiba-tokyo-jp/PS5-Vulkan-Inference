@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "experiment_id": "cpu-encoder",
+  "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+  "status": "not_run",
+  "measurement_group": null,
+  "control": {
+    "artifact_sha256": null,
+    "source_manifest_sha256": null,
+    "conditions": {
+      "hardware_profile": null,
+      "firmware": null,
+      "workload": null,
+      "model_sha256": null,
+      "input_sha256": null,
+      "cache_state": null,
+      "precision": null,
+      "memory_budget_bytes": null,
+      "settings": null
+    },
+    "seconds": []
+  },
+  "candidate": {
+    "artifact_sha256": null,
+    "source_manifest_sha256": null,
+    "conditions": {
+      "hardware_profile": null,
+      "firmware": null,
+      "workload": null,
+      "model_sha256": null,
+      "input_sha256": null,
+      "cache_state": null,
+      "precision": null,
+      "memory_budget_bytes": null,
+      "settings": null
+    },
+    "seconds": []
+  },
+  "checks": {
+    "numerics": null,
+    "quality": null,
+    "memory": null,
+    "stability": null,
+    "no_new_faults": null
+  },
+  "evidence_sha256": [],
+  "note": "No benchmark has been run. Keep this template unmeasured; store future private raw receipts locally. One workload, cache stratum and primary timing metric per result."
+}
