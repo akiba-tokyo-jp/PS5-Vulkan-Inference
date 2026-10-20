@@ -24,6 +24,7 @@ concurrency:
 jobs:
   build:
     name: Lint, build, and package
+    if: github.repository == 'mihawk-99/PS5_Vulkan'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
 

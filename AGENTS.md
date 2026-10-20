@@ -100,3 +100,11 @@ faults out of the default queues for a reason.
   history.
 - Keep the run logs factual: what was run, what it returned, what it proves.
 - Do not add a non-PS5 toolchain flag to a script in `tools/`.
+
+## Downstream host-only phase
+
+This private downstream develops inference improvements. The owner's instruction
+defers all console work until the owner confirms MOSS Image has completed. Do not
+connect to the PS5, deploy, launch, stop applications, or collect console logs in
+this phase. Run host checks and cross-compilation only. Upstream's active console
+tasks are context, not this downstream's assignment. See `DOWNSTREAM.md`.
