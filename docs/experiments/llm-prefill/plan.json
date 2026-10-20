@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "experiment_id": "llm-prefill",
+  "branch": "experiment/ai-llm-prefill",
+  "base_ref": "ai-gpu-experiments-v1",
+  "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+  "source_spec_commit": "327b0353bda42a3c741d6640234f1c7175fc724d",
+  "title": "LLM Prefill",
+  "priority": "P2",
+  "kind": "planned_experiment",
+  "layer": "GGML Vulkan／graph",
+  "target_project": "LLM",
+  "single_factor": "prefill GEMMまたはbatch記録の一変更",
+  "control": "同じGGUF/tokenizer/context/batchの既存Vulkan",
+  "candidate": "prefill側だけを最適化、decode側は固定",
+  "benchmark_groups": [
+    "B1",
+    "B6",
+    "B8"
+  ],
+  "prerequisite": "採用LLMのcommit/GGUF/tokenizer/offload/KV型と単機pp/tg基準を先に確定する",
+  "success": "prefill秒5%以上短縮目標、decode p95悪化5%以内、logits/品質gate",
+  "withdraw": "offload率やprompt差による比較、品質失敗なら旧経路",
+  "allowed_condition_differences": [],
+  "implementation_status": "not_implemented_by_this_task",
+  "console_validation": "not_run",
+  "console_allowed": false,
+  "ci_allowed": false,
+  "default_enabled": false,
+  "application_source_commit": null,
+  "application_diff_sha256": null,
+  "note": "This driver-probe branch holds the experiment plan. Target WAI/MOSS/LLM source and deployed artifacts are separate and must be pinned before any future implementation or measurement."
+}
