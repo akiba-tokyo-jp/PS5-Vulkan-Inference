@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "experiment_id": "ffn-q4-gemm",
+  "branch": "experiment/ai-ffn-q4-gemm",
+  "base_ref": "ai-gpu-experiments-v1",
+  "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+  "source_spec_commit": "327b0353bda42a3c741d6640234f1c7175fc724d",
+  "title": "FFN Q4行列積",
+  "priority": "P1",
+  "kind": "planned_experiment",
+  "layer": "GPU kernel",
+  "target_project": "MOSS",
+  "single_factor": "FFNのtile/load/解凍再利用の一変更",
+  "control": "既存kernel15のGEMM単位predecode",
+  "candidate": "FFNだけの追加最適化、F32累積",
+  "benchmark_groups": [
+    "B1",
+    "B5",
+    "B8"
+  ],
+  "prerequisite": "対象アプリのsource差分・artifact/model/fixture hashとcontrolを固定する",
+  "success": "対象kernel中央値5%以上、全体3%以上短縮を目標、既存数値gate維持",
+  "withdraw": "数値不合格、p95悪化5%超、noise内の差なら旧kernel",
+  "allowed_condition_differences": [],
+  "implementation_status": "not_implemented_by_this_task",
+  "console_validation": "not_run",
+  "console_allowed": false,
+  "ci_allowed": false,
+  "default_enabled": false,
+  "application_source_commit": null,
+  "application_diff_sha256": null,
+  "note": "This driver-probe branch holds the experiment plan. Target WAI/MOSS/LLM source and deployed artifacts are separate and must be pinned before any future implementation or measurement."
+}
