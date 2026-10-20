@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "experiment_id": "fp16-fp32-acc",
+  "branch": "experiment/ai-fp16-fp32-acc",
+  "base_ref": "ai-gpu-experiments-v1",
+  "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+  "source_spec_commit": "327b0353bda42a3c741d6640234f1c7175fc724d",
+  "title": "FP16データ・FP32累積",
+  "priority": "P2",
+  "kind": "planned_experiment",
+  "layer": "GPU kernel／精度policy",
+  "target_project": "WAI/MOSS",
+  "single_factor": "選定一演算の入力/storage精度のみ",
+  "control": "既存の検証済み精度、その他演算は固定",
+  "candidate": "限定F16 storage/input＋明示F32累積",
+  "benchmark_groups": [
+    "B1",
+    "B5",
+    "B7",
+    "B8"
+  ],
+  "prerequisite": "対象アプリのsource差分・artifact/model/fixture hashとcontrolを固定する",
+  "success": "既存許容差維持と品質gate、時間または容量の目的達成を個別判定",
+  "withdraw": "F16累積への退行、誤差超過、変換負担で速度利得なしなら撤退",
+  "allowed_condition_differences": [
+    "precision"
+  ],
+  "implementation_status": "not_implemented_by_this_task",
+  "console_validation": "not_run",
+  "console_allowed": false,
+  "ci_allowed": false,
+  "default_enabled": false,
+  "application_source_commit": null,
+  "application_diff_sha256": null,
+  "note": "This driver-probe branch holds the experiment plan. Target WAI/MOSS/LLM source and deployed artifacts are separate and must be pinned before any future implementation or measurement."
+}
