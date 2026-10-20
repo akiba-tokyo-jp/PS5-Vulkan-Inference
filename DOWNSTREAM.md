@@ -29,3 +29,7 @@ GitHub Actions is disabled at the private repository level before its first
 push. The inherited packaging job also has an upstream-repository guard. Do not
 start GitHub Actions or any other CI, including manual workflow dispatches.
 Only local document and evidence consistency checks are part of this task.
+
+Independent improvement branches and the manual, offline result checks are
+listed in [the experiment guide](docs/experiments/README.md). Their existence
+does not mean the improvements are implemented or measured.

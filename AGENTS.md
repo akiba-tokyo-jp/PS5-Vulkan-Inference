@@ -115,3 +115,10 @@ implementation. Do not run GitHub Actions or any other CI, including `make ci`.
 Repository-level Actions must remain disabled. Local document and evidence
 consistency checks are permitted. These restrictions override the broader host
 build scope above for this task.
+
+The owner subsequently requested one branch per improvement. Independent
+experiment branches may contain plans, result templates, and later authorized
+changes; the main-only commit rule above does not apply to those branches.
+Current work remains preparation only: no driver/shader/application changes,
+console access, or CI. Keep a common pinned control and change one experimental
+factor at a time. See `docs/experiments/README.md` for the branch protocol.

@@ -1,0 +1,407 @@
+{
+  "schema": 1,
+  "base_ref": "ai-gpu-experiments-v1",
+  "source_spec_commit": "327b0353bda42a3c741d6640234f1c7175fc724d",
+  "scope": "Plans and offline supplied-record checks only. No driver/shader/application implementation, console operation, benchmark, or CI.",
+  "experiments": [
+    {
+      "id": "profile",
+      "branch": "experiment/ai-profile",
+      "priority": "P0",
+      "title": "計測・形状profile",
+      "layer": "アプリ／計測",
+      "target_project": "WAI/MOSS/LLM",
+      "kind": "planned_experiment",
+      "single_factor": "追加の粗粒度・operator計測のみ",
+      "control": "計測OFFの同一演算",
+      "candidate": "計測ON、追加submit/waitなし",
+      "benchmark_groups": [
+        "B0",
+        "B3",
+        "B4"
+      ],
+      "success": "計測負担1%以内を目標、有効query100%、追加submit/wait0",
+      "withdraw": "1%を超える負担、無効query、scope重複なら粗粒度化",
+      "allowed_condition_differences": [],
+      "prerequisite": "対象アプリのsource差分・artifact/model/fixture hashとcontrolを固定する"
+    },
+    {
+      "id": "ffn-q4-gemm",
+      "branch": "experiment/ai-ffn-q4-gemm",
+      "priority": "P1",
+      "title": "FFN Q4行列積",
+      "layer": "GPU kernel",
+      "target_project": "MOSS",
+      "kind": "planned_experiment",
+      "single_factor": "FFNのtile/load/解凍再利用の一変更",
+      "control": "既存kernel15のGEMM単位predecode",
+      "candidate": "FFNだけの追加最適化、F32累積",
+      "benchmark_groups": [
+        "B1",
+        "B5",
+        "B8"
+      ],
+      "success": "対象kernel中央値5%以上、全体3%以上短縮を目標、既存数値gate維持",
+      "withdraw": "数値不合格、p95悪化5%超、noise内の差なら旧kernel",
+      "allowed_condition_differences": [],
+      "prerequisite": "対象アプリのsource差分・artifact/model/fixture hashとcontrolを固定する"
+    },
+    {
+      "id": "attention-tiles",
+      "branch": "experiment/ai-attention-tiles",
+      "priority": "P1",
+      "title": "Attention tile調整",
+      "layer": "GPU kernel",
+      "target_project": "MOSS/LLM",
+      "kind": "planned_experiment",
+      "single_factor": "K/V tileまたはlayoutの一変更",
+      "control": "既存shared-KV＋対象限定occupancy調整",
+      "candidate": "head128等の限定tile、softmax/F32累積維持",
+      "benchmark_groups": [
+        "B1",
+        "B5",
+        "B6",
+        "B8"
+      ],
+      "success": "対象中央値5%以上、全体3%以上短縮を目標、長系列でも非回帰",
+      "withdraw": "softmax精度失敗、LDS競合、p95悪化5%超なら旧tile",
+      "allowed_condition_differences": [],
+      "prerequisite": "対象アプリのsource差分・artifact/model/fixture hashとcontrolを固定する"
+    },
+    {
+      "id": "memory-pool",
+      "branch": "experiment/ai-memory-pool",
+      "priority": "P1",
+      "title": "workspace・断片化",
+      "layer": "アプリ／GGML allocator",
+      "target_project": "WAI/MOSS",
+      "kind": "planned_experiment",
+      "single_factor": "配置または再利用policyの一変更",
+      "control": "同じ予約量・予算の既存allocator",
+      "candidate": "persistent/scratch分離またはsize classを一案ずつ",
+      "benchmark_groups": [
+        "B2",
+        "B5",
+        "B7",
+        "B8"
+      ],
+      "success": "allocation失敗0、最大連続空きが要求＋余裕を確保、残量リーク0",
+      "withdraw": "GPU完了前再利用、OOM、残量増加なら旧配置",
+      "allowed_condition_differences": [],
+      "prerequisite": "対象アプリのsource差分・artifact/model/fixture hashとcontrolを固定する"
+    },
+    {
+      "id": "epilogue-fusion",
+      "branch": "experiment/ai-epilogue-fusion",
+      "priority": "P2",
+      "title": "epilogue・copy融合",
+      "layer": "GPU kernel／graph",
+      "target_project": "WAI/MOSS",
+      "kind": "planned_experiment",
+      "single_factor": "一演算群の追加exact融合",
+      "control": "既存kernel15と既存融合を有効のまま固定",
+      "candidate": "GEMM epilogue等の未実装部分を一箇所だけ融合",
+      "benchmark_groups": [
+        "B1",
+        "B3",
+        "B5",
+        "B8"
+      ],
+      "success": "数値gateとexact fixtureのPNG一致、全体3%短縮目標",
+      "withdraw": "独立q/k/vを崩す、演算順差で品質失敗、register増の遅化なら撤退",
+      "allowed_condition_differences": [],
+      "prerequisite": "対象アプリのsource差分・artifact/model/fixture hashとcontrolを固定する"
+    },
+    {
+      "id": "fp16-fp32-acc",
+      "branch": "experiment/ai-fp16-fp32-acc",
+      "priority": "P2",
+      "title": "FP16データ・FP32累積",
+      "layer": "GPU kernel／精度policy",
+      "target_project": "WAI/MOSS",
+      "kind": "planned_experiment",
+      "single_factor": "選定一演算の入力/storage精度のみ",
+      "control": "既存の検証済み精度、その他演算は固定",
+      "candidate": "限定F16 storage/input＋明示F32累積",
+      "benchmark_groups": [
+        "B1",
+        "B5",
+        "B7",
+        "B8"
+      ],
+      "success": "既存許容差維持と品質gate、時間または容量の目的達成を個別判定",
+      "withdraw": "F16累積への退行、誤差超過、変換負担で速度利得なしなら撤退",
+      "allowed_condition_differences": [
+        "precision"
+      ],
+      "prerequisite": "対象アプリのsource差分・artifact/model/fixture hashとcontrolを固定する"
+    },
+    {
+      "id": "pipeline-cache",
+      "branch": "experiment/ai-pipeline-cache",
+      "priority": "P2",
+      "title": "永続pipeline cache",
+      "layer": "アプリ／driver cache",
+      "target_project": "WAI/MOSS",
+      "kind": "planned_experiment",
+      "single_factor": "永続cacheの有無・読込policyだけ",
+      "control": "同じmodel/app-cold状態、実験専用cache無効",
+      "candidate": "同じmodel/app-cold状態、専用pipeline cache再利用",
+      "benchmark_groups": [
+        "B0",
+        "B3",
+        "B5",
+        "B8"
+      ],
+      "success": "cold中央値5%以上短縮目標、warm非回帰、UUID/ABI不一致を拒否",
+      "withdraw": "compile費が微小、cache破損、warm遅化なら保留",
+      "allowed_condition_differences": [
+        "pipeline_cache_policy"
+      ],
+      "prerequisite": "対象アプリのsource差分・artifact/model/fixture hashとcontrolを固定する"
+    },
+    {
+      "id": "llm-prefill",
+      "branch": "experiment/ai-llm-prefill",
+      "priority": "P2",
+      "title": "LLM Prefill",
+      "layer": "GGML Vulkan／graph",
+      "target_project": "LLM",
+      "kind": "planned_experiment",
+      "single_factor": "prefill GEMMまたはbatch記録の一変更",
+      "control": "同じGGUF/tokenizer/context/batchの既存Vulkan",
+      "candidate": "prefill側だけを最適化、decode側は固定",
+      "benchmark_groups": [
+        "B1",
+        "B6",
+        "B8"
+      ],
+      "success": "prefill秒5%以上短縮目標、decode p95悪化5%以内、logits/品質gate",
+      "withdraw": "offload率やprompt差による比較、品質失敗なら旧経路",
+      "allowed_condition_differences": [],
+      "prerequisite": "採用LLMのcommit/GGUF/tokenizer/offload/KV型と単機pp/tg基準を先に確定する"
+    },
+    {
+      "id": "llm-decode",
+      "branch": "experiment/ai-llm-decode",
+      "priority": "P2",
+      "title": "LLM Decode",
+      "layer": "GGML Vulkan／graph",
+      "target_project": "LLM",
+      "kind": "planned_experiment",
+      "single_factor": "小M matvecまたはtoken同期の一変更",
+      "control": "同じGGUF/KV型/contextの既存逐次decode",
+      "candidate": "decode側だけを最適化、prefill側は固定",
+      "benchmark_groups": [
+        "B1",
+        "B3",
+        "B6",
+        "B8"
+      ],
+      "success": "decode秒5%以上短縮目標、prefill p95悪化5%以内、品質gate",
+      "withdraw": "KV依存破壊、logits先読み、品質失敗なら旧経路",
+      "allowed_condition_differences": [],
+      "prerequisite": "採用LLMのcommit/GGUF/tokenizer/offload/KV型と単機pp/tg基準を先に確定する"
+    },
+    {
+      "id": "kv-cache",
+      "branch": "experiment/ai-kv-cache",
+      "priority": "P2",
+      "title": "KV cache配置・append",
+      "layer": "アプリ／Attention kernel",
+      "target_project": "LLM",
+      "kind": "planned_experiment",
+      "single_factor": "KV layoutまたはappend方式だけ、KV型は固定",
+      "control": "同じcontext/GQA/KV型の既存cache",
+      "candidate": "同精度で連続性・局所性を改善。量子化KVは別系列",
+      "benchmark_groups": [
+        "B2",
+        "B6",
+        "B7",
+        "B8"
+      ],
+      "success": "long contextで容量/帯域目的達成、pp/tg非回帰、残量リーク0",
+      "withdraw": "context/型を変えて速度比較、品質失敗、容量悪化なら旧layout",
+      "allowed_condition_differences": [],
+      "prerequisite": "採用LLMのcommit/GGUF/tokenizer/offload/KV型と単機pp/tg基準を先に確定する"
+    },
+    {
+      "id": "cpu-encoder",
+      "branch": "experiment/ai-cpu-encoder",
+      "priority": "P3",
+      "title": "CPU encoder段階offload",
+      "layer": "アプリ／backend",
+      "target_project": "WAI/MOSS",
+      "kind": "planned_experiment",
+      "single_factor": "CLIPまたはQwenの一部分のoffloadだけ",
+      "control": "同じmodel・prompt cache missのCPU encoder",
+      "candidate": "一部分のみGPUへ移す、他工程は固定",
+      "benchmark_groups": [
+        "B5",
+        "B7",
+        "B8"
+      ],
+      "success": "cold/cache miss全体の短縮と既存メモリ予算・品質の両立",
+      "withdraw": "warm CLIP0秒を効果根拠にする、容量不足、reload増ならCPU維持",
+      "allowed_condition_differences": [],
+      "prerequisite": "対象アプリのsource差分・artifact/model/fixture hashとcontrolを固定する"
+    },
+    {
+      "id": "aco-nir",
+      "branch": "experiment/ai-aco-nir",
+      "priority": "P3",
+      "title": "ACO・NIR局所改善",
+      "layer": "コンパイラ／driver",
+      "target_project": "PS5_Mesa",
+      "kind": "planned_experiment",
+      "single_factor": "既知spill等に対する一修正。pin更新とは同時実施しない",
+      "control": "同じSPIR-V・PS5 capabilityの既存ACO/NIR",
+      "candidate": "一修正だけを含むarchive/SELF",
+      "benchmark_groups": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B8"
+      ],
+      "success": "対象5%かつ全体3%短縮目標、PS5命令回避策・全数値gate維持",
+      "withdraw": "新fault、命令能力偽装、ABI不一致なら旧archive/SELFへ",
+      "allowed_condition_differences": [],
+      "prerequisite": "対象アプリのsource差分・artifact/model/fixture hashとcontrolを固定する"
+    },
+    {
+      "id": "submit-wait",
+      "branch": "experiment/ai-submit-wait",
+      "priority": "P3",
+      "title": "submit・待機policy",
+      "layer": "driver／runtime",
+      "target_project": "PS5_Mesa",
+      "kind": "planned_experiment",
+      "single_factor": "記録/submitまたはCPU待機policyの一変更",
+      "control": "既存cache/fence/timeout/所有権を維持",
+      "candidate": "実測idle gapまたはCPU記録負担だけを減らす",
+      "benchmark_groups": [
+        "B3",
+        "B4",
+        "B5",
+        "B8"
+      ],
+      "success": "実クリティカルパスの短縮、fault/timeout0、同じ依存保証",
+      "withdraw": "GPU wait wall全体を削減可能とする案、barrier省略なら棄却",
+      "allowed_condition_differences": [],
+      "prerequisite": "対象アプリのsource差分・artifact/model/fixture hashとcontrolを固定する"
+    },
+    {
+      "id": "agc-compute",
+      "branch": "experiment/ai-agc-compute",
+      "priority": "P4",
+      "title": "AGC限定Compute比較",
+      "layer": "GPU制御／compiler",
+      "target_project": "PS5_Vulkan/PS5_Mesa",
+      "kind": "planned_experiment",
+      "single_factor": "一つのGEMMのAPI/submit経路だけ",
+      "control": "同じcompiler/ISA/layoutのRADV経路",
+      "candidate": "公開情報だけで構成する排他的AGC経路",
+      "benchmark_groups": [
+        "B1",
+        "B3",
+        "B4",
+        "B8"
+      ],
+      "success": "metadata/同期の公開契約確認後、全体5%短縮目標と維持費を比較",
+      "withdraw": "公開契約不明、同じISAでCPU差微小、安全な資源所有権が不明なら終了",
+      "allowed_condition_differences": [],
+      "prerequisite": "公開API/ABI・同期・所有権・復旧・licenseを説明できること。現在は動作未確認"
+    },
+    {
+      "id": "async-compute",
+      "branch": "experiment/ai-async-compute",
+      "priority": "P4",
+      "title": "真の非同期Compute",
+      "layer": "driver／OS実行基盤",
+      "target_project": "PS5_Mesa",
+      "kind": "research_only",
+      "single_factor": "独立workのqueue配置だけ",
+      "control": "同じworkを単graphics ringで直列実行",
+      "candidate": "別hardware queueへの安全なsubmitと依存制御",
+      "benchmark_groups": [
+        "B3",
+        "B4",
+        "B8"
+      ],
+      "success": "公開queue/復旧契約と実overlapを証明、単ringより実全体が短い",
+      "withdraw": "queue数だけで並列を主張、所有権不明、fault/帯域競合なら保留",
+      "allowed_condition_differences": [],
+      "prerequisite": "公開API/ABI・同期・所有権・復旧・licenseを説明できること。現在は動作未確認"
+    },
+    {
+      "id": "multi-ps5",
+      "branch": "experiment/ai-multi-ps5",
+      "priority": "P4",
+      "title": "複数PS5のrequest分散",
+      "layer": "scheduler／通信",
+      "target_project": "LLM",
+      "kind": "planned_experiment",
+      "single_factor": "固定request集合のworker数だけ",
+      "control": "同じ機材集合の一workerに独立requestを順次投入",
+      "candidate": "同じrequest集合を各PS5へ独立分散",
+      "benchmark_groups": [
+        "B0",
+        "B6",
+        "B7",
+        "B8"
+      ],
+      "success": "固定件数の完了秒・throughput改善と単request品質、latency/転送量を報告",
+      "withdraw": "GPUメモリ共有を仮定、token分割通信費が利益超過なら独立request維持",
+      "allowed_condition_differences": [
+        "worker_count"
+      ],
+      "prerequisite": "採用LLMのcommit/GGUF/tokenizer/offload/KV型と単機pp/tg基準を先に確定する"
+    },
+    {
+      "id": "rocm-hip",
+      "branch": "experiment/ai-rocm-hip",
+      "priority": "保留",
+      "title": "ROCm/HIP実行基盤調査",
+      "layer": "runtime／driver／compiler",
+      "target_project": "PS5 runtime",
+      "kind": "research_only",
+      "single_factor": "必要API/ABIと単kernel移植の成立性だけ",
+      "control": "現行Vulkanで同じ演算を実行する構成",
+      "candidate": "公開runtimeで必要機能を満たせるかを調査",
+      "benchmark_groups": [
+        "B0",
+        "B1",
+        "B8"
+      ],
+      "success": "公開依存・license・OS/queue/signal表、費用上限、単演算成立の採否",
+      "withdraw": "KFD/HSA/ABIの成立根拠なし、Vulkan限定移植で目的達成なら着手しない",
+      "allowed_condition_differences": [],
+      "prerequisite": "公開API/ABI・同期・所有権・復旧・licenseを説明できること。現在は動作未確認"
+    },
+    {
+      "id": "cuda-compat",
+      "branch": "experiment/ai-cuda-compat",
+      "priority": "保留",
+      "title": "CUDA互換・HIPIFY調査",
+      "layer": "runtime／compiler／library",
+      "target_project": "PS5 runtime",
+      "kind": "research_only",
+      "single_factor": "対象CUDA資産のAPI棚卸しと変換可能性だけ",
+      "control": "同じ演算の既存Vulkan実装",
+      "candidate": "HIPIFY/互換層の必要API・OS前提を調査",
+      "benchmark_groups": [
+        "B0",
+        "B1",
+        "B8"
+      ],
+      "success": "再利用資産量、対応API、費用上限、権利条件と限定実証を別仕様化",
+      "withdraw": "少数kernelで目的達成、非公開SDK依存、API/ABI維持費が過大なら終了",
+      "allowed_condition_differences": [],
+      "prerequisite": "公開API/ABI・同期・所有権・復旧・licenseを説明できること。現在は動作未確認"
+    }
+  ]
+}
