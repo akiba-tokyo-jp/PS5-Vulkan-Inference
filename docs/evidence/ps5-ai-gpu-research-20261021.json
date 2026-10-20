@@ -1,0 +1,522 @@
+{
+  "schema": 1,
+  "as_of": "2026-10-21",
+  "scope": "Read-only research snapshot of existing saved results. No console access, inference, driver change, or CI was performed for this specification.",
+  "privacy": "Whitelisted receipt fields only; no prompts, credentials, addresses, host paths, job identifiers, model weights, or console binaries.",
+  "source_snapshots": [
+    {
+      "project": "WAI",
+      "relative_path": "docs/optimization-20261019.md",
+      "bytes": 13047,
+      "sha256": "a4e2f7aede6a18ad25d2337341a6221b79e2977ecefd85452a62b848e3cc7331"
+    },
+    {
+      "project": "WAI",
+      "relative_path": "docs/optimization-20261019-evidence.json",
+      "bytes": 40090,
+      "sha256": "0af581c6b0b476fc27b682fd0b51c3fe4afb3752fbbfc255febfad2408b8d175"
+    },
+    {
+      "project": "WAI",
+      "relative_path": "docs/unet-profile-logsync-20261019.md",
+      "bytes": 8953,
+      "sha256": "7e0fe1eec84980df52ec7ef8b0c18495ce191c9fefd7084154f6cbfe774f1130"
+    },
+    {
+      "project": "WAI",
+      "relative_path": "docs/radv-build.md",
+      "bytes": 14437,
+      "sha256": "6275824187f9e4d9a64ce1cc3d6692f0085d987ccd1633ce7f7020914f6f6fa3"
+    },
+    {
+      "project": "WAI",
+      "relative_path": "dependencies.lock.json",
+      "bytes": 1207,
+      "sha256": "0d98d0f477ea82715050889013e74065994231bc9ec35c157031bbe0a30fe514"
+    },
+    {
+      "project": "WAI",
+      "relative_path": "docs/feature-classification-20261019.md",
+      "bytes": 18950,
+      "sha256": "8a3848bd3ab62e7b1f2ca1696296815c776576d552465169307a6cbc937825ad"
+    },
+    {
+      "project": "WAI",
+      "relative_path": "docs/PS5LM-comparison-20261018.txt",
+      "bytes": 6527,
+      "sha256": "7974b7bb7c78dd89cd56f3e32b40726477484cc37134ce03ed759a095540bcef"
+    },
+    {
+      "project": "WAI",
+      "relative_path": "docs/moss-performance-mixed-20261020.txt",
+      "bytes": 6058,
+      "sha256": "87c63ceb363c7994954897e6230fc1103e3d8c0f42e8d29883a6bb11fb866167"
+    },
+    {
+      "project": "WAI",
+      "relative_path": "docs/moss-operator-optimization-20261020.txt",
+      "bytes": 16658,
+      "sha256": "6e31e2f7a11eec847d9c9f1d4bf694b7cba94d5c13bd1214926bfac248e287ca"
+    },
+    {
+      "project": "MOSS",
+      "relative_path": "docs/moss-dit-gpu-profile-20261021.md",
+      "bytes": 8149,
+      "sha256": "81e93944ac31ac81c2ed7d299c34bf44021bbd51e8636b027a626430a41fdac9"
+    },
+    {
+      "project": "MOSS",
+      "relative_path": "docs/moss-dit-gpu-profile-20261021.json",
+      "bytes": 17203,
+      "sha256": "6e412c6bfaaee450b82d6772cd18e1f57badec0dec372536ed4035ffa11122fd"
+    },
+    {
+      "project": "MOSS",
+      "relative_path": "docs/moss-dit-fusion-20261020.md",
+      "bytes": 7731,
+      "sha256": "0af6c3f1faa676c6665db3c9ec3cf66221de50caa41634254b78411461879db9"
+    },
+    {
+      "project": "MOSS",
+      "relative_path": "docs/moss-turbo-memory-options-20261020.md",
+      "bytes": 7675,
+      "sha256": "533f812f7281d7651180f31c6199fec10f4c5d4a94bf852ae3cdc059ec0c500a"
+    },
+    {
+      "project": "WAI",
+      "relative_path": "vendor/PS5_Mesa/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c",
+      "bytes": 25554,
+      "sha256": "17b5e1a97a0d6f3f2b184a605421aa0e581a9600ebed006fd9992c8bc61fe17a"
+    },
+    {
+      "project": "WAI",
+      "relative_path": "vendor/PS5_Mesa/src/amd/vulkan/radv_physical_device.c",
+      "bytes": 160732,
+      "sha256": "7d45b34eea70a679450a62eb5ca1e97d8e6a20ea1c97dd0e4886b060b4b6b8d3"
+    },
+    {
+      "project": "WAI",
+      "relative_path": "cmake/ps5-engine/vulkan_icd_bridge.cpp",
+      "bytes": 1278,
+      "sha256": "6947114caedeb8032d85036c54100a3f2ff79250bb9b77584979f660e348f966"
+    },
+    {
+      "project": "WAI",
+      "relative_path": "native/native_wai_controlnet_v16/ggml/ggml-vulkan.cpp",
+      "bytes": 900421,
+      "sha256": "e57f0e80b07e616b2f0ba01d57daf05c620953a9ebc8367ac7df9306c890b116"
+    },
+    {
+      "project": "MOSS",
+      "relative_path": "patches/stable-diffusion/overlay/ggml/src/ggml-vulkan/ggml-vulkan.cpp",
+      "bytes": 928600,
+      "sha256": "33ac185f9a4ee2d73ba4889edb94b7987c8690420c07efa25d711266242db67d"
+    },
+    {
+      "project": "MOSS",
+      "relative_path": "docs/moss-dit-kernels-20261021.md",
+      "bytes": 8094,
+      "sha256": "659411ba56d7dd36121bb638312906dacd17a365cb4f4a56a92f8674b39d4d09"
+    },
+    {
+      "project": "MOSS",
+      "relative_path": "docs/moss-dit-kernels-20261021.json",
+      "bytes": 4889,
+      "sha256": "efaccfde62315d0cb8e1e43d472e450d4a33dceea47efbb7babe1cabad6c61e4"
+    },
+    {
+      "project": "MOSS",
+      "relative_path": "docs/status.md",
+      "bytes": 6088,
+      "sha256": "f83698db653b247ac75d7b680fd471d662c6ee898a119a362e89e831bd434e1f"
+    },
+    {
+      "project": "MOSS",
+      "relative_path": "docs/moss-mixed-precision-20261020.md",
+      "bytes": 7600,
+      "sha256": "1cfda5304d96c496576673434f0abd01f59a7933dd731dfa17d9cb1b38f16f8b"
+    },
+    {
+      "project": "MOSS",
+      "relative_path": "docs/moss-performance-optimization-20261020.md",
+      "bytes": 19752,
+      "sha256": "2a6611f474bb7cb5b968397e02c2012d4f2922fc528ba2e90cd413cffdeaced2"
+    }
+  ],
+  "wai": {
+    "conditions": {
+      "model": "WAI-Illustrious-SDXL v17.0",
+      "steps": 20,
+      "cfg_scale": 5,
+      "seed": 20261018,
+      "sampler": "euler_a",
+      "manga_strength": 1,
+      "manga_monochrome": false,
+      "controlnet": "openpose",
+      "control_strength": 1,
+      "backend": "CPU CLIP; Vulkan UNet/ControlNet/TAESD",
+      "Direct_reservation_is_per_record": true,
+      "size_is_per_record": true,
+      "generation_settings_match_except_size_and_uploaded_control_identifier": true,
+      "control_image_is_identical_to_reference_for_each_size": true
+    },
+    "timing_caveats": [
+      "Each row is one measured image, not an average.",
+      "Cold rows record model_loaded_before=false and include initial model loading.",
+      "256 warm row has conditioning/weight cache hits and cannot isolate the ControlNet optimization.",
+      "The 1024 size-change row has model_loaded_before=true but CLIP recomputation; it is not comparable to a fully cold 1024 run as a speedup ratio.",
+      "Phase metrics are CPU wall time including internal waits, not pure GPU timestamp measurements; nested durations must not be added.",
+      "The final V16 cold256 improvement is about 7.0%; the CLIP-only 8.9% improvement describes an earlier intermediate variant.",
+      "Old and new app-cold1024 rows both record model_loaded_before=false. Each was observed once; PS5 OS file caches were not flushed. The comparison includes changed implementation, Direct reservation and CFG batching/fallback behavior while user generation parameters match."
+    ],
+    "records": [
+      {
+        "id": "memory-v16-after256-1024",
+        "receipt_sha256": "7e9c880734643dbc377bcc21cd0321e3dddc40b9bf4835608aec9f001b250305",
+        "size": "1024x1024",
+        "model_loaded_before": true,
+        "generation_seconds": 132.951936,
+        "actual_steps": 20,
+        "CLIP_seconds": 15.0,
+        "controlnet_seconds": 32.385884,
+        "controlnet_evals": 20,
+        "PNG_sha256": "98eaa144fa64e8160352709df84f34420249d09023f03e108682d95de9dd8b0d",
+        "PNG_bytes": 505949,
+        "saved_PNG_hash_verified": true,
+        "nonfinite_values": 0,
+        "Direct_reserved_bytes": 9879683072,
+        "Direct_peak_used_bytes": 9705029632,
+        "CPU_CLIP_shared_direct_live_bytes": 0,
+        "CFG_fallback_observed": false,
+        "phase_metrics_CPU_wall": {
+          "unet.graph_call_including_internal_wait": {
+            "bytes": 0,
+            "calls": 340,
+            "invalid_clock_samples": 0,
+            "seconds": 76.81412756
+          },
+          "unet.weight_prepare_including_capacity": {
+            "bytes": 0,
+            "calls": 340,
+            "invalid_clock_samples": 0,
+            "seconds": 0.112659148
+          },
+          "controlnet.graph_call_including_internal_wait": {
+            "bytes": 0,
+            "calls": 20,
+            "invalid_clock_samples": 0,
+            "seconds": 30.933490685
+          },
+          "controlnet.weight_prepare_including_capacity": {
+            "bytes": 0,
+            "calls": 20,
+            "invalid_clock_samples": 0,
+            "seconds": 0.014545794
+          },
+          "controlnet.activation_upload": {
+            "bytes": 0,
+            "calls": 20,
+            "invalid_clock_samples": 0,
+            "seconds": 0.024718759
+          },
+          "controlnet.explicit_workspace_wait": {
+            "bytes": 0,
+            "calls": 40,
+            "invalid_clock_samples": 0,
+            "seconds": 0.028141154
+          },
+          "backend_quiescence_call_including_logging": {
+            "bytes": 0,
+            "calls": 87883,
+            "invalid_clock_samples": 0,
+            "seconds": 0.335303767
+          }
+        }
+      },
+      {
+        "id": "memory-v16-warm1024",
+        "receipt_sha256": "07db984d257f377b3cdb79d3a8364e40c89e6f49153506ad2b5a4eb82662d637",
+        "size": "1024x1024",
+        "model_loaded_before": true,
+        "generation_seconds": 117.599516,
+        "actual_steps": 20,
+        "CLIP_seconds": 0.0,
+        "controlnet_seconds": 32.135005,
+        "controlnet_evals": 20,
+        "PNG_sha256": "98eaa144fa64e8160352709df84f34420249d09023f03e108682d95de9dd8b0d",
+        "PNG_bytes": 505949,
+        "saved_PNG_hash_verified": true,
+        "nonfinite_values": 0,
+        "Direct_reserved_bytes": 9879683072,
+        "Direct_peak_used_bytes": 9705029632,
+        "CPU_CLIP_shared_direct_live_bytes": 0,
+        "CFG_fallback_observed": false,
+        "phase_metrics_CPU_wall": {
+          "unet.graph_call_including_internal_wait": {
+            "bytes": 0,
+            "calls": 340,
+            "invalid_clock_samples": 0,
+            "seconds": 76.812511649
+          },
+          "unet.weight_prepare_including_capacity": {
+            "bytes": 0,
+            "calls": 340,
+            "invalid_clock_samples": 0,
+            "seconds": 0.113065936
+          },
+          "controlnet.graph_call_including_internal_wait": {
+            "bytes": 0,
+            "calls": 20,
+            "invalid_clock_samples": 0,
+            "seconds": 30.682161109
+          },
+          "controlnet.weight_prepare_including_capacity": {
+            "bytes": 0,
+            "calls": 20,
+            "invalid_clock_samples": 0,
+            "seconds": 0.01498008
+          },
+          "controlnet.activation_upload": {
+            "bytes": 0,
+            "calls": 20,
+            "invalid_clock_samples": 0,
+            "seconds": 0.025893959
+          },
+          "controlnet.explicit_workspace_wait": {
+            "bytes": 0,
+            "calls": 40,
+            "invalid_clock_samples": 0,
+            "seconds": 0.028243229
+          },
+          "backend_quiescence_call_including_logging": {
+            "bytes": 0,
+            "calls": 87650,
+            "invalid_clock_samples": 0,
+            "seconds": 0.328350251
+          }
+        }
+      },
+      {
+        "id": "baseline-app-cold1024",
+        "receipt_sha256": "73cc6ae8e8d59cb7ab09b26550e084d9ef9343b65e73bd1cc6ef06cca9c523cc",
+        "size": "1024x1024",
+        "model_loaded_before": false,
+        "generation_seconds": 184.026332,
+        "actual_steps": 20,
+        "CLIP_seconds": 24.26,
+        "controlnet_seconds": 48.240091,
+        "controlnet_evals": 41,
+        "PNG_sha256": "98eaa144fa64e8160352709df84f34420249d09023f03e108682d95de9dd8b0d",
+        "PNG_bytes": 505949,
+        "saved_PNG_hash_verified": true,
+        "nonfinite_values": 0,
+        "Direct_reserved_bytes": 9663676416,
+        "Direct_peak_used_bytes": 9084305408,
+        "CPU_CLIP_shared_direct_live_bytes": 0,
+        "CFG_fallback_observed": true,
+        "phase_metrics_CPU_wall": {
+          "unet.graph_call_including_internal_wait": {
+            "bytes": 0,
+            "calls": 327,
+            "invalid_clock_samples": 0,
+            "seconds": 80.810967442
+          },
+          "unet.weight_prepare_including_capacity": {
+            "bytes": 0,
+            "calls": 328,
+            "invalid_clock_samples": 0,
+            "seconds": 18.958530585
+          },
+          "controlnet.graph_call_including_internal_wait": {
+            "bytes": 0,
+            "calls": 41,
+            "invalid_clock_samples": 0,
+            "seconds": 38.687485021
+          },
+          "controlnet.weight_prepare_including_capacity": {
+            "bytes": 0,
+            "calls": 41,
+            "invalid_clock_samples": 0,
+            "seconds": 7.481146844
+          },
+          "controlnet.activation_upload": {
+            "bytes": 0,
+            "calls": 41,
+            "invalid_clock_samples": 0,
+            "seconds": 0.016292313
+          },
+          "controlnet.explicit_workspace_wait": {
+            "bytes": 0,
+            "calls": 82,
+            "invalid_clock_samples": 0,
+            "seconds": 0.015867894
+          },
+          "backend_quiescence_call_including_logging": {
+            "bytes": 0,
+            "calls": 124476,
+            "invalid_clock_samples": 0,
+            "seconds": 0.478793829
+          }
+        }
+      },
+      {
+        "id": "memory-v16-app-cold1024",
+        "receipt_sha256": "73bfefa5ca271b008ec9e4758ce2ee37659e9d8c67d2dc1224d0a0a7531a2b27",
+        "size": "1024x1024",
+        "model_loaded_before": false,
+        "generation_seconds": 161.397149,
+        "actual_steps": 20,
+        "CLIP_seconds": 14.1,
+        "controlnet_seconds": 42.337407,
+        "controlnet_evals": 20,
+        "PNG_sha256": "98eaa144fa64e8160352709df84f34420249d09023f03e108682d95de9dd8b0d",
+        "PNG_bytes": 505949,
+        "saved_PNG_hash_verified": true,
+        "nonfinite_values": 0,
+        "Direct_reserved_bytes": 9879683072,
+        "Direct_peak_used_bytes": 9177235456,
+        "CPU_CLIP_shared_direct_live_bytes": 0,
+        "CFG_fallback_observed": false,
+        "phase_metrics_CPU_wall": {
+          "unet.graph_call_including_internal_wait": {
+            "bytes": 0,
+            "calls": 340,
+            "invalid_clock_samples": 0,
+            "seconds": 76.434818994
+          },
+          "unet.weight_prepare_including_capacity": {
+            "bytes": 0,
+            "calls": 340,
+            "invalid_clock_samples": 0,
+            "seconds": 18.850521707
+          },
+          "controlnet.graph_call_including_internal_wait": {
+            "bytes": 0,
+            "calls": 20,
+            "invalid_clock_samples": 0,
+            "seconds": 33.705740433
+          },
+          "controlnet.weight_prepare_including_capacity": {
+            "bytes": 0,
+            "calls": 20,
+            "invalid_clock_samples": 0,
+            "seconds": 7.315130872
+          },
+          "controlnet.activation_upload": {
+            "bytes": 0,
+            "calls": 20,
+            "invalid_clock_samples": 0,
+            "seconds": 0.010382806
+          },
+          "controlnet.explicit_workspace_wait": {
+            "bytes": 0,
+            "calls": 40,
+            "invalid_clock_samples": 0,
+            "seconds": 0.00236579
+          },
+          "backend_quiescence_call_including_logging": {
+            "bytes": 0,
+            "calls": 88188,
+            "invalid_clock_samples": 0,
+            "seconds": 0.334782848
+          }
+        }
+      }
+    ],
+    "historical_reference_build": "V16",
+    "warm_exact_seconds": 117.599516,
+    "warm_display_seconds": 117.6,
+    "samples_per_condition": 1,
+    "new_measurement": false
+  },
+  "moss": {
+    "new_measurement": false,
+    "conditions": {
+      "width": 1024,
+      "height": 1024,
+      "steps": 4,
+      "cfg": 1,
+      "seed": 20261020,
+      "main_weights": "Q4_K",
+      "adapter": "combined rank144 F32",
+      "nsfw_strength": 0.7,
+      "turbo_strength": 1.0,
+      "sigmas": [
+        1.0,
+        0.91,
+        0.717,
+        0.024,
+        0.0
+      ]
+    },
+    "unprofiled_same_core_mask0_seconds": 51.146425,
+    "unprofiled_same_core_mask15_seconds": 47.760891,
+    "samples_per_condition": 1,
+    "profiled_generation_seconds": 47.777175,
+    "profile_scope": "Complete DiT forwards 2 and 3 in one generation; not all four forwards, not the whole-generation exclusive breakdown.",
+    "sampled_gpu_seconds": 19.831548,
+    "gpu_parent_seconds": {
+      "ffn_up_gate": 5.236539,
+      "ffn_down": 2.725899,
+      "attention": 5.039632,
+      "qkv": 2.975969,
+      "attention_o": 0.995355,
+      "lora_with_related_ops": 1.263481,
+      "rms": 0.324258
+    },
+    "sampled_tokens_per_forward": 4202,
+    "timestamp_valid_bits": 64,
+    "timestamp_period_ns": 10,
+    "dit_cpu_submit_driver_seconds": 0.033984,
+    "dit_cpu_fence_wait_seconds_including_gpu_work": 40.31351,
+    "caveats": [
+      "Historical single-condition observations; no controlled temperature, clock, or OS disk-cache repetitions.",
+      "GPU parent and shader-class aggregations overlap; never add them.",
+      "Do not extrapolate MOSS four-step performance or sampled fractions to WAI twenty-step generation.",
+      "Source snapshot is not proof that every candidate in that source is deployed or measured."
+    ],
+    "profile_implementation": "DiT optimization mask15 before additional kernel mask15",
+    "latest_kernel_trial": {
+      "new_measurement": false,
+      "baseline": "DiT optimization15 + kernel15 + target shared-KV FA occupancy adjustment",
+      "control_after256_1024_seconds": [
+        47.800313,
+        47.162467
+      ],
+      "candidate_after256_1024_seconds": [
+        45.41588,
+        44.839066
+      ],
+      "control_two_observation_mean_seconds": 47.48139,
+      "candidate_two_observation_mean_seconds": 45.127473,
+      "reduction_percent_rounded": 4.96,
+      "conditions_note": "First1024 after256 and next1024 have different cache positions; sequential two-observation mean is not controlled warm repetition.",
+      "already_implemented": [
+        "per-GEMM Q4 to F16 scratch with F32 accumulation for FFN/QKV/O",
+        "LoRA vec4",
+        "512-lane RMS fusion",
+        "bounded shared-KV FA with original artificial LDS occupancy limit removed only for this path"
+      ],
+      "gpu_driver_modified": false,
+      "control_owned_peak_bytes": 6107971584,
+      "candidate_owned_peak_bytes": 6208634880,
+      "control_owned_end_bytes": 4749066240,
+      "candidate_owned_end_bytes": 4849729536,
+      "owned_increase_bytes": 100663296,
+      "old_new_PNG_identical": false,
+      "pixel_mae_255": 3.5,
+      "psnr_db": 28.91,
+      "additional_gpu_gates": 20,
+      "quality_and_stability_note": "Existing and additional numeric gates passed in saved record; general quality equivalence, arbitrary prompts and long-run stability remain unconfirmed.",
+      "shared_kv_with_original_limiter_mean_seconds_rejected": 51.578863
+    }
+  },
+  "unconfirmed": [
+    "Current deployed LLM commit, model, offload, KV cache and pp/tg baseline",
+    "WAI per-operator GPU timestamps and actual DRAM bandwidth",
+    "AGC-only PS5 compute metadata and safe cross-backend interoperability",
+    "Whole-generation FLOP count, GPU utilization and sustained clock",
+    "Arbitrary-input and long-duration stability"
+  ],
+  "proposals_are_not_measurements": true
+}

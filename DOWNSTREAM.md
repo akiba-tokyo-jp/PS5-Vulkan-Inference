@@ -6,10 +6,11 @@ repository; `origin` names this private downstream.
 
 ## Scope
 
-Develop PS5-specific inference improvements with reproducible host checks.
-Keep experiments opt-in and separate from the established application and RADV
-archives. A host test, cross-compilation, or simulation is not console evidence
-and does not establish a speedup, Vulkan conformance, or inference correctness.
+The current task is research, comparison, and specification only. See
+[the GPU optimization specification](docs/ps5_ai_gpu_optimization_spec.md).
+Do not modify the driver, shaders, or application implementation in this phase.
+A host check is not console evidence and does not establish a speedup, Vulkan
+conformance, or inference correctness.
 
 **Console work is deferred until the owner confirms MOSS Image has completed.**
 Do not connect to the PS5, deploy, launch, stop an application, collect console
@@ -24,5 +25,7 @@ host check does not remove this restriction.
 - The upstream probe plan and historical hardware results describe upstream
   work, not measurements made by this downstream.
 
-The inherited packaging workflow is restricted to the upstream repository.
-Downstream CI runs host-only inference checks; it never deploys an application.
+GitHub Actions is disabled at the private repository level before its first
+push. The inherited packaging job also has an upstream-repository guard. Do not
+start GitHub Actions or any other CI, including manual workflow dispatches.
+Only local document and evidence consistency checks are part of this task.

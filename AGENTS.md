@@ -108,3 +108,10 @@ defers all console work until the owner confirms MOSS Image has completed. Do no
 connect to the PS5, deploy, launch, stop applications, or collect console logs in
 this phase. Run host checks and cross-compilation only. Upstream's active console
 tasks are context, not this downstream's assignment. See `DOWNSTREAM.md`.
+
+The owner's current instruction limits this task to research, comparison, and
+the GPU optimization specification. Do not change driver, shader, or application
+implementation. Do not run GitHub Actions or any other CI, including `make ci`.
+Repository-level Actions must remain disabled. Local document and evidence
+consistency checks are permitted. These restrictions override the broader host
+build scope above for this task.
