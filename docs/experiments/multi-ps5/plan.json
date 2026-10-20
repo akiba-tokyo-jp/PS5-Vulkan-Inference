@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "experiment_id": "multi-ps5",
+  "branch": "experiment/ai-multi-ps5",
+  "base_ref": "ai-gpu-experiments-v1",
+  "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+  "source_spec_commit": "327b0353bda42a3c741d6640234f1c7175fc724d",
+  "title": "複数PS5のrequest分散",
+  "priority": "P4",
+  "kind": "planned_experiment",
+  "layer": "scheduler／通信",
+  "target_project": "LLM",
+  "single_factor": "固定request集合のworker数だけ",
+  "control": "同じ機材集合の一workerに独立requestを順次投入",
+  "candidate": "同じrequest集合を各PS5へ独立分散",
+  "benchmark_groups": [
+    "B0",
+    "B6",
+    "B7",
+    "B8"
+  ],
+  "prerequisite": "採用LLMのcommit/GGUF/tokenizer/offload/KV型と単機pp/tg基準を先に確定する",
+  "success": "固定件数の完了秒・throughput改善と単request品質、latency/転送量を報告",
+  "withdraw": "GPUメモリ共有を仮定、token分割通信費が利益超過なら独立request維持",
+  "allowed_condition_differences": [
+    "worker_count"
+  ],
+  "implementation_status": "not_implemented_by_this_task",
+  "console_validation": "not_run",
+  "console_allowed": false,
+  "ci_allowed": false,
+  "default_enabled": false,
+  "application_source_commit": null,
+  "application_diff_sha256": null,
+  "note": "This driver-probe branch holds the experiment plan. Target WAI/MOSS/LLM source and deployed artifacts are separate and must be pinned before any future implementation or measurement."
+}
