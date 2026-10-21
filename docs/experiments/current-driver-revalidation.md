@@ -469,6 +469,43 @@ The first replacement H1 case passed: all 14 actual machine-code captures,
 and ordinary close succeeded. This confirms the diagnostic recovery, not the
 completion or statistical acceptance of all 15 new blocks.
 
+## Pre-close transfer timeout in the replacement cohort
+
+`reval-block-v2-03-c` completed every native check with a passed final result.
+The host then timed out while reading back the newly staged ordinary-close
+helper, before writing an execution intent or issuing its close request. The
+cohort stopped. A read-only inspection found the expected native PID and
+verified the complete staged helper byte-for-byte. The already staged helper
+then executed for the first time, retained all exact boot/service/owner guards,
+issued one ordinary close, and verified native owner absence. There was no
+GPU-test rerun, helper restaging, close-request retransmission, force kill or
+manual GPU-resource release.
+
+The nine completed replacement-cohort cases remain in their original blocks.
+Only the 51 not-yet-started cases resume, with the same artifacts, orders,
+sample counts and statistical rules. Preserve the original host transport error
+alongside its separate recovery receipt; it is not a native arithmetic failure
+or a reason to delete a timing observation.
+
+## Zero-launch service guard refusal
+
+The first launch preflight for `reval-block-v2-05-a` refused at the ShellCore
+service check with `launch_calls=0` and `GPU_calls=0`. The exact mismatching
+field was not logged, so its cause remains unknown. A later independent
+read-only double snapshot matched the original boot and all eight pinned
+service identities, including ShellCore PID, parent, UID, process start time,
+name, normal process state and no tracer. The compatibility readiness query
+was loaded, BigApp was idle and no native title was present. Do not describe
+this as a confirmed ShellCore restart or disable its guard.
+
+A fresh one-use helper retained every original identity condition. Its new
+nonce and output path were the only admission changes; the refused helper and
+its original log remain untouched. The still-unexecuted fixed slot then ran
+once, passed all native checks and was ordinarily closed. Its successful
+launch log is separate from the refused log, in the same case's startup
+folder. The 17 completed cases remain in the cohort and only the remaining
+43 cases resume. No numerical sample, block order or acceptance rule changed.
+
 ## Additional read-only observation
 
 During the first cumulative soak, the public ABI references in

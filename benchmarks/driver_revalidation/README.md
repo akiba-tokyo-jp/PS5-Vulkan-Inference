@@ -1,7 +1,10 @@
 # Manual current-driver revalidation
 
 These fixtures derive from the project's native Vulkan and LLM qualification
-harnesses. They change test coverage and sample counts, not driver code or MOSS.
+harnesses. They change test coverage and sample counts, preserving driver
+optimizations and MOSS. Hardware fixtures use the existing opt-in executable-byte
+diagnostic in matched driver archives; that diagnostic changes no GPU arithmetic
+or submission/completion behavior.
 Keep the source and profile pins in the
 [experiment record](../../docs/experiments/current-driver-revalidation.md).
 

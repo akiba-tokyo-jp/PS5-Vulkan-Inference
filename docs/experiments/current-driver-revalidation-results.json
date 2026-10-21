@@ -1168,5 +1168,37 @@
       "matrix_timing_samples": 176,
       "additional_half_encoding_samples": 16
     }
+  },
+  "preclose_transport_recovery": {
+    "label": "reval-block-v2-03-c",
+    "native_result": "passed",
+    "failure_stage": "full readback of staged ordinary-close helper before execution intent",
+    "close_calls_before_recovery": 0,
+    "read_only_process_and_full_artifact_readback_verified": true,
+    "close_calls_after_recovery": 1,
+    "normal_OS_close_accepted": true,
+    "native_owner_absence_verified": true,
+    "native_test_rerun": false,
+    "retained_fixed_cohort_cases": 9,
+    "planned_total_cases": 60,
+    "sample_count_or_order_changed": false,
+    "CI": false
+  },
+  "zero_launch_guard_readmission": {
+    "label": "reval-block-v2-05-a",
+    "original_guard_refusal": true,
+    "original_launch_calls": 0,
+    "original_GPU_calls": 0,
+    "exact_mismatching_field_at_refusal": "not identified by original log",
+    "later_double_snapshot_all_eight_identities_match_original": true,
+    "boot_unchanged": true,
+    "original_refusal_retained": true,
+    "fresh_one_use_helper": true,
+    "guards_weakened": false,
+    "native_executions": 1,
+    "native_passed": true,
+    "normal_OS_close_verified": true,
+    "fixed_cohort_cases_retained": 17,
+    "CI": false
   }
 }
