@@ -1,0 +1,47 @@
+# Manual current-driver revalidation
+
+These fixtures derive from the project's native Vulkan and LLM qualification
+harnesses. They change test coverage and sample counts, not driver code or MOSS.
+Keep the source and profile pins in the
+[experiment record](../../docs/experiments/current-driver-revalidation.md).
+
+`build.ps1` prepares an immutable source/recipe snapshot and links one native
+title with an explicitly supplied archive. Modes are:
+
+- `tail`: 101 warm dispatch, copy and reference-GEMM observations per condition;
+  the separate hardware matrix keeps its original five warm batches.
+- `lifetime`: repeat real pipeline creation, half/synthetic matrix execution,
+  half-encoding diagnostics and resource destruction for the permit's bounded
+  duration. Query driver allocation bytes and available direct-memory extent
+  after completed cycles. Driver budget queries alone do not detect every leak.
+- `cache`: request disk caching in a dedicated per-profile namespace, serialize
+  an application pipeline cache, reload after normal title close/restart and
+  check rejection of an incompatible UUID. Never share namespaces across
+  compiler profiles or activate these settings in the original application.
+- `precision`: use the eight explicit float-control modules generated and
+  validated by `generate_float_controls.py`. Query support first, run Wave32
+  and Wave64, preserve complete output vectors, and retain the strict CPU
+  reference for the preserve/RTE cases. Other cases require full A/B vector
+  comparison with NaN classification separated from NaN payloads. These
+  samples do not exhaust every valid shader, operand pair or float mode.
+
+`build_llm.ps1` uses the same pinned llama.cpp libraries and a parameterized
+copy of the existing fixture. Supply immutable model identity, context, prefill
+and decode counts. Three GPU rounds (one warmup, two measured) and one
+teacher-forced CPU round retain complete logits. Larger contexts repeat the
+fixed test token sequence; they are driver/KV regression coverage, not a
+language-quality dataset or production throughput certification.
+
+`analyze_tails.py` accepts only the predeclared 15 independent alternating
+launch pairs and complete 101-warm-observation logs. It reports ordinary and
+simultaneous Bonferroni Student t intervals without dropping outliers. A manual
+`check_analysis.py` invocation checks numerical reference quantiles and the
+distinct non-inferior, regression and inconclusive outcomes.
+
+Builders and analyzers never deploy, launch a console, register a title or run
+CI. Native operation uses the existing exact-owner, one-use permit, proven
+fence, durable log and normal OS-close procedure. Admit filesystem capacity
+before vector writes; archive only identified, normally closed output files
+after exact host readback. On uncertain completion retain the whole graph for
+ordinary OS closure. Restore the saved original SELF and services after the
+series. Raw vectors, models, caches, credentials and native artifacts stay private.
