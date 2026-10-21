@@ -1,165 +1,50 @@
-# Native build tooling
+# Native cross-build and ELF tooling
 
-The normal build has no C# or .NET dependency. Repository-owned host tools are
-C++20 and compile natively on Linux.
+This is an English downstream reference for PS5 Vulkan Inference, derived from
+[mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan). The detailed
+[original upstream record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/NATIVE_TOOLING.md) is pinned at the imported commit.
+Historical implementations and measurements remain attributed to that source.
 
-## Division of responsibility
+## Technical scope
 
-LLVM/Clang and lld handle the standard work that mature native tools already
-solve: C/C++ compilation, archives, COMDAT, symbol resolution, TLS, unwind
-records, and x86-64 relocations. The repository-owned converter handles only
-PS5-specific output requirements:
+The inherited toolchain compiles target application code, links a PIE with public SDK imports, converts it to the accepted PS5 ELF layout, and wraps it as a deterministic development SELF. Make/Bash orchestrate project-owned C/C++ format tools.
 
-- FreeBSD OS ABI 9, ABI version 2, and executable type `0xFE10`;
-- execute-only, read-only, RELRO, writable, and flags-zero linking segments;
-- process-parameter and parameter-block records;
-- SDK import discovery from the installed public `.so` stubs;
-- PS5 NIDs, module/library IDs, SysV hash, and dynamic tags;
-- development FSELF wrapping and integrity metadata.
+The measured downstream Windows recipes use explicit pinned tools, SDK, archives, source directories, and compatibility aliases. Keep the host shader generator's C++ runtime compatible; host libraries and target PS5 libraries are different inputs.
 
-The converter reads imports directly from the PIE and the SDK stubs. It does
-not contain a copied import catalog or firmware offsets.
+Record import providers, initializers, TLS/unwind behavior, segment/RELRO alignment, and artifact digests. The original runtime shim can be rebuilt from source/manifests; its digest is recorded in runtime/README.md. No extracted Sony runtime is required.
 
-Native third-party libraries are allowed when they solve a standard problem
-and the build can acquire and link them reproducibly. zlib is used directly by
-the FSELF tool; LLVM/lld handles standard object linking. This boundary keeps
-the repository free of managed build tooling without reimplementing mature
-native libraries such as zlib or OpenSSL. zlib 1.3.2 is downloaded from its
-fixed upstream archive, SHA-256 verified, and compiled into `.deps/native/`;
-the build no longer depends on a changing distribution package.
+All builds/checks here are manual. Do not use inherited workflow automation or make ci. Toolchain upgrades and compiler/driver changes need a separate comparison rather than being mixed into a completion-path experiment.
 
-## Files
+## Use in this derivative
 
-| File | Purpose |
-| --- | --- |
-| `tooling/native/app_crt.cpp` | Native C++ process startup and constructor handling |
-| `tooling/native/app_cpp_runtime.cpp` | Minimal `new`/`delete` bridge to `malloc`, `free`, and `posix_memalign` |
-| `tooling/native/app-symbols.map` | Keeps replacement allocation operators internal to the application |
-| `tooling/native/ps5-pie.ld` | Non-overlapping intermediate PIE layout |
-| `tooling/native/elf_object.*` | ELF and SDK-stub reader |
-| `tooling/native/sce_module_writer.*` | PS5 executable converter |
-| `tooling/native/self_container.*` | FSELF reader, writer, and verifier |
-| `tooling/native/libc_builder.cpp` | Deterministic clean-room runtime emitter |
-| `tooling/native/hash.hpp` | Project-owned SHA-1/SHA-256 implementation |
+Read [current status](VULKAN_PROBE_ACTIVE.md), the [AI specification](ps5_ai_gpu_optimization_spec.md),
+and the [qualification report](experiments/submit-wait-qualification.md) before
+applying this reference. Source inspection, upstream tests, host checks, and
+downstream console evidence have different scopes. This documentation rewrite
+changes no runtime behavior and performs no console or CI operation.
 
-## Build the host utility manually
+## Original topic index
 
-The normal build invokes the dependency bootstrap automatically. To compile the
-converter yourself, take the paths the bootstrapper prints rather than a global
-library:
+The full pinned record retains the detailed procedures, dates, revisions, and
+failed attempts. Selected entry points:
 
-```bash
-bash tools/setup-native-dependencies.sh
-```
+- [Division of responsibility](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/NATIVE_TOOLING.md#division-of-responsibility)
+- [Files](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/NATIVE_TOOLING.md#files)
+- [Build the host utility manually](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/NATIVE_TOOLING.md#build-the-host-utility-manually)
+- [Target C++ profile](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/NATIVE_TOOLING.md#target-c-profile)
+- [Source quality](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/NATIVE_TOOLING.md#source-quality)
+- [Build performance](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/NATIVE_TOOLING.md#build-performance)
+- [Commands](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/NATIVE_TOOLING.md#commands)
+- [Current hardware-validation baseline](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/NATIVE_TOOLING.md#current-hardware-validation-baseline)
 
-That prints `SDK_ROOT=`, `ZLIB_INCLUDE=`, and `ZLIB_ARCHIVE=` for the pinned
-private zlib under `.deps/native/`. Pass those paths to the host compiler:
 
-```bash
-clang++ -std=c++20 -O2 -Wall -Wextra -Werror \
-  -I "$zlib_include" \
-  tooling/native/native_app_builder.cpp \
-  tooling/native/self_container.cpp \
-  tooling/native/elf_object.cpp \
-  tooling/native/sce_module_writer.cpp \
-  "$zlib_archive" -o build/host/ps5-native-tool
-```
-
-zlib is the only directly linked host library. `make` performs the same step
-and installs the tool at `build/host/ps5-native-tool`.
-
-## Target C++ profile
-
-Application `.cpp` files compile as C++20 with exceptions and RTTI disabled.
-The public SDK's libc++ headers provide zero-cost vocabulary types and
-`std::unique_ptr`; the build does not link the full libc++, libc++abi, or unwind
-archives. Repository-owned replacement allocation operators forward to the
-clean-room runtime and are localized before PS5 conversion, so they do not
-become loader-visible application exports.
-
-Throwing `new` deliberately traps on allocation failure. Nothrow allocation
-returns `nullptr`. Prefer value semantics and allocation-free RAII in steady
-state, and do not introduce `std::shared_ptr`, streams, locale, filesystem,
-exceptions, or RTTI without a separate runtime and firmware validation.
-
-## Source quality
-
-The repository uses the same focused Clang policy as the CPython PS5 project:
-`make format-check` enforces `.clang-format`, while `make tidy` runs the Clang
-core and security analyzers configured by `.clang-tidy`. `make lint` runs both
-plus attribution, JSON, shell-syntax, local-path, and whitespace checks.
-
-## Build performance
-
-The heavy steps are the Mesa-derived archives, not the application. Measured
-on the reference host (14 cores: four performance and ten efficiency, with an
-NVMe filesystem), a forced rebuild with everything deleted costs:
-
-| Step | Cold | Second forced rebuild |
-| --- | --- | --- |
-| PS5 shader compiler archive, 472 objects | 53 s | 1.8 s |
-| Vulkan runtime, both targets | 16.5 s | 4.4 s |
-| Driver, including the 480-source PIC archive | 75 s | 8.2 s |
-
-Three things produce that shape:
-
-- Every script keeps its objects beside the tree they came from, so a rebuild
-  with no source change is already about a second.
-- `tools/build-vulkan-runtime.sh` and `tools/build-driver.sh` build the PS5 and
-  PC targets concurrently. Each target alone averaged five to six busy cores
-  of fourteen; together they keep more of the machine working.
-- The heavy archives use [ccache](https://ccache.dev/) when it is installed
-  (`sudo pacman -S ccache`), keyed on preprocessed source and flags and stored
-  in the ignored `.deps/ccache`. Set `PS5VK_DISABLE_CCACHE=1` to bypass it, or
-  `CCACHE_DIR` to place the cache elsewhere. A cold run pays nothing
-  measurable for it; the second forced rebuild replays cached objects.
-
-Two ideas were measured and rejected, and are recorded here so they are not
-retried:
-
-- **A tmpfs build tree.** These builds are CPU-bound: the same Vulkan runtime
-  build took 19.6 s on f2fs and 20.7 s on tmpfs, with the CPU busy at four to
-  nine cores throughout. RAM disks beat slow filesystems, which is why the
-  retired `/mnt/c` checkout compiled a title in 150 s against 9 s inside WSL;
-  they do not beat an NVMe filesystem.
-- **Compiling the shader-compiler archives without `-g`.** They are installed
-  with debug information stripped, so it looked free, but the stripped output
-  is not byte-identical (29,722,694 bytes against 29,732,190) and the recorded
-  install digests are what shader-compiler titles are checked against. It saved
-  11% of a 53 s build, which does not justify moving those bytes.
-
-## Commands
-
-```text
-ps5-native-tool link --in <llvm-pie> --out <ps5-elf> --stub-dir <sdk-lib>
-ps5-native-tool self --sign --in <ps5-elf> --out <fself>
-ps5-native-tool self --extract --file <fself> --out <ps5-elf>
-ps5-native-tool self --inspect --file <module>
-```
-
-`link` expects the repository linker script’s page-separated PIE. The normal
-build invokes it correctly; the command is documented for debugging and CI.
-
-## Current hardware-validation baseline
-
-A clean build of the current C++20 graphical Hello World was deployed with
-`make deploy`, launched, observed, and closed on firmware 6.02 and 12.70. The
-exact tested artifacts are:
-
-```text
-Raw ELF SHA-256:  6198c82adf9d59f2ae14de4e1410e2482376afc9f9ee148f3d8cf406a952c0ff
-FSELF SHA-256:    d791f65c5a62aec4d70c4e9c6b8b0baeeefbf51a41dd774287e1353f66af2966
-Runtime SHA-256:  e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036
-```
-
-On 6.02 the captured display showed the complete CPU VideoOut scene and the
-packaged `/app0/assets/banner.txt` content. On both consoles klog recorded
-native `eboot` execution without a loader, fatal-signal, or crash marker. The
-12.70 run also recorded transition into `AppScreen`. Title-aware closure was
-confirmed by ShadowMount/KStuff, and FTP, klog, and elfldr remained reachable
-after both runs.
-
-The loader-visible comment record and the unmapped trailing note intentionally
-have zero memory size. Firmware 6.02 rejects those records before entry when
-their file size is incorrectly copied into `p_memsz`; the static validator
-enforces the tested convention.
+<!-- Stable historical section links; full original sections are in the cited source. -->
+<a id="native-build-tooling"></a>
+<a id="division-of-responsibility"></a>
+<a id="files"></a>
+<a id="build-the-host-utility-manually"></a>
+<a id="target-c-profile"></a>
+<a id="source-quality"></a>
+<a id="build-performance"></a>
+<a id="commands"></a>
+<a id="current-hardware-validation-baseline"></a>

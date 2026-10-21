@@ -1,143 +1,96 @@
-# Notices
+# Attribution and component notices
 
-## Native build dependencies
+PS5 Vulkan Inference is an unofficial downstream derivative of
+[mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan). The original
+PS5 drivers, hardware probes, native tools, and their historical documentation
+remain attributed to their upstream authors. [UPSTREAM.md](UPSTREAM.md) records
+the imported revision and separates downstream work from inherited work.
 
-The application build uses LLVM/Clang/lld, zlib 1.3.2, and my fork of the
-public [PS5 payload SDK](https://github.com/ps5-payload-dev/sdk)
-(`../PS5_PayloadSDK`, at the revision `tools/setup-native-dependencies.sh`
-pins). The fork's setup downloads SDK v0.42 after verifying SHA-256
-`8cfbc7cd5811e719eb4f0c47eea668d3dc7b40bc8ab11c4a5031d40c23ec02da`, then installs
-the fork's headers and its PS5 platform layer over it; both are GPL-3.0-or-later
-like the SDK.
-It downloads zlib 1.3.2 from the upstream source archive after verifying
-SHA-256 `bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16`
-and compiles its static archive locally. Both dependencies remain under ignored
-`.deps/native/`, retain their upstream licenses, and are not distributed by
-this repository. No Sony SDK file is included.
+## Copyright and governing terms
 
-Target C++ compilation uses the LLVM libc++ headers distributed by the public
-SDK. Those headers retain the Apache-2.0 WITH LLVM-exception license recorded
-upstream. Titles do not dynamically load libc++ or libc++abi, and titles
-without the shader compiler link neither.
+Inherited PS5_Vulkan code and documents identify Copyright (C) 2026 Mihawk-99
+under GPL-3.0-or-later where their file notices say so. Original
+ps5-native-app-boilerplate contributions identify Copyright (C) 2026
+BlackBearReloaded under GPL-3.0-or-later. Files derived from both retain both
+holders. Rewriting this derivative's documentation does not transfer ownership
+of the original implementation, data, or assets.
 
-The test runner built with `AGC_SHADER_COMPILER=1` statically links the
-shader compiler and the runtime its C++ code needs (docs/M5_PHASE_A.md):
-- opengnm-psbc (Mesa NIR, SPIR-V to NIR and ACO; MIT) from the ps5-opengl SDK's
-  pinned tree, built by `tools/build-psbc-ps5.sh`
-- ps5-opengl's C shader package writer (GPL-3.0-or-later)
-- only the archive members it references from the public SDK's libc++,
-  libc++abi and libunwind, and from Clang's builtins (all Apache-2.0 WITH
-  LLVM-exception); `tools/check-psbc-link.sh` lists them
+[LICENSE](LICENSE) retains the original GNU GPL text. Individual source headers
+and component notices govern exceptions; do not replace them with a blanket
+repository license or remove them because the repository is private.
 
-These build inputs stay under ignored `.deps/` and the SDK checkout, and are
-not distributed by this repository.
+## Dependency and component inventory
 
-The Vulkan driver work (Milestone 5 Phase B, docs/M5_PHASE_B.md) builds Mesa's
-common Vulkan runtime (`src/vulkan/runtime` and `src/vulkan/util`, MIT) and
-uses its `include/drm-uapi` headers (MIT) from the Mesa 26.2.0 release.
-`tools/fetch-mesa.sh` downloads that release from archive.mesa3d.org and
-verifies the SHA-256 the ps5-opengl SDK pins. The archive, its sources and
-the resulting libraries stay under the ignored `.deps/` cache and are not
-distributed by this repository. The window-system stubs in
-`tooling/vulkan-runtime/wsi/` are project-authored.
+| Component | Attribution / terms / role |
+| --- | --- |
+| Public PS5 payload SDK and its inherited platform fork | GPL-3.0-or-later according to the SDK/fork notices; native declarations and public platform layer |
+| Mesa Vulkan runtime, NIR, ACO, PS5 Mesa-derived patches | Mesa MIT notices; source-specific copyrights retained |
+| ps5-opengl shader-package writer | GPL-3.0-or-later; inherited through the public OpenGL SDK integration |
+| LLVM/Clang/lld, libc++/libc++abi/libunwind, compiler builtins | Apache-2.0 WITH LLVM-exception and applicable component notices |
+| zlib | Its original zlib license; static native build dependency |
+| GoogleTest | BSD-3-Clause; host tests, not a PS5 runtime payload |
+| bc7enc_rdo | MIT, Richard Geldreich; optional asset encoder |
+| PacBrew ports | Each port retains its own license and redistribution conditions |
+| UFS2Tool | BSD-2-Clause; optional filesystem-image tooling |
+| MkPFS and Python dependencies | Their own upstream licenses; optional image tooling |
+| Shared graphics broker | Copyright (C) 2026 Mihawk-99, LGPL-2.1-or-later; exception to inherited project GPL code |
+| Windows Mesa/Zink DLLs | Mesa MIT; optional frontend, not the native inference driver |
+| MinGW-w64 inputs | Their respective upstream terms; preserve notices with any distribution |
+| llama.cpp / ggml qualification inputs | Upstream MIT notices; separate source/model provenance |
+
+## Reproducible inherited dependency pins
+
+These are the imported upstream tooling records, not a claim that every optional
+component was used by the current qualification. Source scripts/manifests remain
+the executable authority for their exact input set.
+
+| Input | Retained revision or digest |
+| --- | --- |
+| Public SDK v0.42 archive | SHA256 `8cfbc7cd5811e719eb4f0c47eea668d3dc7b40bc8ab11c4a5031d40c23ec02da` |
+| zlib 1.3.2 archive | SHA256 `bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16` |
+| GoogleTest 1.17.0 archive | SHA256 `65fab701d9829d38cb77c14acdc431d2108bfdbf8979e40eb8ae567edf10b27c` |
+| bc7enc_rdo | Revision `b9438627` |
+| PacBrew image | Release `v0.40.2` |
+| UFS2Tool | `b5307a60d5b4e3a68ba680e0e33cfadf05017c77` |
+| MkPFS | `6cb8313dfe0c988ac52617794553f343243d3a56` |
+| Broker extraction | PS5_Proton local revision `878c1e9` |
+| Optional broker/Zink overlay | PS5_Mesa `f7ce91ac4c3697990bf89d79fdc61ae7cb98570b` |
+| Imported native-release record | PS5_Mesa `47e9eb61ee7e1112194557e1e047178562827bc6`; no broker overlay or Zink |
+| Optional WGL/Zink record | PS5_Mesa `b3588f78dd7fd46fbadc7ecd487e5f14d4213e4b` |
+| Optional WGL toolchain | LLVM-MinGW `20260922-ucrt`, SHA256 `bb7bb7654b33d5aa8712acb837c963b2e0c56352560c76105270a3268c665c21` |
+
+The original build integrates the public SDK fork pinned by its setup script
+and the public PS5 OpenGL SDK's compiler tree. Fetched sources/tools stay under
+ignored dependency directories; their presence does not license redistribution
+without their original notices. The downstream's measured Mesa/SDK pins are
+listed separately in the qualification report and UPSTREAM.md.
+
+## Generated runtime and format tools
+
+The inherited ELF converter, FSELF writer, and `tooling/native/libc_builder.cpp`
+are independently authored GPL-3.0-or-later source. The generated companion
+runtime consists of compatibility code and semantic loader metadata; it does
+not contain a copied Sony runtime implementation. SharpProspero was a public
+format reference, not a fetched, copied, or linked build dependency.
+
+The source reproduction digest is
+`e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036`.
+The historical term "clean-room" is the original author's description; the
+available evidence is the source/manifests and reproducible bytes, not an
+independent audit of that development process. See [runtime/README.md](runtime/README.md).
 
 ## Presentation assets
 
-`tools/prepare-assets.sh` converts developer-owned artwork with FFmpeg and
-[richgel999/bc7enc_rdo](https://github.com/richgel999/bc7enc_rdo) (MIT, Richard
-Geldreich, revision `b9438627`), fetched by
-`tools/setup-asset-dependencies.sh` into the ignored `.deps/native/bc7enc_rdo`
-cache and built locally; the encoder is not distributed by this repository.
-The generated DDS files carry the same DX10 BC7 profile as the committed,
-hardware-validated assets, so no Microsoft `texconv`, Wine, or Windows tool is
-required.
+The BlackBear icon, selection artwork, and `sce_sys/snd0.at9` selection track
+are original BlackBearReloaded assets, Copyright (C) 2026 BlackBearReloaded,
+distributed under GPL-3.0-or-later. The track is titled `Night Drive`. They are
+not newly authored downstream inference assets.
 
-The project’s PS5 ELF converter and FSELF writer are independently authored
-GPL-3.0-or-later code. SharpProspero was a useful public format reference during
-development but is not fetched, copied, linked, or required by the build.
+## Distribution boundaries
 
-## Host test dependency
-
-The host unit-test target downloads
-[GoogleTest](https://github.com/google/googletest) 1.17.0 after verifying
-SHA-256 `65fab701d9829d38cb77c14acdc431d2108bfdbf8979e40eb8ae567edf10b27c`.
-It remains under ignored `.deps/test/`, retains its BSD-3-Clause license, and
-is not linked into any PS5 application, runtime, or package artifact.
-
-## Optional PacBrew dependencies
-
-When selected through `PACBREW_*` build variables, the build downloads the prebuilt ports image
-from [ps5-payload-dev/pacbrew-repo](https://github.com/ps5-payload-dev/pacbrew-repo)
-release `v0.40.2`, verifies its published SHA-256, and extracts only the
-`target/user/homebrew` prefix under ignored `.deps/pacbrew/`. It does not
-replace the pinned SDK or install files globally. PacBrew recipes and every
-linked third-party library retain their upstream licenses; applications must
-review those terms before redistribution.
-
-## Optional UFS2Tool dependency
-
-When `.ffpkg` output is requested, the platform bootstrapper fetches
-[SvenGDK/UFS2Tool](https://github.com/SvenGDK/UFS2Tool) at commit
-`b5307a60d5b4e3a68ba680e0e33cfadf05017c77` into the ignored
-`.deps/UFS2Tool` cache and builds it with the host .NET SDK. UFS2Tool is
-BSD-2-Clause software and is not distributed by this repository.
-
-## Optional MkPFS dependency
-
-When `.ffpfsc` output is requested, the platform bootstrapper fetches
-[PSBrew/MkPFS](https://github.com/PSBrew/MkPFS) at commit
-`6cb8313dfe0c988ac52617794553f343243d3a56` into the ignored `.deps/MkPFS`
-cache and installs its Python dependencies into an ignored virtual environment
-there. MkPFS and its dependencies retain their own licenses and are not
-distributed by this repository.
-
-## Independently authored runtime shim
-
-`tooling/native/libc_builder.cpp` and the manifests under
-`tooling/native/runtime/` are independently authored for this project and
-licensed under GPL-3.0-or-later. The generated `runtime/libc.prx` contains
-project-authored compatibility stubs, startup code, and semantic loader
-metadata. It contains no Sony runtime implementation.
-
-## This project's own code
-
-Everything in this repository that is neither inherited from the
-ps5-native-app-boilerplate nor taken from another upstream is Copyright (C) 2026
-Mihawk-99 and licensed under GPL-3.0-or-later: the probe harness, the Vulkan
-driver and runtime sources, the shader probes, the console tooling, the tests and
-the documents. Headers name the holder per file, and a file derived from the
-boilerplate names both.
-
-Original ps5-native-app-boilerplate code is Copyright (C) 2026
-BlackBearReloaded and licensed under GPL-3.0-or-later. Source and script files
-carry matching SPDX identifiers.
-
-## Original presentation assets
-
-The BlackBear icon, selection artwork, and default selection track
-`sce_sys/snd0.at9` are original assets supplied by BlackBearReloaded, Copyright
-(C) 2026 BlackBearReloaded, and distributed under GPL-3.0-or-later. The track
-is titled `Night Drive`.
-
-No proprietary runtime module, encryption key, or game file is included.
-
-## Optional shared broker and Windows Zink frontend
-
-`tooling/gpu-broker/` and its build/check scripts were extracted from
-PS5_Proton local commit `878c1e9`, Copyright (C) 2026 Mihawk-99, and retain
-LGPL-2.1-or-later. They are a license exception to the project-owned GPL code
-above. Mesa's completion packet and RADV overlays derive from MIT Mesa code.
-The optional overlay and the Zink presentation fix live in PS5_Mesa commit
-`f7ce91ac4c3697990bf89d79fdc61ae7cb98570b`. The native release archive is built
-from a later commit, `47e9eb61ee7e1112194557e1e047178562827bc6`, and builds
-neither the overlay nor Zink. The WGL build takes Zink from
-the next PS5_Mesa commit, `b3588f78dd7fd46fbadc7ecd487e5f14d4213e4b`, which
-fixes persistently mapped buffers on a device without host-visible
-device-local memory.
-
-The WGL build uses LLVM-MinGW `20260922-ucrt`, archive SHA-256
-`bb7bb7654b33d5aa8712acb837c963b2e0c56352560c76105270a3268c665c21`.
-Its LLVM tools retain Apache-2.0 WITH LLVM-exception and its MinGW-w64 inputs
-retain their upstream licenses. The verified compiler stays in ignored `.deps/`
-and is not distributed here. The Windows DLLs use Mesa's MIT license and remain
-ignored build artifacts; applications own their DLL deployment obligations.
+No proprietary Sony SDK, extracted system-runtime implementation, encryption
+key, game file, private credential, model weight, or raw private console capture
+is newly distributed here. Optional native/static dependencies and Windows DLLs
+have their own deployment obligations. Preserve their licenses when creating
+any authorized distributable. See the [complete inherited notice](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/NOTICE.md)
+for the immutable upstream wording and historical component context.

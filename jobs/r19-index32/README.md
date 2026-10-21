@@ -1,57 +1,34 @@
 # R19: 32-bit indexed draws
 
-vkQuake PID 215 reaches map recording, then the shared draw path refuses
-UINT32 indices. The host reproduces that exact refusal using the C2 indexed
-shader replay. The candidate uses the element width consistently for bounds,
-firstIndex and the native index-size call; the host AGC model gains UINT32.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r19-index32/README.md).
 
-The probe has 65,540 vertices, with a white fullscreen quad at indices
-65,536..65,539. Three sentinel elements precede the six valid indices.
-firstIndex=3 and indexCount=9 must clamp to six elements, at byte offset 12.
-Direct, indirect and secondary paths each check the actual emitted packets
-and every output pixel. The queue runs C2's 16-bit indexed regression before and after UINT32.
+## Purpose
 
-```sh
-bash tools/build-driver.sh
-PS5VK_SHADER_CACHE_DIR="$PWD/build/host-regression-cache" bash tools/check-driver.sh c2_indexed c2_indirect b8_secondary v0_robust c2_staging c2_instancing
-bash build/gates.sh
-```
+Thirty-two-bit indexed draws must use the element width consistently for bounds, firstIndex, and emitted native state.
 
-Inspect all eleven gate results; verify the port and its shader scan, and
-relink the template. Before console deployment, use the existing C2 replay
-with the driver host runner and queue r19-index32. Check its log with:
+## Evidence status
 
-```sh
-python3 jobs/r19-index32/check.py build/r19-state-host/stdout.log
-```
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-The host does not render; only packet, offset and bounds checks can pass there.
-On the idle console, deploy with the existing runner parameters, verify two
-executable reads and every PT_LOAD segment, then capture and close:
+## Local record files
 
-```sh
-python3 tools/ps5_console.py battery PPSA99988 jobs/r19-index32/queue.txt --output Klog_Logs/r19-index32.log --timeout 300
-python3 tools/ps5_console.py kill PPSA99988
-python3 jobs/r19-index32/check.py Klog_Logs/r19-index32.log --pixels
-python3 tools/golden.py extract Klog_Logs/r19-index32.log golden/r19-index32
-```
+- [check.py](check.py): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
 
-Pixel acceptance and command-stream replay are required before game relaunch.
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.
 
 
-The first candidate's host check found that index size was cached across
-recordings: indirect/secondary frames omitted the size packet. The final
-candidate writes size at every indexed draw and removes the cache field.
-Historical goldens are not replaced. check-driver uses the explicit
---index-size-rebind migration for its old UINT16 captures: every new indexed
-draw must have its own exact UINT16 write; missing/wrong writes fail, and all
-other packets/tables still compare. A unit check covers those rejection cases.
-New R19 goldens use strict comparison without this option.
-
-## Accepted console run
-
-PID 216: 257 PASS, zero FAIL. All three UINT32 frames match 8,294,400 pixels;
-UINT16 before/after passes. Five streams replay exactly without migration.
-See ../../golden/r19-index32/{readback,replay,deployed-proof}.txt.
-Host: 170 driver arms, eleven gates, port five gates/scan and template pass.
-Archive SHA-256: f2666ab80aadfb5a64722f9b7f014dd29c9c595462e9a1ae65d854ddbd26d411.
+<!-- Stable historical section links; full original sections are in the cited source. -->
+<a id="accepted-console-run"></a>
