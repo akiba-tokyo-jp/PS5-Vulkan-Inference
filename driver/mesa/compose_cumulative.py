@@ -42,7 +42,12 @@ def main():
         '0001-ps5-validate-completion-snapshot.patch', '0001-ps5-skip-idle-marker-poll.patch']
     assert control['patches'][0] == candidate['patches'][0]
     before = members(args.base_archive)
-    assert len(before) == 704 and before.keys() == control_members.keys()
+    assert len(before) == 704
+    native_only = set(before) - set(control_members)
+    generic_only = set(control_members) - set(before)
+    assert (not native_only and not generic_only) or (
+        native_only == {('radv_ps5_platform_native.o', 0)} and
+        generic_only == {('winsys_ps5_radv_ps5_platform.c.o', 0)})
     assert before[(MEMBER, 0)] == control_members[(MEMBER, 0)]
     donor = args.candidate_driver_build / MEMBER
     assert sha(donor) == candidate_members[(MEMBER, 0)]
@@ -61,6 +66,7 @@ def main():
                  donor_candidate_archive_sha256=candidate['candidate_archive_sha256'],
                  replacement_object_sha256=sha(donor), members_compared=len(before),
                  changed_members=[[MEMBER, 0]], compiler_members_unchanged=True,
+                 native_platform_member_name_preserved=bool(native_only),
                  client_platform_allocator_members_preserved=True, original_archive_modified=False,
                  idle_completion_speed_path_enabled=True, production_adopted=False, CI=False)
     (out / 'manifest.private.json').write_text(json.dumps(value, indent=2) + '\n')

@@ -27,13 +27,14 @@ per-launch dispatch/fence median and tail results. The new compiler's existing
 host NIR checks remain applicable; rerun actual winsys idle/pending/concurrent/
 wrap and completion-reconstruction host checks on the reused donor source.
 
-Then compare the unchanged small LLM and MOSS against fresh H1/H3 controls.
-Use one initial plus five warm MOSS generations at the retained 1024x1024,
-four-step/seed/adapter/precision settings. Compare full logits, tokens, images,
-native admission and memory counters. Preserve the known failed 1% small-LLM
-CPU-reference gate; exact driver-delta equality is a separate result. Check
-scratch storage capacity separately from GPU memory and archive only verified
-normally closed outputs when necessary.
+Then compare the unchanged small LLM against a fresh H1/H3 control as a client
+regression, retaining full logits, tokens, placement and memory checks. Preserve
+the known failed 1% small-LLM CPU-reference gate; exact driver-delta equality is
+a separate result. MOSS is an optional compatibility/startup-admission check,
+not the optimization target or a mandatory timed-generation/adoption gate.
+No new MOSS kernel/application optimization is included. Check scratch storage
+capacity separately from GPU memory and archive only verified normally closed
+outputs when necessary.
 
 Assess Compute, LLM and image generation as separate clients with equal standing.
 An unchanged MOSS time is not a veto if a representative Compute or LLM case
@@ -45,10 +46,16 @@ application pair is an exploratory screen; an interesting result needs new
 independent application pairs. Do not infer whole-model acceleration from a
 completed-fence hot loop.
 
-Source integration and default runtime activation are separate decisions. A
-numerically qualified useful transform can be integrated as an explicit opt-in
-without claiming full-model acceptance. Record which mechanism/client is
-qualified. Default activation additionally requires the relevant quality,
+The owner's adoption rule is useful standalone driver improvement with no
+established slowdown elsewhere. Qualify general Vulkan compute, copy, dispatch,
+completion/synchronization and resource behavior; model-specific whole-inference
+speed is not a prerequisite for merging a useful shared-driver change. Add no
+model-name or MOSS-setting dispatch rules.
+
+Source integration and default runtime activation are separate decisions. Merge
+a numerically qualified useful transform with supported non-regression evidence
+as a selectable driver feature, without claiming full-model acceptance. Record
+which mechanism/client is qualified. Default activation additionally requires the relevant quality,
 capacity, tail and new bounded stability gates, including no unexplained p95
 regression above 5%. Retain the existing CPU-reference failure honestly; exact
 GPU A/B equality does not turn it into a quality pass. An inconclusive or
