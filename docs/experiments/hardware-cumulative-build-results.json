@@ -1,0 +1,260 @@
+{
+  "schema": "ps5-cumulative-builds-v1",
+  "profile_host_builds": {
+    "control": {
+      "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+      "archive_sha256": "60f28fcf19c6fa217d081200ab71afbba5ef7c3ccadf862664b1b30a00ad0b31",
+      "changed_members": [
+        [
+          "winsys_ps5_radv_ps5_winsys.c.o",
+          0
+        ]
+      ],
+      "patches": [
+        {
+          "name": "0001-ps5-validate-completion-snapshot.patch",
+          "sha256": "a58bb6294c84427e8b26066658ebc82277b8717493d6d095083b01f17c4eae8e"
+        }
+      ],
+      "experimental_defines": [],
+      "profile": "control",
+      "capture_isa": false,
+      "client_platform_allocator_members_preserved": true,
+      "persistent_shader_and_pipeline_caches_must_be_disabled": true,
+      "production_cache_identity_release_qualified": false
+    },
+    "mixed-fma": {
+      "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+      "archive_sha256": "592a73842cb5ee56e5f5b08ec51b531a389efcf08f2e625527eb2db575867976",
+      "changed_members": [
+        [
+          "radv_shader.c.o",
+          0
+        ],
+        [
+          "winsys_ps5_radv_ps5_winsys.c.o",
+          0
+        ]
+      ],
+      "patches": [
+        {
+          "name": "0001-ps5-validate-completion-snapshot.patch",
+          "sha256": "a58bb6294c84427e8b26066658ebc82277b8717493d6d095083b01f17c4eae8e"
+        },
+        {
+          "name": "0001-ps5-select-half-before-f32-conversion.patch",
+          "sha256": "e4c89680f9af993c0f80e0e7636562e2a4127d4f4364f7a71664cd431c5d4691"
+        }
+      ],
+      "experimental_defines": [
+        "RADV_PS5_EXPERIMENT_FP16_SELECT=1"
+      ],
+      "profile": "mixed-fma",
+      "capture_isa": false,
+      "client_platform_allocator_members_preserved": true,
+      "persistent_shader_and_pipeline_caches_must_be_disabled": true,
+      "production_cache_identity_release_qualified": false
+    },
+    "late-licm": {
+      "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+      "archive_sha256": "9ddafe6bb94deaf93e42fe2924e678cf151942871d438c4b630ce68d289cd155",
+      "changed_members": [
+        [
+          "radv_shader.c.o",
+          0
+        ],
+        [
+          "winsys_ps5_radv_ps5_winsys.c.o",
+          0
+        ]
+      ],
+      "patches": [
+        {
+          "name": "0001-ps5-validate-completion-snapshot.patch",
+          "sha256": "a58bb6294c84427e8b26066658ebc82277b8717493d6d095083b01f17c4eae8e"
+        },
+        {
+          "name": "0001-ps5-hoist-loop-invariant-addressing.patch",
+          "sha256": "e594d2c6d8d68c39560c9ec8dc67e575bbce769b6d673b4158824013bd6fecb4"
+        }
+      ],
+      "experimental_defines": [
+        "RADV_PS5_EXPERIMENT_LATE_LICM=1"
+      ],
+      "profile": "late-licm",
+      "capture_isa": false,
+      "client_platform_allocator_members_preserved": true,
+      "persistent_shader_and_pipeline_caches_must_be_disabled": true,
+      "production_cache_identity_release_qualified": false
+    },
+    "combined": {
+      "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+      "archive_sha256": "e488e00c7a19bdc00f4c03d8f0bbf602ef433f07cf26d83faee7a976aeab8f53",
+      "changed_members": [
+        [
+          "radv_pipeline.c.o",
+          0
+        ],
+        [
+          "radv_shader.c.o",
+          0
+        ],
+        [
+          "winsys_ps5_radv_ps5_winsys.c.o",
+          0
+        ]
+      ],
+      "patches": [
+        {
+          "name": "0001-ps5-validate-completion-snapshot.patch",
+          "sha256": "a58bb6294c84427e8b26066658ebc82277b8717493d6d095083b01f17c4eae8e"
+        },
+        {
+          "name": "0001-ps5-combine-half-select-late-licm.patch",
+          "sha256": "2362db7feec372d5f79a7b71b1075150871dc4ec43e9b8a458da22cf63facabe"
+        },
+        {
+          "name": "0000-ps5-expose-executable-isa.patch",
+          "sha256": "426e26669da88cded59f0d404208925d1fd98eac8e7273ce994536b3f1c9a7fb"
+        }
+      ],
+      "experimental_defines": [
+        "RADV_PS5_EXPERIMENT_FP16_SELECT=1",
+        "RADV_PS5_EXPERIMENT_LATE_LICM=1"
+      ],
+      "profile": "combined",
+      "capture_isa": true,
+      "client_platform_allocator_members_preserved": true,
+      "persistent_shader_and_pipeline_caches_must_be_disabled": true,
+      "production_cache_identity_release_qualified": false
+    },
+    "cumulative-idle": {
+      "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+      "archive_sha256": "0f9409a3af8027c81c6bad625c0aaa91265df8850b0f481ac497114c91cb2dba",
+      "changed_members": [
+        [
+          "radv_pipeline.c.o",
+          0
+        ],
+        [
+          "radv_shader.c.o",
+          0
+        ],
+        [
+          "winsys_ps5_radv_ps5_winsys.c.o",
+          0
+        ]
+      ],
+      "patches": [
+        {
+          "name": "0001-ps5-validate-completion-snapshot.patch",
+          "sha256": "a58bb6294c84427e8b26066658ebc82277b8717493d6d095083b01f17c4eae8e"
+        },
+        {
+          "name": "0001-ps5-skip-idle-marker-poll.patch",
+          "sha256": "f84ff92440cc7a5f07db5756db4721704a0677c861a9e86c998a86e4587efba4"
+        },
+        {
+          "name": "0001-ps5-combine-half-select-late-licm.patch",
+          "sha256": "2362db7feec372d5f79a7b71b1075150871dc4ec43e9b8a458da22cf63facabe"
+        },
+        {
+          "name": "0000-ps5-expose-executable-isa.patch",
+          "sha256": "426e26669da88cded59f0d404208925d1fd98eac8e7273ce994536b3f1c9a7fb"
+        }
+      ],
+      "experimental_defines": [
+        "RADV_PS5_EXPERIMENT_FP16_SELECT=1",
+        "RADV_PS5_EXPERIMENT_LATE_LICM=1"
+      ],
+      "profile": "cumulative-idle",
+      "capture_isa": true,
+      "client_platform_allocator_members_preserved": true,
+      "persistent_shader_and_pipeline_caches_must_be_disabled": true,
+      "production_cache_identity_release_qualified": false
+    }
+  },
+  "tested_native_artifacts": {
+    "minimal": {
+      "control": {
+        "SELF_sha256": "a52ca114f844cd2433b44aef4199880a7de7c0297e8eb74b4eaf982c24a72a7b",
+        "bytes": 24436378,
+        "fixture_revision": "db0a0adc2cca776d062549605dc9c6e692b50afb",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf"
+      },
+      "candidate": {
+        "SELF_sha256": "dbc42d09fdc5ba8eed9507222f1d80b3b9f60e0cf8fbfbf46f663d044bb2bf6c",
+        "bytes": 24436378,
+        "fixture_revision": "db0a0adc2cca776d062549605dc9c6e692b50afb",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf"
+      }
+    },
+    "LLM": {
+      "control": {
+        "SELF_sha256": "908a8df455a1b9ffa9bfd0a078ab58c105296e147914f5ea06692131f1e24d0a",
+        "bytes": 70350986,
+        "fixture_revision": "db0a0adc2cca776d062549605dc9c6e692b50afb",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf"
+      },
+      "candidate": {
+        "SELF_sha256": "236741ed1af59ee944603dd9b0ad7fe5963ffb278fc8d722e9a02e008c84e737",
+        "bytes": 70350986,
+        "fixture_revision": "db0a0adc2cca776d062549605dc9c6e692b50afb",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf"
+      }
+    }
+  },
+  "tested_generic_composition": {
+    "schema": "ps5-cumulative-idle-composition-v1",
+    "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+    "base_archive_sha256": "1abb8ecbf179b6b61016448acdceb78e2b532877353ce054cfff1da99784da6e",
+    "candidate_archive_sha256": "cc86b71a6eae92c1f2b54a1448d08db81293576f72c3e469b11ce9f510793f41",
+    "donor_control_archive_sha256": "067625939d1433f496e781fcf3f6bde83f6e2cf3c9d2a972921b2e7347d977d4",
+    "donor_candidate_archive_sha256": "352bb02a770a68f4da5d6c834094ca6dc2f653552512cb3784ef4839bd63354a",
+    "replacement_object_sha256": "02a446781666c65dbe15d1b387cb90d0b626120bb9045d24005e7d0c26fc729a",
+    "members_compared": 704,
+    "changed_members": [
+      [
+        "winsys_ps5_radv_ps5_winsys.c.o",
+        0
+      ]
+    ],
+    "compiler_members_unchanged": true,
+    "client_platform_allocator_members_preserved": true,
+    "original_archive_modified": false,
+    "idle_completion_speed_path_enabled": true,
+    "production_adopted": false,
+    "CI": false
+  },
+  "prepared_native_client_composition": {
+    "schema": "ps5-cumulative-idle-composition-v1",
+    "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+    "base_archive_sha256": "65ae0d0a7eb4d7319c58c4cdb5782087888d48cd4e5fa98e8d1de666057effca",
+    "candidate_archive_sha256": "d21399032fc7d8e3bec43f795561bc60d9aa46faad89d386364f380ae04fb471",
+    "donor_control_archive_sha256": "067625939d1433f496e781fcf3f6bde83f6e2cf3c9d2a972921b2e7347d977d4",
+    "donor_candidate_archive_sha256": "352bb02a770a68f4da5d6c834094ca6dc2f653552512cb3784ef4839bd63354a",
+    "replacement_object_sha256": "02a446781666c65dbe15d1b387cb90d0b626120bb9045d24005e7d0c26fc729a",
+    "members_compared": 704,
+    "changed_members": [
+      [
+        "winsys_ps5_radv_ps5_winsys.c.o",
+        0
+      ]
+    ],
+    "compiler_members_unchanged": true,
+    "native_platform_member_name_preserved": true,
+    "client_platform_allocator_members_preserved": true,
+    "original_archive_modified": false,
+    "idle_completion_speed_path_enabled": true,
+    "production_adopted": false,
+    "CI": false
+  },
+  "native_client_composition_console_executed": false,
+  "new_cumulative_MOSS_generation_POSTs": 0,
+  "CI": false
+}
