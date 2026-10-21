@@ -1,61 +1,86 @@
-# 複数PS5のrequest分散：独立検証計画
+# Multi-PS5 request distribution: isolated verification plan
 
-- branch：`experiment/ai-multi-ps5`
-- 共通基準：`ai-gpu-experiments-v1` / `3054eb1061a9e81af6e65a8703e17b2c4f8f4b23`
-- 目的の層：scheduler／通信、対象source project：LLM
-- 状態：**計画のみ・今回の演算実装なし・実機未検証・CI禁止**
+This experiment belongs to PS5 Vulkan Inference, an unofficial downstream
+derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../../UPSTREAM.md), the [common experiment guide](../README.md),
+and the [AI specification](../../ps5_ai_gpu_optimization_spec.md).
 
-[共通手順](../README.md)と[全体仕様](../../ps5_ai_gpu_optimization_spec.md)を適用する。
+## Scope and original baseline
 
-## 一度に変更する要因
+- Branch: `experiment/ai-multi-ps5`.
+- Original baseline: `ai-gpu-experiments-v1` / `3054eb1061a9e81af6e65a8703e17b2c4f8f4b23`.
+- Target layer: Scheduler / communication; source project: LLM.
+- Kind: `planned_experiment`; default-enabled state remains false.
 
-固定request集合のworker数だけ。別の改善branchをmergeして寄与を混ぜない。
+The plan JSON retains its original creation/authorization flags and pinned
+specification. This English revision changes documentation only; it makes no
+new implementation, console measurement, or acceptance claim. Existing source
+and result-template bytes are preserved. Read any separate measured record
+before interpreting the original planning status as the branch's whole history.
 
-| 対照A | 実験B |
+## One changed factor
+
+Worker count for a fixed request set only.
+
+| Control A | Candidate B |
 | --- | --- |
-| 同じ機材集合の一workerに独立requestを順次投入 | 同じrequest集合を各PS5へ独立分散 |
+| Independent requests sequentially assigned to one worker in the same equipment set | Distribute the same independent request set across PS5s |
 
-## 前提
+Prerequisite: First fix the selected LLM commit/GGUF/tokenizer/offload/KV type and single-device pp/tg baseline.
 
-採用LLMのcommit/GGUF/tokenizer/offload/KV型と単機pp/tg基準を先に確定する。
+Do not combine another optimization or upgrade a pin in the same comparison.
+A correctness prerequisite can define a new common series, with that fix on
+both arms and old samples kept separate. Never rewrite baseline tags/history.
 
-所有者によるMOSS Image完了の確認と実装再開の指示が揃うまで、PS5へ接続・配置・起動・停止・生成・ログ取得をしない。
-当repositoryのtagはprobeと仕様のGit基準であり、対象アプリの配備SELFを意味しない。
-実装は対象projectで同一control sourceを固定し、追加改善OFF/ONだけで比較する。
-model/fixture、採用済kernel、精度、予算、sampler/steps/seed、LLM設定を記録する。
-
-## ローカルで今できる確認
+## Manual offline checks
 
 ```powershell
 git switch experiment/ai-multi-ps5
 python tools/ai_experiment.py check multi-ps5
 python tools/ai_experiment.py compare docs/experiments/multi-ps5/result.template.json
-git diff ai-gpu-experiments-v1...HEAD --stat
 ```
 
-上の成功は計画と未測定テンプレートの整合性だけを示す。時間短縮やGPU実行の証明ではない。
+These commands inspect the supplied plan/record; they are not inference or
+hardware benchmarks. An untouched template stays `not_run`, with empty times
+and null gates. The checker cannot establish GPU safety, quality, or speed.
+Do not invoke GitHub Actions, another CI, or `make ci`.
 
-## 後日の検証順
+## Later measurement protocol
 
-1. `plan.json` のapplication source/diff、artifact/model/input hashとB0の全条件を揃える。不足時は未確認のまま停止する。
-2. 対照Aだけで数値・有限値・容量・完了fence・出力取得を確認する。現在あるMOSSの限定試行数やadmissionを緩めない。
-3. 試験群 **B0 / B6 / B7 / B8** を実施する。同じworkload/cache層でA/B順序を交互にし、各arm最低5サンプルを得る。kernelと全生成、prefillとdecodeを別recordにする。
-4. 記録は `.local/ai-experiments/multi-ps5/result.json` 等に置き、`compare` で形式と中央値を確認する。未測定テンプレートへ仮の数値を入れない。
-5. precision等の宣言した介入条件を除きconditionsを一致させる。許容する差：**worker_count**。p95、品質、メモリ、長期安定性、誤差幅は別途人が判断する。
-6. 結果には良化だけでなく遅化・棄却・未確認も残し、単発観測を保証値にしない。
+1. Establish exact source/diff, SDK/toolchain, archive/SELF, shader, model/input,
+   precision, memory budgets, queues, and cache conditions under B0.
+2. Verify the original application and control first. Start hardware work with
+   a model-independent native case and one idle, independently identified owner.
+3. Use benchmark groups **B0 / B6 / B7 / B8** with alternating order and at least five
+   valid warm samples per arm in the same workload/cache layer. Record launch
+   count, warmups, medians, ranges, p95, all tails, and unavailable counters.
+4. Retrieve full outputs and retain all predeclared numerical, quality,
+   completion, capacity, and stability checks. Never time an error as a fast run.
+5. Keep full-image, kernel, prefill, and decode records separate. The allowed
+   condition differences are **worker_count**; other conditions must match.
+6. Store private raw evidence locally. Publish only sanitized metrics and pins;
+   no endpoints, prompts, credentials/hashes, model weights, images, or binaries.
 
-## 採用・撤退・復帰
+Preserve the deployed MOSS service's actual contract, including its current
+unlimited generation setting; do not reapply an older trial's attempt cap.
+The broad research catalog is not permission to start an unrelated console
+experiment. Current common-driver qualification has its own source and gates.
 
-採用目標：固定件数の完了秒・throughput改善と単request品質、latency/転送量を報告。
+## Success, withdrawal, and restoration
 
-撤退条件：GPUメモリ共有を仮定、token分割通信費が利益超過なら独立request維持。
+Success target: Improve fixed-batch completion time/throughput; report per-request quality, latency, and transfer volume.
 
-switchは既定OFF。失敗時はこの改善だけをOFFにし、以前の検証済みSELF/archive/config/cache namespaceへ通常終了・idle確認後に戻す。
-強制kill、曖昧なGPU資源の手動解放、firmware更新、system領域変更を復帰方法にしない。
-今回の作業ではこの切替も実施しない。
+Withdrawal condition: Do not assume shared GPU memory; retain independent requests if token-split communication outweighs gains.
 
-## 対象差分の分離
+Targets are proposals, not promised gains. A noise-level difference or failed
+quality/latency/capacity gate does not qualify a speedup. Keep the switch off
+until every required gate is accepted. Preserve regressions and unknowns.
 
-準備commitはこのdirectoryのplan・verification・result templateだけを追加する。
-後日の実装差分はこの改善の一要因に絞り、対象source manifestとこのbranchのcommitを対にして残す。
-採用するまでmainへmergeしない。複数改善を併用する評価は別integration branchで行う。
+Restore the matching verified SELF/archive/configuration/shaders/cache after
+ordinary idle shutdown. Uncertain GPU completion retains the resource graph
+for normal OS close. Never force-kill, reset the GPU, free ambiguous backing,
+modify firmware/system registration, or automatically retry uncertain work.
+
+The [latest driver report](../submit-wait-qualification.md) records the separate
+shared-completion experiment, failed CPU-reference NRMSE, unresolved tail gate,
+and restored MOSS. Its measurements do not qualify this proposal automatically.

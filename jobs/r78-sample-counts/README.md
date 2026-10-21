@@ -1,26 +1,29 @@
 # R78: two and eight samples, and every pixel's sample locations
 
-The driver rendered one or four samples. It now renders, samples and resolves
-two and eight as well: the tile of a 64 KiB swizzle at those counts (AddrLib's
-gfx10 block rule, 128x64 and 64x32 four-byte texels), the counts' log2 in
-CB_COLORi_ATTRIB, DB_Z_INFO, PA_SC_AA_CONFIG and DB_EQAA, and RADV's sample
-locations, distances and centroid priorities; eight samples take each pixel's
-second locations register for samples 4-7.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r78-sample-counts/README.md).
 
-The same round corrected where the locations go. Each pixel of the 2x2 quad has
-four locations registers, so the quad's pixels are 0x2fe, 0x302, 0x306 and
-0x30a; C8 wrote 0x2fe, 0x300, 0x302 and 0x304, which left the lower two pixels
-(X0Y1, X1Y1) at AGC's defaults.
+## Purpose
 
-`r78-sample-locations` draws a band whose two edges run through pixel centres,
-one on an even line and one on an odd one, at 2, 4 and 8 samples, vertically
-and horizontally, and resolves it on the GPU. With the standard locations half
-of every edge pixel's samples are covered, so every texel of both edge lines is
-the half-way blend of the band and the clear colour.
+Multisample formats need correct storage maps, native sample-count state, sample locations, and resolve/readback checks.
 
-Console: PID 790, all six frames PASS (every edge texel 0xff80409f, no wrong
-texel), c8-msaa and c8-resolve PASS and captured into their goldens. PID 791,
-the same probe with C8's register offsets restored: FAIL -- 2160 wrong texels
-on each vertical edge pair and only one of the two horizontal edges blended at
-every count, the odd line's pixels covering all or none of their samples. That
-is what four-sample rendering did before this round.
+## Evidence status
+
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
+
+## Local record files
+
+- [queue.txt](queue.txt): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.
