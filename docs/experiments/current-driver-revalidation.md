@@ -7,6 +7,21 @@ The initial sequence below remains the original declaration. The bounded
 follow-on described under "Revised immediate verification" is a later scope
 change; it does not turn an interrupted 30-minute test into a pass.
 
+## Completed bounded revalidation
+
+The fixed follow-on completed both submission soaks, two short lifecycle cases,
+four corrected cache cases, two explicit precision cases, six LLM pairs,
+15 cumulative-versus-combined pairs, and 15 replacement four-profile blocks.
+The original application was restored and its native/gateway services are
+verified ready and idle. All 119 executed-case ordinary-close receipts were
+checked: 116 native execution passes (including three separately retained
+technical-interruption arms) and three retained fixture failures. One of those
+failures is the unpermitted block-12 owner whose GPU work never started. The
+failed CPU-reference and compiler-profile cache-release gates remain failures;
+statistical acceptance is reported separately from successful execution.
+See the performance tables below for noninferior, regressed and inconclusive
+metrics. No default activation, MOSS application optimization or CI was added.
+
 ## Predeclared sequence and acceptance
 
 1. Verify the actual console owner and zero active/queued jobs; preserve the
@@ -126,11 +141,11 @@ data paths are written, without loading a model or changing the running SELF.
 The latency-case admission guard requires this staging to finish before any
 tail or four-profile block begins.
 
-The remaining repeated-compiler, expanded tail, isolated cache, explicit float
-mode and expanded LLM cases are not qualified merely because their native
-artifacts build successfully. Their measured outcomes must be recorded before
-closing those gates. The original application has not been restored after this
-interrupted series. GitHub Actions and other CI remain unused.
+At the initial interruption, the repeated-compiler, expanded tail, isolated
+cache, explicit float and expanded LLM cases were still unqualified; a
+successful native build alone did not close those gates. Later measured
+outcomes are recorded below. At that interruption, the original application
+had not yet been restored. GitHub Actions and other CI remain unused.
 
 A fresh local-ref audit also rechecks all 19 historical `experiment/ai-*`
 branches against the [integration ledger](hardware-integration-ledger.json).
@@ -231,7 +246,7 @@ or identified prior shutdown reason; it is post-reboot evidence and cannot
 replace the missing incident-time ring. Historical PID absence and GPU cleanup
 at the failed close remain unverified; the new boot is a separate recovery fact.
 No GPU test, title launch, repeated close or code replacement was performed
-during this review. The original application is still not restored.
+during this review. At that review, the original application was still not restored.
 
 Automatic rest-mode entry is a separate setting to check, supported by the
 [official power-saving documentation](https://www.playstation.com/en-us/support/hardware/power-saving/).
@@ -551,6 +566,68 @@ launch log is separate from the refused log, in the same case's startup
 folder. The 17 completed cases remain in the cohort and only the remaining
 43 cases resume. No numerical sample, block order or acceptance rule changed.
 
+## Fixed-cohort latency and matrix results
+
+All 30 cumulative-versus-combined launches and all 60 four-profile block
+launches completed their native functional checks and ordinary OS close.
+The functional observer was stopped before these measurements. The original
+five-pair observations are not pooled into these fixed 15-pair cohorts.
+All selected complete blocks are retained; no optional stopping or effect-based
+outlier deletion was used. The technically interrupted original block 9 has
+three passed arms retained separately; its complete four-arm replacement was
+declared before inspecting individual-profile effects. In block 12, the original
+B title timed out without a GPU permit after an owner-observation guard refusal;
+it has no GPU timing samples. Its failed log and ordinary-close receipt are
+retained. A fresh B measurement was declared under `reval-block-v2r-12-b`,
+preserving the other three measured arms and DACB order. The technical delay
+is retained in the launch history, without an effect-based exclusion or changed
+acceptance boundary. Full estimates, paired
+launch values, confidence intervals, orders,
+and input-log digests are in
+[the performance record](current-driver-revalidation-performance.json).
+
+| Contrast | Noninferior generic metrics, all-42 simultaneous family | Regressions above 5%, same family | Unresolved prior follow-up metrics, focused family |
+| --- | --- | --- | --- |
+| Cumulative vs combined | 35/42 | 0 | 2/6 |
+| fma vs correctness-only | 33/42 | 0 | 8/13 |
+| licm vs correctness-only | 33/42 | 0 | 1/7 |
+| cumulative vs correctness-only | 33/42 | 0 | 3/6 |
+
+Noninferior means the simultaneous interval's upper bound is <=5% time
+increase. Regression means its lower bound is >5%. Other metrics remain
+inconclusive. Focused families use the unchanged historical 6/13/7 sets;
+all-42 intervals apply separately within each contrast. They are not a joint
+guarantee over three contrasts or over every Vulkan workload.
+
+The predeclared 256x256/local-64 half-input/F32-accumulation matrix example is
+reported below for both actual wave sizes. Negative values mean lower GPU
+time. Each launch uses five warm 256-dispatch batches per condition; estimates
+use 15 paired launch medians. The simultaneous family contains all 24 matrix
+conditions within the contrast, separate from the generic family.
+
+| Profile vs correctness-only | Wave | GPU-time change | Simultaneous 24-metric 95% interval |
+| --- | --- | --- | --- |
+| fma | 32 | -12.824% | [-13.927%, -11.708%] |
+| fma | 64 | -14.254% | [-14.873%, -13.630%] |
+| licm | 32 | -8.002% | [-9.016%, -6.977%] |
+| licm | 64 | -12.743% | [-13.442%, -12.038%] |
+| cumulative | 32 | -19.182% | [-20.281%, -18.068%] |
+| cumulative | 64 | -24.056% | [-24.648%, -23.460%] |
+
+H3 and cumulative meet the 5% noninferiority boundary in all 24 matrix
+conditions; H1 meets it in 23. Its remaining 128x128/local-64/Wave32
+half-input/F32-accumulation condition has a -1.786% paired time estimate and
+a simultaneous interval of [-9.292%, +6.340%], so it remains inconclusive.
+No matrix contrast establishes a regression above 5%. Generic metrics still
+have nine inconclusive all-42 intervals in each profile/control contrast;
+neither successful execution nor a faster reference matrix resolves them.
+
+Exact matrix and additional half-encoding readbacks passed. Captured machine
+code/resources were stable within each profile across its 15 launches, and
+actual wave sizes matched the requests. Synthetic fixed-scale nibble matrices
+are distinct from production GGML quantization. Default profile activation and
+the persistent-cache policy were not changed by this measurement cohort.
+
 ## Additional read-only observation
 
 During the first cumulative soak, the public ABI references in
@@ -594,7 +671,7 @@ control/candidate order for each contrast. Its 42-metric simultaneous interval
 applies within that contrast; it is not a simultaneous guarantee across all
 three contrasts.
 
-The same upcoming blocks also retain the unchanged 24 matrix timing conditions:
+The same completed blocks retain the unchanged 24 matrix timing conditions:
 half-input/F32-accumulation and synthetic-nibble matrices, three workgroup sizes,
 both actual wave sizes, and dimensions 128/256. Each launch retains five warm
 256-dispatch batches per condition. Analyze all 24 using the 15 paired launch
@@ -604,3 +681,37 @@ comparison. This secondary family is declared before those blocks execute; it
 does not provide joint coverage over 66 generic/matrix metrics or all three
 profile contrasts. The previously reported 256/local-64 half-input condition
 remains the reference example rather than selecting the largest new gain.
+
+## Original service restoration after this series
+
+The exact saved 107,911,351-byte SELF was restored and read back in full:
+`2da5c0851cdebe83225edc054f3daf7e4aecd408d3893a9171eb4ad43a22d92d`.
+Actual native/gateway owners match their startup receipts. Both services are
+ready with zero running/queued jobs and no fault retention. Original startup
+admission passed all 14 baseline gates, 16 fusion readbacks and 20 additional
+kernel readbacks, with zero reported mismatches or nonfinite values.
+
+The first startup-log reader refused at its boot guard before copying any
+bytes because its template still pinned the previous boot. That failed
+zero-copy receipt is retained. A fresh reader bound to the current verified
+boot and all eight service identities passed the same three-phase owner/file
+guards and restored directory metadata. The original native process was not
+restarted, no GPU resource operation was requested by the reader, and no
+configuration or credential was read. The gateway was then started once.
+All 119 executed native-case close receipts were checked independently;
+all local GPU test supervisors have stopped.
+
+The native health record reports `model_loaded=false`
+and `gpu_verified=false` after restoration.
+Weights are not loaded; the next generation will load them. The
+restoration did not request an image generation, change model/settings files,
+adopt a candidate archive or enable persistent caching. The original service
+mode and unlimited-generation configuration were preserved.
+
+Native execution completion does not close the original interrupted
+1,800-second repeated-lifetime gate, unavailable full CTS, common failed LLM
+CPU-reference cases, or remaining statistical uncertainties. The earlier
+owner-reported power-off still has an undetermined cause. New GPU experiments
+require fresh admission of this now-running original service rather than
+reusing a closed test title's launch context. GitHub Actions remains disabled,
+with zero workflow runs and no webhooks at the final publication checks.

@@ -116,6 +116,40 @@ clients. Its longer-batch minimal, fresh MOSS/LLM comparisons and limits are in
 the compiler report. One model's absent gain does not reject the options for
 all inference workloads.
 
+## Latest bounded revalidation
+
+The [current-profile follow-on](docs/experiments/current-driver-revalidation.md)
+adds 15 cumulative-versus-combined launch pairs, 15 independent four-profile
+blocks, explicit float-control coverage, and six LLM model/context pairs.
+Completed-fence query equivalent medians are 350.306 ns and 31.585 ns, a paired
+90.953% time reduction. Detailed matrix effects and noninferior, regressed or
+inconclusive generic intervals are in the
+[fixed-cohort performance record](docs/experiments/current-driver-revalidation-performance.json).
+These are bounded driver measurements rather than whole-inference speedups.
+
+The fixed 15-block comparison uses half input with F32 accumulation at
+256x256/local-64. Values below are paired GPU-time reductions against the
+correctness-only control; each launch uses five warm 256-dispatch batches.
+
+| Profile | Wave32 GPU-time reduction | Wave64 GPU-time reduction | Matrix conditions within the 5% noninferiority boundary |
+| --- | --- | --- | --- |
+| H1 | 12.824% | 14.254% | 23/24; one inconclusive |
+| H3 | 8.002% | 12.743% | 24/24 |
+| H1 + H3 + cached completion | 19.182% | 24.056% | 24/24 |
+
+For each of these three profile/control contrasts, 33/42 generic metrics meet
+the simultaneous noninferiority boundary, nine remain inconclusive, and zero
+regressions above 5% are established. This does not establish universal
+non-regression or change default activation. Confidence intervals and all
+conditions are in the linked report.
+
+All 46,656,000 compared LLM GPU values match between driver profiles; five of
+six CPU-reference cases still fail equally on both profiles. Same-profile cache
+reuse passes, while shared compiler-profile UUIDs keep persistent-cache release
+unqualified. The interrupted 1,800-second repeated-lifecycle gate and full CTS
+remain unqualified. The original application is restored, with ready/idle
+services and its fresh load state recorded. Default activation is unchanged.
+
 ## Branches and source availability
 
 | Branch | Role |
@@ -133,7 +167,7 @@ all inference workloads.
 
 Main includes the integrated shared-driver implementation. Independent branches
 retain each original factor, control and comparison.
-It does not merge their driver code into the default branch. Follow the
+Keep profile activation explicit. Follow the
 [experiment guide](docs/experiments/README.md) to select a matching source,
 control, and result series.
 

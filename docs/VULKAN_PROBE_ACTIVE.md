@@ -5,46 +5,39 @@ This page describes PS5 Vulkan Inference, the derivative of
 upstream active page is [historical context](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/VULKAN_PROBE_ACTIVE.md),
 not this fork's task queue.
 
-## Current revalidation in progress
+## Completed bounded current-profile revalidation
 
-The [current-profile follow-on](experiments/current-driver-revalidation.md)
-completed two separate 30-minute submission soaks with zero errors. Its
-repeated-compiler case remains unqualified after 301 confirmed cycles and an
-owner-reported console power-off of undetermined cause. Pre-reboot allocation,
-resident-memory and temperature records were reviewed without identifying a
-shutdown cause. Fresh read-only checks after the owner's restart confirm a new
-boot, no native title and the expected installed test SELF at that observation.
-Subsequent short tests are recorded below; the original application has not
-yet been restored.
-Use fresh session/owner admission before bounded functional tests; the former
-launch context and rejected ordinary-close result cannot authorize a retry.
-Another 30-minute lifetime run is deferred separately from short functional
-coverage. No CI has run.
+The [current-profile report](experiments/current-driver-revalidation.md) and
+[selected measurements](experiments/current-driver-revalidation-results.json)
+record completed short functional and fixed statistical cohorts. The original
+SELF has been restored in full, startup numerical admission passes, and the
+native/gateway services are ready and idle. A fresh lazy model-load state is
+recorded explicitly in the report. No new MOSS generation or CI was requested.
 
-Fresh admission subsequently found the existing compatibility runtime unloaded.
-After an initial automatic approval rejection, the owner explicitly authorized
-restoration of the same unchanged temporary kernel/ShellCore runtime. It was
-restored once, followed by fresh exact boot/service guards. The reboot-cleared
-mapping for this project's existing title was also restored after a preflight
-refused with zero native launch calls. No registration or firmware was changed.
-The short cases then passed: control completed 14 cycles in 62.052222925 seconds
-and cumulative completed 16 in 62.901110841 seconds, both with zero errors or
-pending work, constant 6,307,840-byte driver allocation and verified ordinary
-close. These are bounded functional results, not statistical speedup or
-30-minute lifetime qualification. The revised cache round trips and explicit float pair subsequently passed;
-compiler profiles share the same cache UUID, so persistent-cache activation
-remains blocked. All six expanded LLM pairs completed: 46,656,000 GPU values
-match exactly between profiles. The short Q8 CPU-reference case passes, while
-the other five cases fail their reference gate identically on both profiles.
-The functional observer stopped before all 30 cumulative-versus-combined
-latency cases passed. Completed-fence query equivalent medians are 350.306 ns
-and 31.585 ns, a paired 90.953% time reduction. Of 42 simultaneous generic
-metrics, 35 qualify within the 5% boundary and seven remain inconclusive; no
-regression above 5% is established. Four of six prior focused tails qualify.
-The first individual-profile attempt stopped on a missing ISA diagnostic in
-the H1 build, after a verified ordinary close. Its failure is retained. A new
-fixed cohort with common diagnostic objects and unchanged arithmetic/winsys
-members uses the separate `reval-block-v2` labels.
+Both 30-minute continuous-submission soaks passed. The separate repeated-lifetime
+case remains unqualified after an owner-reported power-off of undetermined
+cause; two later 60-second lifecycle cases passed without replacing that gate.
+The unchanged temporary compatibility runtime was restored once with explicit
+owner authorization, followed by fresh boot/service guards and restoration of
+the project's existing title mapping. No firmware or registration changed.
+
+All six expanded LLM pairs have exact GPU A/B equality across 46,656,000 values.
+Only the short Q8 case meets the CPU-reference gate; the other five fail equally
+on both driver profiles. Explicit float-control comparisons pass within their
+bounded modes and vectors. Same-profile cache reuse passes, but shared compiler
+profile UUIDs fail the cache-release gate and production caches remain disabled.
+
+The 15 cumulative-versus-combined pairs reduce completed-fence query equivalent
+medians from 350.306 ns to 31.585 ns, a paired 90.953% time reduction. In the
+42-metric simultaneous family, 35 metrics qualify within a 5% time-increase
+boundary, seven remain inconclusive, and no regression above 5% is established.
+Four of six prior focused tails qualify. This is a query microbenchmark, not a
+whole-inference speed claim. The completed individual-profile/matrix cohorts
+and their exact statistical outcomes are in
+[the performance record](experiments/current-driver-revalidation-performance.json).
+An initial missing-diagnostic H1 failure is retained separately from the
+replacement fixed cohort. Source integration and default activation remain
+separate from these bounded qualification results.
 
 ## Shared completion work
 

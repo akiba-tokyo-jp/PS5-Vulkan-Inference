@@ -116,7 +116,7 @@
     "new_GPU_cases_stopped": true,
     "automatic_retry_performed": false
   },
-  "expanded_tails": "15 cumulative-versus-combined pairs completed; 15 independent four-profile blocks in progress",
+  "expanded_tails": "completed 15 alternating launch pairs and 15 four-profile blocks; see performance record for statistical acceptance",
   "cache_release_identity": "failed: compiler profiles share the same UUID; production cache remains disabled",
   "expanded_float_modes": "passed within 8 explicit modes and both actual wave sizes",
   "expanded_LLM": {
@@ -761,7 +761,7 @@
       }
     }
   },
-  "original_application_restored_after_this_series": false,
+  "original_application_restored_after_this_series": true,
   "CI": false,
   "completed_soak_shader_parity": {
     "cases_per_arm": 14,
@@ -798,9 +798,9 @@
     "console_operations": 0,
     "CI": false
   },
-  "current_console_state": "independent profile cohort restarted with common diagnostics under reval-block-v2 after retained missing-capture native failure; original application not restored",
+  "current_console_state": "exact original SELF restored; native and gateway ready and idle; see measured lazy-load fields",
   "original_application_backup_preserved_on_host": true,
-  "all_local_GPU_test_supervisors_stopped": false,
+  "all_local_GPU_test_supervisors_stopped": true,
   "pre_reboot_incident_review": {
     "native_prefix_completed_cycles": 301,
     "native_prefix_FAIL_lines": 0,
@@ -1222,7 +1222,11 @@
     "replacement_prefix": "reval-block-v2r",
     "order": "ABDC",
     "primary_independent_blocks": 15,
-    "retained_unpooled_passed_cases": ["reval-block-v2-09-a", "reval-block-v2-09-b", "reval-block-v2-09-d"],
+    "retained_unpooled_passed_cases": [
+      "reval-block-v2-09-a",
+      "reval-block-v2-09-b",
+      "reval-block-v2-09-d"
+    ],
     "original_final_arm_never_started": "reval-block-v2-09-c",
     "effect_based_exclusion": false,
     "thresholds_or_warmups_changed": false,
@@ -1253,6 +1257,107 @@
     "primary_independent_blocks": 15,
     "effect_based_exclusion": false,
     "thresholds_or_warmups_changed": false,
+    "CI": false
+  },
+  "original_service_restoration": {
+    "schema": "ps5-current-revalidation-postboot-restoration-v1",
+    "original_SELF_sha256": "2da5c0851cdebe83225edc054f3daf7e4aecd408d3893a9171eb4ad43a22d92d",
+    "original_SELF_full_raw_readback_verified": true,
+    "native_and_gateway_ready": true,
+    "actual_owner_identity_matches": true,
+    "native_title_count": 1,
+    "running_jobs": 0,
+    "queued_jobs": 0,
+    "fault_retention": false,
+    "original_startup_numerical_admission_passed": true,
+    "original_gates": 14,
+    "fusion_readbacks": 16,
+    "kernel_readbacks": 20,
+    "original_service_mode": true,
+    "automatic_generation_limit": null,
+    "requires_256_first": false,
+    "candidates_adopted": false,
+    "manual_GPU_release": false,
+    "standalone_normal_close_receipts_verified": 119,
+    "model_loaded_after_restore": false,
+    "health_gpu_verified_after_restore": false,
+    "CI": false,
+    "current_driver_revalidation_included": true,
+    "benchmark_acceptance_is_separate_from_original_service_restoration": true,
+    "new_MOSS_generation_POSTs": 0,
+    "successful_native_execution_cases": 116,
+    "retained_technical_interruption_native_passes": [
+      "reval-block-v2-09-a",
+      "reval-block-v2-09-b",
+      "reval-block-v2-09-d"
+    ],
+    "retained_failed_fixture_cases": [
+      "reval-cache-control-cold-a01",
+      "reval-block-01-b",
+      "reval-block-v2-12-b"
+    ],
+    "original_1800_second_repeated_lifetime_gate": "unqualified; short cases do not replace it",
+    "previous_power_off_cause": "undetermined",
+    "startup_log_reader_recovery": {
+      "first_refusal": "previous-boot template at context phase 1",
+      "first_copied_bytes": 0,
+      "first_directory_metadata_restored": true,
+      "failure_receipt_retained": true,
+      "fresh_reader_bound_to_current_boot_and_eight_services": true,
+      "three_phase_actual_owner_and_file_guards_passed": true,
+      "guards_weakened": false,
+      "fresh_full_engine_log_copied_bytes": 5081452,
+      "native_restarts_during_reader_recovery": 0,
+      "GPU_resource_operations": 0,
+      "configuration_or_credential_reads": 0,
+      "original_gateway_started_once_after_numerical_review": true,
+      "new_MOSS_generation_POSTs": 0,
+      "CI": false
+    }
+  },
+  "individual_profile_summary": {
+    "independent_blocks": 15,
+    "generic_metrics_per_contrast": 42,
+    "generic_noninferior_per_profile": {
+      "fma": 33,
+      "licm": 33,
+      "cumulative": 33
+    },
+    "generic_inconclusive_per_profile": {
+      "fma": 9,
+      "licm": 9,
+      "cumulative": 9
+    },
+    "generic_regressions_above_5_percent_per_profile": {
+      "fma": 0,
+      "licm": 0,
+      "cumulative": 0
+    },
+    "matrix_metrics_per_contrast": 24,
+    "matrix_noninferior_per_profile": {
+      "fma": 23,
+      "licm": 24,
+      "cumulative": 24
+    },
+    "matrix_regressions_above_5_percent_per_profile": {
+      "fma": 0,
+      "licm": 0,
+      "cumulative": 0
+    },
+    "H1_inconclusive_matrix": {
+      "n": 128,
+      "local": 64,
+      "wave": 32,
+      "mode": "f16_input_f32acc",
+      "paired_GPU_time_change_percent": -1.7862469103353387,
+      "simultaneous_24_metric_95_percent_interval": [
+        -9.291874428952234,
+        6.340432405941016
+      ]
+    },
+    "sample_count_or_thresholds_changed": false,
+    "full_values_in": "current-driver-revalidation-performance.json",
+    "default_activation_changed": false,
     "CI": false
   }
 }
