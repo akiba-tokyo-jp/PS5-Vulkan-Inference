@@ -386,3 +386,24 @@ AGCは必要性が定量化された時だけ限定backendとして追加する�
 上記本文のリンクに加えて、[llama.cppのVulkan build](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md)は一般的なbackendの出典であり、PS5の動作保証ではない。[AMD ROCm向けWindows driver release](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-ROCM-10-01.html)はPC向け配布で、PS5へ適用する仕様ではない。OSSを取り込む場合は各ファイルのlicense・NOTICEを保持し、AGCの非公開SDK・権利上利用できないshader/compilerコード・実機抽出moduleを依存や成果物に含めない。
 
 未解決の必須項目は、①現行SELFと全source差分の完全対応、②WAI全演算のGPU profile、③実帯域・実クロック／busy率取得可否、④配備LLMとpp/tg/KVの基準、⑤AGC compute metadata／相互運用の公開契約、⑥長時間・任意入力の安定性である。確認できるまで「未確認」を維持する。
+
+## 所有者の開発再開指示後の追記
+
+所有者がPS5側の完了と開発・実機検証を明示的に許可し、対象をMOSS/LLM共通の
+Vulkanドライバー高速化へ限定した。本文の「今回実装しない／実機を使わない」は
+調査段階の記録であり、現在の実験段階は `AGENTS.md` の再開指示に従う。
+CI/GitHub Actions禁止は維持する。
+
+最初にモデルやGGMLを含まない最小Vulkanプログラムを作成した。
+[計測branch](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-profile)で
+未変更RADVの3ケース・111回の整数readbackとfence完了を確認した。
+[同期実験branch](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-submit-wait)では
+完了確認済みqueueのmarker cache操作を省く1要因だけを変更し、同じ最小プログラムで比較した。
+
+完了済みfence照会のhot loopは1回換算約350→32 ns（31ブロック中央値）を観測した。
+dispatch全体では初回に明確な差がなく、追加比較も約1～4%の差に留まる。
+各armの独立起動数が不足しており、推論高速化や長時間安定性は未確認。
+候補は実験branchのみで既定OFF、元のMOSS SELFと通常サービスは復元・動作確認済み。
+WAIの117.600秒やMOSSの生成時間を、このdriverの改善率へ外挿していない。
+詳細な条件、全summary、hash、採否条件、再現手順は同期実験branchの
+`docs/experiments/submit-wait/idle-marker-20261021.md` に記録した。

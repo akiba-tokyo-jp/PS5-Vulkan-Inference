@@ -84,3 +84,13 @@ PID許可ファイルはGPU実行許可前の失敗として分離した。最�
 所有者を照合後、厳密なLFのPID許可を一時ファイルからatomic renameで公開した。
 これらの失敗を性能サンプルやドライバーのGPU障害に数えない。
 CI/GitHub Actionsは無効・run count 0を確認し、実行していない。
+
+## 元環境への復帰
+
+最後のprobeを通常OSで閉じ、別のプロセス観測で所有者の消滅を確認した。
+元MOSSのSELFを開始前と同じSHA256で復元し、既存14数値ゲート・Turbo/upload・
+16 fusion readback・選択済み20 kernel readbackを既存手順で確認した。
+nativeとOpenAI互換gatewayは実際のPID/開始時刻の一致、ready、queue 0、
+service契約の維持、fault retentionなしを確認した。新しい画像生成は投入していない。
+候補driverはMOSSへ配備しておらず、LLMの性能・品質検証も未実施である。
+通常の再起動による現在のprivate認証contextはローカルの復帰記録へ保存した。
