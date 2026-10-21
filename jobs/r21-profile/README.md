@@ -1,32 +1,31 @@
 # R21: measure vkQuake's queue cost
 
-Opt-in queue timing is enabled by the presence of /app0/ps5vk-profile.txt, or
-by setting PS5VK_PROFILE in a host process. It changes no command words or
-synchronization. The first successful present discards startup work; later
-reports cover approximately ten seconds each.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r21-profile/README.md).
 
-Each report contains successful frames, submission steps per frame, and
-per-frame wall-clock averages:
+## Purpose
 
-- queue_ms: queue waits, copies, GPU submissions and signaling together.
-- flush_ms: target CPU cache eviction, included in queue_ms.
-- gpu_ms: native submission, suspend point and completion-marker polling,
-  also included in queue_ms; this is not an isolated GPU shader timer.
-- flip_ms: native flip submission and waiting for its presentation marker.
-- flush_MiB/frame: target bytes passed to CPU cache eviction per frame.
+Separate measured queue/submit/flush/wait scopes from full frame time; startup and inclusive scopes need explicit boundaries.
 
-These overlapping measurements must not be added together. Time outside
-queue and flip includes application recording, simulation and frame pacing.
-The instrumentation is disabled on normal launches without either opt-in.
+## Evidence status
 
-Verification: explicitly rebuild with tools/build-driver.sh, run
-PS5VK_SHADER_CACHE_DIR="$PWD/build/host-regression-cache" tools/check-driver.sh,
-and all eleven repository gates. Relink both consumers. Deploy the port,
-verify all deployed ELF load segments, run its shader scan, then launch with
-the title-local flag and kernel capture. Read final traces twice and match
-identity and PID. Remove the flag while idle when measurement is finished.
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-The R20 subpass stream also replays exactly with PS5VK_PROFILE=1: the console
-captures frame zero's two submissions; the host's full dump retains both
-frames. This proves the opt-in path leaves those command packets unchanged.
-See replay.txt. Console timing results are recorded in baseline.txt.
+## Local record files
+
+- [baseline.txt](baseline.txt): retained source record or case helper.
+- [gates.txt](gates.txt): retained source record or case helper.
+- [replay.txt](replay.txt): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.

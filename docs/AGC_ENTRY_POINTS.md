@@ -1,85 +1,44 @@
-# AGC entry points the console's titles import
+# Native AGC entry-point reference
 
-Stable reference. The `sceAgc*` entries a real PS5 title imports, which is the
-candidate list for a probe: a name that does not exist fails a title's load and
-names at most the first unresolved symbol, so a good list is worth real money
-and a speculative one costs a launch per batch.
+This is an English downstream reference for PS5 Vulkan Inference, derived from
+[mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan). The detailed
+[original upstream record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/AGC_ENTRY_POINTS.md) is pinned at the imported commit.
+Historical implementations and measurements remain attributed to that source.
 
-## Where the list comes from, and why it is trustworthy
+## Technical scope
 
-The names come from the NID table of the KytyPS5 emulator
-(`src/libs/libAgcDriver.cpp`, `LIB_FUNC("<nid>", <function>)`). NIDs are the
-guest import identifiers: a hash of the name, and this repository already
-implements that hash (`tooling/native/libc_builder.cpp`, `compute_nid`). Taking
-their NIDs and computing the name each one hashes to therefore *proves* the
-name; it also catches their own labels, which are wrong for 15 of their 156
-entries. Kyty is GPL-2.0, so nothing is copied from it: names and NIDs are
-interface facts, and the names are derived here with this repository's own
-code. Their implementations are read-only reference, and their GPU model is a
-hypothesis that a console probe has to settle like any other.
+The upstream probe separates module availability, symbol lookup, ABI declarations, and successful GPU behavior. Resolving a function does not prove its argument contract or a Vulkan feature.
 
-The whole table decodes to 141 names; the ones below are the entries that
-matter to the steps this project has open. Each is `sceAgc<label> <nid>`.
+Use public OSS declarations and the pinned SDK. Preserve calling conventions, imported-library identity, structure layout, alignment, and return-code handling. A private Sony SDK is not an assumed dependency.
 
-## The event queue: how a title learns a flip happened
+For this downstream, AGC is the native backend beneath PS5 RADV. Direct-AGC Compute and private Vulkan-resource sharing are separate unverified proposals. Completion, memory, and ownership guarantees still apply.
 
-This driver polls VideoOut's flip status after submitting a flip
-(`ps5vk_queue_flip`). A title instead asks AGC for an event queue, and the
-driver's own flip helper is the packet-level form of one submission.
+## Use in this derivative
 
-| Entry | NID |
-| --- | --- |
-| `sceAgcDriverAddEqEvent` | `w2rJhmD+dsE` |
-| `sceAgcDriverDeleteEqEvent` | `DL2RXaXOy88` |
-| `sceAgcDriverGetEqEventType` | `5CdQTZIQPxM` |
-| `sceAgcDriverGetEqContextId` | `Zw7uUVPulbw` |
-| `sceAgcDcbSetFlip` | `YUeqkyT7mEQ` |
-| `sceAgcDcbEventWrite` | `aJf+j5yntiU` |
+Read [current status](VULKAN_PROBE_ACTIVE.md), the [AI specification](ps5_ai_gpu_optimization_spec.md),
+and the [qualification report](experiments/submit-wait-qualification.md) before
+applying this reference. Source inspection, upstream tests, host checks, and
+downstream console evidence have different scopes. This documentation rewrite
+changes no runtime behavior and performs no console or CI operation.
 
-`P-flip-event` in `M5_REFERENCE.md` is the step that would replace the poll
-loop with those events.
+## Original topic index
 
-## Submitting more than one stream at a time
+The full pinned record retains the detailed procedures, dates, revisions, and
+failed attempts. Selected entry points:
 
-| Entry | NID |
-| --- | --- |
-| `sceAgcDriverSubmitAcb` | `gSRnr79F8tQ` |
-| `sceAgcDriverSubmitCommandBuffer` | `b4fpgH5ZXxQ` |
-| `sceAgcDriverSubmitMultiAcbs` | `HF3YllT3mXU` |
-| `sceAgcDriverSubmitMultiCommandBuffers` | `Fj7r9EHzF38` |
-| `sceAgcDriverSubmitMultiDcbs` | `6UzEidRZwkg` |
+- [Where the list comes from, and why it is trustworthy](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/AGC_ENTRY_POINTS.md#where-the-list-comes-from-and-why-it-is-trustworthy)
+- [The event queue: how a title learns a flip happened](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/AGC_ENTRY_POINTS.md#the-event-queue-how-a-title-learns-a-flip-happened)
+- [Submitting more than one stream at a time](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/AGC_ENTRY_POINTS.md#submitting-more-than-one-stream-at-a-time)
+- [Dispatch](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/AGC_ENTRY_POINTS.md#dispatch)
+- [The register defaults are versioned](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/AGC_ENTRY_POINTS.md#the-register-defaults-are-versioned)
+- [Using this list](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/AGC_ENTRY_POINTS.md#using-this-list)
 
-This driver submits one DCB per submission (`sceAgcDriverSubmitDcb`); a title
-that queues several command buffers or indirect buffers in one call uses these.
 
-## Dispatch
-
-| Entry | NID |
-| --- | --- |
-| `sceAgcCbDispatch` | `k3GhuSNmBLU` |
-| `sceAgcDcbDispatchIndirect` | `CtB+A9-VxO0` |
-
-`V0-compute` hand-built `DISPATCH_DIRECT` because the recorded helper surface
-had no dispatch entry; `sceAgcDcbDispatchIndirect` is the helper form for a
-dispatch whose grid comes from memory, which D2's Vulkan compute wants.
-
-## The register defaults are versioned
-
-| Entry | NID |
-| --- | --- |
-| `sceAgcGetRegisterDefaults2` | `2JtWUUiYBXs` |
-| `sceAgcGetRegisterDefaults2Internal` | `wRbq6ZjNop4` |
-
-This project calls `sceAgcGetRegisterDefaults` and reads one table of 16 target
-registers with its count at `0x20` (`host/ps5/ps5_host.cpp`). Kyty's model of
-the versioned getter describes four tables with the count at `0x38`, which is
-probably the versioned difference and is worth a probe before anything relies
-on the block's shape beyond the target registers.
-
-## Using this list
-
-Import the entries a step needs, in the order the step needs them: a load that
-fails names its first missing symbol, so the order of the batch decides what a
-failed launch tells us. The four event-queue entries and the two defaults are
-the cheapest next batch; the submission family is what a title that queues
-several command buffers needs.
+<!-- Stable historical section links; full original sections are in the cited source. -->
+<a id="agc-entry-points-the-consoles-titles-import"></a>
+<a id="where-the-list-comes-from-and-why-it-is-trustworthy"></a>
+<a id="the-event-queue-how-a-title-learns-a-flip-happened"></a>
+<a id="submitting-more-than-one-stream-at-a-time"></a>
+<a id="dispatch"></a>
+<a id="the-register-defaults-are-versioned"></a>
+<a id="using-this-list"></a>

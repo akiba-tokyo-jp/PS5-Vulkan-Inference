@@ -1,24 +1,32 @@
 # R59: gl_FragCoord's z and w in a fragment shader
 
-A GameCube game's 3D scene was one flat fog colour (../PS5_RetroArch, 2026-09-24):
-with Dolphin's fog disabled the geometry appeared. Dolphin's fog reads the
-fragment's depth from gl_FragCoord, and no console probe had ever read
-gl_FragCoord.z or .w, so this measures them before any fix is attempted.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r59-fragcoord/README.md).
 
-A full-screen quad's vertex shader sets depth from 0.25 on the left edge to 0.75
-on the right, with clip w 2; the fragment shader writes gl_FragCoord.z to red and
-gl_FragCoord.w to green.
+## Purpose
 
-Frame 1 repeats it with the viewport's depth range inverted (minDepth 1,
-maxDepth 0), which is how Dolphin draws its 3D scenes; there gl_FragCoord.z is
-1 minus the ramp.
+Fragment coordinate z/w behavior must follow the viewport and interpolation contract.
 
-PS5 PID 362: both frames PASS, zero mismatches over all 8294400 pixels each. Red follows the depth ramp to within one step in every column (0x40 at
-the left edge, 0x80 in the middle, 0xbf at the right; reversed for the inverted
-range) and green is 0x80 (0.5) everywhere. The fragment position's z and w are correct; the fog defect was the uniform
-buffer range (jobs/r62-uniform-index). This probe stays as the path's gate.
+## Evidence status
 
-Reproduce from the driver root:
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-    python3 jobs/r59-fragcoord/check.py jobs/r59-fragcoord/readback.txt
-    python3 jobs/r59-fragcoord/replay.py
+## Local record files
+
+- [check.py](check.py): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+- [readback.txt](readback.txt): retained source record or case helper.
+- [replay.py](replay.py): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.

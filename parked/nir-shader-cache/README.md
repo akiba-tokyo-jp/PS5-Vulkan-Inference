@@ -1,57 +1,43 @@
 # Internal NIR shader caching — pending console validation
 
-The game still compiles eight internal NIR stages on every launch. This small
-candidate reuses Mesa's existing pointer-free, stripped NIR serialization as
-the input to the existing persistent output cache. A zero prefix distinguishes
-NIR from a valid SPIR-V module. Compiler options/build identity, checksums,
-atomic stores and corruption fallback remain shared. No GPU addresses persist.
+This page documents inherited parked material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/parked/nir-shader-cache/README.md).
 
-This is parked because the console stopped answering network services after
-R29's successful probe runs. It is not in production source and has no measured
-PS5 startup benefit yet. It was developed on c3e51f6, after the tiled address
-change. Finish the already-built R29 game benchmark before relinking this.
+## Purpose
 
-Host validation already completed:
+The parked internal-NIR candidate is historical and unqualified at that snapshot; preserve its distinction from later cache work.
 
-- Explicit driver rebuild, full loader/direct/PS5-link and cache suite PASS.
-- Eleven gates PASS, recorded in gates.txt.
-- check.py: NIR clone/debug-name changes preserve keys; semantic-info and
-  compiler-option changes invalidate them. Separate cold/warm/disabled processes
-  emit byte-identical compiler output. The warm process compiles nothing.
-- replay.py: cold run compiles two NIR and two SPIR-V shaders; warm run compiles
-  none and has four hits. Four mip submissions in each process compare exactly
-  to the PS5 capture: eight comparisons, no changed word or tolerance.
-- The ten earlier mip/upload submissions also replay exactly with the candidate.
+## Evidence status
 
-Reproduce from the driver root:
+Historical parked candidate. Do not apply it or claim console acceptance from its presence.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-```sh
-git apply parked/nir-shader-cache/driver.patch
-bash tools/build-driver.sh
-python3 parked/nir-shader-cache/check.py
-bash tools/build-host-runner.sh --driver
-python3 parked/nir-shader-cache/replay.py
-bash tools/check-driver.sh
-bash build/gates.sh
-```
+## Local record files
 
-Remaining acceptance:
+- [archive.txt](archive.txt): retained source record or case helper.
+- [check.py](check.py): retained source record or case helper.
+- [driver.patch](driver.patch): retained source record or case helper.
+- [gates.txt](gates.txt): retained source record or case helper.
+- [host-check.txt](host-check.txt): retained source record or case helper.
+- [host-suite.txt](host-suite.txt): retained source record or case helper.
+- [replay.py](replay.py): retained source record or case helper.
+- [replay.txt](replay.txt): retained source record or case helper.
 
-1. Build the console probe and run mip/menu-alpha cases twice with this same
-   binary. Verify cold stores, warm hits, zero warm NIR compilation, complete
-   pixel readback, strict replay and executable/PID/idle proofs. Preserve caches.
-2. Relink port/template, run all port gates and scan, then measure same-binary
-   cold/warm game startup and run its normal map/menu/gameplay fixture. Verify
-   actual readback, final traces twice, clean exit and no refusals/audio errors.
-3. Record only measured startup benefit, restore test configs/profile, then land
-   the production patch and remove this parked status. No physical confirmation
-   is required for it.
+Additional captured files in this directory remain unchanged. Their original
+meaning and artifact context are defined by the pinned source record.
 
-The existing common cache tests cover unavailable directories and corrupt or
-truncated output recovery. Cache-directory disable still compiles normally.
+## Use in a downstream change
 
-## Landed (R46)
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.
 
-Applied unchanged to production after the console acceptance above was run;
-see `jobs/r46-nir-cache`. This directory stays as the record of how it was
-developed.
+
+<!-- Stable historical section links; full original sections are in the cited source. -->
+<a id="landed-r46"></a>
