@@ -1,37 +1,34 @@
 # R26: sampler LOD bias used by vkQuake render scaling
 
-Game PID 248 changes r_scale from 1 to 2 and creates a sampler with bias 1.
-The driver advertised maxSamplerLodBias 2 but rejected every nonzero bias, so
-vkQuake exited through its error handler. The failed application run remains in
-../PS5_vkQuake/evidence/m6-scale-sampler-refusal.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r26-lod-bias/README.md).
 
-The sampler now encodes signed 8-fraction-bit bias in its existing word 2 field,
-following Mesa's public ac_build_sampler_descriptor encoding. Values outside
-the reported +/-2 range and non-finite values are refused before conversion.
-No layout or GPU address is persisted. Zero bias leaves old descriptor words
-unchanged. Host checks cover both signs, fractions, range and non-finite inputs.
+## Purpose
 
-The new shader uses coordinate derivatives that select LOD 2 in a 256-square
-five-level image. Eight frames change only the sampler bias: -2, -1, -0.5, 0,
-0.5, 1, 2, then 0 again. Each mip has its own grey. Every RGBA pixel is checked,
-including triangle edges; half-level biases must produce exact linear blends.
+Sampler LOD bias requires correct signed fixed-point encoding and a sampled-mip witness.
 
-PS5 PID 250: 383 PASS, zero FAIL; all eight 8,294,400-pixel frames match exactly.
-Original nearest and linear mip tests also pass. VideoOut's known busy warning
-at unregister is followed by explicit title close and verified idle. All twenty
-new driver submissions replay strictly, without comparison tolerances.
+## Evidence status
 
-Reproduce from the driver root:
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-    python3 jobs/r26-lod-bias/check.py jobs/r26-lod-bias/readback.txt
-    python3 jobs/r26-lod-bias/replay.py
+## Local record files
 
-Console: build the runner, deploy while idle, verify both served ELF reads and
-all PT_LOAD segments, then run tools/ps5_console.py battery PPSA99988 with this
-queue.txt. Listen before launch and explicitly close afterward. Captures are in
-golden/r26-lod-bias; the raw log is ignored Klog_Logs/r26-lod-bias.log.
+- [archive.txt](archive.txt): retained source record or case helper.
+- [check.py](check.py): retained source record or case helper.
+- [deployed-proof.txt](deployed-proof.txt): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+- [readback.txt](readback.txt): retained source record or case helper.
+- [replay.py](replay.py): retained source record or case helper.
 
-Explicit driver rebuild, full host driver/cache suite, all eleven gates, port
-five gates/shader scan and template relink pass. Archive hash and deployment
-proof are retained alongside this file. The game scaling retest is separate;
-the probe alone makes no performance or gameplay claim.
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.

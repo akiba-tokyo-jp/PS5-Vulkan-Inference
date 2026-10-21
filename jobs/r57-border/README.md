@@ -1,45 +1,32 @@
 # R57: clamp-to-border samplers and the three border colour types
 
-Dolphin's libretro core creates its static samplers with
-VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER, and the driver refused every border
-mode by name, so Dolphin's Vulkan object cache failed to initialise
-(../PS5_RetroArch, 2026-09-24). Clamp-to-border and the six border colours are
-core Vulkan 1.0.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r57-border/README.md).
 
-The address-mode field of descriptor word 8 is the hardware's SQ_TEX_CLAMP, whose
-values the driver already used for repeat (0), mirrored repeat (1) and
-clamp-to-edge (2); clamp-to-border is its 6, as in RADV's public radv_tex_wrap.
-The colour is word 11's BORDER_COLOR_TYPE, bits 30-31: transparent black 0,
-opaque black 1, opaque white 2, the float and integer forms sharing a type as in
-RADV's radv_tex_bordercolor. Custom border colours (VK_EXT_custom_border_color)
-and mirror-clamp-to-edge (VK_KHR_sampler_mirror_clamp_to_edge) are not exposed
-and stay refused.
+## Purpose
 
-The probe draws a full-screen quad sampling a 4x4 texture of one colour with
-coordinates from -0.5 to 1.5: the middle quarter is the texture and the rest is
-the border. Frame 0 is the clamp-to-edge control; frames 1-4 are transparent
-black, opaque black, float opaque white and integer opaque white.
+Clamp-to-border behavior depends on the selected border color type and actual sampled output.
 
-The first console run had the right colour in every corner and 5998 mismatched
-pixels per border frame: the one-pixel ring 0.001 texel from the texture's edge.
-That is inside the precision the device reports (subTexelPrecisionBits 4, 1/16
-texel), where Vulkan allows either side, so I changed the probe to skip pixels
-within 1/16 texel of the edge (512160 of 8294400 per border frame) and compare
-every other one exactly.
+## Evidence status
 
-PS5 PID 290: 5 of 5 frames PASS, zero mismatches; the control frame compares
-all 8294400 pixels. c7-mip-nearest, run beside it with the same shaders, passes.
-All five submissions replay on the host word for word.
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-Host gate: driver/tests/vk_c4_texture_test.c creates all six border colours,
-checks the descriptor's clamp-border and opaque-white words, draws through the
-sampler, and checks that mirror-clamp-to-edge is still refused.
+## Local record files
 
-Reproduce from the driver root:
+- [check.py](check.py): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+- [readback.txt](readback.txt): retained source record or case helper.
+- [replay.py](replay.py): retained source record or case helper.
 
-    python3 jobs/r57-border/check.py jobs/r57-border/readback.txt
-    python3 jobs/r57-border/replay.py
+## Use in a downstream change
 
-Console: deploy the runner while idle, then run tools/ps5_console.py battery
-PPSA99988 with this queue.txt, and restore jobs/regression/queue.txt afterwards.
-Captures are in golden/r57-border.
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.

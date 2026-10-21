@@ -1,45 +1,38 @@
-# R12 padded texture pitch — console PID 196
+# R12 padded texture pitch
 
-`c4-padded` samples a 32x36 RGBA8 image whose 128-byte source rows occupy
-256-byte stored rows. Descriptor word 4 carries pitch-1 (63). Its nearest
-frame must reproduce the pattern exactly; its bilinear frame uses the same
-existing tolerance as `c4-texture`. Both cases passed both frames on the PS5.
-The unchanged 64x36 case is in the same run. No older golden was changed.
+This page documents inherited golden material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/golden/r12-pitch/README.md).
 
-Queue: `jobs/r12-pitch/queue.txt`; includes m2-solid for same-run register
-defaults. PPSA99988 PID 196 completed: 224 PASS, zero FAIL; one known benign
-VideoOut-busy warning during unregister, followed by title closure. Pixel
-measurements and expectations are in `readback.txt` (JSON); four driver streams
-replay exactly using this run's m2-solid defaults (`host-replay.txt`).
+## Purpose
 
-Driver archive: 14,385,036 bytes, SHA-256
-`c37afdec4f7bc8fe107e18b5be21bd63fbf2231201d6e1aa16121a15966e89a2`.
-The console converts SELF to ELF. Two reads were identical at 17,732,080 bytes,
-SHA-256 `6ad80f7a362c09d15b37c7f9b3ba849ae90641bff0461b0e69dc2ab003191c47`.
-All ELF headers and PT_LOAD bytes equal the local build/eboot.elf; differences
-are only non-load trailing metadata. `deployed-proof.txt` lists segment hashes.
-A whole-container comparison was initially rejected before launch; inspecting
-the known transform resolved it without another deployment or console run.
+Padded texture row pitch; keep logical dimensions, stored pitch, sampler behavior, and mip rules distinct.
 
-Reproduce after building and deploying the runner:
+## Evidence status
 
-```sh
-python3 tools/ps5_console.py battery PPSA99988 jobs/r12-pitch/queue.txt --output Klog_Logs/r12-pitch.log --timeout 240
-python3 tools/ps5_console.py kill PPSA99988
-python3 tools/golden.py extract Klog_Logs/r12-pitch.log golden/r12-pitch
-```
+Historical upstream golden/reference captures. Their scope is the recorded artifact and cases, not a new downstream run.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-Host replay for each of c4-texture and c4-padded, after the runner-case gate:
+## Local record files
 
-```sh
-case_name=c4-padded
-mkdir -p build/r12-replay
-python3 tools/golden.py replay golden/r12-pitch/run-1.json build/r12-replay/$case_name.replay --test "$case_name"
-printf 'capture\n%s\n' "$case_name" > build/r12-replay/$case_name.queue
-rm -f build/r12-replay/$case_name.dump
-PS5_HOST_SUBMISSION_DUMP="$PWD/build/r12-replay/$case_name.dump" build/host/runner_host_driver --replay build/r12-replay/$case_name.replay --memory free --cases driver --app0 "$PWD" --download0 "$PWD/build/r12-replay" --queue build/r12-replay/$case_name.queue
-python3 tools/golden.py compare-run golden/r12-pitch/run-1.json build/r12-replay/$case_name.dump --test "$case_name"
-```
+- [deployed-proof.txt](deployed-proof.txt): retained source record or case helper.
+- [host-replay.txt](host-replay.txt): retained source record or case helper.
+- [readback.txt](readback.txt): retained source record or case helper.
 
-The host cannot render the pixel check. Its submitted command words are the
-host witness; the PS5 measurements above are the rendering witness.
+Additional captured files in this directory remain unchanged. Their original
+meaning and artifact context are defined by the pinned source record.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.
+
+
+<!-- Stable historical section links; full original sections are in the cited source. -->
+<a id="r12-padded-texture-pitch--console-pid-196"></a>
