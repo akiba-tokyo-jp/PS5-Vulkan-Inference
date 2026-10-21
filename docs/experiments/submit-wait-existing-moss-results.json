@@ -1,0 +1,42 @@
+{
+  "schema": "ps5-MOSS-existing-measurement-comparison-v1",
+  "width": 1024,
+  "height": 1024,
+  "steps": 4,
+  "seed": 20261020,
+  "sampler": "euler",
+  "cfg_scale": 1,
+  "existing_measurements": [
+    {
+      "label": "existing_optimized_MOSS_large1",
+      "generation_seconds": 45.41588,
+      "model_loaded_before": true,
+      "effective_request_matches": true,
+      "candidate_warm_lossless_image_matches": true
+    },
+    {
+      "label": "existing_optimized_MOSS_large2",
+      "generation_seconds": 44.839066,
+      "model_loaded_before": true,
+      "effective_request_matches": true,
+      "candidate_warm_lossless_image_matches": true
+    }
+  ],
+  "existing_repeat_seconds": 44.839066,
+  "candidate_warm_seconds": [
+    44.836853,
+    44.83926,
+    44.854424,
+    44.839538,
+    44.822431
+  ],
+  "candidate_warm_median_seconds": 44.83926,
+  "change_from_existing_repeat_percent": 0.00043265843228113,
+  "historical_process_launches": 1,
+  "historical_single_repeat_sample": true,
+  "identical_native_artifact_proven": false,
+  "causal_driver_speedup_inferred_from_historical_comparison": false,
+  "driver_effect_isolated_in_fixed_control_AB": true,
+  "historical_WAI_117_600_seconds_used": false,
+  "CI": false
+}
