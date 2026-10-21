@@ -116,10 +116,441 @@
     "new_GPU_cases_stopped": true,
     "automatic_retry_performed": false
   },
-  "expanded_tails": "not_run_after_console_control_connection_loss",
+  "expanded_tails": "predeclared 15 pairs pending after functional group",
   "cache_release_identity": "failed: compiler profiles share the same UUID; production cache remains disabled",
-  "expanded_float_modes": "in_progress",
-  "expanded_LLM": "pending_float_cases",
+  "expanded_float_modes": "passed within 8 explicit modes and both actual wave sizes",
+  "expanded_LLM": {
+    "completed_pairs": 4,
+    "declared_pairs": 6,
+    "all_completed_GPU_A_B_exact": true,
+    "production_quality_proven": false,
+    "independent_launches_per_profile_per_case": 1,
+    "warm_observations_per_profile_per_case": 2,
+    "cache": "disabled before backend initialization",
+    "comparison": "correctness-only control versus cumulative H1/H3 and idle completion",
+    "cases": {
+      "short": {
+        "schema": "ps5-expanded-native-LLM-driver-revalidation-v1",
+        "llama_commit": "04f7226a2c12c7f382c545a6db5a034266aa53cb",
+        "control": {
+          "configuration": {
+            "prefill_tokens": "64",
+            "decode_tokens": "32",
+            "context": "128",
+            "KV_type_K": "1",
+            "KV_type_V": "1",
+            "vocabulary": "32000",
+            "prompt_fnv64": "4cb7d5337c32cad8",
+            "GPU_rounds": "3",
+            "warmup_rounds": "1"
+          },
+          "model": {
+            "bytes": "19077344",
+            "sha256": "66967fbece6dbe97886593fdbb73589584927e29119ec31f08090732d1861739",
+            "host_full_readback_required": "1"
+          },
+          "full_offload_layers": 7,
+          "placement": {
+            "GPU_MUL_MAT": "55",
+            "CPU_MUL_MAT": "0",
+            "unknown_MUL_MAT": "0",
+            "timed_context_callback": "0"
+          },
+          "CPU_reference": {
+            "maximum_absolute": 0.2813682556152344,
+            "normalized_RMSE": 0.011599151684714823,
+            "cosine_similarity": 0.9999329581859268,
+            "scalar_count": 1056000,
+            "teacher_forced_equal_contexts": true,
+            "passed": false
+          },
+          "performance": {
+            "prefill_tokens_per_second": 13198.015183491592,
+            "decode_tokens_per_second": 1537.9709405196948,
+            "warm_observations": 2,
+            "independent_processes": 1,
+            "interpretation": "exploratory client regression; not production throughput qualification"
+          },
+          "persistent_cache_disabled": true,
+          "full_GPU_round_repeat_equality": true,
+          "log_sha256": "1028f451c37d2c22c26e48bd3cf2df2640ba6475a4b08f44fdb08a2fe3d4a20c",
+          "vector_sha256": "b703ad508ddb08ff3cd3dc48a9a16e22788b574d8739e48ad8a7174df2cc6860",
+          "saved_scalar_count": 4224000
+        },
+        "candidate": {
+          "configuration": {
+            "prefill_tokens": "64",
+            "decode_tokens": "32",
+            "context": "128",
+            "KV_type_K": "1",
+            "KV_type_V": "1",
+            "vocabulary": "32000",
+            "prompt_fnv64": "4cb7d5337c32cad8",
+            "GPU_rounds": "3",
+            "warmup_rounds": "1"
+          },
+          "model": {
+            "bytes": "19077344",
+            "sha256": "66967fbece6dbe97886593fdbb73589584927e29119ec31f08090732d1861739",
+            "host_full_readback_required": "1"
+          },
+          "full_offload_layers": 7,
+          "placement": {
+            "GPU_MUL_MAT": "55",
+            "CPU_MUL_MAT": "0",
+            "unknown_MUL_MAT": "0",
+            "timed_context_callback": "0"
+          },
+          "CPU_reference": {
+            "maximum_absolute": 0.2813682556152344,
+            "normalized_RMSE": 0.011599151684714823,
+            "cosine_similarity": 0.9999329581859268,
+            "scalar_count": 1056000,
+            "teacher_forced_equal_contexts": true,
+            "passed": false
+          },
+          "performance": {
+            "prefill_tokens_per_second": 12742.671992970823,
+            "decode_tokens_per_second": 1520.1062193222078,
+            "warm_observations": 2,
+            "independent_processes": 1,
+            "interpretation": "exploratory client regression; not production throughput qualification"
+          },
+          "persistent_cache_disabled": true,
+          "full_GPU_round_repeat_equality": true,
+          "log_sha256": "177a66981ae45c2365fd40fbfd34f121dd6e8f0351ea123b6adc7cdc4d545d79",
+          "vector_sha256": "b703ad508ddb08ff3cd3dc48a9a16e22788b574d8739e48ad8a7174df2cc6860",
+          "saved_scalar_count": 4224000
+        },
+        "GPU_A_B_exact_equal": true,
+        "compared_GPU_scalars": 3168000,
+        "CPU_reference_limits": {
+          "maximum_absolute": 0.5,
+          "normalized_RMSE": 0.01,
+          "minimum_cosine": 0.999
+        },
+        "production_quality_proven": false,
+        "CI": false,
+        "passed": false,
+        "both_normal_OS_closes_verified": true
+      },
+      "longfull": {
+        "schema": "ps5-expanded-native-LLM-driver-revalidation-v1",
+        "llama_commit": "04f7226a2c12c7f382c545a6db5a034266aa53cb",
+        "control": {
+          "configuration": {
+            "prefill_tokens": "1920",
+            "decode_tokens": "128",
+            "context": "2048",
+            "KV_type_K": "1",
+            "KV_type_V": "1",
+            "vocabulary": "32000",
+            "prompt_fnv64": "f8d0bc0c286e7478",
+            "GPU_rounds": "3",
+            "warmup_rounds": "1"
+          },
+          "model": {
+            "bytes": "19077344",
+            "sha256": "66967fbece6dbe97886593fdbb73589584927e29119ec31f08090732d1861739",
+            "host_full_readback_required": "1"
+          },
+          "full_offload_layers": 7,
+          "placement": {
+            "GPU_MUL_MAT": "55",
+            "CPU_MUL_MAT": "0",
+            "unknown_MUL_MAT": "0",
+            "timed_context_callback": "0"
+          },
+          "CPU_reference": {
+            "maximum_absolute": 0.5376296043395996,
+            "normalized_RMSE": 0.014498037448082875,
+            "cosine_similarity": 0.9998986548484913,
+            "scalar_count": 4128000,
+            "teacher_forced_equal_contexts": true,
+            "passed": false
+          },
+          "performance": {
+            "prefill_tokens_per_second": 51189.71428007732,
+            "decode_tokens_per_second": 1331.8076921300112,
+            "warm_observations": 2,
+            "independent_processes": 1,
+            "interpretation": "exploratory client regression; not production throughput qualification"
+          },
+          "persistent_cache_disabled": true,
+          "full_GPU_round_repeat_equality": true,
+          "log_sha256": "c036b213aed5175ec71e65ac170dde02dd08ad4596258091ea6cf34a0f58a8bf",
+          "vector_sha256": "00c0c6d6773fb028b1dd735a90527dba4904ba13783ee87692e18e324a0a35e1",
+          "saved_scalar_count": 16512000
+        },
+        "candidate": {
+          "configuration": {
+            "prefill_tokens": "1920",
+            "decode_tokens": "128",
+            "context": "2048",
+            "KV_type_K": "1",
+            "KV_type_V": "1",
+            "vocabulary": "32000",
+            "prompt_fnv64": "f8d0bc0c286e7478",
+            "GPU_rounds": "3",
+            "warmup_rounds": "1"
+          },
+          "model": {
+            "bytes": "19077344",
+            "sha256": "66967fbece6dbe97886593fdbb73589584927e29119ec31f08090732d1861739",
+            "host_full_readback_required": "1"
+          },
+          "full_offload_layers": 7,
+          "placement": {
+            "GPU_MUL_MAT": "55",
+            "CPU_MUL_MAT": "0",
+            "unknown_MUL_MAT": "0",
+            "timed_context_callback": "0"
+          },
+          "CPU_reference": {
+            "maximum_absolute": 0.5376296043395996,
+            "normalized_RMSE": 0.014498037448082875,
+            "cosine_similarity": 0.9998986548484913,
+            "scalar_count": 4128000,
+            "teacher_forced_equal_contexts": true,
+            "passed": false
+          },
+          "performance": {
+            "prefill_tokens_per_second": 52052.865378073584,
+            "decode_tokens_per_second": 1330.2433788863573,
+            "warm_observations": 2,
+            "independent_processes": 1,
+            "interpretation": "exploratory client regression; not production throughput qualification"
+          },
+          "persistent_cache_disabled": true,
+          "full_GPU_round_repeat_equality": true,
+          "log_sha256": "e2a3894f23a8ef60e0600e1855a23ae9d0b10cbe4ded13a7aa9805ec30cb19f8",
+          "vector_sha256": "00c0c6d6773fb028b1dd735a90527dba4904ba13783ee87692e18e324a0a35e1",
+          "saved_scalar_count": 16512000
+        },
+        "GPU_A_B_exact_equal": true,
+        "compared_GPU_scalars": 12384000,
+        "CPU_reference_limits": {
+          "maximum_absolute": 0.5,
+          "normalized_RMSE": 0.01,
+          "minimum_cosine": 0.999
+        },
+        "production_quality_proven": false,
+        "CI": false,
+        "passed": false,
+        "both_normal_OS_closes_verified": true
+      },
+      "q4": {
+        "schema": "ps5-expanded-native-LLM-driver-revalidation-v1",
+        "llama_commit": "04f7226a2c12c7f382c545a6db5a034266aa53cb",
+        "control": {
+          "configuration": {
+            "prefill_tokens": "64",
+            "decode_tokens": "32",
+            "context": "128",
+            "KV_type_K": "1",
+            "KV_type_V": "1",
+            "vocabulary": "32000",
+            "prompt_fnv64": "4cb7d5337c32cad8",
+            "GPU_rounds": "3",
+            "warmup_rounds": "1"
+          },
+          "model": {
+            "bytes": "668788096",
+            "sha256": "9fecc3b3cd76bba89d504f29b616eedf7da85b96540e490ca5824d3f7d2776a0",
+            "host_full_readback_required": "1"
+          },
+          "full_offload_layers": 23,
+          "placement": {
+            "GPU_MUL_MAT": "199",
+            "CPU_MUL_MAT": "0",
+            "unknown_MUL_MAT": "0",
+            "timed_context_callback": "0"
+          },
+          "CPU_reference": {
+            "maximum_absolute": 0.4761166572570801,
+            "normalized_RMSE": 0.016153492348702184,
+            "cosine_similarity": 0.9998695299907101,
+            "scalar_count": 1056000,
+            "teacher_forced_equal_contexts": true,
+            "passed": false
+          },
+          "performance": {
+            "prefill_tokens_per_second": 1653.1142722731383,
+            "decode_tokens_per_second": 299.18280507412356,
+            "warm_observations": 2,
+            "independent_processes": 1,
+            "interpretation": "exploratory client regression; not production throughput qualification"
+          },
+          "persistent_cache_disabled": true,
+          "full_GPU_round_repeat_equality": true,
+          "log_sha256": "a7792fd6430a67f491cd524dc6d1cad033518ac5a4f3172bf3e2582e87a5d95a",
+          "vector_sha256": "3d2f2865dbc4303fb130204fdfc52bb19aaa4bd1a584068cfcd42035c91f0b60",
+          "saved_scalar_count": 4224000
+        },
+        "candidate": {
+          "configuration": {
+            "prefill_tokens": "64",
+            "decode_tokens": "32",
+            "context": "128",
+            "KV_type_K": "1",
+            "KV_type_V": "1",
+            "vocabulary": "32000",
+            "prompt_fnv64": "4cb7d5337c32cad8",
+            "GPU_rounds": "3",
+            "warmup_rounds": "1"
+          },
+          "model": {
+            "bytes": "668788096",
+            "sha256": "9fecc3b3cd76bba89d504f29b616eedf7da85b96540e490ca5824d3f7d2776a0",
+            "host_full_readback_required": "1"
+          },
+          "full_offload_layers": 23,
+          "placement": {
+            "GPU_MUL_MAT": "199",
+            "CPU_MUL_MAT": "0",
+            "unknown_MUL_MAT": "0",
+            "timed_context_callback": "0"
+          },
+          "CPU_reference": {
+            "maximum_absolute": 0.4761166572570801,
+            "normalized_RMSE": 0.016153492348702184,
+            "cosine_similarity": 0.9998695299907101,
+            "scalar_count": 1056000,
+            "teacher_forced_equal_contexts": true,
+            "passed": false
+          },
+          "performance": {
+            "prefill_tokens_per_second": 1722.952565662126,
+            "decode_tokens_per_second": 298.5824550682041,
+            "warm_observations": 2,
+            "independent_processes": 1,
+            "interpretation": "exploratory client regression; not production throughput qualification"
+          },
+          "persistent_cache_disabled": true,
+          "full_GPU_round_repeat_equality": true,
+          "log_sha256": "64f302393ae14de6cc7466781fe43096ae0f6779677714de08909798b7e7c64d",
+          "vector_sha256": "3d2f2865dbc4303fb130204fdfc52bb19aaa4bd1a584068cfcd42035c91f0b60",
+          "saved_scalar_count": 4224000
+        },
+        "GPU_A_B_exact_equal": true,
+        "compared_GPU_scalars": 3168000,
+        "CPU_reference_limits": {
+          "maximum_absolute": 0.5,
+          "normalized_RMSE": 0.01,
+          "minimum_cosine": 0.999
+        },
+        "production_quality_proven": false,
+        "CI": false,
+        "passed": false,
+        "both_normal_OS_closes_verified": true
+      },
+      "q8": {
+        "schema": "ps5-expanded-native-LLM-driver-revalidation-v1",
+        "llama_commit": "04f7226a2c12c7f382c545a6db5a034266aa53cb",
+        "control": {
+          "configuration": {
+            "prefill_tokens": "64",
+            "decode_tokens": "32",
+            "context": "128",
+            "KV_type_K": "1",
+            "KV_type_V": "1",
+            "vocabulary": "32000",
+            "prompt_fnv64": "4cb7d5337c32cad8",
+            "GPU_rounds": "3",
+            "warmup_rounds": "1"
+          },
+          "model": {
+            "bytes": "1170781568",
+            "sha256": "a4c9bb1dbaa372f6381a035fa5c02ef087aaa1ff1f843a56a22328114f03fc59",
+            "host_full_readback_required": "1"
+          },
+          "full_offload_layers": 23,
+          "placement": {
+            "GPU_MUL_MAT": "199",
+            "CPU_MUL_MAT": "0",
+            "unknown_MUL_MAT": "0",
+            "timed_context_callback": "0"
+          },
+          "CPU_reference": {
+            "maximum_absolute": 0.2389204502105713,
+            "normalized_RMSE": 0.007859399886959323,
+            "cosine_similarity": 0.9999691164911693,
+            "scalar_count": 1056000,
+            "teacher_forced_equal_contexts": true,
+            "passed": true
+          },
+          "performance": {
+            "prefill_tokens_per_second": 1705.2847720987488,
+            "decode_tokens_per_second": 231.47296031615272,
+            "warm_observations": 2,
+            "independent_processes": 1,
+            "interpretation": "exploratory client regression; not production throughput qualification"
+          },
+          "persistent_cache_disabled": true,
+          "full_GPU_round_repeat_equality": true,
+          "log_sha256": "9a60dbd9964c7fadda8600b24ba48b4fa3f9ca43ebd13ef177a9febe98bf3346",
+          "vector_sha256": "8bacc01c57a0157233b5921e8bedca2de9df5c531df25e9de974ead9c9537422",
+          "saved_scalar_count": 4224000
+        },
+        "candidate": {
+          "configuration": {
+            "prefill_tokens": "64",
+            "decode_tokens": "32",
+            "context": "128",
+            "KV_type_K": "1",
+            "KV_type_V": "1",
+            "vocabulary": "32000",
+            "prompt_fnv64": "4cb7d5337c32cad8",
+            "GPU_rounds": "3",
+            "warmup_rounds": "1"
+          },
+          "model": {
+            "bytes": "1170781568",
+            "sha256": "a4c9bb1dbaa372f6381a035fa5c02ef087aaa1ff1f843a56a22328114f03fc59",
+            "host_full_readback_required": "1"
+          },
+          "full_offload_layers": 23,
+          "placement": {
+            "GPU_MUL_MAT": "199",
+            "CPU_MUL_MAT": "0",
+            "unknown_MUL_MAT": "0",
+            "timed_context_callback": "0"
+          },
+          "CPU_reference": {
+            "maximum_absolute": 0.2389204502105713,
+            "normalized_RMSE": 0.007859399886959323,
+            "cosine_similarity": 0.9999691164911693,
+            "scalar_count": 1056000,
+            "teacher_forced_equal_contexts": true,
+            "passed": true
+          },
+          "performance": {
+            "prefill_tokens_per_second": 1737.0326846040984,
+            "decode_tokens_per_second": 231.5031723440378,
+            "warm_observations": 2,
+            "independent_processes": 1,
+            "interpretation": "exploratory client regression; not production throughput qualification"
+          },
+          "persistent_cache_disabled": true,
+          "full_GPU_round_repeat_equality": true,
+          "log_sha256": "82b8f8ac4752ae37948ca029642738a1c8c9c793e1dfebc4330bfb00e5d24e0d",
+          "vector_sha256": "8bacc01c57a0157233b5921e8bedca2de9df5c531df25e9de974ead9c9537422",
+          "saved_scalar_count": 4224000
+        },
+        "GPU_A_B_exact_equal": true,
+        "compared_GPU_scalars": 3168000,
+        "CPU_reference_limits": {
+          "maximum_absolute": 0.5,
+          "normalized_RMSE": 0.01,
+          "minimum_cosine": 0.999
+        },
+        "production_quality_proven": false,
+        "CI": false,
+        "passed": true,
+        "both_normal_OS_closes_verified": true
+      }
+    }
+  },
   "original_application_restored_after_this_series": false,
   "CI": false,
   "completed_soak_shader_parity": {
@@ -157,7 +588,7 @@
     "console_operations": 0,
     "CI": false
   },
-  "current_console_state": "fresh runtime and own title mapping restored; two short lifecycle cases passed and normally closed; revised functional cache/precision/LLM group in progress; original application not restored",
+  "current_console_state": "functional group in progress; original application not restored",
   "original_application_backup_preserved_on_host": true,
   "all_local_GPU_test_supervisors_stopped": false,
   "pre_reboot_incident_review": {
@@ -401,6 +832,35 @@
         "serialized_bytes": 250136
       }
     },
+    "CI": false
+  },
+  "explicit_float_results": {
+    "schema": "ps5-explicit-float-control-revalidation-v1",
+    "control": {
+      "variants": 8,
+      "wave_variants": 16,
+      "scalar_count": 9437184,
+      "strict_CPU_reference_scalars": 2097152,
+      "unsupported": [],
+      "log_sha256": "a4bbd60b1f532762ffcdfe1895943d0f071041a73e703d7db18b5674ae35b898",
+      "vector_sha256": "1ccc29bb94655ec4a7c1c8158841d6ec9696ad58ff4000f65964fede75b8bc4b"
+    },
+    "candidate": {
+      "variants": 8,
+      "wave_variants": 16,
+      "scalar_count": 9437184,
+      "strict_CPU_reference_scalars": 2097152,
+      "unsupported": [],
+      "log_sha256": "bbcbe693300a43ac80bc6f40c5e4f663c6fd6b160694c91436236c5e1a6befb3",
+      "vector_sha256": "1ccc29bb94655ec4a7c1c8158841d6ec9696ad58ff4000f65964fede75b8bc4b"
+    },
+    "supported_vectors_compared": true,
+    "all_raw_bits_equal": true,
+    "numeric_or_classification_mismatches": 0,
+    "NaN_payload_only_changes": 0,
+    "first_mismatch_indices": [],
+    "passed": true,
+    "all_possible_float_modes_or_operand_pairs_proven": false,
     "CI": false
   }
 }

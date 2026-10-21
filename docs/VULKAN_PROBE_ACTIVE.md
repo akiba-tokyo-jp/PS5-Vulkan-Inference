@@ -31,8 +31,10 @@ The short cases then passed: control completed 14 cycles in 62.052222925 seconds
 and cumulative completed 16 in 62.901110841 seconds, both with zero errors or
 pending work, constant 6,307,840-byte driver allocation and verified ordinary
 close. These are bounded functional results, not statistical speedup or
-30-minute lifetime qualification. Cache, explicit precision and expanded LLM
-cases are the next functional group.
+30-minute lifetime qualification. The revised cache round trips and explicit float pair subsequently passed;
+compiler profiles share the same cache UUID, so persistent-cache activation
+remains blocked. Expanded LLM cases are recorded in the linked current report;
+exact GPU A/B equality and CPU-reference quality are separate gates.
 
 ## Shared completion work
 

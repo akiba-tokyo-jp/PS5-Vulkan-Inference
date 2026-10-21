@@ -121,8 +121,8 @@ network/power interruption from an OS/GPU fault. The driver-fault cause remains
 **undetermined**, and this case remains **unqualified**.
 
 All subsequent GPU cases were prevented from starting, the read-only watcher
-stopped, and both waiting host supervisors were retired. None of the expanded
-tail, cache, explicit-float or LLM runs has executed in this follow-on. A host
+stopped, and both waiting host supervisors were retired. At that interruption, none of the expanded
+tail, cache, explicit-float or LLM runs had executed in this follow-on. A host
 audit of their 22 native builds and 473 distinct input hashes passed; that is
 preparation evidence only. Both public LLM fixtures were transferred and fully
 read back before the interruption, without inference.
@@ -308,6 +308,54 @@ than ring data; those two responses are retained as unusable observations.
 The corrected observer verifies contiguous offsets and the full ring length
 before accepting a snapshot. Stop it before the independent latency series;
 functional-group timings are exploratory and include observer activity.
+
+## Explicit float-control and expanded LLM results
+
+The explicit precision pair passed and both native owners were ordinarily
+closed. Eight explicit SPIR-V variants across actual Wave32 and Wave64 covered
+9,437,184 scalar results per profile. Every raw bit matched; numeric,
+classification and NaN-payload differences were zero. Strict CPU reference
+checks passed for 2,097,152 scalars per profile. Other tested FTZ/RTZ variants
+establish GPU A/B equality within this fixture, not full float-mode conformance
+or all possible operand pairs. The complete-vector SHA-256 is
+`1ccc29bb94655ec4a7c1c8158841d6ec9696ad58ff4000f65964fede75b8bc4b`.
+
+The LLM cohort currently has 4/6 completed comparison pairs. Each
+case uses three GPU rounds (one warmup and two warm observations), one
+teacher-forced CPU round, complete saved logits, exact fixed model hashes and
+token streams, and persistent caching disabled before backend initialization.
+All completed native cases passed their execution checks and ordinary close;
+the separate CPU quality gate is retained below without relaxing its limits.
+The 128-token context uses 64 prefill and 32 decode tokens; the 2048-token
+context uses 1920 prefill and 128 decode tokens. Every measured matrix node is
+GPU-placed, with zero CPU or unknown matrix nodes. This is fixed-token numerical
+qualification, not a natural-language task-quality evaluation.
+
+| Model / context capacity | GPU scalars compared | GPU A/B | CPU-reference NRMSE, both profiles | Full CPU-reference gate |
+| --- | --- | --- | --- | --- |
+| stories15M Q4_0 / 128 | 3,168,000 | Exact | 1.159915% | **Fail** |
+| stories15M Q4_0 / 2048 | 12,384,000 | Exact | 1.449804% | **Fail** |
+| TinyLlama 1.1B Q4_K_M / 128 | 3,168,000 | Exact | 1.615349% | **Fail** |
+| TinyLlama 1.1B Q8_0 / 128 | 3,168,000 | Exact | 0.785940% | Pass |
+
+The full CPU gate requires maximum absolute error <=0.5, NRMSE <=1%, and cosine
+similarity >=0.999. Equal GPU outputs establish no arithmetic change between
+these two driver profiles within the tested cases; common CPU-reference failures
+remain failures. Production-wide model quality is unproved.
+
+| Model / context capacity | Prefill tokens/s, control / cumulative | Decode tokens/s, control / cumulative |
+| --- | --- | --- |
+| stories15M Q4_0 / 128 | 13198.015 / 12742.672 | 1537.971 / 1520.106 |
+| stories15M Q4_0 / 2048 | 51189.714 / 52052.865 | 1331.808 / 1330.243 |
+| TinyLlama 1.1B Q4_K_M / 128 | 1653.114 / 1722.953 | 299.183 / 298.582 |
+| TinyLlama 1.1B Q8_0 / 128 | 1705.285 / 1737.033 | 231.473 / 231.503 |
+
+These throughput observations come from one independent process and two warm
+observations per profile. The read-only functional observer was active. Do not
+claim a statistically qualified speedup or regression from these values.
+Native case artifacts, exact vector/log hashes and reference metrics are
+selected in the accompanying JSON; raw logits, models and owner details remain
+private. No MOSS generation was requested.
 
 ## Additional read-only observation
 
