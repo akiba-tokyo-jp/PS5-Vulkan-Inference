@@ -15,7 +15,7 @@ def analyze(path, llvm_mc, private_out):
     raw=path.read_bytes(); text=raw.decode('utf-8')
     assert text.rstrip().endswith('END status=passed failures=0'), 'Native run did not pass'
     assert 'GPU_calls=0' in text and 'native_owner_permit=1' in text
-    cases={}; measurements=[]; current_words={}; stats={}
+    cases={}; measurements=[]; current_words={}; stats={}; numeric=[]
     for line in text.splitlines():
         if line.startswith('HCASE '):
             v=dict(re.findall(r'(\w+)=([^ ]+)',line))
@@ -37,7 +37,13 @@ def analyze(path, llvm_mc, private_out):
             v={k:int(value) if k!='phase' else value for k,value in v.items()}
             assert v['mismatches']==0 and 0<v['GPU_ns']<=v['wall_ns']+100000
             measurements.append(v)
-    assert len(cases)==12 and len(measurements)==176, (len(cases),len(measurements))
+        elif line.startswith('HMIX '):
+            v={k:int(value) for k,value in re.findall(r'(\w+)=([^ ]+)',line)}
+            assert v['mismatches']==0 and v['outputs']==65536
+            numeric.append(v)
+    assert len(cases) in (12,14) and len(measurements)==176, (len(cases),len(measurements))
+    if len(cases)==14:
+        assert len(numeric)==16 and {(v['wave'],v['test']) for v in numeric}=={(w,t) for w in (32,64) for t in range(8)}
     private_out.mkdir(exist_ok=False,parents=True)
     selected=[]
     for ident,case in cases.items():
@@ -58,6 +64,7 @@ def analyze(path, llvm_mc, private_out):
         counts={name:instructions.count(name) for name in sorted(set(instructions))}
         warm={}
         for n in (128,256):
+            if case['mode']=='half_encoding_numeric':continue
             rows=[v for v in measurements if v['id']==ident and v['n']==n and v['phase']=='warm']
             assert len(rows)==5 and {v['batch'] for v in rows}=={16}
             per=[v['GPU_ns']/v['batch'] for v in rows]
@@ -72,6 +79,9 @@ def analyze(path, llvm_mc, private_out):
         all_outputs_exact=True,actual_wave_sizes_verified=True,forbidden_instructions=[],
         host_disassembler='gfx1030 decoder matching compatibility profile; not independent silicon proof',
         quantized_fixture='Synthetic fixed-scale nibbles, not GGML Q4_0',
+        half_encoding_numeric_checks=numeric,
+        half_encoding_verified_scalars=sum(v['outputs'] for v in numeric),
+        exceptional_value_modes='Default shader modes; strict IEEE diagnostic, NaN payload equality excluded',
         performance_adopted=False,CI=False)
 
 

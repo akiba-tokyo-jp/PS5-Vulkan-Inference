@@ -2,12 +2,14 @@
 #include <math.h>
 #include "mixed_spv.h"
 #include "quant_spv.h"
+#include "numeric_spv.h"
 
 /* Retain the original full readbacks, copy tests and concurrent stress. */
 #define run_qualification run_common_qualification
 #include "../vulkan_qualification/qualification.inc"
 #undef run_qualification
 #define QCALL(call) do { if (!qcheck((call), #call)) goto done; } while (0)
+#include "numeric.inc"
 
 static VkPhysicalDevicePipelineExecutablePropertiesFeaturesKHR hw_executable;
 static VkPhysicalDeviceSubgroupSizeControlFeatures hw_subgroup;
@@ -40,9 +42,10 @@ static bool hardware_device_setup(VkInstance instance, VkPhysicalDevice physical
     PFN_vkGetPhysicalDeviceProperties2 get_properties=(PFN_vkGetPhysicalDeviceProperties2)
         vk_icdGetInstanceProcAddr(instance,"vkGetPhysicalDeviceProperties2");
     if (!get_properties) return false;
-    VkPhysicalDeviceShaderIntegerDotProductProperties dots={.sType=VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_INTEGER_DOT_PRODUCT_PROPERTIES};
+    VkPhysicalDeviceFloatControlsProperties floats={.sType=VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FLOAT_CONTROLS_PROPERTIES};
+    VkPhysicalDeviceShaderIntegerDotProductProperties dots={.sType=VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_INTEGER_DOT_PRODUCT_PROPERTIES,.pNext=&floats};
     VkPhysicalDeviceSubgroupSizeControlProperties sizes={.sType=VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_SIZE_CONTROL_PROPERTIES,
-        .pNext=dot?&dots:NULL};
+        .pNext=dot?(void*)&dots:(void*)&floats};
     VkPhysicalDeviceProperties2 properties={.sType=VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2,.pNext=&sizes};
     get_properties(physical,&properties);
     hw_min_wave=sizes.minSubgroupSize; hw_max_wave=sizes.maxSubgroupSize;
@@ -50,6 +53,10 @@ static bool hardware_device_setup(VkInstance instance, VkPhysicalDevice physical
     report("HARDWARE subgroup_min=%u subgroup_max=%u required_compute=%u LDS_limit=%u dot8_signed_accelerated=%u dot8_unsigned_accelerated=%u",
         hw_min_wave,hw_max_wave,hw_required_wave,properties.properties.limits.maxComputeSharedMemorySize,
         dots.integerDotProduct4x8BitPackedSignedAccelerated,dots.integerDotProduct4x8BitPackedUnsignedAccelerated);
+    report("HFLOAT denorm_preserve16=%u denorm_preserve32=%u denorm_flush16=%u denorm_flush32=%u signed_zero_inf_nan16=%u signed_zero_inf_nan32=%u default_execution_modes=1",
+        floats.shaderDenormPreserveFloat16,floats.shaderDenormPreserveFloat32,
+        floats.shaderDenormFlushToZeroFloat16,floats.shaderDenormFlushToZeroFloat32,
+        floats.shaderSignedZeroInfNanPreserveFloat16,floats.shaderSignedZeroInfNanPreserveFloat32);
     if (!hw_required_wave || hw_min_wave>32 || hw_max_wave<64) return false;
     static const char *names[]={VK_KHR_PIPELINE_EXECUTABLE_PROPERTIES_EXTENSION_NAME,VK_EXT_SUBGROUP_SIZE_CONTROL_EXTENSION_NAME};
     create->enabledExtensionCount=2; create->ppEnabledExtensionNames=names;
@@ -206,6 +213,49 @@ static void run_hardware(VkPhysicalDevice physical,VkDevice device,VkQueue queue
                 report("HMEASURE id=%u n=%u batch=%u round=%u phase=%s GPU_ns=%llu wall_ns=%llu mismatches=%u",id,n,batch,round,s<2?"edge":round<2?"warmup":"warm",(unsigned long long)ns,(unsigned long long)wall,mismatches);
                 if(mismatches || !ns || ns>wall+100000) { failures++; goto done; }
             }
+        }
+        vkDestroyPipeline(device,pipeline,NULL); pipeline=VK_NULL_HANDLE;
+        vkDestroyShaderModule(device,shader,NULL); shader=VK_NULL_HANDLE;
+    }
+    /* Exhaust the half encodings under the unchanged shader's default modes.
+     * This diagnostic gate is stricter than unspecified-mode portability.
+     * Preserve a baseline failure rather than relaxing its reference afterward. */
+    for(unsigned w=0;w<2;w++) {
+        VkShaderModuleCreateInfo sci={.sType=VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,.codeSize=sizeof(numeric_spv),.pCode=numeric_spv};
+        QCALL(vkCreateShaderModule(device,&sci,NULL,&shader));
+        VkPipelineShaderStageRequiredSubgroupSizeCreateInfo wave={.sType=VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_REQUIRED_SUBGROUP_SIZE_CREATE_INFO,.requiredSubgroupSize=waves[w]};
+        VkComputePipelineCreateInfo pci={.sType=VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO,
+            .flags=VK_PIPELINE_CREATE_CAPTURE_STATISTICS_BIT_KHR|VK_PIPELINE_CREATE_CAPTURE_INTERNAL_REPRESENTATIONS_BIT_KHR,
+            .stage={.sType=VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,.pNext=&wave,.stage=VK_SHADER_STAGE_COMPUTE_BIT,.module=shader,.pName="main"},.layout=layout};
+        id++;
+        QCALL(vkCreateComputePipelines(device,VK_NULL_HANDLE,1,&pci,NULL,&captured));
+        report("HCASE id=%u mode=half_encoding_numeric local=64 requested_wave=%u",id,waves[w]);
+        if(!hardware_capture(device,captured,id)) { failures++; goto done; }
+        vkDestroyPipeline(device,captured,NULL); captured=VK_NULL_HANDLE;
+        pci.flags=0;
+        QCALL(vkCreateComputePipelines(device,VK_NULL_HANDLE,1,&pci,NULL,&pipeline));
+        for(unsigned test=0;test<8;test++) {
+            const uint32_t n=65536;
+            hw_numeric_inputs(&buffer,n,test);
+            QCALL(qsync(device,&buffer,coherent,false));
+            QCALL(vkResetCommandPool(device,pool,0)); QCALL(vkResetFences(device,1,&fence));
+            VkCommandBufferBeginInfo bi={.sType=VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};
+            QCALL(vkBeginCommandBuffer(cb,&bi));
+            qbarrier(cb,VK_PIPELINE_STAGE_HOST_BIT,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,VK_ACCESS_HOST_WRITE_BIT,VK_ACCESS_SHADER_READ_BIT|VK_ACCESS_SHADER_WRITE_BIT);
+            uint32_t params[2]={n,test};
+            vkCmdBindPipeline(cb,VK_PIPELINE_BIND_POINT_COMPUTE,pipeline);
+            vkCmdBindDescriptorSets(cb,VK_PIPELINE_BIND_POINT_COMPUTE,layout,0,1,&set,0,NULL);
+            vkCmdPushConstants(cb,layout,VK_SHADER_STAGE_COMPUTE_BIT,0,8,params);
+            vkCmdDispatch(cb,n/64,1,1);
+            qbarrier(cb,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,VK_PIPELINE_STAGE_HOST_BIT,VK_ACCESS_SHADER_WRITE_BIT,VK_ACCESS_HOST_READ_BIT);
+            QCALL(vkEndCommandBuffer(cb));
+            VkSubmitInfo si={.sType=VK_STRUCTURE_TYPE_SUBMIT_INFO,.commandBufferCount=1,.pCommandBuffers=&cb};
+            gpu_work_may_be_pending=true;
+            QCALL(vkQueueSubmit(queue,1,&si,fence));
+            QCALL(vkWaitForFences(device,1,&fence,VK_TRUE,UINT64_C(10000000000)));
+            gpu_work_may_be_pending=false;
+            QCALL(qsync(device,&buffer,coherent,true));
+            if(!hw_numeric_check(&buffer,n,test,waves[w])) { failures++; goto done; }
         }
         vkDestroyPipeline(device,pipeline,NULL); pipeline=VK_NULL_HANDLE;
         vkDestroyShaderModule(device,shader,NULL); shader=VK_NULL_HANDLE;

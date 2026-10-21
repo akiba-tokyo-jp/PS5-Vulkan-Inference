@@ -35,6 +35,8 @@ def parse(log, vector_path):
     assert 'code=llm-vulkan-qualification-v1 ' in text
     assert text.splitlines()[-1] == 'END status=passed failures=0 inference_uncertain=0'
     assert not any(s.startswith(('FAIL ', 'NATIVE_FAULT ')) for s in text.splitlines())
+    cache=rows(text,'CACHE')
+    if cache:assert cache==[{'persistent_disabled':'1','before_backend_initialization':'1'}]
     model, = rows(text, 'MODEL')
     assert model['bytes'] == '19077344' and model['sha256'] == '66967fbece6dbe97886593fdbb73589584927e29119ec31f08090732d1861739'
     config, = rows(text, 'CONFIG')
@@ -83,6 +85,7 @@ def parse(log, vector_path):
                   configuration={k: int(v) if v.isdigit() else v for k, v in config.items()},
                   performance=perf, CPU_reference=cpu_error, numeric_vectors_per_round=33,
                   saved_scalar_count=len(data)//4, full_GPU_repeat_equality=True)
+    public['persistent_cache_disabled']=bool(cache)
     return public, data[:7*round_bytes], samples[0]['tokens_fnv64']
 
 
