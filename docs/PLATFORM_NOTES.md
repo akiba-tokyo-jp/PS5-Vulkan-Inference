@@ -1,76 +1,40 @@
-# Platform constraints
+# Native platform boundaries
 
-These notes describe the compatibility baseline used by the template. PS5
-firmware and homebrew loaders vary, so applications must verify their target
-environment.
+This is an English downstream reference for PS5 Vulkan Inference, derived from
+[mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan). The detailed
+[original upstream record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/PLATFORM_NOTES.md) is pinned at the imported commit.
+Historical implementations and measurements remain attributed to that source.
 
-## Loader and runtime
+## Technical scope
 
-- The application is a native PS5 ELF of type `0xFE10` inside a development
-  FSELF.
-- FSELF magic `0x1D3D154F` and SDK pair
-  `0x02000009 / 0x08050001` are the template defaults.
-- The supported title layout includes `sce_module/libc.prx`. The generated
-  clean-room shim supplies the loader-visible compatibility contract and
-  contains no Sony implementation code.
-- The byte-identical generated shim is hardware-verified on firmware 6.02 and
-  12.70 with ShadowMountPlus. Other firmware and loader combinations remain
-  unverified.
-- The shim is not a C library. Application imports bind to platform modules
-  selected by the linker.
-- The root skeleton keeps `main` alive and relies on the host application
-  lifecycle for process closure.
+The inherited platform layer handles public SDK declarations, libc behavior, imports, memory mappings, and loader constraints. PS5 native execution is not a Linux amdgpu/KFD environment or a Windows desktop graphics stack.
 
-## Filesystem
+Treat structure layout, calling conventions, stat/fstat behavior, locale, threading, and unavailable system APIs as tested contracts. Keep native compatibility stubs scoped; a fallback returning an error must not silently pretend an unsupported operation succeeded.
 
-- `/app0` is the read-only application image.
-- `/download0` is available for writable application data when
-  `downloadDataSize` is positive in `param.json`.
-- Applications should use the sandbox path rather than relying on its host
-  backing-file location.
-- access() fails with EPERM for every path in a title, existing or not; use
-  stat() to ask whether a path exists. Changing a file's mode is a metadata
-  write of about 0.7 ms, so change it only when it is wrong
-  ([HARDWARE_FINDINGS.md](HARDWARE_FINDINGS.md)).
-- Availability of `/temp0` and other mounts depends on the loader and title
-  environment.
-- SaveData setup is not included. Use `/download0` for ordinary configuration
-  and provide export/import for data that must survive title removal or cache
-  management.
+Static driver/archive delivery, Direct memory, GPU address rules, cache visibility, and ordinary title lifecycle remain part of application integration. Preserve these differences when reusing Mesa or GGML code.
 
-## Home-screen presentation
+## Use in this derivative
 
-- `icon0.png` is a 512x512 launcher icon.
-- `pic0.dds` is the selected-app background and `pic1.dds` is the observed
-  launch-transition background. Both are 3840x2160, single-surface,
-  `DXGI_FORMAT_BC7_UNORM` DX10 DDS images.
-- The package controls `titleName`, the launcher icon, selection/launch
-  backgrounds, and optional selection audio.
-- Retail-style custom logos and descriptions are online catalog metadata and
-  cannot be defined by the supported package-local fields for a synthetic
-  homebrew concept.
-- Selection audio uses a looped 48 kHz ATRAC9 RIFF file named `snd0.at9`. The
-  converter emits stereo 192 kb/s and defaults to 15 seconds.
-- The Shell's file-size ceiling for selection audio is exactly 2,097,152 bytes
-  (2 MiB); it rejects files starting at 2,097,153 bytes. It has no independent
-  duration limit. At the template's stereo 192 kb/s profile, ATRAC9 frame
-  granularity makes 87.354666667 seconds (2,096,808 bytes) the largest
-  constructible whole-loop file below that ceiling.
-- The same validator accepts 48 kHz mono up to 96 kb/s and 48 kHz stereo up to
-  192 kb/s. These are documented platform observations, not additional output
-  profiles promised by the asset-preparation script.
-- Presentation metadata may be cached by the shell or loader. Follow the
-  loader's refresh procedure after structural asset changes.
-- In `param.json`, category `0` with badge `1` selects Games; category `65536`
-  with badge `2` selects Media. Classification does not grant capabilities or
-  entitlements.
+Read [current status](VULKAN_PROBE_ACTIVE.md), the [AI specification](ps5_ai_gpu_optimization_spec.md),
+and the [qualification report](experiments/submit-wait-qualification.md) before
+applying this reference. Source inspection, upstream tests, host checks, and
+downstream console evidence have different scopes. This documentation rewrite
+changes no runtime behavior and performs no console or CI operation.
 
-## Application capabilities
+## Original topic index
 
-The root skeleton includes notification, basic lifecycle code, CPU-rendered
-VideoOut output, and packaged read-only asset access. Filesystem writes,
-networking, controller input, AudioOut, and third-party libraries can be added
-through public SDK interfaces and explicit build inputs. Start with the focused
-[capability recipes](RECIPES.md).
+The full pinned record retains the detailed procedures, dates, revisions, and
+failed attempts. Selected entry points:
 
-GPU decoding is outside this repository's scope.
+- [Loader and runtime](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/PLATFORM_NOTES.md#loader-and-runtime)
+- [Filesystem](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/PLATFORM_NOTES.md#filesystem)
+- [Home-screen presentation](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/PLATFORM_NOTES.md#home-screen-presentation)
+- [Application capabilities](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/PLATFORM_NOTES.md#application-capabilities)
+
+
+<!-- Stable historical section links; full original sections are in the cited source. -->
+<a id="platform-constraints"></a>
+<a id="loader-and-runtime"></a>
+<a id="filesystem"></a>
+<a id="home-screen-presentation"></a>
+<a id="application-capabilities"></a>
