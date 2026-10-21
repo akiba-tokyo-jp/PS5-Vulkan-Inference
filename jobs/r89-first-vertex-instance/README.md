@@ -1,43 +1,31 @@
 # R89: a non-indexed draw's first vertex, and a first instance
 
-LRPS2's hardware renderer met the driver's refusal of both: "a first vertex on a
-non-indexed draw, or a first instance, needs a runner probe". Each is a user-data
-word of RADV's vertex ABI, placed by the compiler beside the base vertex.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r89-first-vertex-instance/README.md).
 
-- **First vertex.** vkCmdDraw's firstVertex is written into the base-vertex user
-  data, where an indexed draw's vertexOffset goes. The shader adds it to the
-  vertex ID for gl_VertexIndex and for the vertex fetch alike.
-- **First instance.** Where a stage reads the instance index, the compiler
-  reports a start-instance user-data word (`start_instance_valid`), and the
-  driver writes the draw's firstInstance there. gl_InstanceIndex adds it to the
-  instance ID. Per-instance vertex input is still refused at pipeline creation,
-  so no per-instance fetch depends on it yet.
-- **The vertex-buffer record count.** The probe's first run on the console
-  (PID 218) drew the first quad and nothing for the second: 0 of 2,073,600
-  square pixels from vertex 6, no fault. A non-indexed draw's vertex-buffer
-  record held the draw's vertex count, so vertices 6 to 11 were out of bounds
-  and read as zeros. It now holds the first vertex plus the count. With no
-  first vertex that is the value the golden frames compare, so every golden
-  stands.
+## Purpose
 
-The harness (driver/tests/ps5vk_triangle.c) gains a first vertex, a draw vertex
-count and a first instance for its draws, direct and indirect.
+First-vertex and first-instance values must reach the shader ABI and vertex fetch consistently.
 
-PS5 PID 219, 6 of 6:
+## Evidence status
 
-- `r89-first-vertex`: two quads' triangle lists in one buffer, drawn from vertex
-  0 and from vertex 6. Each frame's square is its own quad's colour on all
-  2,073,600 pixels, gradients within 1.
-- `r89-first-instance`: c2-instancing's boxes drawn with firstInstance 1 (two
-  instances) and 2 (one). Exactly the boxes of the instances each draw starts
-  at are drawn, and the others stay at the clear. These draws are indexed, so
-  vkCmdDrawIndexed's firstInstance is what they carry.
-- Controls: c2-base-vertex, c2-instancing, c2-indexed and b7-triangle pass.
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-Reproduce from the driver root:
+## Local record files
 
-    python3 jobs/r89-first-vertex-instance/check.py jobs/r89-first-vertex-instance/readback.txt
+- [check.py](check.py): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+- [readback.txt](readback.txt): retained source record or case helper.
 
-Console: build the driver and the runner, deploy while idle, then run
-tools/ps5_console.py battery PPSA99988 with this queue.txt. The raw log is the
-ignored Klog_Logs/r89-first-vertex-instance.log.
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.

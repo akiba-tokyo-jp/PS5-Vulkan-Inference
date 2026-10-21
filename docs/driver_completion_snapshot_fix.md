@@ -1,30 +1,36 @@
-# PS5 completion snapshot race
+# Completion snapshot correctness fix
 
-Qualification expanded the deterministic concurrent-poll checks before running
-the console stress test. The original PS5 Mesa poll and the initial idle-marker
-candidate both reconstruct a low-32-bit marker against a submitted snapshot
-that another CPU thread can make obsolete.
+This is a downstream fix to the PS5 winsys from
+[mihawk-99/PS5_Mesa](https://github.com/mihawk-99/PS5_Mesa), used by this
+derivative of [PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan). It is
+separate from the optional idle-query speed path.
 
-For example, submitted=10 is sampled, then another submission publishes 11 and
-the GPU completes 11 before the marker read. Reconstruction against 10 can
-produce completed=18446744069414584331. That is false completion, not elapsed
-time or a real GPU address. The initial speed result did not test this schedule.
+## Race and conservative behavior
 
-The standalone host model reproduces false completion in 5 of 24 injected
-interleavings, including sequence wrap boundaries. The fix rechecks submitted
-after reading the marker and conservatively returns cached completion if the
-snapshot changed. All 24 fixed cases defer correctly and make progress on the
-next poll, without inventing completion. No marker packets, GPU barriers,
-timeouts or buffer lifetime rules change.
+A poll samples submitted sequence N. Another CPU submission publishes N+1 and
+the GPU writes its marker before the first poll reads it. Reconstructing that
+new marker against N can wrap the low-32-bit subtraction into a false future
+completion. This is a deterministic source-model finding, not a deliberately
+faulted console result.
 
-This is a separate correctness branch. Qualification must use the fixed code
-as its common baseline and compare the idle fast path on/off against it.
-Previous timing samples remain historical; they are not pooled with this new
-baseline. The unqualified initial idle candidate must not be adopted merely
-because its completed-fence hot loop was faster.
+Re-read the submitted sequence after marker sampling. If it changed, return
+only previously observed cached completion and allow a later bounded poll to
+advance. The fix changes no marker packet, barrier, timeout, buffer lifetime,
+or shader arithmetic.
 
-Manual reproduction uses `driver/mesa/check_completion_snapshot.py` and the
-actual source functions. The fixed archive differs in one of 704 ELF members.
-At this commit host regression and PS5 cross-compilation pass; console stress
-and application qualification are separate gates, not inferred from this test.
-No CI is used.
+## Evidence and source
+
+The actual-function host harness reproduces five false completions in 24
+injected schedules, including wrap boundaries. Both fixed variants pass all
+24 and make progress on the next poll. The console did not execute 2^32
+submissions or prove every possible interleaving.
+
+The new performance comparison includes the fix on both arms and changes only
+the optional cached-idle return. Five launch pairs and 30-minute-per-arm native
+soaks passed exact minimal readbacks. MOSS output equality passed; LLM CPU
+reference and strict tail acceptance remain separate failed/unproved gates.
+
+Implementation is on [fix/ps5-completion-snapshot](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/fix/ps5-completion-snapshot).
+See [archive preparation](../driver/mesa/README.md) and the
+[full qualification report](experiments/submit-wait-qualification.md).
+No code is enabled by this document, and no CI is used.
