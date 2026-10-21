@@ -50,6 +50,28 @@ change; it does not turn an interrupted 30-minute test into a pass.
 
 ## Status
 
+### Second transport interruption and block 9 replacement
+
+During `reval-block-v2-09-d`, result polling lost host reachability. On
+reconnection approximately 3 hours 44 minutes later, the boot identity, all
+eight guarded service identities and the exact native owner were unchanged.
+The complete native log extends the retained prefix and ends with
+`END status=passed failures=0`. The first ordinary-close execution then
+succeeded; there was no native test retry or console reboot. No cause of the
+host observation gap has been established. A Windows event query returned no
+matching sleep/wake/time-change events in that interval, which does not prove
+that sleep was impossible.
+
+Before inspecting individual-profile performance effects, block 9 is replaced
+as a complete four-arm block under `reval-block-v2r-09-*`, in the same ABDC
+order. The original three completed arms remain passed technical-interruption
+evidence, excluded from the primary matched cohort; its fourth arm was never
+started. Blocks 1–8 and 10–15 retain their original assignments. The primary
+sample size remains 15 blocks, with unchanged warmups, timing batches and
+acceptance thresholds. This exclusion follows an observation interruption,
+not performance or numerical results. Both offline analyzers record the
+explicit block-prefix override. No CI or automatic execution retries are used.
+
 The read-only entry check found the expected original native/gateway owners,
 zero queued/running jobs and no fault retention. Fresh current-profile minimal
 artifacts were built manually. Results are separate from the

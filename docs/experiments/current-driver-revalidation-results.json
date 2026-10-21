@@ -1200,5 +1200,32 @@
     "normal_OS_close_verified": true,
     "fixed_cohort_cases_retained": 17,
     "CI": false
+  },
+  "second_transport_recovery_and_block_replacement": {
+    "label": "reval-block-v2-09-d",
+    "host_failure": "host unreachable during result polling",
+    "host_observation_gap_approximate_minutes": 224,
+    "boot_unchanged": true,
+    "all_eight_service_identities_unchanged": true,
+    "exact_native_owner_recovered": true,
+    "native_result": "passed",
+    "complete_log_extends_original_prefix": true,
+    "original_prefix_retained": true,
+    "normal_close_calls": 1,
+    "normal_close_accepted_and_owner_absent": true,
+    "native_test_rerun": false,
+    "observation_gap_cause": "undetermined",
+    "Windows_query_matching_power_or_time_events": 0,
+    "Windows_query_proves_no_sleep": false,
+    "replacement_declared_before_individual_effect_inspection": true,
+    "replacement_block": 9,
+    "replacement_prefix": "reval-block-v2r",
+    "order": "ABDC",
+    "primary_independent_blocks": 15,
+    "retained_unpooled_passed_cases": ["reval-block-v2-09-a", "reval-block-v2-09-b", "reval-block-v2-09-d"],
+    "original_final_arm_never_started": "reval-block-v2-09-c",
+    "effect_based_exclusion": false,
+    "thresholds_or_warmups_changed": false,
+    "CI": false
   }
 }
