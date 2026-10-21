@@ -10,6 +10,11 @@ buffer, with six warmups and 31 measured samples for each case:
 | 1 | 4096 | 32 | Dependent dispatches and compute barriers |
 | 2 | 1048576 | 1 | Larger read/modify/write workload |
 
+Version 2 additionally measures 10,000 `vkGetFenceStatus` queries per sample
+on the fence already proved complete, with six warmups and 31 samples. This
+adds no GPU submissions. It measures idle status-query overhead independently
+of compute dispatch latency. Compare arms built from the same benchmark version.
+
 Every element is checked against an unsigned integer CPU reference after every
 successful fence, including wraparound. No logging, allocation, timestamp-query
 retrieval or readback is included in the measured submit/wait interval. Host
@@ -57,7 +62,9 @@ verification of the new PID, start time, title, full application ID and parent.
 In a native sandbox `/download0` is a separate writable download mount. Resolve
 its actual sandbox path while that owner is alive; it is not `/app0` or the
 host's title staging directory. Capture its logs before normally closing it.
-Never precreate a permit or reuse one from a previous owner.
+Never precreate a permit or reuse one from a previous owner. Upload a temporary
+file, verify its complete contents, then rename atomically to the permit path;
+otherwise the program can correctly reject a partially uploaded PID file.
 
 Any submit or fence error keeps GPU resources alive. Do not retry that submit or
 manually free uncertain resources. Normal OS title close and independent owner
@@ -70,6 +77,9 @@ for offline validation and a shareable summary without paths/PIDs. It requires
 all 111 correct samples and successful termination. An optional `--control`
 compares supplied summaries only; it does not adopt a driver or prove inference
 speedup. Raw provenance and console logs stay private.
+The comparator checks the main source and generated SPIR-V header digests.
+A shader text hash difference with identical generated SPIR-V is disclosed
+explicitly, for example when Git changed only line endings.
 
 ## Current boundary
 

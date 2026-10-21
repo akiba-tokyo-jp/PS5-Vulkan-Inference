@@ -1,0 +1,16 @@
+{
+  "schema": "ps5-idle-marker-driver-build-v1",
+  "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+  "candidate_archive_sha256": "5b80b8f7ca6ec5294fb8aab7320a006ad6c4064ec1eab8d7c7aefbffc907471e",
+  "patch_sha256": "f84ff92440cc7a5f07db5756db4721704a0677c861a9e86c998a86e4587efba4",
+  "source_sha256": "b7230fab4eaec0e9c4842ccd453caed48ab7377cf92196ee28b015ec89dbf25a",
+  "changed_members": [
+    [
+      "winsys_ps5_radv_ps5_winsys.c.o",
+      0
+    ]
+  ],
+  "source_checkout_modified": false,
+  "CI": false
+}

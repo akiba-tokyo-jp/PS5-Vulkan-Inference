@@ -1,0 +1,156 @@
+{
+  "schema": "ps5-vulkan-minimal-summary-v1",
+  "build": "idle-marker-001",
+  "log_sha256": "a4e696ce0ce36a37aff60cc517e09e60ede0e4558000a8036216e8619d966a72",
+  "benchmark_source_sha256": "93d8479b3ac5a27e587df0c60ff4936624a8d0360469c8f909ecee028801a78a",
+  "shader_sha256": "74c5129a4ca574c4a64b8544a2c93ea239a16181995d81cd767da9837317b22d",
+  "spirv_header_sha256": "5a59363951f8bcb5e8075062a20698452adb8bafcc80e0729a22840b9bc62ded",
+  "fence_poll": null,
+  "driver_archive_sha256": "5b80b8f7ca6ec5294fb8aab7320a006ad6c4064ec1eab8d7c7aefbffc907471e",
+  "cases": [
+    {
+      "case": 0,
+      "warmup": 6,
+      "samples": 31,
+      "timings": {
+        "submit_ns": {
+          "median": 22692,
+          "min": 21249,
+          "p95": 25900,
+          "max": 41375
+        },
+        "wait_ns": {
+          "median": 13551,
+          "min": 12108,
+          "p95": 16198,
+          "max": 19164
+        },
+        "wall_ns": {
+          "median": 36484,
+          "min": 33678,
+          "p95": 41375,
+          "max": 57573
+        },
+        "thread_cpu_ns": {
+          "median": 39000,
+          "min": 35000,
+          "p95": 43000,
+          "max": 60000
+        },
+        "gpu_ns": {
+          "median": 3800,
+          "min": 3760,
+          "p95": 3840,
+          "max": 3880
+        }
+      }
+    },
+    {
+      "case": 1,
+      "warmup": 6,
+      "samples": 31,
+      "timings": {
+        "submit_ns": {
+          "median": 22853,
+          "min": 22051,
+          "p95": 31032,
+          "max": 42900
+        },
+        "wait_ns": {
+          "median": 103760,
+          "min": 100552,
+          "p95": 104802,
+          "max": 104962
+        },
+        "wall_ns": {
+          "median": 127013,
+          "min": 125731,
+          "p95": 133509,
+          "max": 143452
+        },
+        "thread_cpu_ns": {
+          "median": 129000,
+          "min": 127000,
+          "p95": 133000,
+          "max": 145000
+        },
+        "gpu_ns": {
+          "median": 94880,
+          "min": 94640,
+          "p95": 95200,
+          "max": 95400
+        }
+      }
+    },
+    {
+      "case": 2,
+      "warmup": 6,
+      "samples": 31,
+      "timings": {
+        "submit_ns": {
+          "median": 37286,
+          "min": 34960,
+          "p95": 39210,
+          "max": 43541
+        },
+        "wait_ns": {
+          "median": 108411,
+          "min": 89487,
+          "p95": 119557,
+          "max": 333812
+        },
+        "wall_ns": {
+          "median": 145777,
+          "min": 126774,
+          "p95": 156282,
+          "max": 377353
+        },
+        "thread_cpu_ns": {
+          "median": 147000,
+          "min": 128000,
+          "p95": 159000,
+          "max": 380000
+        },
+        "gpu_ns": {
+          "median": 102960,
+          "min": 83840,
+          "p95": 113760,
+          "max": 328360
+        }
+      }
+    }
+  ],
+  "exact_integer_readback": true,
+  "inference_measured": false,
+  "GPU_timestamp_accuracy_verified": false,
+  "CPU_logging_inside_interval": false,
+  "samples_independent_processes": false,
+  "comparison": {
+    "comparison": "exploratory_single_process_per_arm",
+    "changes": [
+      {
+        "case": 0,
+        "submit_ns_median_change_percent": -0.7001575354454781,
+        "wall_ns_median_change_percent": 0.21975607076145653,
+        "gpu_ns_median_change_percent": 0.0
+      },
+      {
+        "case": 1,
+        "submit_ns_median_change_percent": -1.3851730387503203,
+        "wall_ns_median_change_percent": -0.18938500950854698,
+        "gpu_ns_median_change_percent": 0.042176296921137
+      },
+      {
+        "case": 2,
+        "submit_ns_median_change_percent": 0.8683890166373498,
+        "wall_ns_median_change_percent": 1.05577661624634,
+        "gpu_ns_median_change_percent": 1.8599129402453451
+      }
+    ],
+    "fence_poll_median_change_percent": null,
+    "shader_text_differs_with_identical_SPIRV": true,
+    "driver_adopted": false,
+    "inference_speedup_proven": false,
+    "next_gate": "independent launches with reversed order, then MOSS/LLM regressions"
+  }
+}

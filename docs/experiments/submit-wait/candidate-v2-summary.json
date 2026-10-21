@@ -1,0 +1,163 @@
+{
+  "schema": "ps5-vulkan-minimal-summary-v1",
+  "build": "idle-marker-003",
+  "log_sha256": "5e03ac14c2730f3e5b6bfe4db6ce669b03808d9ec68d3a230f9a7354d2a57011",
+  "benchmark_source_sha256": "6e6f805c51f7685b9e5a7864930e3b4b85accb63cd752c7964215860bf166d0b",
+  "shader_sha256": "888818aec6f9d838ea16ac30e1c855733edb4da7eafd8ea1ef584ebfe23f4249",
+  "spirv_header_sha256": "5a59363951f8bcb5e8075062a20698452adb8bafcc80e0729a22840b9bc62ded",
+  "fence_poll": {
+    "warmup": 6,
+    "samples": 31,
+    "queries_per_sample": 10000,
+    "median_ns_per_query": 32.2346,
+    "p95_ns_per_query": 33.0765,
+    "GPU_submits": 0
+  },
+  "driver_archive_sha256": "5b80b8f7ca6ec5294fb8aab7320a006ad6c4064ec1eab8d7c7aefbffc907471e",
+  "cases": [
+    {
+      "case": 0,
+      "warmup": 6,
+      "samples": 31,
+      "timings": {
+        "submit_ns": {
+          "median": 22933,
+          "min": 21811,
+          "p95": 24296,
+          "max": 24857
+        },
+        "wait_ns": {
+          "median": 12429,
+          "min": 11146,
+          "p95": 13472,
+          "max": 14514
+        },
+        "wall_ns": {
+          "median": 35603,
+          "min": 33999,
+          "p95": 37767,
+          "max": 38329
+        },
+        "thread_cpu_ns": {
+          "median": 37000,
+          "min": 36000,
+          "p95": 40000,
+          "max": 40000
+        },
+        "gpu_ns": {
+          "median": 3760,
+          "min": 3760,
+          "p95": 3800,
+          "max": 3880
+        }
+      }
+    },
+    {
+      "case": 1,
+      "warmup": 6,
+      "samples": 31,
+      "timings": {
+        "submit_ns": {
+          "median": 23575,
+          "min": 22452,
+          "p95": 25419,
+          "max": 27824
+        },
+        "wait_ns": {
+          "median": 103359,
+          "min": 100953,
+          "p95": 104561,
+          "max": 105042
+        },
+        "wall_ns": {
+          "median": 126773,
+          "min": 125490,
+          "p95": 130461,
+          "max": 131504
+        },
+        "thread_cpu_ns": {
+          "median": 128000,
+          "min": 127000,
+          "p95": 132000,
+          "max": 133000
+        },
+        "gpu_ns": {
+          "median": 94840,
+          "min": 94520,
+          "p95": 95080,
+          "max": 95200
+        }
+      }
+    },
+    {
+      "case": 2,
+      "warmup": 6,
+      "samples": 31,
+      "timings": {
+        "submit_ns": {
+          "median": 37847,
+          "min": 36003,
+          "p95": 39291,
+          "max": 55649
+        },
+        "wait_ns": {
+          "median": 106246,
+          "min": 90209,
+          "p95": 112901,
+          "max": 294360
+        },
+        "wall_ns": {
+          "median": 143291,
+          "min": 128056,
+          "p95": 149947,
+          "max": 350009
+        },
+        "thread_cpu_ns": {
+          "median": 146000,
+          "min": 130000,
+          "p95": 152000,
+          "max": 352000
+        },
+        "gpu_ns": {
+          "median": 100880,
+          "min": 86120,
+          "p95": 107160,
+          "max": 107880
+        }
+      }
+    }
+  ],
+  "exact_integer_readback": true,
+  "inference_measured": false,
+  "GPU_timestamp_accuracy_verified": false,
+  "CPU_logging_inside_interval": false,
+  "samples_independent_processes": false,
+  "comparison": {
+    "comparison": "exploratory_single_process_per_arm",
+    "changes": [
+      {
+        "case": 0,
+        "submit_ns_median_change_percent": -2.723223753976667,
+        "wall_ns_median_change_percent": -4.308444874482609,
+        "gpu_ns_median_change_percent": -1.0526315789473717
+      },
+      {
+        "case": 1,
+        "submit_ns_median_change_percent": -2.967566677642408,
+        "wall_ns_median_change_percent": -1.0019054163803331,
+        "gpu_ns_median_change_percent": -0.16842105263158436
+      },
+      {
+        "case": 2,
+        "submit_ns_median_change_percent": -1.2575334603042054,
+        "wall_ns_median_change_percent": -1.9213130912127507,
+        "gpu_ns_median_change_percent": -1.90587320108907
+      }
+    ],
+    "fence_poll_median_change_percent": -90.80047557864827,
+    "shader_text_differs_with_identical_SPIRV": false,
+    "driver_adopted": false,
+    "inference_speedup_proven": false,
+    "next_gate": "independent launches with reversed order, then MOSS/LLM regressions"
+  }
+}

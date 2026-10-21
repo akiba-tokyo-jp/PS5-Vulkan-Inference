@@ -1,13 +1,18 @@
 # 改善別ブランチと独立検証
 
 各改善を同じ固定基準から分岐し、他の改善を混ぜずに比較するための入口。
-今回準備したものは計画・結果テンプレート・記録確認ツールであり、演算実装や実機検証の完了ではない。
+初期段階では計画・結果テンプレート・記録確認ツールを準備した。
+所有者はその後PS5側の完了を確認して開発・実機検証を許可し、現在はMOSS/LLM共通の
+Vulkanドライバー高速化へ対象を限定した。アプリ専用FFNの変更は採用しない。
+最小probeと対照は `experiment/ai-profile`、最初のdriver変更は
+`experiment/ai-submit-wait`。各branchの実測記録を参照し、他の計画を実装済みとしない。
 元の仕様は[GPU最適化仕様](../ps5_ai_gpu_optimization_spec.md)。
 
 ## 基準とブランチ
 
 - 共通基準tag：`ai-gpu-experiments-v1`。force更新・削除をしない。
 - 各 `experiment/ai-*` はこのtagの同じcommitから直接分岐する。他の改善ブランチを親にしない。
+- 最小測定基盤の共通commitだけを各実装branchへ取り込める。別の高速化要因は混ぜない。
 - [catalog.json](catalog.json)に改善ID、ブランチ、対象、試験群、採否条件を定義する。
 - mainの `branches.json` に固定基準commitと作成時の各branch tipを記録する。以後tipが進んでも作成時の記録は上書きしない。
 - mainは比較基準と一覧を管理する。個々の実験は対応するbranchだけへcommitする。
@@ -47,14 +52,14 @@ upstreamのactive文書にはconsole作業があるが、この依頼の作業�
 
 ## 独立比較の手順
 
-1. 現在は計画確認まで。ドライバー・shader・アプリの実装変更を行わず、MOSS完了を推定して実機作業を始めない。
-2. 後日、実装再開の指示と所有者によるMOSS完了確認が揃ってから、各branchの前提を満たす。ROCm/CUDA互換等のresearch-only branchは実行基盤の成立から別判定する。
+1. 所有者の再開許可に基づき、まずモデル非依存の最小Vulkanで対照を検証する。GPUタイトルを重ねず、実際のnative所有者を照合する。CIは禁止。
+2. 各branchの前提を満たし、driverの一要因だけを変更する。ROCm/CUDA互換等のresearch-only branchは実行基盤の成立から別判定する。
 3. WAI/MOSS/LLMは別のsource projectである。このリポジトリだけで実モデルを実行できるとはしない。対象source commit＋差分hash、binary/model/fixtureのhashを実験ごとに固定する。
 4. 同一の対象アプリsourceからA＝追加改善OFF、B＝その改善のみONを構築する。他の採用済みkernelや設定は固定する。基準tagのprobeをWAI/MOSSの配備binaryと取り違えない。
 5. controlの改善OFF状態を毎回同じ既存成果物で確認する。branchに追加した改善を「対照にもON」にしない。途中でmain更新や別branchを取り込む場合は新しい比較系列にする。
 6. B0～B8のうちplanで指定したものを行い、cache状態ごとに結果を分ける。WAI117.600秒は歴史的n=1の参照値で、新しい反復比較の対照サンプルには混ぜない。
 7. 今後の測定後、テンプレートを `.local/ai-experiments/<ID>/result.json` 等へコピーし、元証拠をローカルで保持する。個人の保存先・接続先・token・raw log・binary・modelはcommitしない。
-8. 同一cache層で各arm最低5サンプルを揃えて `compare` に渡す。coldの探索3回など不足する段階は未採用の探索として記録する。MOSSの1プロセス4試行制限は解除せず通常再起動を挟む。
+8. 同一cache層で各arm最低5サンプルを揃えて `compare` に渡す。独立起動数が不足する段階は未採用の探索として記録する。MOSSの制限は実際の配備版の契約を維持し、古い試験版の4試行制限を現行serviceへ戻さない。
 9. 数値・画質・容量・安定性と計測誤差を人がレビューする。遅化・品質失敗・所有権異常ならswitchをOFFにし、以前の検証済みartifactへ通常手順で戻す。
 
 将来の記録の形式を確認し、中央値を比較するだけのコマンド：

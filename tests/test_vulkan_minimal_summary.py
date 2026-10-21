@@ -24,7 +24,7 @@ class SummaryChecks(unittest.TestCase):
         self.raw = ('\n'.join(lines)+'\n').encode()
         self.provenance = {'hashes': [{'path': name, 'sha256': str(i)*64}
                                     for i, name in enumerate(('main.c', 'probe.comp',
-                                                              'libvulkan_radeon.ps5.a'), 1)]}
+                                                              'libvulkan_radeon.ps5.a', 'probe_spv.h'), 1)]}
 
     def test_complete_log_is_scoped_to_microbench(self):
         result = module.summarize(self.raw, self.provenance)
@@ -50,7 +50,18 @@ class SummaryChecks(unittest.TestCase):
         self.assertFalse(result['driver_adopted'])
         self.assertFalse(result['inference_speedup_proven'])
         with self.assertRaises(AssertionError):
-            module.compare(control, dict(candidate, shader_sha256='e'*64))
+            module.compare(control, dict(candidate, spirv_header_sha256='e'*64))
+
+    def test_version2_requires_successful_fence_poll_samples(self):
+        raw = self.raw.replace(b'BEGIN build=', b'BEGIN code=vulkan-minimal-v2 build=')
+        with self.assertRaises(AssertionError):
+            module.summarize(raw, self.provenance)
+        polls = ''.join(f'FENCE_POLL phase={"warmup" if i<6 else "warm"} '
+                        f'index={i} queries=10000 wall_ns=100000 result=0\n' for i in range(37))
+        raw = raw.replace(b'END status=', polls.encode()+b'END status=')
+        self.assertEqual(module.summarize(raw, self.provenance)['fence_poll']['median_ns_per_query'], 10)
+        with self.assertRaises(AssertionError):
+            module.summarize(raw.replace(b'result=0', b'result=1', 1), self.provenance)
 
 
 if __name__ == '__main__':

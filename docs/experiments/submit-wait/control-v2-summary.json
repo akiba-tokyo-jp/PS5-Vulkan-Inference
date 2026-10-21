@@ -1,0 +1,135 @@
+{
+  "schema": "ps5-vulkan-minimal-summary-v1",
+  "build": "control-007",
+  "log_sha256": "d472fe2fe843209c5d360c164cd442557720278f1ad9598645b46d87170d4694",
+  "benchmark_source_sha256": "6e6f805c51f7685b9e5a7864930e3b4b85accb63cd752c7964215860bf166d0b",
+  "shader_sha256": "888818aec6f9d838ea16ac30e1c855733edb4da7eafd8ea1ef584ebfe23f4249",
+  "spirv_header_sha256": "5a59363951f8bcb5e8075062a20698452adb8bafcc80e0729a22840b9bc62ded",
+  "fence_poll": {
+    "warmup": 6,
+    "samples": 31,
+    "queries_per_sample": 10000,
+    "median_ns_per_query": 350.3942,
+    "p95_ns_per_query": 354.9969,
+    "GPU_submits": 0
+  },
+  "driver_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+  "cases": [
+    {
+      "case": 0,
+      "warmup": 6,
+      "samples": 31,
+      "timings": {
+        "submit_ns": {
+          "median": 23575,
+          "min": 22772,
+          "p95": 24778,
+          "max": 26943
+        },
+        "wait_ns": {
+          "median": 13632,
+          "min": 12348,
+          "p95": 42017,
+          "max": 269583
+        },
+        "wall_ns": {
+          "median": 37206,
+          "min": 35201,
+          "p95": 65912,
+          "max": 296526
+        },
+        "thread_cpu_ns": {
+          "median": 39000,
+          "min": 37000,
+          "p95": 68000,
+          "max": 298000
+        },
+        "gpu_ns": {
+          "median": 3800,
+          "min": 3760,
+          "p95": 3920,
+          "max": 33720
+        }
+      }
+    },
+    {
+      "case": 1,
+      "warmup": 6,
+      "samples": 31,
+      "timings": {
+        "submit_ns": {
+          "median": 24296,
+          "min": 22532,
+          "p95": 28466,
+          "max": 33678
+        },
+        "wait_ns": {
+          "median": 103760,
+          "min": 96383,
+          "p95": 105444,
+          "max": 466760
+        },
+        "wall_ns": {
+          "median": 128056,
+          "min": 126132,
+          "p95": 130462,
+          "max": 492900
+        },
+        "thread_cpu_ns": {
+          "median": 130000,
+          "min": 128000,
+          "p95": 133000,
+          "max": 495000
+        },
+        "gpu_ns": {
+          "median": 95000,
+          "min": 94600,
+          "p95": 95280,
+          "max": 418280
+        }
+      }
+    },
+    {
+      "case": 2,
+      "warmup": 6,
+      "samples": 31,
+      "timings": {
+        "submit_ns": {
+          "median": 38329,
+          "min": 36564,
+          "p95": 40493,
+          "max": 41536
+        },
+        "wait_ns": {
+          "median": 107849,
+          "min": 98147,
+          "p95": 110816,
+          "max": 110816
+        },
+        "wall_ns": {
+          "median": 146098,
+          "min": 136395,
+          "p95": 150669,
+          "max": 151230
+        },
+        "thread_cpu_ns": {
+          "median": 148000,
+          "min": 138000,
+          "p95": 152000,
+          "max": 154000
+        },
+        "gpu_ns": {
+          "median": 102840,
+          "min": 93760,
+          "p95": 105520,
+          "max": 105760
+        }
+      }
+    }
+  ],
+  "exact_integer_readback": true,
+  "inference_measured": false,
+  "GPU_timestamp_accuracy_verified": false,
+  "CPU_logging_inside_interval": false,
+  "samples_independent_processes": false
+}

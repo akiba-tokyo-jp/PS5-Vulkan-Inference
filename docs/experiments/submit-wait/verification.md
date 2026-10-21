@@ -3,7 +3,11 @@
 - branch：`experiment/ai-submit-wait`
 - 共通基準：`ai-gpu-experiments-v1` / `3054eb1061a9e81af6e65a8703e17b2c4f8f4b23`
 - 目的の層：driver／runtime、対象source project：PS5_Mesa
-- 状態：**計画のみ・今回の演算実装なし・実機未検証・CI禁止**
+- 状態：**所有者の再開許可後にdriver実験を実装、最小Vulkan検証済み、推論性能は未検証、CI禁止**
+
+現在の一要因、実測、採否条件は [idle-marker-20261021.md](idle-marker-20261021.md)。
+以下の当初計画の接続禁止・実装禁止は所有者の再開指示で解除された。
+既定OFF、改善別branch、通常終了、独立したidle確認、CI禁止は引き続き適用する。
 
 [共通手順](../README.md)と[全体仕様](../../ps5_ai_gpu_optimization_spec.md)を適用する。
 

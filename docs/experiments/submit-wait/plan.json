@@ -10,9 +10,9 @@
   "kind": "planned_experiment",
   "layer": "driver／runtime",
   "target_project": "PS5_Mesa",
-  "single_factor": "記録/submitまたはCPU待機policyの一変更",
+  "single_factor": "完了確認済みのidle queueに限りmarker cache maintenanceを省略",
   "control": "既存cache/fence/timeout/所有権を維持",
-  "candidate": "実測idle gapまたはCPU記録負担だけを減らす",
+  "candidate": "completed_seq==submitted_seqの場合だけcached completionを返す",
   "benchmark_groups": [
     "B3",
     "B4",
@@ -23,12 +23,15 @@
   "success": "実クリティカルパスの短縮、fault/timeout0、同じ依存保証",
   "withdraw": "GPU wait wall全体を削減可能とする案、barrier省略なら棄却",
   "allowed_condition_differences": [],
-  "implementation_status": "not_implemented_by_this_task",
-  "console_validation": "not_run",
-  "console_allowed": false,
+  "phase": "authorized_driver_development",
+  "authorization": "AGENTS.md#authorized-driver-development",
+  "evidence_document": "docs/experiments/submit-wait/idle-marker-20261021.md",
+  "implementation_status": "implemented_driver_candidate",
+  "console_validation": "passed_minimal_probe_only",
+  "console_allowed": true,
   "ci_allowed": false,
   "default_enabled": false,
   "application_source_commit": null,
   "application_diff_sha256": null,
-  "note": "This driver-probe branch holds the experiment plan. Target WAI/MOSS/LLM source and deployed artifacts are separate and must be pinned before any future implementation or measurement."
+  "note": "Driver-only experiment using the standalone minimal Vulkan program. No application-specific FFN changes or production MOSS/LLM driver replacement. Full inference and stress gates remain required before adoption."
 }

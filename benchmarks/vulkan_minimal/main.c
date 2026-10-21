@@ -44,7 +44,7 @@ int sceKernelAvailableDirectMemorySize(off_t, off_t, size_t, off_t *, size_t *);
     X(CreateCommandPool) X(DestroyCommandPool) X(AllocateCommandBuffers) \
     X(BeginCommandBuffer) X(EndCommandBuffer) X(CmdBindPipeline) \
     X(CmdBindDescriptorSets) X(CmdPushConstants) X(CmdDispatch) X(CmdPipelineBarrier) \
-    X(CreateFence) X(DestroyFence) X(ResetFences) X(QueueSubmit) X(WaitForFences) \
+    X(CreateFence) X(DestroyFence) X(ResetFences) X(GetFenceStatus) X(QueueSubmit) X(WaitForFences) \
     X(ResetCommandPool) X(CreateQueryPool) X(DestroyQueryPool) X(CmdResetQueryPool) \
     X(CmdWriteTimestamp) X(GetQueryPoolResults)
 #define DECLARE(name) static PFN_vk##name vk##name;
@@ -355,6 +355,23 @@ static void run_probe(void) {
         if (mismatches) goto cleanup;
       }
     }
+    /* Measure repeated queries of a fence whose completion and exact readback
+     * were already established. This targets idle-marker polling separately
+     * from dispatch latency; it does not submit any additional GPU work. */
+    for (uint32_t round=0; round<WARMUP+SAMPLES; round++) {
+        VkResult status=VK_SUCCESS;
+        const uint32_t count=10000;
+        const uint64_t start=clock_ns(CLOCK_MONOTONIC);
+        for (uint32_t i=0; i<count; i++) {
+            status=vkGetFenceStatus(device, fence);
+            if (status != VK_SUCCESS) break;
+        }
+        const uint64_t end=clock_ns(CLOCK_MONOTONIC);
+        if (!result_ok(status, "vkGetFenceStatus(signaled)") || !start || end<start) goto cleanup;
+        report("FENCE_POLL phase=%s index=%u queries=%u wall_ns=%llu result=%d",
+               round<WARMUP ? "warmup" : "warm", round, count,
+               (unsigned long long)(end-start), status);
+    }
     inventory_memory(physical, &memory_properties);
 cleanup:
     if (gpu_work_may_be_pending) {
@@ -396,7 +413,7 @@ int main(void) {
     ps5_klog_capture_stderr("[ai-gpu-probe:stderr]");
 #endif
     report("log_path=%s open=%s data_errno=%d fallback_errno=%d", log_path, log_file ? "ok" : "failed", data_errno, fallback_errno);
-    report("BEGIN pid=%d unix_time=%lld code=vulkan-minimal-v1 build=%s native_title=1 GPU_calls=0", (int)getpid(), (long long)time(NULL), BENCH_BUILD_ID);
+    report("BEGIN pid=%d unix_time=%lld code=vulkan-minimal-v2 build=%s native_title=1 GPU_calls=0", (int)getpid(), (long long)time(NULL), BENCH_BUILD_ID);
     /* Host publishes this one-use PID permit only after normal launch and an
      * independent exact native owner observation. Waiting performs no GPU calls. */
     bool permit = false;
