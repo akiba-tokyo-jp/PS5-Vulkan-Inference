@@ -20,6 +20,13 @@ launch context and rejected ordinary-close result cannot authorize a retry.
 Another 30-minute lifetime run is deferred separately from short functional
 coverage. No CI has run.
 
+Fresh admission subsequently found the existing compatibility runtime unloaded.
+Its global temporary kernel/ShellCore restoration was rejected by automatic
+approval review before execution and awaits explicit owner authorization.
+The short control fixture builds, its 49 provenance hashes verify and all 25
+fixture source files match the cumulative arm. GPU cases remain unexecuted;
+the runtime guard is preserved.
+
 ## Shared completion work
 
 The correctness branch rechecks the submitted sequence around marker sampling.

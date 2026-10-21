@@ -157,7 +157,7 @@
     "console_operations": 0,
     "CI": false
   },
-  "current_console_state": "owner restarted console; new boot, zero native titles and installed test SELF verified read-only; fresh launch-session admission pending",
+  "current_console_state": "new boot and zero native titles verified read-only; existing compatibility runtime unloaded; global runtime restoration awaits explicit owner authorization after automatic approval rejection",
   "original_application_backup_preserved_on_host": true,
   "all_local_GPU_test_supervisors_stopped": true,
   "pre_reboot_incident_review": {
@@ -220,5 +220,30 @@
     "performance_sampling_counts_reduced": false,
     "fresh_boot_service_owner_admission_required": true,
     "GPU_tests_held_during_pre_reboot_review": true
+  },
+  "fresh_runtime_admission": {
+    "read_only_boot_and_process_double_snapshot_equal": true,
+    "BigApp_idle": true,
+    "native_eboot_count": 0,
+    "compatibility_runtime_reported_loaded": false,
+    "resident_compatibility_owner_found": false,
+    "unchanged_loader_frozen_host_inputs_verified": 24,
+    "restoration_scope": "global temporary kernel and ShellCore compatibility hooks; cleanup boundary reboot",
+    "automatic_approval_review": "rejected before host process creation; explicit owner authorization pending",
+    "restoration_transfer_performed": false,
+    "kernel_entry_performed": false,
+    "native_title_launches": 0,
+    "GPU_calls": 0
+  },
+  "short_lifecycle_host_readiness": {
+    "control_SELF_sha256": "fa7414aef5aad3ee5eed9e8e63ae155ce73517769908ddee42c5a400dfa9f3ee",
+    "candidate_SELF_sha256": "f01384a90747cc2436079d33f5a9d108a0c6e8e9d9877bbedf22de6b78c763c0",
+    "control_archive_sha256": "6fe84afd3907fdec8badfcca1a5cbec51e6d7d96e73e7a8cffe331076d32ca61",
+    "candidate_archive_sha256": "0f9409a3af8027c81c6bad625c0aaa91265df8850b0f481ac497114c91cb2dba",
+    "control_provenance_input_hashes_verified": 49,
+    "fixture_source_pairs": 25,
+    "fixture_source_pairs_byte_identical": true,
+    "console_cases_executed": 0,
+    "CI": false
   }
 }

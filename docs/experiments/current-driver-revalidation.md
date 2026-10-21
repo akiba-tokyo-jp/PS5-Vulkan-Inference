@@ -218,6 +218,30 @@ reusing the previous boot's launch context. Keep the current admission block
 until a newly observed session is bound into the launch helpers; do not merely
 mark the failed ordinary-close receipt successful.
 
+## Fresh runtime admission and short-case readiness
+
+A subsequent read-only discovery took two matching snapshots of the current
+boot and relevant process identities. BigApp was idle and no native title was
+present, but the readiness query reported the existing compatibility runtime
+unloaded and no resident compatibility owner was found. The previous boot's
+resident process cannot satisfy this boot's launch guards.
+
+The original, unchanged compatibility loader and all 24 frozen input records
+were verified on the host. Its restoration would reapply global temporary
+kernel/ShellCore hooks, with reboot as the cleanup boundary. Automatic approval
+review rejected the restoration before creating the host process because the
+general verification authorization did not explicitly cover that global
+runtime modification and its rollback risk. No restoration transfer, kernel
+entry or native title launch occurred. Explicit owner authorization is pending;
+do not bypass the rejection or remove the runtime guard.
+
+Unaffected host preparation completed: the new correctness-only control SELF
+was manually built and all 49 provenance input hashes matched. Its 25 fixture
+source files match the prepared cumulative fixture byte-for-byte. The two
+archives remain the pinned control and cumulative archives; only their profile
+and permitted build/log identities differ. The planned 60-second cases have
+not executed and supply no new speed, numerical or stability result.
+
 ## Additional read-only observation
 
 During the first cumulative soak, the public ABI references in
