@@ -35,14 +35,25 @@ CPU-reference gate; exact driver-delta equality is a separate result. Check
 scratch storage capacity separately from GPU memory and archive only verified
 normally closed outputs when necessary.
 
-The first application pair is an exploratory screening comparison. A MOSS
-median reduction below the predeclared 3% practical target or an inconclusive
-tiny-model difference does not authorize a latest-performance release. A
-promising result needs independent application repetitions, supported timing
-uncertainty, no unexplained p95 regression above 5%, quality/capacity acceptance,
-and new bounded stability qualification before adoption. A hot-loop improvement
-alone does not qualify image/LLM acceleration. Keep the cumulative candidate
-opt-in if practical improvement or regression gates remain unproved.
+Assess Compute, LLM and image generation as separate clients with equal standing.
+An unchanged MOSS time is not a veto if a representative Compute or LLM case
+has a reproducible useful improvement and other tested clients do not regress.
+Use at least a 5% reduction for the declared low-level target mechanism, or a
+3% practical application reduction, with independent repetitions and supported
+timing uncertainty before claiming the corresponding benefit. The first
+application pair is an exploratory screen; an interesting result needs new
+independent application pairs. Do not infer whole-model acceleration from a
+completed-fence hot loop.
+
+Source integration and default runtime activation are separate decisions. A
+numerically qualified useful transform can be integrated as an explicit opt-in
+without claiming full-model acceptance. Record which mechanism/client is
+qualified. Default activation additionally requires the relevant quality,
+capacity, tail and new bounded stability gates, including no unexplained p95
+regression above 5%. Retain the existing CPU-reference failure honestly; exact
+GPU A/B equality does not turn it into a quality pass. An inconclusive or
+regressing candidate remains an isolated experiment. No image-only adoption
+rule is imposed on this shared inference driver.
 
 Use one identified native GPU title and one-use owner permits. On uncertain
 completion retain resources until ordinary OS close; never force-kill/reset or
