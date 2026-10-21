@@ -16,13 +16,16 @@
 #include <time.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <stdatomic.h>
 
 int sceKernelDebugOutText(int,const char *);
 int ps5_klog_capture_stderr(const char *);
 static FILE *log_file,*vectors;
-static bool healthy=true;
+static atomic_bool healthy=true;
+static int persistent_fd=-1;
 static unsigned offloaded,total_layers;
 static bool inference_uncertain;
+static uint64_t proof_gpu_matmuls,proof_cpu_matmuls,proof_unknown_matmuls;
 
 /* Native titles cannot fork or launch a host debugger. Fail closed if an
  * upstream assertion/backtrace path asks for either operation. mmap is also
@@ -30,6 +33,20 @@ static bool inference_uncertain;
 pid_t fork(void) { errno=ENOSYS; return -1; }
 int execlp(const char *file,const char *arg,...) { (void)file; (void)arg; errno=ENOSYS; return -1; }
 int posix_madvise(void *address,size_t bytes,int advice) { (void)address; (void)bytes; (void)advice; return ENOSYS; }
+
+/* Retain an uncertain third-party GPU execution for whole-title OS closure.
+ * No exit, Unix signal, GPU resource release or automatic retry is attempted. */
+static _Noreturn void retain_fault(const char *kind,int code) {
+    char line[256]; int n=snprintf(line,sizeof(line),"NATIVE_FAULT kind=%s code=%d retain_until_OS_close=1\nEND status=failed failures=1 inference_uncertain=1\n",kind,code);
+    if(n>0 && n<(int)sizeof(line)) {
+        (void)write(STDERR_FILENO,line,(size_t)n);
+        if(persistent_fd>=0) { (void)write(persistent_fd,line,(size_t)n); (void)fsync(persistent_fd); }
+    }
+    for(;;) sleep(1);
+}
+__attribute__((visibility("hidden"))) _Noreturn void abort(void) { retain_fault("abort",0); }
+__attribute__((visibility("hidden"))) _Noreturn void exit(int code) { retain_fault("exit",code); }
+__attribute__((visibility("hidden"))) _Noreturn void _Exit(int code) { retain_fault("_Exit",code); }
 
 static void report(const char *fmt,...) {
     char line[2048]; va_list args; va_start(args,fmt); vsnprintf(line,sizeof(line),fmt,args); va_end(args);
@@ -63,17 +80,45 @@ static llama_token best_token(const float *v,int n) {
     for(int i=0;i<n;i++) { if(!__builtin_isfinite(v[i])) return -1; if(v[i]>v[best]) best=i; }
     return best;
 }
+static bool observe_placement(struct ggml_tensor *t,bool ask,void *unused) {
+    (void)unused;
+    if(ask && t->op==GGML_OP_MUL_MAT) {
+        ggml_backend_buffer_t buffer=t->buffer;
+        if(!buffer && t->view_src) buffer=t->view_src->buffer;
+        ggml_backend_buffer_type_t buft=buffer?ggml_backend_buffer_get_type(buffer):NULL;
+        ggml_backend_dev_t dev=buft?ggml_backend_buft_get_device(buft):NULL;
+        if(!dev) proof_unknown_matmuls++;
+        else if(!ggml_backend_buft_is_host(buft) &&
+                (ggml_backend_dev_type(dev)==GGML_BACKEND_DEVICE_TYPE_GPU ||
+                 ggml_backend_dev_type(dev)==GGML_BACKEND_DEVICE_TYPE_IGPU)) proof_gpu_matmuls++;
+        else proof_cpu_matmuls++;
+    }
+    /* Decline per-node readback. This callback is used only in a separate,
+     * untimed proof context, because the scheduler adds split synchronizations. */
+    return !ask;
+}
 
 static bool run_llm(void) {
     const char *model_path="/app0/ai-runtime/driver-qualification/stories15M-q4_0.gguf";
-    struct stat st;
-    if(stat(model_path,&st)||st.st_size!=19077344) { report("FAIL model_fixture_size errno=%d",errno); return false; }
+    /* Path-based stat may return EPERM in a native sandbox. Descriptor
+     * metadata uses the public ABI and never changes file permissions. */
+    struct { uint64_t pre; struct stat value; uint64_t post; } st={0};
+    st.pre=st.post=UINT64_C(0xa3877f5133492bde);
+    int model_fd=open(model_path,O_RDONLY|O_CLOEXEC);
+    int stat_rc=model_fd<0?-1:fstat(model_fd,&st.value);
+    int saved_errno=errno;
+    if(model_fd>=0 && close(model_fd) && !stat_rc) stat_rc=-1;
+    if(stat_rc || st.pre!=UINT64_C(0xa3877f5133492bde) || st.post!=st.pre ||
+       !S_ISREG(st.value.st_mode) || st.value.st_size!=19077344) {
+        report("FAIL model_fixture_metadata errno=%d",saved_errno); return false;
+    }
     report("MODEL bytes=19077344 sha256=66967fbece6dbe97886593fdbb73589584927e29119ec31f08090732d1861739 host_full_readback_required=1");
     llama_log_set(library_log,NULL); ggml_log_set(library_log,NULL);
     llama_backend_init();
-    ggml_backend_dev_t gpu=ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_GPU);
+    ggml_backend_reg_t vkreg=ggml_backend_vk_reg();
+    ggml_backend_dev_t gpu=vkreg && ggml_backend_reg_dev_count(vkreg)==1 ? ggml_backend_reg_dev_get(vkreg,0) : NULL;
     if(!gpu || !strstr(ggml_backend_dev_name(gpu),"Vulkan")) { report("FAIL Vulkan_GPU_unavailable"); return false; }
-    report("BACKEND name=%s description=%s",ggml_backend_dev_name(gpu),ggml_backend_dev_description(gpu));
+    report("BACKEND name=%s description=%s type=%d UMA_IGPU_is_hardware_GPU=1",ggml_backend_dev_name(gpu),ggml_backend_dev_description(gpu),ggml_backend_dev_type(gpu));
     ggml_backend_dev_t devices[]={gpu,NULL};
     struct llama_model_params mp=llama_model_default_params();
     mp.devices=devices; mp.n_gpu_layers=99; mp.split_mode=LLAMA_SPLIT_MODE_NONE;
@@ -88,6 +133,7 @@ static bool run_llm(void) {
     cp.n_ctx=128; cp.n_batch=64; cp.n_ubatch=64; cp.n_threads=4; cp.n_threads_batch=4;
     cp.offload_kqv=true; cp.op_offload=true; cp.no_perf=false;
     cp.flash_attn_type=LLAMA_FLASH_ATTN_TYPE_DISABLED;
+    cp.cb_eval=observe_placement;
     struct llama_context *ctx=llama_init_from_model(model,cp);
     if(!ctx) { report("FAIL context_init"); return false; }
     const struct llama_vocab *vocab=llama_model_get_vocab(model); int nv=llama_vocab_n_tokens(vocab);
@@ -99,6 +145,16 @@ static bool run_llm(void) {
     float *saved=malloc(round_bytes); if(!saved) { report("FAIL vector_storage_allocate"); return false; }
     llama_token forced[32]={0}; uint64_t first_hash=0;
     report("CONFIG prefill_tokens=64 decode_tokens=32 context=128 KV_type_K=%d KV_type_V=%d vocabulary=%d prompt_fnv64=%016llx GPU_rounds=7 warmup_rounds=2",cp.type_k,cp.type_v,nv,(unsigned long long)hash_bytes(prompt_tokens,64*sizeof(llama_token)));
+    struct llama_batch proof_batch=llama_batch_get_one(prompt_tokens,64);
+    inference_uncertain=true;
+    int proof_rc=llama_decode(ctx,proof_batch);
+    if(proof_rc) { report("FAIL placement_proof_decode rc=%d",proof_rc); return false; }
+    llama_synchronize(ctx); inference_uncertain=false;
+    report("PLACEMENT_PROOF GPU_MUL_MAT=%llu CPU_MUL_MAT=%llu unknown_MUL_MAT=%llu timed_context_callback=0",(unsigned long long)proof_gpu_matmuls,(unsigned long long)proof_cpu_matmuls,(unsigned long long)proof_unknown_matmuls);
+    if(!proof_gpu_matmuls || proof_cpu_matmuls || proof_unknown_matmuls) { report("FAIL GPU_matrix_placement"); return false; }
+    llama_free(ctx); cp.cb_eval=NULL;
+    ctx=llama_init_from_model(model,cp);
+    if(!ctx) { report("FAIL timed_context_init"); return false; }
     memory("context_ready");
     for(unsigned round=0;round<8;round++) {
         bool cpu=round==7;
@@ -163,6 +219,7 @@ int main(void) {
     snprintf(go_path,sizeof(go_path),"%s-%d.go",BENCH_GO_PATH,getpid());
     snprintf(vector_path,sizeof(vector_path),"%s-%d-vectors.f32",BENCH_LOG_PATH,getpid());
     int fd=open(log_path,O_WRONLY|O_CREAT|O_EXCL,0644);
+    persistent_fd=fd;
     if(fd>=0) log_file=fdopen(fd,"w");
     ps5_klog_capture_stderr("[llm-qualification:stderr]");
     report("BEGIN pid=%d code=llm-vulkan-qualification-v1 build=%s native_title=1 GPU_calls=0",getpid(),BENCH_BUILD_ID);

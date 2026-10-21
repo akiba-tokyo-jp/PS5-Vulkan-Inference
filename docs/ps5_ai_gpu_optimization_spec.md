@@ -1,5 +1,12 @@
 # PS5生成AI向けGPU高速化・ドライバ最適化仕様
 
+> Development update, 2026-10-21: the owner subsequently authorized PS5
+> development and validation, limited to the common Vulkan driver. The
+> research-only scope below is the original proposal. Current completion-path
+> changes, measured results and qualification limits are tracked in
+> [driver qualification](experiments/submit-wait-qualification.md). Application
+> FFN/kernel tuning and the other proposed branches are not thereby implemented.
+
 調査日：2026-10-21 JST。対象：既存WAI画像生成、別プロジェクトのMOSS Image、今後のLLM推論。
 
 ## 1. 結論と今回の範囲

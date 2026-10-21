@@ -1,5 +1,14 @@
 # 改善別ブランチと独立検証
 
+> Current driver qualification: `fix/ps5-completion-snapshot` separates a
+> correctness fix from the opt-in speed path in
+> `experiment/ai-submit-wait-qualification`. This starts a new comparison
+> series with the fix on both sides. See the
+> [measured qualification record](submit-wait-qualification.md). Original
+> planned branches and their creation baseline remain historical; do not mark
+> their unimplemented work as tested. The owner authorized minimum-program
+> console validation and application regression; CI remains prohibited.
+
 各改善を同じ固定基準から分岐し、他の改善を混ぜずに比較するための入口。
 初期段階では計画・結果テンプレート・記録確認ツールを準備した。
 所有者はその後PS5側の完了を確認して開発・実機検証を許可し、現在はMOSS/LLM共通の
@@ -82,8 +91,10 @@ driver/compiler・shaderの版差は各armのartifact hashと外部manifestで�
 
 GitHub Actionsはリポジトリ設定で無効のままとし、workflow dispatchや他のCIも起動しない。
 `make ci` は実行しない。手動のローカル記録確認だけを用いる。
-現在の作業ではdeploy・起動・停止・生成・consoleログ取得・GPU制御変更を一切行わない。
-ブランチ作成とhost検査の成功は、この制限を解除しない。
+The original research phase prohibited console operations. The owner's later
+authorization permits the scoped native Vulkan qualification and regression
+work described above; it does not implement or qualify all planned branches.
+CI/GitHub Actions remains disabled and must never be started.
 
 各branchを共通tagへ戻す必要はなく、未採用のbranchをmainへmergeしないことで分離を維持できる。
 複数改善の併用は単独採否後の専用integration branchで改めて計測し、単独の短縮率を足さない。

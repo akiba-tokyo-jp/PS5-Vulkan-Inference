@@ -16,7 +16,13 @@ param(
     [string]$Glslang,
     [string]$NativeTool,
     [string]$CleanroomLibc,
-    [string]$SourceDirectory = $PSScriptRoot,
+    [string]$SourceDirectory = "$PSScriptRoot",
+    [string[]]$ExtraIncludeDirectories = @(),
+    [string[]]$ExtraArchives = @(),
+    [string[]]$LinkDefinitions = @(),
+    [string[]]$ExtraLocalSymbols = @(),
+    [hashtable]$ExtraLicenses = @{},
+    [string[]]$ExtraProvenanceFiles = @(),
     [switch]$CompileOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -71,7 +77,9 @@ foreach ($shaderInput in Get-ChildItem -LiteralPath $probeSource -Filter '*.comp
     $shaderName = $shaderInput.BaseName + '_spv'
     Invoke-Checked $shaderCompiler @('-V','--target-env','vulkan1.1','--vn',$shaderName,$shaderInput.FullName,'-o',"$out/gen/$shaderName.h")
 }
-Invoke-Checked $compiler ($base + @('-std=c11','-Wall','-Wextra','-Werror','-I',$headers,'-I',"$out/gen",'-c',"$probeSource/main.c",'-o',"$out/obj/gpu_probe.o"))
+$extraIncludes = @()
+foreach ($path in $ExtraIncludeDirectories) { $extraIncludes += @('-I',(Resolve-Path $path).Path) }
+Invoke-Checked $compiler ($base + @('-std=c11','-Wall','-Wextra','-Werror','-I',$headers,'-I',"$out/gen") + $extraIncludes + @('-c',"$probeSource/main.c",'-o',"$out/obj/gpu_probe.o"))
 Invoke-Checked $compiler ($base + @('-std=c11','-Wall','-Wextra','-Werror','-c',"$PSScriptRoot/native_compat.c",'-o',"$out/obj/native_compat.o"))
 foreach ($name in @('app_crt','app_cpp_runtime')) {
     Invoke-Checked $compiler ($base + @('-std=c++20','-Wall','-Wextra','-fno-exceptions','-fno-rtti','-c',"$native/$name.cpp",'-o',"$out/obj/$name.o"))
@@ -104,13 +112,22 @@ foreach ($path in $runtimes) { if (!(Test-Path -LiteralPath $path -PathType Leaf
 $symbols = (& $nm '--defined-only' $platform 2>&1 | Out-String)
 if ($LASTEXITCODE -ne 0) { throw 'Platform symbol inventory failed' }
 $flags = @('--wrap=pthread_create','--wrap=pthread_join','--wrap=pthread_detach','--wrap=fclose','--wrap=fflush')
+foreach ($definition in $LinkDefinitions) {
+    if ($definition -notmatch '^[A-Za-z_][A-Za-z_0-9]*=[A-Za-z_][A-Za-z_0-9]*$') { throw 'Invalid explicit link definition' }
+    $flags += "--defsym=$definition"
+}
+$extraLibraries = @($ExtraArchives | ForEach-Object { (Resolve-Path $_).Path })
 foreach ($name in 'malloc calloc realloc free posix_memalign aligned_alloc memalign malloc_usable_size reallocf reallocarray getline getdelim'.Split(' ')) { $flags += "--wrap=$name" }
 $aliases = 'qsort_r mkstemps openlog popen pclose open_memstream __xuname __assert __memset_chk regcomp regexec regfree regerror localtime_r newlocale freelocale strtod_l strtof_l dladdr utimensat localeconv_l strtoll_l strtoull_l strtold_l snprintf_l sscanf_l asprintf_l strcoll_l strxfrm_l strftime_l wcscoll_l wcsxfrm_l btowc_l wctob_l iswctype_l mbrlen_l mbrtowc_l mbsrtowcs_l mbsnrtowcs_l wcrtomb_l wcsnrtombs_l mbtowc_l ___mb_cur_max_l ___runetype_l ___tolower_l ___toupper_l __runes_for_locale catopen catgets catclose backtrace backtrace_symbols_fd __cxa_thread_atexit_impl arc4random arc4random_buf arc4random_uniform gmtime_r statvfs fstatvfs futimens clock_nanosleep getaddrinfo freeaddrinfo if_nameindex if_freenameindex opendir fdopendir readdir rewinddir dirfd closedir nl_langinfo nl_langinfo_l getpwuid_r posix_fallocate access openat unlinkat fchmodat fstatat mkdirat renameat memfd_create'.Split(' ')
 foreach ($name in @('localeconv','strcasestr','mkstemp','readlink','link','symlink')) {
     if ($symbols -match "(?m)\bT\s+ps5_$name\s*$") { $aliases += $name }
 }
 foreach ($name in $aliases) { $flags += "--defsym=$name=ps5_$name" }
-$map = "{`n    local:`n" + (($aliases | ForEach-Object { "        $_;" }) -join "`n") + "`n};`n"
+foreach ($symbol in $ExtraLocalSymbols) {
+    if ($symbol -notmatch '^[A-Za-z_][A-Za-z_0-9]*$') { throw 'Invalid explicit local symbol' }
+}
+$localSymbols = $aliases + $ExtraLocalSymbols
+$map = "{`n    local:`n" + (($localSymbols | ForEach-Object { "        $_;" }) -join "`n") + "`n};`n"
 [IO.File]::WriteAllText("$out/radv-platform-local.map", $map, [Text.UTF8Encoding]::new($false))
 $flags += @('--version-script',"$out/radv-platform-local.map")
 # Native titles use libkernel; payload-only web/sys and WebKit providers are
@@ -123,7 +140,7 @@ $sharedStubs = @("$sdk/target/lib/libkernel.so", "$sdk/target/lib/libSceLibcInte
 $linkArgs = @('-m','elf_x86_64','-pie','-T',"$vk/tooling/psbc/ps5-pie-unwind.ld",'-L',$native,'--eh-frame-hdr','-z','max-page-size=0x4000','-mllvm','-emulated-tls','--hash-style=gnu') + $flags +
     @('--version-script',"$native/app-symbols.map",'--exclude-libs=ALL','-e','_start','-o',"$out/llvm-pie.elf",
     "$out/obj/app_crt.o","$out/obj/app_cpp_runtime.o","$out/obj/gpu_probe.o","$out/obj/native_compat.o","$out/stubs/libSceAgc.so","$out/stubs/libSceAgcDriver.so",
-    '-L',"$sdk/target/lib",'--whole-archive',$archive,'--no-whole-archive','--start-group') + $runtimes + @('--end-group','--as-needed') + $sharedStubs
+    '-L',"$sdk/target/lib",'--whole-archive',$archive,'--no-whole-archive','--start-group') + $extraLibraries + $runtimes + @('--end-group','--as-needed') + $sharedStubs
 Invoke-Checked $linker $linkArgs
 Invoke-Checked $packager @('link','--in',"$out/llvm-pie.elf",'--out',"$out/eboot.elf",'--stub-dir',"$sdk/target/lib",'--stub',"$out/stubs/libSceAgc.so",'--stub',"$out/stubs/libSceAgcDriver.so",'--module-sdk','0x02000009','--companion-sdk','0x08050001','--file-name','eboot.elf')
 $title = Join-Path $out "title/$TitleId"
@@ -176,15 +193,21 @@ provenance.json. Corresponding source checkouts remain in this workspace's
 vendor and native directories. This build includes no Sony runtime code.
 '@
 [IO.File]::WriteAllText("$licenseOut/NOTICES.txt", $notices + "`n", [Text.UTF8Encoding]::new($false))
+foreach ($entry in $ExtraLicenses.GetEnumerator()) {
+    if ($entry.Key -notmatch '^[A-Za-z0-9_.-]{1,80}$') { throw 'Invalid extra license filename' }
+    Copy-Item -LiteralPath (Resolve-Path $entry.Value).Path -Destination (Join-Path $licenseOut $entry.Key)
+}
 (& $packager 'self' '--inspect' '--file' "$title/eboot.bin") | Set-Content -Encoding UTF8 "$out/inspect.txt"
 if ($LASTEXITCODE -ne 0) { throw 'Final fSELF inspection failed' }
 $stageFiles = @(Get-ChildItem -LiteralPath $title -File -Recurse | Sort-Object FullName | ForEach-Object {
     [ordered]@{ path = $_.FullName.Substring($title.Length).TrimStart([char[]]'\/').Replace('\','/'); bytes = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
 })
 [IO.File]::WriteAllText("$out/stage-manifest.json", ([ordered]@{ title_id = $TitleId; files = $stageFiles } | ConvertTo-Json -Depth 5) + "`n", [Text.UTF8Encoding]::new($false))
-$inputs = @($compiler,$shaderCompiler,$packager,$libc,$archive,$platform,$builtins,"$probeSource/main.c","$PSScriptRoot/native_compat.c","$PSScriptRoot/build.ps1","$native/app_crt.cpp","$native/app_cpp_runtime.cpp","$vk/tools/radv-link.sh","$vk/tooling/psbc/ps5-pie-unwind.ld","$native/ps5-pie.ld","$out/gen/bench_config.h","$out/gen/probe_spv.h","$out/gen/target-macros.txt","$out/eboot.elf","$title/eboot.bin","$title/sce_module/libc.prx","$out/stage-manifest.json") + $runtimes[0..2]
+$inputs = @($compiler,$shaderCompiler,$packager,$libc,$archive,$platform,$builtins,"$probeSource/main.c","$PSScriptRoot/native_compat.c","$PSScriptRoot/build.ps1","$native/app_crt.cpp","$native/app_cpp_runtime.cpp","$vk/tools/radv-link.sh","$vk/tooling/psbc/ps5-pie-unwind.ld","$native/ps5-pie.ld","$out/gen/bench_config.h","$out/gen/target-macros.txt","$out/eboot.elf","$title/eboot.bin","$title/sce_module/libc.prx","$out/stage-manifest.json") + $extraLibraries + $runtimes[0..2]
 $inputs += @(Get-ChildItem -LiteralPath $probeSource -File | Where-Object Extension -in @('.c','.h','.inc','.comp') | ForEach-Object FullName)
 $inputs += @(Get-ChildItem -LiteralPath "$out/gen" -Filter '*_spv.h' | ForEach-Object FullName)
+$inputs += @($ExtraLicenses.Values | ForEach-Object { (Resolve-Path $_).Path })
+$inputs += @($ExtraProvenanceFiles | ForEach-Object { (Resolve-Path $_).Path })
 $hashes = @($inputs | Select-Object -Unique | ForEach-Object { [ordered]@{ path = $_; sha256 = (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant() } })
 $provenance = [ordered]@{
     ps5_vulkan_revision = (& git -C $vk rev-parse HEAD | Out-String).Trim()

@@ -30,7 +30,8 @@ The continuous test submits 32 dependent 4 MiB integer dispatches per queue.
 It checks a strided sample every submission, all words every 256 submissions,
 and all words at the end. It does not allocate GPU resources inside this loop.
 Heartbeat and final submission/check counts are durable. Heap budget reports
-are recorded, but zero `heapUsage` must not be treated as measured zero usage.
+are recorded per heap; zero usage on one heap does not mean zero total usage.
+Reconcile all heaps, retained resources and the native allocator's accounting.
 
 Build manually using `../vulkan_minimal/build.ps1` with `-SourceDirectory`
 pointing here, a pinned `-RadvArchive`, and separate log/permit prefixes such as

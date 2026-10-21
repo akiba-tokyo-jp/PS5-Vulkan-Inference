@@ -6,6 +6,19 @@ against the same PS5 SDK and compatible tensor ABI. Link static llama, ggml,
 ggml-vulkan, ggml-cpu and ggml-base with the selected PS5 RADV archive and the
 ordinary native CRT. This fixture does not link or modify the image engine.
 
+`build.ps1` accepts `-WorkspaceRoot`, `-LlamaSource`, `-LlamaBuild`, `-OutDir`,
+`-RadvArchive`, `-BuildId`, `-LogPrefix` and `-PermitPrefix`. It verifies the
+source revision/clean state, invokes the shared native recipe with explicit
+Vulkan aliases and internal fault handlers, and includes upstream MIT notices
+in the title's license manifest. It does not fetch sources or build libraries.
+The qualified library build used static Release libraries, native PS5/FreeBSD
+cross-toolchain, Vulkan on, OpenMP/native/AVX512/dynamic-backend loading off,
+and AVX/AVX2/FMA/F16C/BMI2 on for the PS5 CPU reference. Tests, examples, tools,
+common, server, CURL and OpenSSL were off. Use SPIR-V headers with the C++
+cross-compile includes, and the MSYS host C++ runtime for shader generation;
+the compiler's Windows runtime is not interchangeable. Preserve the exact
+library/header/toolchain provenance when reproducing this fixture.
+
 The separate model fixture is `stories15M-q4_0.gguf`, 19,077,344 bytes, SHA256
 `66967fbece6dbe97886593fdbb73589584927e29119ec31f08090732d1861739`.
 Its immutable source is
@@ -22,6 +35,13 @@ control work may use the CPU; “all layers offloaded” does not mean every
 operation is GPU-only. mmap is disabled, and unavailable fork/exec debugging
 paths fail with ENOSYS. These are native-runner compatibility choices, not
 driver acceleration.
+
+An untimed proof context counts matrix nodes allocated on actual GPU buffer
+types. It must observe GPU matrix work with no CPU/unknown matrix placements.
+The timed context has this callback disabled because observing the scheduler
+adds synchronization. Placement and successful full-layer offload are separate
+checks; neither is inferred solely from a configuration flag. Abort/exit paths
+persist a failure and retain the title for normal OS close.
 
 There are two warmup and five warm GPU repetitions of a fixed 64-token prompt
 and 32 greedy decode calls in a 128-token context. Clear KV data and confirm
