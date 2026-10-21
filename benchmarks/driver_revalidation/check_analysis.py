@@ -24,4 +24,6 @@ for ratio,expected in [(1.02,'noninferior'),(1.08,'regression')]:
         assert row['simultaneous_regression_above_5_percent']==(expected=='regression')
 noisy=compare(control,[arm(i,.75 if i%2 else 1.3,'B') for i in range(15)])
 assert all(not row['simultaneous_noninferior_within_5_percent'] and not row['simultaneous_regression_above_5_percent'] for row in noisy['metrics'])
+actual_orders=['BA' if i%4 in (1,2) else 'AB' for i in range(15)]
+assert compare(control,[arm(i,1,'B') for i in range(15)],orders=actual_orders)['orders']==actual_orders
 print('Student t reference quantiles and non-inferior/regression/inconclusive numerical cases passed; CI not started.')

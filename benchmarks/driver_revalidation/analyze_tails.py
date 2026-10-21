@@ -69,10 +69,14 @@ def parse(path):
     result['input_sha256']=hashlib.sha256(path.read_bytes()).hexdigest()
     return result
 
-def compare(control,candidate):
+def compare(control,candidate,focus=TAILS,orders=None):
     assert len(control)==len(candidate)==15
     assert len({v['input_sha256'] for v in control+candidate})==30
-    critical=t_quantile(.975,14); six=t_quantile(1-.05/12,14); all_metrics=t_quantile(1-.05/84,14)
+    assert focus and isinstance(focus,set)
+    if orders is None:
+        orders=['AB' if i%2==0 else 'BA' for i in range(15)]
+    assert len(orders)==15 and all(order in ('AB','BA') for order in orders)
+    critical=t_quantile(.975,14); focused=t_quantile(1-.05/(2*len(focus)),14); all_metrics=t_quantile(1-.05/84,14)
     paths=[['fence_poll_per_call_equivalent_ns',kind] for kind in ['median','p95']]
     for group,keys in [('dispatch',['0','1','2']),('copies',['1','16','128','512']),('reference_gemm',['0','1','2'])]:
         paths += [[group,key,metric,kind] for key in keys for metric in ['wall_ns','gpu_ns'] for kind in ['median','p95']]
@@ -84,13 +88,19 @@ def compare(control,candidate):
         a=list(map(extract,control)); b=list(map(extract,candidate))
         logs=[math.log(y/x) for x,y in zip(a,b)]; mean=statistics.mean(logs); se=statistics.stdev(logs)/math.sqrt(15)
         def interval(t): return [100*math.expm1(mean-t*se),100*math.expm1(mean+t*se)]
-        name='.'.join(path); ci=interval(critical); simultaneous=interval(six if name in TAILS else all_metrics)
-        rows.append(dict(metric=name,control_launch_values=a,candidate_launch_values=b,paired_geometric_change_percent=100*math.expm1(mean),ordinary_95_percent_CI=ci,simultaneous_95_percent_CI=simultaneous,simultaneous_family_size=6 if name in TAILS else 42,predeclared_tail=name in TAILS,ordinary_noninferior_within_5_percent=ci[1]<=5,simultaneous_noninferior_within_5_percent=simultaneous[1]<=5,simultaneous_regression_above_5_percent=simultaneous[0]>5))
-    return dict(schema='ps5-current-driver-tail-revalidation-v1',independent_pairs=15,orders=['AB' if i%2==0 else 'BA' for i in range(15)],warm_observations_per_condition_per_launch=101,noninferiority_margin_percent=5,critical_values=dict(ordinary=critical,six_predeclared_tails=six,all_42_metrics=all_metrics),all_functional_checks_passed=True,metrics=rows,input_log_sha256=[v['input_sha256'] for v in control+candidate],CI=False)
+        name='.'.join(path); ci=interval(critical); simultaneous=interval(focused if name in focus else all_metrics); full_family=interval(all_metrics)
+        rows.append(dict(metric=name,control_launch_values=a,candidate_launch_values=b,paired_geometric_change_percent=100*math.expm1(mean),ordinary_95_percent_CI=ci,simultaneous_95_percent_CI=simultaneous,simultaneous_family_size=len(focus) if name in focus else 42,all_42_simultaneous_95_percent_CI=full_family,all_42_simultaneous_noninferior_within_5_percent=full_family[1]<=5,all_42_simultaneous_regression_above_5_percent=full_family[0]>5,predeclared_followup_metric=name in focus,predeclared_tail=name in TAILS and name in focus,ordinary_noninferior_within_5_percent=ci[1]<=5,simultaneous_noninferior_within_5_percent=simultaneous[1]<=5,simultaneous_regression_above_5_percent=simultaneous[0]>5))
+    assert focus<=set(row['metric'] for row in rows)
+    return dict(schema='ps5-current-driver-tail-revalidation-v1',independent_pairs=15,orders=orders,warm_observations_per_condition_per_launch=101,noninferiority_margin_percent=5,predeclared_followup_metrics=sorted(focus),critical_values=dict(ordinary=critical,predeclared_family=focused,predeclared_family_size=len(focus),all_42_metrics=all_metrics),all_functional_checks_passed=True,metrics=rows,input_log_sha256=[v['input_sha256'] for v in control+candidate],CI=False)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--control',type=Path,nargs=15,required=True); p.add_argument('--candidate',type=Path,nargs=15,required=True); p.add_argument('--out',type=Path,required=True)
-    a=p.parse_args(); result=compare(list(map(parse,a.control)),list(map(parse,a.candidate)))
+    p.add_argument('--focus-key',choices=['cumulative','fma','licm'],default='cumulative')
+    a=p.parse_args()
+    prior=BASE.parent/'docs/experiments/hardware-source-integration-results.json'
+    focus=set(json.loads(prior.read_text())['inconclusive_generic_noninferiority_metrics'][a.focus_key]); assert len(focus)=={'cumulative':6,'fma':13,'licm':7}[a.focus_key]
+    result=compare(list(map(parse,a.control)),list(map(parse,a.candidate)),focus)
+    result.update(followup_profile=a.focus_key,focus_record_sha256=hashlib.sha256(prior.read_bytes()).hexdigest())
     with a.out.open('x') as f: json.dump(result,f,indent=2,allow_nan=False); f.write('\n')
-    print(json.dumps(dict(metrics=len(result['metrics']),unresolved_predeclared_tails=[r['metric'] for r in result['metrics'] if r['predeclared_tail'] and not r['simultaneous_noninferior_within_5_percent']],regressions=[r['metric'] for r in result['metrics'] if r['simultaneous_regression_above_5_percent']],CI=False)))
+    print(json.dumps(dict(metrics=len(result['metrics']),unresolved_predeclared_metrics=[r['metric'] for r in result['metrics'] if r['predeclared_followup_metric'] and not r['simultaneous_noninferior_within_5_percent']],regressions=[r['metric'] for r in result['metrics'] if r['all_42_simultaneous_regression_above_5_percent']],CI=False)))

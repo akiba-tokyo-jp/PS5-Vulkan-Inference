@@ -37,6 +37,10 @@ launch pairs and complete 101-warm-observation logs. It reports ordinary and
 simultaneous Bonferroni Student t intervals without dropping outliers. A manual
 `check_analysis.py` invocation checks numerical reference quantiles and the
 distinct non-inferior, regression and inconclusive outcomes.
+`analyze_profile_blocks.py` separately reads the fixed 15 four-profile blocks,
+verifies normal-close receipts and retains the actual launch order. It reports
+42-metric simultaneous intervals within each profile/control contrast, without
+claiming familywise coverage across the three contrasts together.
 
 Builders and analyzers never deploy, launch a console, register a title or run
 CI. Native operation uses the existing exact-owner, one-use permit, proven

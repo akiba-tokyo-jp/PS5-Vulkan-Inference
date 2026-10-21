@@ -37,7 +37,8 @@ if __name__=='__main__':
             else:
                 mismatches+=1
                 if len(first)<16: first.append(i)
-    result=dict(schema='ps5-explicit-float-control-revalidation-v1',control=cs,candidate=bs,all_raw_bits_equal=control==candidate,numeric_or_classification_mismatches=mismatches,NaN_payload_only_changes=payload_changes,first_mismatch_indices=first,passed=mismatches==0,all_possible_float_modes_or_operand_pairs_proven=False,CI=False)
+    covered=cs['variants']>0 and cs['scalar_count']>0
+    result=dict(schema='ps5-explicit-float-control-revalidation-v1',control=cs,candidate=bs,supported_vectors_compared=covered,all_raw_bits_equal=control==candidate,numeric_or_classification_mismatches=mismatches,NaN_payload_only_changes=payload_changes,first_mismatch_indices=first,passed=covered and mismatches==0,all_possible_float_modes_or_operand_pairs_proven=False,CI=False)
     with a.out.open('x') as f: json.dump(result,f,indent=2); f.write('\n')
     print(json.dumps(dict(passed=result['passed'],compared_scalars=cs['scalar_count'],raw_bits_equal=result['all_raw_bits_equal'],numeric_mismatches=mismatches,NaN_payload_only_changes=payload_changes,CI=False)))
     raise SystemExit(0 if result['passed'] else 2)

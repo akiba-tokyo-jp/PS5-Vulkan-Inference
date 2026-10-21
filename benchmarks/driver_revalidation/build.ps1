@@ -55,7 +55,9 @@ if ($Mode -eq 'tail') {
     $position=$text.LastIndexOf($marker)
     if ($position -lt 0) { throw 'Missing cache fixture entry point' }
     $replacement=[IO.File]::ReadAllText("$PSScriptRoot/cache.inc").Replace('REVALIDATION_CACHE_NAMESPACE',$CacheNamespace)
-    $text='static VkPipelineCache revalidation_pipeline_cache;'+"`n"+$text.Substring(0,$position).Replace('vkCreateComputePipelines(device,VK_NULL_HANDLE,','vkCreateComputePipelines(device,revalidation_pipeline_cache,')+$replacement
+    $prefix=$text.Substring(0,$position).Replace('vkCreateComputePipelines(device,VK_NULL_HANDLE,','revalidation_create_pipelines(device,revalidation_pipeline_cache,')
+    $prefix=$prefix.Replace('VK_EXT_SUBGROUP_SIZE_CONTROL_EXTENSION_NAME};','VK_EXT_SUBGROUP_SIZE_CONTROL_EXTENSION_NAME,VK_EXT_PIPELINE_CREATION_FEEDBACK_EXTENSION_NAME};').Replace('create->enabledExtensionCount=2;','create->enabledExtensionCount=3;')
+    $text=[IO.File]::ReadAllText("$PSScriptRoot/cache_feedback.inc")+"`n"+$prefix+$replacement
     [IO.File]::WriteAllText($path,$text,$utf8)
 } else {
     if (!$FloatModules) { throw 'Explicit validated float modules required' }
@@ -66,13 +68,13 @@ if ($Mode -eq 'tail') {
     $marker='static void run_qualification(VkPhysicalDevice physical,VkDevice device,VkQueue queue,VkQueue queue2,'
     $position=$text.LastIndexOf($marker)
     if ($position -lt 0) { throw 'Missing precision fixture entry point' }
-    $text='static VkPhysicalDeviceFloatControlsProperties revalidation_float;'+"`n"+$text.Substring(0,$position).Replace('get_properties(physical,&properties);','get_properties(physical,&properties); revalidation_float=floats;')+[IO.File]::ReadAllText("$PSScriptRoot/precision.inc")
+    $text='static VkPhysicalDeviceFloatControlsProperties revalidation_float;'+"`n"+$text.Substring(0,$position).Replace('get_properties(physical,&properties);','get_properties(physical,&properties); revalidation_float=floats;').Replace('default_execution_modes=1','explicit_execution_mode_fixture=1')+[IO.File]::ReadAllText("$PSScriptRoot/precision.inc")
     [IO.File]::WriteAllText($path,$text,$utf8)
 }
 $recipe=Join-Path $OutDir 'recipe'
 New-Item -ItemType Directory -Path $recipe | Out-Null
-foreach ($name in @('build.ps1','lifetime.inc','cache.inc','precision.inc','generate_float_controls.py')) { Copy-Item -LiteralPath "$PSScriptRoot/$name" -Destination $recipe }
-$provenance=@("$recipe/build.ps1","$recipe/lifetime.inc","$recipe/cache.inc","$recipe/precision.inc","$recipe/generate_float_controls.py","$OutDir/source/benchmarks/vulkan_qualification/main.c","$OutDir/source/benchmarks/vulkan_qualification/qualification.inc")
+foreach ($name in @('build.ps1','lifetime.inc','cache.inc','cache_feedback.inc','precision.inc','generate_float_controls.py')) { Copy-Item -LiteralPath "$PSScriptRoot/$name" -Destination $recipe }
+$provenance=@("$recipe/build.ps1","$recipe/lifetime.inc","$recipe/cache.inc","$recipe/cache_feedback.inc","$recipe/precision.inc","$recipe/generate_float_controls.py","$OutDir/source/benchmarks/vulkan_qualification/main.c","$OutDir/source/benchmarks/vulkan_qualification/qualification.inc")
 if ($Mode -eq 'precision') { $provenance+="$source/float-controls-manifest.json" }
 & "$root/vulkan_minimal/build.ps1" -WorkspaceRoot $WorkspaceRoot -OutDir "$OutDir/native" -BuildId $BuildId -LogPath "/download0/qualification-$Arm-log" -GoPath "/download0/qualification-$Arm-permit" -RadvArchive $RadvArchive -SourceDirectory $source -ExtraProvenanceFiles $provenance
 if ($LASTEXITCODE -ne 0) { throw 'Manual revalidation fixture build failed' }

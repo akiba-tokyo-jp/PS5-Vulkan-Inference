@@ -29,7 +29,8 @@ static void run_qualification(VkPhysicalDevice physical,VkDevice device,VkQueue 
     } else if(errno!=ENOENT) { report("FAIL isolated cache read errno=%d",errno); failures++; return; }
     VkPipelineCacheCreateInfo ci={.sType=VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO,.initialDataSize=bytes,.pInitialData=data};
     QCALL(create(device,&ci,NULL,&revalidation_pipeline_cache));
-    report("CACHE_START phase=%s input_bytes=%llu",warm?"restart":"cold",(unsigned long long)bytes);
+    size_t loaded_bytes=0; QCALL(get(device,revalidation_pipeline_cache,&loaded_bytes,NULL));
+    report("CACHE_START phase=%s input_bytes=%llu imported_serialized_bytes=%llu",warm?"restart":"cold",(unsigned long long)bytes,(unsigned long long)loaded_bytes);
     run_hardware(physical,device,queue,family,type,coherent,props,timestamp_bits,layout,descriptor_layout);
     if(failures || gpu_work_may_be_pending) goto done;
     free(data); data=NULL; bytes=0;
@@ -60,6 +61,7 @@ static void run_qualification(VkPhysicalDevice physical,VkDevice device,VkQueue 
     QCALL(get(device,rejected,&rejected_bytes,NULL));
     report("CACHE_INVALID_ID serialized_bytes=%llu empty_header_bytes=%u rejected_payload=%u",(unsigned long long)rejected_bytes,header[0],rejected_bytes==header[0]);
     if(rejected_bytes!=header[0]) failures++;
+    report("CACHE_FEEDBACK phase=%s calls=%u valid=%u application_hits=%u",warm?"restart":"cold",revalidation_cache_calls,revalidation_cache_valid,revalidation_cache_hits);
 done:
     if(gpu_work_may_be_pending) { report("CACHE cleanup=retained uncertain_completion=1"); return; }
     if(rejected) destroy(device,rejected,NULL);
