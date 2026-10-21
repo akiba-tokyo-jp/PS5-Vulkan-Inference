@@ -18,6 +18,10 @@ are not rewritten as new evidence.
 - [GPU hardware and instruction study](ps5_gpu_hardware_optimization.md): PS5
   versus desktop RDNA, arithmetic and memory evidence, AGC feasibility, and
   five prioritized improvements with future verification gates.
+- [Compiler qualification](experiments/hardware-compiler-qualification.md): H1/H3
+  implementations, minimal ISA/numeric results, MOSS/LLM comparisons and limits.
+- [Combined compiler](experiments/hardware-combined.md): requested composition,
+  longer measurement batches and client-specific applicability.
 - [Experiment guide](experiments/README.md): immutable baselines and acceptance.
 - [Measured qualification](experiments/submit-wait-qualification.md): minimal,
   continuous, MOSS, LLM, failed gates, and restoration evidence.
@@ -26,7 +30,9 @@ are not rewritten as new evidence.
 
 Main carries documentation and selected data. Native completion patches and
 runners are on `experiment/ai-submit-wait-qualification`; the separate correctness
-patch is on `fix/ps5-completion-snapshot`. Their guides explicitly link source.
+patch is on `fix/ps5-completion-snapshot`. Hardware compiler infrastructure and
+independent candidates are on `experiment/hw-validation`, `experiment/hw-mixed-fma`
+and `experiment/hw-q4-loads`. Their guides explicitly link source.
 A documentation page does not enable an implementation or qualify all planned
 branches. GitHub Actions and every other CI remain prohibited.
 
@@ -35,6 +41,14 @@ branches. GitHub Actions and every other CI remain prohibited.
 | Page | Role |
 | --- | --- |
 | [PS5 GPU hardware and instruction optimization research](ps5_gpu_hardware_optimization.md) | Downstream research and implementation specification |
+| [Shared compiler qualification](experiments/hardware-compiler-qualification.md) | Downstream implementation and bounded evidence |
+| [Half selection transform](experiments/hardware-mixed-fma.md) | H1 source/reproduction and limits |
+| [Late invariant addressing](experiments/hardware-q4-loads.md) | H3 compiler source/reproduction and limits |
+| [Combined compiler](experiments/hardware-combined.md) | Separate composition and client measurements |
+| [Wave/resource decision](experiments/hardware-wave-resources.md) | H2 measured policy decision |
+| [Copy/coherency decision](experiments/hardware-coherency-ranges.md) | H4 critical-path and correctness gates |
+| [Pipeline/cache decision](experiments/hardware-pipeline-cache.md) | H5 isolation and deferred rollout |
+| [Minimal hardware fixture](../benchmarks/hardware_optimization/README.md) | Bounded ISA/numeric/timing fixture |
 | [Instructions for this downstream repository](../AGENTS.md) | Maintained downstream guide |
 | [Contributing to the downstream driver work](../CONTRIBUTING.md) | Maintained downstream guide |
 | [Downstream scope and maintenance](../DOWNSTREAM.md) | Maintained downstream guide |
@@ -163,3 +177,11 @@ The [probe text guide](../probes/README.txt) is also maintained in English.
 inputs and evidence origin. This rewrite changes no driver/shader/application
 code and performs no new native test. License text and runtime/evidence files
 retain their original terms and bytes.
+
+## Shared-driver integration scope
+
+The [integration contract](driver_integration_contract.md)
+defines standalone driver benefit and non-regression as source-merge criteria.
+MOSS whole-image speed is not required. Main integrates selectable compiler/
+completion mechanisms; independent branches preserve each experiment and
+remaining full-client, cache-identity and tail limitations stay explicit.

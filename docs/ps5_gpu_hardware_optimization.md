@@ -5,9 +5,13 @@ derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
 Credit for the native driver, platform probes, Mesa port, and their historical
 observations remains with upstream; see [UPSTREAM.md](../UPSTREAM.md).
 
-This is a research and implementation specification. No driver, compiler,
-shader, application, or configuration is changed by this document. No PS5
-program, benchmark, CI, or GitHub Actions workflow was run for this research.
+This specification records the research stage before implementation. It does
+not itself enable a driver, compiler, shader or configuration change. No PS5
+program or benchmark was run for that research stage. Subsequent authorized
+implementation and native measurements are recorded separately in the
+[compiler qualification report](experiments/hardware-compiler-qualification.md).
+The original research measurements and acceptance criteria remain intact;
+CI and GitHub Actions remain prohibited.
 
 ## 1. Conclusions and scope
 
@@ -26,9 +30,12 @@ instruction, with FP16 accumulation. AGC cannot add arithmetic units or make an
 unsupported instruction valid.
 
 The five prioritized implementation candidates are specified in section 9.
-All remain proposals. Improvements to application-specific FFN, Attention,
-ControlNet, LoRA, or KV-cache algorithms are identified as kernel/application
-work, rather than silently included in a shared-driver update.
+Their follow-on implementation/disposition is tracked in the linked compiler
+report: H1 and H3's compiler arm are integrated selectable source with bounded
+qualification; a global H2 override is
+withdrawn, and H4/H5 runtime changes require measured need. Application-specific
+FFN, Attention, ControlNet, LoRA and KV-cache algorithms remain separate
+kernel/application work.
 
 ### Evidence categories
 
@@ -438,9 +445,10 @@ application rewrite. H4 and H5 follow demonstrated critical-path evidence.
 Proposed independent branch names are `experiment/hw-mixed-fma` (H1),
 `experiment/hw-wave-resources` (H2), `experiment/hw-q4-loads` (H3),
 `experiment/hw-coherency-ranges` (H4), and `experiment/hw-pipeline-cache` (H5).
-They are names for future implementation work, not newly created or implemented
-branches. Freeze one common control artifact and create each branch from that
-control after R1; split compiler and kernel arms further when both are needed.
+Those names were proposed at the research stage and have since been created
+for independent follow-on development; the compiler report records each actual
+change, test and disposition. Freeze one common control artifact; split compiler
+and kernel arms further when both are needed. Branch existence is not acceptance.
 
 ### Deferred or rejected approaches
 
@@ -582,3 +590,11 @@ baselines, licenses, existing models, and measurement receipts remain intact.
 Successful host compilation, successful console execution, numerical acceptance,
 and a useful inference speedup are four separate milestones. No stage authorizes
 CI or GitHub Actions.
+
+## Shared-driver integration scope
+
+The [integration contract](driver_integration_contract.md)
+defines standalone driver benefit and non-regression as source-merge criteria.
+MOSS whole-image speed is not required. Main integrates selectable compiler/
+completion mechanisms; independent branches preserve each experiment and
+remaining full-client, cache-identity and tail limitations stay explicit.

@@ -1,0 +1,74 @@
+{
+  "schema": "ps5-shared-driver-source-integration-v1",
+  "source_integrated": true,
+  "integration_mode": "Select explicit driver profiles on main; preserve independent branches",
+  "source_criteria": "Standalone driver/Compute benefit with no established slowdown in other tested work",
+  "model_or_MOSS_specific_driver_rules": false,
+  "MOSS_generation_gain_required_for_merge": false,
+  "components": [
+    "completion_snapshot_correctness",
+    "half_select_before_F32_widening",
+    "conservative_late_LICM",
+    "cached_observed_idle_completion"
+  ],
+  "available_profiles": [
+    "control",
+    "mixed-fma",
+    "late-licm",
+    "combined",
+    "cumulative-idle"
+  ],
+  "default_runtime_activation_changed": false,
+  "running_application_replaced_by_candidate": false,
+  "target_mechanisms_qualified": true,
+  "universal_driver_nonregression_proven": false,
+  "full_model_quality_accepted": false,
+  "preexisting_CPU_reference_limit": 0.01,
+  "preexisting_CPU_reference_NRMSE": 0.011599151684714823,
+  "credible_generic_regressions_above_5_percent": {
+    "fma": 0,
+    "licm": 0,
+    "cumulative": 0
+  },
+  "inconclusive_generic_noninferiority_metrics": {
+    "fma": [
+      "dispatch.0.wall_ns.p95",
+      "dispatch.1.wall_ns.p95",
+      "dispatch.1.gpu_ns.p95",
+      "copies.1.wall_ns.p95",
+      "copies.1.gpu_ns.p95",
+      "reference_gemm.0.wall_ns.median",
+      "reference_gemm.0.wall_ns.p95",
+      "reference_gemm.0.gpu_ns.median",
+      "reference_gemm.0.gpu_ns.p95",
+      "reference_gemm.1.wall_ns.median",
+      "reference_gemm.1.wall_ns.p95",
+      "reference_gemm.1.gpu_ns.median",
+      "reference_gemm.1.gpu_ns.p95"
+    ],
+    "licm": [
+      "dispatch.0.wall_ns.p95",
+      "dispatch.1.wall_ns.p95",
+      "dispatch.1.gpu_ns.p95",
+      "dispatch.2.wall_ns.p95",
+      "copies.1.wall_ns.p95",
+      "copies.1.gpu_ns.p95",
+      "copies.16.gpu_ns.p95"
+    ],
+    "cumulative": [
+      "dispatch.0.wall_ns.p95",
+      "dispatch.1.wall_ns.p95",
+      "copies.16.gpu_ns.p95",
+      "reference_gemm.0.wall_ns.p95",
+      "reference_gemm.0.gpu_ns.p95",
+      "reference_gemm.2.wall_ns.p95"
+    ]
+  },
+  "cumulative_matrix_noninferiority_within_5_percent_conditions": 24,
+  "all_tail_limits_qualified": false,
+  "new_compiler_lifetime_stability_qualified": false,
+  "production_cache_identity_qualified": false,
+  "native_original_restored": true,
+  "test_console_released": true,
+  "CI": false
+}
