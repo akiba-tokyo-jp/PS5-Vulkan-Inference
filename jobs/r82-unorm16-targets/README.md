@@ -1,33 +1,31 @@
 # R82: 16-bit UNORM colour targets
 
-LRPS2's hardware renderer keeps a colour-clip target in R16G16B16A16_UNORM and
-refuses to start unless that format is a colour attachment. The driver sampled
-and copied the 16-bit UNORM formats but did not render to them.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r82-unorm16-targets/README.md).
 
-R16_UNORM, R16G16_UNORM and R16G16B16A16_UNORM are now colour attachments that
-blend. The CB cannot blend a 16-bit normalized export, and a half-float export
-rounds 16-bit values (11-bit mantissa), so each row exports 32-bit floats
-whatever the blend state: 32_R for one channel, 32_ABGR for two and four, as
-Mesa's ac_choose_spi_color_formats does for these formats once they blend.
+## Purpose
 
-The runner's v0-targets case gained the three rows, with values a half float
-cannot hold (0x1235, 0x5679, 0x9abd of 65535) and a blended frame adding
-0x0234, 0x0456, 0x0678 and 0x4000 to 0x1000, 0x2000, 0x3000 and 0x8000.
+Sixteen-bit UNORM color attachments need appropriate export/blend formats without unintended half-float precision loss.
 
-PS5 PID 171: all 19 target formats pass, solid and blended, every one of the
-8,294,400 pixels of every readback exact (the three new rows included: 0x1235
-solid, 0x1234 blended; 0x24561234 and 0xc0003678 for the four-channel blend).
-v0-formats reports the three formats' optimal features as 0xdd81, sampled,
-filtered, colour attachment, blended and both transfers.
+## Evidence status
 
-Multisampled 16-bit UNORM targets are advertised by the driver's
-format-independent sample-count rule (R75-R78) and have not been drawn by a
-probe; nothing in LRPS2 asks for them.
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-Reproduce from the driver root:
+## Local record files
 
-    python3 jobs/r82-unorm16-targets/check.py jobs/r82-unorm16-targets/readback.txt
+- [check.py](check.py): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+- [readback.txt](readback.txt): retained source record or case helper.
 
-Console: build the driver and the runner, deploy while idle, then run
-tools/ps5_console.py battery PPSA99988 with this queue.txt. The raw log is the
-ignored Klog_Logs/r82-unorm16-targets.log.
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.

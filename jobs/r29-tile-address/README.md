@@ -1,44 +1,46 @@
 # R29: common tile-address evaluation
 
-Status: address-map correctness and gates pass; game performance retest is pending.
-No application speedup is claimed before that measurement.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r29-tile-address/README.md).
 
-The existing measured one-sample, four-byte 128x128 tile equation has nine
-terms and variable divisors. The candidate spells that same equation directly
-in its shared address helper, eliminating interpretation and division for this
-common case. Other layouts still take the original path. Mip-tail XOR remains
-at the existing caller. No new layout, firmware data, or supported format.
+## Purpose
 
-Verification:
+Validate tiled addresses against measured image storage and independent positional/readback checks.
 
-- `python3 jobs/r29-tile-address/check.py`: 2,441,216 addresses match the
-  original helper extracted from commit 9f9f395; 144 random-colour reductions
-  match an independent byte oracle, including row/tile combinations, offsets,
-  tail XOR and untouched bytes.
-- PS5 PID 267: 178 PASS, zero FAIL; original solid plus four complete 4K mip
-  frames match all 8,294,400 pixels each. Each mip case also verifies all
-  87,040 generated lower-level texels. Goldens: golden/r29-tile-address.
-- `python3 jobs/r29-tile-address/replay.py`: four submissions compare exactly.
-- PS5 PID 268: 3,501 PASS, zero FAIL across m2-solid, r16-mip-blit,
-  c7-mip-upload, c7-copy and c7-blit-formats. The second battery disables verbose
-  capture, so transfer dumps cannot consume the execution deadline.
-- `python3 jobs/r29-tile-address/check-console.py` verifies the distilled
-  per-pixel and completed-case evidence. Both titles were closed; idle verified.
-- Explicit driver build, full host/cache suite, eleven gates, port five gates
-  and shader scan, template relink pass. Served executable read twice; all five
-  load segments match. archive.txt and deployed-proof.txt identify the build.
+## Evidence status
 
-An earlier integer-only 2:1 filter is retained as integer-filter.patch, but is
-not applied. PID 263's verbose capture timed out during c7-copy after completing
-mip and upload cases; golden/r29-half-blit-capture intentionally retains that
-partial run. PID 264 repeats the entire battery without capture: 3,501 PASS.
-Ten completed mip/upload submissions replay exactly via replay-integer.py.
-Game PID 265 reduced copy time from 24.095 to 22.657 ms, without improving FPS;
-the first candidate was rolled back. Port m6-mip-integer-benchmark holds the run.
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-The game executable for the new candidate is built with identity e3525e30….
-Deployment on 2026-09-23 failed before FTP connected: the PS5 stopped answering
-FTP, control and klog, with a failed neighbor entry despite an available local
-route. No new fixture or executable was uploaded. No game speedup is claimed.
-The prepared benchmark repeats start/E1M1 and includes host_speeds samples;
-movement, firing, all shareware maps and save/load are queued after it.
+## Local record files
+
+- [archive.txt](archive.txt): retained source record or case helper.
+- [check-console.py](check-console.py): retained source record or case helper.
+- [check.py](check.py): retained source record or case helper.
+- [deployed-proof.txt](deployed-proof.txt): retained source record or case helper.
+- [host-pixels.txt](host-pixels.txt): retained source record or case helper.
+- [integer-deployed-proof.txt](integer-deployed-proof.txt): retained source record or case helper.
+- [integer-filter.patch](integer-filter.patch): retained source record or case helper.
+- [integer-regression.txt](integer-regression.txt): retained source record or case helper.
+- [integer-replay.txt](integer-replay.txt): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+- [readback.txt](readback.txt): retained source record or case helper.
+- [regression.txt](regression.txt): retained source record or case helper.
+- [replay-integer.py](replay-integer.py): retained source record or case helper.
+- [replay.py](replay.py): retained source record or case helper.
+- [replay.txt](replay.txt): retained source record or case helper.
+
+Additional captured files in this directory remain unchanged. Their original
+meaning and artifact context are defined by the pinned source record.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.
