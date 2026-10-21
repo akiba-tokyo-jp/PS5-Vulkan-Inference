@@ -88,11 +88,36 @@
     "numerical_threshold_changed": false,
     "counted_as_pass": false
   },
-  "repeated_compiler_lifetime": "not_yet_qualified",
-  "expanded_tails": "not_yet_qualified",
-  "cache_release_identity": "not_yet_qualified",
-  "expanded_float_modes": "not_yet_qualified",
-  "expanded_LLM": "not_yet_qualified",
+  "repeated_compiler_lifetime": {
+    "label": "reval-lifetime-cumulative-a02",
+    "driver_archive_sha256": "0f9409a3af8027c81c6bad625c0aaa91265df8850b0f481ac497114c91cb2dba",
+    "last_published_SELF_sha256": "f01384a90747cc2436079d33f5a9d108a0c6e8e9d9877bbedf22de6b78c763c0",
+    "current_SELF_after_outage_verified": false,
+    "classification": "unqualified_after_transport_loss",
+    "required_seconds": 1800,
+    "last_confirmed_completed_cycles": 301,
+    "last_confirmed_elapsed_ns": 1012473445274,
+    "full_duration_proven": false,
+    "completed_cycle_retained_objects_max": 0,
+    "driver_allocation_bytes_min": 6307840,
+    "driver_allocation_bytes_max": 6307840,
+    "native_terminal_status_received": false,
+    "log_sha256": "12d2a8843642db7461ddd4f22e80fe69b76d80a0791bf23b7176a3939901468b",
+    "ordinary_OS_close_attempts": 1,
+    "ordinary_OS_close_return_code": "0x80020003",
+    "ordinary_OS_close_accepted": false,
+    "PID_absence_verified": false,
+    "GPU_cleanup_verified": false,
+    "driver_fault_cause": "undetermined",
+    "control_services_unreachable": true,
+    "kernel_snapshot_execution_started": false,
+    "new_GPU_cases_stopped": true,
+    "automatic_retry_performed": false
+  },
+  "expanded_tails": "not_run_after_console_control_connection_loss",
+  "cache_release_identity": "not_run_after_console_control_connection_loss",
+  "expanded_float_modes": "not_run_after_console_control_connection_loss",
+  "expanded_LLM": "not_run_after_console_control_connection_loss",
   "original_application_restored_after_this_series": false,
   "CI": false,
   "completed_soak_shader_parity": {
@@ -122,5 +147,15 @@
     ],
     "independent_clock_calibration": false,
     "interpretation": "Descriptive CPU-envelope agreement; not full timestamp accuracy certification"
-  }
+  },
+  "host_artifact_readiness": {
+    "state": "all_planned_native_provenance_hashes_verified",
+    "unique_native_builds": 22,
+    "distinct_input_files": 473,
+    "console_operations": 0,
+    "CI": false
+  },
+  "current_console_state": "unreachable; last published test SELF and GPU cleanup remain unverified",
+  "original_application_backup_preserved_on_host": true,
+  "all_local_GPU_test_supervisors_stopped": true
 }

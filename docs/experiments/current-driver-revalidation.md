@@ -81,8 +81,8 @@ tail or four-profile block begins.
 The remaining repeated-compiler, expanded tail, isolated cache, explicit float
 mode and expanded LLM cases are not qualified merely because their native
 artifacts build successfully. Their measured outcomes must be recorded before
-closing those gates. The original application is not yet restored during the
-active series. GitHub Actions and other CI remain unused.
+closing those gates. The original application has not been restored after this
+interrupted series. GitHub Actions and other CI remain unused.
 
 A fresh local-ref audit also rechecks all 19 historical `experiment/ai-*`
 branches against the [integration ledger](hardware-integration-ledger.json).
@@ -100,6 +100,36 @@ case through ordinary OS close, retained its prefix as incomplete and rebuilt
 the fixture with a 4,096-cycle ceiling. The replacement starts from zero with
 the same driver, duration, outputs and allocation-plateau thresholds. This
 changes the test's maximum iteration budget, not driver code or acceptance.
+
+## Control connection loss during the replacement lifetime case
+
+The replacement completed 301 confirmed cycles, with the last completed-cycle
+elapsed time of 1,012.473445274 seconds. Driver allocation stayed at 6,307,840
+bytes across those completed cycles, and each completed-cycle record reports
+zero retained objects. The next cycle had started when host log collection
+timed out. The required 1,800 seconds and final native status are unproved.
+
+The runner then issued its one guarded ordinary OS-close call. It returned
+`0x80020003` with `request_accepted=0`; process absence and GPU cleanup were
+not verified. Subsequent read-only attempts could reach neither process/log
+services nor FTP. A non-consuming kernel snapshot attempt failed its transport
+preflight, before executing the observer. These facts do not distinguish a
+network/power interruption from an OS/GPU fault. The driver-fault cause remains
+**undetermined**, and this case remains **unqualified**.
+
+All subsequent GPU cases were prevented from starting, the read-only watcher
+stopped, and both waiting host supervisors were retired. None of the expanded
+tail, cache, explicit-float or LLM runs has executed in this follow-on. A host
+audit of their 22 native builds and 473 distinct input hashes passed; that is
+preparation evidence only. Both public LLM fixtures were transferred and fully
+read back before the interruption, without inference.
+
+The original application backup remains on the host. Its restoration and
+service admission require restored control connectivity and a fresh check of
+boot identity, title ownership and ordinary OS cleanup. The last published
+test SELF cannot be treated as a verified current runtime after the outage.
+Keep the original failed close receipt and incomplete native prefix; do not
+replay an old launch/close script or manufacture a successful close record.
 
 ## Additional read-only observation
 
