@@ -46,3 +46,10 @@ publish selected counts, timing statistics, digests, and failure states only.
 This fixture is evidence infrastructure. Its presence or a passing build is
 not an adopted speedup. New source/ISA/precision/queue changes need their own
 bounded console and application gates. All CI remains prohibited.
+
+For the separately requested combined compiler experiment, `build.ps1` accepts
+`-DispatchBatch 256` (default 16). This increases each timed batch without
+changing the shader, precision or input generator. Its control must use the
+same batch. Analyze it as a new series; never pool it with the 16-dispatch
+individual results. Five independent launch pairs remain distinct from five
+warm repeats in one process. The half-encoding diagnostic still runs separately.

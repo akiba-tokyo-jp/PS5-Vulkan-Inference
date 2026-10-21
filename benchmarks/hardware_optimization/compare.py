@@ -14,9 +14,12 @@ def compare(control, candidate, orders):
     all_runs=control+candidate
     assert len({v['log_sha256'] for v in all_runs})==10
     assert all(v['all_outputs_exact'] and v['actual_wave_sizes_verified'] and not v['forbidden_instructions'] for v in all_runs)
-    assert all(len(v['cases'])==12 for v in all_runs), 'Use the unchanged timing-only series'
+    assert all(len(v['cases']) in (12,14) for v in all_runs)
+    batches={v.get('dispatches_per_timing_sample',16) for v in all_runs}
+    assert len(batches)==1 and batches<=set((16,64,256)), 'Do not pool different dispatch batches'
     result=[]
     for j,c in enumerate(control[0]['cases']):
+        if c['mode']=='half_encoding_numeric':continue
         b=candidate[0]['cases'][j]
         identity=['id','mode','local','requested_wave','actual_wave']
         assert all(c[k]==b[k] for k in identity)
@@ -45,7 +48,7 @@ def compare(control, candidate, orders):
                 control_statistics=c['statistics'],candidate_statistics=b['statistics'],
                 control_code_bytes=c['machine_code_bytes'],candidate_code_bytes=b['machine_code_bytes']))
     return dict(schema='ps5-hardware-repeated-AB-v2',independent_launch_pairs=5,orders=orders,
-        warm_samples_per_launch_per_shape=5,dispatches_per_sample=16,
+        warm_samples_per_launch_per_shape=5,dispatches_per_sample=next(iter(batches)),
         all_outputs_exact=True,verified_output_scalars=sum(v['verified_output_scalars'] for v in all_runs),
         ISA_and_resources_identical_within_arm_across_launches=True,
         uncertainty='Student t interval for five paired log median ratios, df=4; not multiplicity-adjusted or tail/clock proof',
