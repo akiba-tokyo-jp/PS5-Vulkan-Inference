@@ -1,0 +1,996 @@
+{
+  "schema": "ps5-inference-documentation-provenance-v1",
+  "relationship": "unofficial downstream derivative",
+  "upstream_repository": "https://github.com/mihawk-99/PS5_Vulkan",
+  "upstream_import_commit": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed",
+  "existing_English_translation_main_commit": "72918e05e6f804e7c39f085c73dd8d02c2ad837d",
+  "qualification_source_commit": "b52300a7995c40eed5763409673c8c4a024a204f",
+  "existing_Markdown_rewritten": 121,
+  "maintained_Markdown_pages": 123,
+  "additional_text_guide": "probes/README.txt",
+  "runtime_code_changed": false,
+  "new_console_measurements": false,
+  "CI": false,
+  "documents": [
+    {
+      "path": "AGENTS.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "DOWNSTREAM.md",
+      "source": {
+        "kind": "downstream_document_rewritten",
+        "repository": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference",
+        "revision": "b52300a7995c40eed5763409673c8c4a024a204f"
+      }
+    },
+    {
+      "path": "NOTICE.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "UPSTREAM.md",
+      "source": {
+        "kind": "new_downstream_document"
+      }
+    },
+    {
+      "path": "benchmarks/llm_vulkan_qualification/README.md",
+      "source": {
+        "kind": "downstream_document_rewritten",
+        "repository": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference",
+        "revision": "b52300a7995c40eed5763409673c8c4a024a204f"
+      }
+    },
+    {
+      "path": "benchmarks/moss_driver_qualification/README.md",
+      "source": {
+        "kind": "downstream_document_rewritten",
+        "repository": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference",
+        "revision": "b52300a7995c40eed5763409673c8c4a024a204f"
+      }
+    },
+    {
+      "path": "benchmarks/vulkan_minimal/README.md",
+      "source": {
+        "kind": "downstream_document_rewritten",
+        "repository": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference",
+        "revision": "b52300a7995c40eed5763409673c8c4a024a204f"
+      }
+    },
+    {
+      "path": "benchmarks/vulkan_qualification/README.md",
+      "source": {
+        "kind": "downstream_document_rewritten",
+        "repository": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference",
+        "revision": "b52300a7995c40eed5763409673c8c4a024a204f"
+      }
+    },
+    {
+      "path": "docs/AGC_ENTRY_POINTS.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/AGC_UPSTREAM_NOTES.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/BARYCENTRIC_GFX101.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/BLOCKERS.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/CONFIGURATION.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/CTS.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/CTS_GAPS.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/DEPLOYMENT.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/FFPKG.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/GETTING_STARTED.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/HARDWARE_FINDINGS.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/LRPS2_GAPS.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/M5_PHASE_A.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/M5_PHASE_B.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/M5_PHASE_C.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/M5_REFERENCE.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/NATIVE_TOOLING.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/PACBREW.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/PLATFORM_NOTES.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/PRESENTATION_ASSETS.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/PROBE_MILESTONES.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/RADV_GS_COMPUTE.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/RADV_PHASE.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/README.md",
+      "source": {
+        "kind": "new_downstream_document"
+      }
+    },
+    {
+      "path": "docs/RECIPES.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/REQUESTS_RESPONSE.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/RUNTIME_SHIM.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/TESTING.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/TROUBLESHOOTING.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/V0_FORMATS_AUDIT.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/VULKAN_1_4_PLAN.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/VULKAN_PROBE_ACTIVE.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/VULKAN_PROBE_PLAN.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "docs/driver_completion_snapshot_fix.md",
+      "source": {
+        "kind": "downstream_document_rewritten",
+        "repository": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference",
+        "revision": "b52300a7995c40eed5763409673c8c4a024a204f"
+      }
+    },
+    {
+      "path": "docs/experiments/README.md",
+      "source": {
+        "kind": "downstream_document_rewritten",
+        "repository": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference",
+        "revision": "b52300a7995c40eed5763409673c8c4a024a204f"
+      }
+    },
+    {
+      "path": "docs/experiments/submit-wait-qualification.md",
+      "source": {
+        "kind": "downstream_document_rewritten",
+        "repository": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference",
+        "revision": "b52300a7995c40eed5763409673c8c4a024a204f"
+      }
+    },
+    {
+      "path": "docs/ps5_ai_gpu_optimization_spec.md",
+      "source": {
+        "kind": "downstream_document_rewritten",
+        "repository": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference",
+        "revision": "b52300a7995c40eed5763409673c8c4a024a204f"
+      }
+    },
+    {
+      "path": "driver/mesa/README.md",
+      "source": {
+        "kind": "downstream_document_rewritten",
+        "repository": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference",
+        "revision": "b52300a7995c40eed5763409673c8c4a024a204f"
+      }
+    },
+    {
+      "path": "evidence/fragment-inputs/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "golden/r11-secondary/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "golden/r12-pitch/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "golden/r13-upload/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "golden/r14-indirect-stride/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "golden/r15-dynamic-pair/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "golden/r16-mip-blit-before/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "golden/r16-mip-blit-corrected/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "golden/r17-descriptor-array/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "golden/r20-subpass-before/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "golden/shader-cache-cold/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "golden/shader-cache-warm/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r13-upload/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r14-indirect-stride/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r15-dynamic-pair/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r16-mip-blit/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r17-descriptor-array/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r18-padded-mips/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r19-index32/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r20-subpass/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r21-profile/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r22-target-flush/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r23-display-readback/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r25-depth-detach/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r26-lod-bias/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r27-menu-alpha/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r28-copy-profile/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r29-tile-address/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r31-frame-profile/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r33-begin-split/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r37-mapped-flush/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r42-parallel-blit/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r43-hitch-recorder/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r46-nir-cache/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r47-shipped-cache/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r51-output-mode/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r53-output-retention/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r57-border/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r58-restart/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r59-fragcoord/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r60-big/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r61-one-layer-array/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r62-uniform-index/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r63-skinned/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r64-restart-strips/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r65-restart-split/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r66-uniform-bounds/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r70-gpu-barrier/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r71-dual-source/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r72-texel-buffer-limit/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r74-swapchain-images/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r78-sample-counts/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r79-lod-bias-range/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r81-mirror-clamp/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r82-unorm16-targets/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r83-depth-stencil/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r84-multiview/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r85-line-width/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r86-wide-memory/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r87-gpu-ceiling/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r88-device-memory/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r89-first-vertex-instance/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r90-gpu-image-clears/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r91-tile-maps/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r92-output-modes/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r93-tracked-lists/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r94-parallel-compiles/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/r95-tiled-upload-runs/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "jobs/shader-cache/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "parked/nir-shader-cache/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "parked/r12-row-pitch/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "probes/SHADER_PACKAGES.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "runtime/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "tooling/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    },
+    {
+      "path": "tooling/gpu-broker/README.md",
+      "source": {
+        "kind": "upstream_reference_rewritten_for_downstream",
+        "repository": "https://github.com/mihawk-99/PS5_Vulkan",
+        "revision": "f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed"
+      }
+    }
+  ]
+}

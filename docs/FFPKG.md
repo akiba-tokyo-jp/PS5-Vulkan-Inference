@@ -1,75 +1,36 @@
-# Build output formats
+# Optional native filesystem packages
 
-Every application or package build creates and validates
-`dist/<TITLE_ID>/`.
+This is an English downstream reference for PS5 Vulkan Inference, derived from
+[mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan). The detailed
+[original upstream record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/FFPKG.md) is pinned at the imported commit.
+Historical implementations and measurements remain attributed to that source.
 
-All formats remain available for local development. Tagged GitHub Releases
-attach the complete compressed `.ffpfsc` image, a ZIP of the validated
-directory-style application, and their shared `SHA256SUMS`.
+## Technical scope
 
-| Make target | Additional output | Packaging tool |
-| --- | --- | --- |
-| `make app` | None | None |
-| `make ffpkg` | `dist/<TITLE_ID>.ffpkg` | UFS2Tool |
-| `make ffpfsc` | `dist/<TITLE_ID>.ffpfsc` | MkPFS |
-| `make packages` | Both images | Both tools |
+The inherited build supports directory-style homebrew artifacts and optional filesystem-image packaging. These formats are distinct from signed retail packages or firmware installation.
 
-```bash
-make app
-make ffpkg
-make ffpfsc
-make packages
-```
+Optional UFS2Tool and MkPFS inputs have their own pinned revisions and licenses. Preserve exact artifact/source provenance and loader-format checks; do not distribute proprietary modules, keys, models, or private captures inside a package.
 
-The release workflow uses Python's standard-library `zipfile` module to archive
-`dist/<TITLE_ID>/` as `<TITLE_ID>.zip`. The ZIP is a distribution convenience,
-not another console filesystem format; extract it before directory deployment.
+Driver qualification uses the ordinary registered-title workflow and exact SELF identity. Repackaging does not establish GPU correctness, compatibility across loaders, or performance. See deployment and native tooling before any authorized use.
 
-## Compressed FFPFSC
+## Use in this derivative
 
-MkPFS creates the console-compatible, exFAT-wrapped compressed form directly
-from the validated app folder:
+Read [current status](VULKAN_PROBE_ACTIVE.md), the [AI specification](ps5_ai_gpu_optimization_spec.md),
+and the [qualification report](experiments/submit-wait-qualification.md) before
+applying this reference. Source inspection, upstream tests, host checks, and
+downstream console evidence have different scopes. This documentation rewrite
+changes no runtime behavior and performs no console or CI operation.
 
-```text
-python -m mkpfs pack folder --no-adjust-output-file-extension \
-  --version PS5 --verify \
-  <app-directory> <title.ffpfsc>
-```
+## Original topic index
 
-On first use, `tools/setup-packaging-dependencies.sh` fetches the pinned
-[PSBrew/MkPFS](https://github.com/PSBrew/MkPFS) revision into the ignored
-`.deps/MkPFS` cache and installs its dependencies into a virtual environment
-named `.venv-linux` inside that checkout. The repository does
-not distribute MkPFS source or binaries. Python 3.9 or newer with `venv`
-support is required.
+The full pinned record retains the detailed procedures, dates, revisions, and
+failed attempts. Selected entry points:
 
-The build uses MkPFS's default wrapped-folder mode because upstream documents
-it as the maximum-compatibility `.ffpfsc` layout. It does not use the advanced
-direct raw-PFS mode.
+- [Compressed FFPFSC](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/FFPKG.md#compressed-ffpfsc)
+- [UFS2 FFPKG](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/FFPKG.md#ufs2-ffpkg)
 
-## UFS2 FFPKG
 
-The `.ffpkg` option creates and checks an uncompressed UFS2 filesystem image:
-
-```text
-ufs2tool makefs -S 4096 -b 20% -t ffs \
-  -o version=2,bsize=32768,fsize=4096,minfree=0,softupdates=0,optimization=space \
-  <title.ffpkg> <app-directory>
-```
-
-On first use, `tools/setup-packaging-dependencies.sh` fetches
-[SvenGDK/UFS2Tool](https://github.com/SvenGDK/UFS2Tool) at commit
-`b5307a60d5b4e3a68ba680e0e33cfadf05017c77`, builds its CLI with the .NET SDK
-8 or newer, and caches it under ignored `.deps/UFS2Tool/`. The repository does
-not distribute UFS2Tool source or binaries. The build reserves allocation
-slack and verifies the resulting UFS2 superblock magic.
-
-The same UFS2Tool-generated image was mounted through ShadowMountPlus and
-launched successfully on PS5 system software 6.02 and 12.70.
-
-Despite the similar names, `.ffpkg` here is a mountable filesystem image. This
-project does not create a signed retail PKG/FPKG container.
-
-Package files from older builds are not automatically deleted when a different
-format is selected. Rebuild the exact format immediately before deployment so
-an old image is not mistaken for the current app.
+<!-- Stable historical section links; full original sections are in the cited source. -->
+<a id="build-output-formats"></a>
+<a id="compressed-ffpfsc"></a>
+<a id="ufs2-ffpkg"></a>

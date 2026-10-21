@@ -1,26 +1,30 @@
 # R47: one cache directory per driver build, readable, so titles can ship it
 
-Keys already include the driver build, so every build's entries were valid only
-for it, and they piled up in one 0700 directory the console's FTP service could
-not read (a 256 KiB directory file by now -- every driver build deployed during
-R33-R46 left its full set behind). Now:
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r47-shipped-cache/README.md).
 
-- entries live in `<base>/<first 16 hex of the build>/`, a self-contained set;
-- the base and the build directory are 0777, because the FTP service is not the
-  title's user and must read entries back and write shipped ones in;
-- the base is `PS5VK_SHADER_CACHE_DIR`, or on the console the first line of
-  `/app0/ps5vk-shader-cache-dir.txt` (a default-off test hook), or
-  `/app0/ps5vk-shader-cache`.
+## Purpose
 
-Old entries in the base were left in place by this round; nothing reads them.
-They were deleted afterwards (1,983 files, 11.1 MB; port evidence
-m6-r49-kstuff-paused).
+Driver-build-specific cache namespaces and readable storage enable controlled reuse without mixing incompatible compiler data.
 
-Host: build clean, check-shader-cache, NIR check.py, check-driver, 11 gates PASS.
+## Evidence status
 
-Console (port evidence m6-r47-shipped-cache): a cold launch of build
-`ece1bf911a93936a` compiled and stored 102 shaders; the port harvested all 102
-(two reads each, header key checked against the file name); a launch pointed at
-a fresh base holding only those 102 compiled nothing (0 compiles, 540 hits,
-pipelines 0.09 s); the normal deploy then shipped them in the title (107 files,
-every read-back ok) and the next launch compiled nothing.
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
+
+## Local record files
+
+The retained implementation and detailed case narrative are linked in the
+original upstream record; this directory does not itself contain a fresh test.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.
