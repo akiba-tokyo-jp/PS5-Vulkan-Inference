@@ -30,6 +30,14 @@ finite output, released CPU text weights and no fault-retained Direct pool.
 It validates every PNG CRC and bounded IDAT stream and compares full lossless
 scanlines; selected metrics only enter its shareable JSON.
 
+The existing engine rotates at 16 MiB into `engine.jsonl.previous`. Retain
+both segments when needed: the comparator requires the session's configuration
+and all six generation records and rejects a tail-only capture. Verify full
+source identity/size/mtime and restored permissions, the earlier segment's
+exact startup-capture prefix, segment order and all generation times against
+API receipts before constructing an offline contiguous input. Historical-file
+capture also needs the closed former owner receipt and the current exact owner.
+
 Pool reservation, current use and peak use are different quantities. The owned
 pool can include CPU text weights, and process peak RSS can overlap mapped
 Direct memory; do not add them or label their sum physical VRAM consumption.

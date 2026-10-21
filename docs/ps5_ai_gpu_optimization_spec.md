@@ -6,6 +6,9 @@
 > changes, measured results and qualification limits are tracked in
 > [driver qualification](experiments/submit-wait-qualification.md). Application
 > FFN/kernel tuning and the other proposed branches are not thereby implemented.
+> The bounded driver qualification has now been executed and the original
+> MOSS restored. Its report records the failed LLM CPU-reference gate and
+> unresolved tail acceptance; the optional fast path remains unadopted.
 
 調査日：2026-10-21 JST。対象：既存WAI画像生成、別プロジェクトのMOSS Image、今後のLLM推論。
 
