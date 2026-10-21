@@ -1,59 +1,38 @@
-# PacBrew dependencies
+# Optional PacBrew dependency path
 
-The build can consume prebuilt PS5 libraries from
-[ps5-payload-dev/pacbrew-repo](https://github.com/ps5-payload-dev/pacbrew-repo)
-without installing Pacman, using `sudo`, or rebuilding the ports collection.
+This is an English downstream reference for PS5 Vulkan Inference, derived from
+[mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan). The detailed
+[original upstream record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/PACBREW.md) is pinned at the imported commit.
+Historical implementations and measurements remain attributed to that source.
 
-## Select a library
+## Technical scope
 
-List the available `pkg-config` module names:
+The inherited optional PacBrew route extracts selected public homebrew ports into an ignored dependency cache. It is separate from the pinned SDK and native inference qualification inputs.
 
-```bash
-make pacbrew-list
-```
+Keep release/archive verification, target prefixes, and each dependency's license intact. Do not install globally or assume an optional library replaces the platform ABI required by a native title.
 
-The first request downloads PacBrew's complete prebuilt ports image because
-upstream publishes one sysroot rather than separate per-library archives. The
-approximately 346 MB download is cached under `.deps/pacbrew/`.
+A package being available does not prove PS5 inference compatibility or enable ROCm/HIP. Use optional ports only for a concrete, scoped requirement with its own build and native evidence.
 
-Pass one or more names through `PACBREW_PACKAGES`:
+## Use in this derivative
 
-```bash
-make PACBREW_PACKAGES="sdl2 SDL2_image openssl"
-```
+Read [current status](VULKAN_PROBE_ACTIVE.md), the [AI specification](ps5_ai_gpu_optimization_spec.md),
+and the [qualification report](experiments/submit-wait-qualification.md) before
+applying this reference. Source inspection, upstream tests, host checks, and
+downstream console evidence have different scopes. This documentation rewrite
+changes no runtime behavior and performs no console or CI operation.
 
-The bootstrapper verifies the pinned release, keeps it separate from the
-project's newer SDK, and asks `pkg-config --static` for include paths, archives,
-and transitive dependencies. Those flags are passed to the existing Clang and
-LLD pipeline. Package names are case-sensitive `pkg-config` modules, not
-necessarily PacBrew repository directory names.
+## Original topic index
 
-## Libraries without `pkg-config`
+The full pinned record retains the detailed procedures, dates, revisions, and
+failed attempts. Selected entry points:
 
-Some ports install headers and static archives without a `.pc` file. Select
-their paths relative to PacBrew's `/user/homebrew` prefix:
+- [Select a library](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/PACBREW.md#select-a-library)
+- [Libraries without `pkg-config`](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/PACBREW.md#libraries-without-pkg-config)
+- [Reproducibility and scope](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/PACBREW.md#reproducibility-and-scope)
 
-```bash
-make PACBREW_INCLUDE_PATHS="include" \
-  PACBREW_STATIC_ARCHIVES="lib/libsqlite3.a"
-```
 
-List multiple archives in linker order when a manually selected library has
-transitive dependencies. Prefer `pacbrewPackages` whenever a module exists;
-automatic static dependency ordering is safer.
-
-## Reproducibility and scope
-
-The integration pins PacBrew `v0.40.2` and verifies
-`ps5-payload-dev.tar.gz` with SHA-256
-`a85f65de418a8e6a898c6c3e3c870d50fff7618a200e4dd59ea9692af6ecec4d`.
-Only its `target/user/homebrew` ports prefix is extracted into the ignored
-cache. It never overwrites the pinned SDK under `.deps/native/` and never
-changes the host system.
-
-PacBrew integration establishes build-time header and static-library access;
-it cannot guarantee that every upstream port is compatible with this
-application container or the clean-room runtime shim. A library may require
-additional system-module imports, runtime assets, or libc APIs. Test the exact
-dependency set on each target firmware before distribution, and comply with
-the licenses of every statically linked library.
+<!-- Stable historical section links; full original sections are in the cited source. -->
+<a id="pacbrew-dependencies"></a>
+<a id="select-a-library"></a>
+<a id="libraries-without-pkg-config"></a>
+<a id="reproducibility-and-scope"></a>

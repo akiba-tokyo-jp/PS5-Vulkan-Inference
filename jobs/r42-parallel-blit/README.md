@@ -1,35 +1,36 @@
 # R42: resample blits on several threads
 
-Walking the start map (port fixture `build/r41-walk-autoexec.cfg`, evidence
-`m6-r41-walk`), the CPU water-warp mip blits cost 2.3-8.2 ms a frame depending
-on what is in view, and with the application's flat ~16.7 ms that pushed the
-frame over the display's ~20.8 ms VRR window: those frames present at 29.25 ms
-(34 FPS), and walking swings the game between ~50 and 34 FPS.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r42-parallel-blit/README.md).
 
-## The change
+## Purpose
 
-`ps5vk_blit_execute`'s texel loop is now `ps5vk_blit_rows` over a range of rows;
-the single-thread path calls it for all rows and is otherwise unchanged.
-Consecutive blit records at one split point form a wave while no two touch the
-same image (each record carries its whole source and destination image span;
-a record without spans runs alone), so a mip level that reads the level before
-it stays in order. A wave's records are cut into row ranges taken from a shared
-counter by four pool workers and the submitting thread. Rounds are published
-under the pool lock only while no worker is inside one, because a worker that
-woke late for the previous round could otherwise read parts a realloc frees.
-Source spans are invalidated before, touched ranges flushed after, as before.
-No worker: the old serial path.
+Parallel CPU resampling must preserve exact image results, bounds, thread lifetime, and ordered completion.
 
-## Verification
+## Evidence status
 
-Host: build clean, 11 gates, `check-driver.sh` PASS, `check-shader-cache.sh`
-PASS, `jobs/r29-tile-address/replay.py` and `replay-integer.py` identical.
-Console runner (archive `archive.txt`), every test that blits, builds a mip
-chain or resolves (`blits/queue.txt`): 19 of 19 PASS, statuses identical to the
-pre-change driver (`baseline.txt` from `jobs/r37-mapped-flush`), r16-mip-blit
-0 mismatched texels in each of its four generated levels (`runs/`).
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-Game (port `m6-r42-parallel-blit`, same walk, profiled): CPU copies 2.3-8.2 ->
-0.4-1.2 ms a frame; walking FPS 34-47 -> 52.4-55.4; frames at the 29 ms VRR
-cliff 109-342 -> 1-12 a window. Left: one 151 ms hitch mid-walk and the
-settling after the map load.
+## Local record files
+
+- [archive.txt](archive.txt): retained source record or case helper.
+- [baseline.txt](baseline.txt): retained source record or case helper.
+- [candidate.txt](candidate.txt): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.
+
+
+<!-- Stable historical section links; full original sections are in the cited source. -->
+<a id="the-change"></a>
+<a id="verification"></a>

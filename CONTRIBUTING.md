@@ -1,26 +1,51 @@
-# Contributing
+# Contributing to the downstream driver work
 
-Keep the boilerplate small, reproducible, and useful to a first-time native-app
-developer.
+Contributions here target the inference-oriented derivative of
+[PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan). Credit original work using
+[UPSTREAM.md](UPSTREAM.md); upstream graphics fixes and their measured results
+must remain attributed to their authors.
 
-Before opening a change:
+## Change scope
 
-1. Run `make test` and `make lint`; add a focused unit or integration regression
-   for behavior changed by the patch.
-2. Run `make`; it must reproduce the clean-room `runtime/libc.prx` digest.
-3. Confirm the build reports zero static FSELF errors.
-4. Do not commit `.env`, `build/`, `dist/`, `.local/`, proprietary PRXs, game files, SDK
-   binaries, generated `runtime/libc.prx`, console dumps, keys, or credentials.
-5. Include the firmware and loader context for platform-specific behavioral
-   claims.
-6. Name release tags with the exact `sce_sys/param.json` `contentVersion`
-   (`NN.NNN.NNN`, without a `v` prefix).
+For a driver experiment, describe the exact shared mechanism, common pinned
+control, one changed factor, expected clients, and fallback. Keep application
+math or model changes separate. For documentation, preserve numerical records
+and make the current branch/source availability explicit.
 
-Every comment-capable code, script, workflow, tooling configuration, and
-manifest must retain the project copyright and
-`GPL-3.0-or-later` SPDX header. JSON and binary formats cannot carry comments;
-their licensing is covered by `LICENSE` and `NOTICE.md`.
+Write new prose, comments, commit messages, and PR descriptions in English.
+Preserve technical identifiers and legal notices. Document prerequisites and
+unknowns instead of assuming a PC AMD stack works on a PS5.
 
-Changes to `tooling/native/` must include a deterministic host check and a
-narrowly scoped static-format regression. Loader-visible changes also require
-hardware results before release.
+## Verification
+
+Choose manual checks that exercise the changed behavior. Driver code needs
+appropriate build/static checks and bounded native evidence before any hardware
+claim. Documentation needs working relative links, English prose, correct
+provenance, unchanged evidence, and consistent branch references.
+
+CI is prohibited: do not use GitHub Actions, workflow dispatch, other CI, or
+`make ci`. Inherited automation files do not authorize running them. Local
+commands should be explicit and scoped; a successful host test is not a
+console or model-quality result.
+
+Numerical acceptance thresholds must be declared before measurement. Record
+all failures, warmups, cache conditions, launch counts, and tail samples.
+Retain a default-off switch for unaccepted behavior. See
+[the experiment guide](docs/experiments/README.md).
+
+## Files and licensing
+
+Never commit private connection details, raw logs/prompts/images, model weights,
+credentials or their hashes, extracted system modules, or generated runtime
+binaries. Keep `.local/`, `.deps/`, `build/`, and `dist/` ignored. Review staged
+files before pushing to this private repository.
+
+Keep existing copyright holders and SPDX identifiers. The repository's GPL
+notices do not replace MIT, LGPL, Apache, BSD, or other component terms. See
+[NOTICE.md](NOTICE.md). A source pin and license review are required before
+importing additional code. No nonpublic Sony SDK is a permitted dependency.
+
+Changes to loader/ELF/runtime tooling need a focused deterministic format check;
+loader-visible compatibility claims also require authorized console evidence.
+Preserve source, SDK, archive, SELF, shader, and fixture provenance for every
+published result.

@@ -1,22 +1,30 @@
 # R43: a per-frame hitch report
 
-Default-off like the rest of the profile. Entry points that create or allocate
-(graphics and compute pipelines, memory allocate/free, images, image views,
-samplers, buffers, shader modules, descriptor pools/sets/updates) and the
-shader compiles that miss the cache are wrapped by a timed `_untimed` split and
-counted process-wide with atomics. A present whose period exceeds 40 ms writes
-one `[ps5vk] hitch` line (at most 20 a window, one write each) with that frame's
-share of application, queue, copy and flip time and of every counter;
-`profile2` carries `hitches=` per window.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r43-hitch-recorder/README.md).
 
-Console, the stutter I reported -- Single Player > New Game, twice, walking at once
-(port evidence m6-r43-newgame, m6-r43-newgame-svc): the 84-89 ms and 148-153 ms
-frames after New Game show zero pipelines, compiles, allocations, images and
-file reads. The port's own recorder (engine phase marks and per-server-command
-parse time) put them in `svc_centerprint`, whose console log went through the
-port's unbuffered stdout; the port now buffers it (m6-r44-buffered) and the
-walks have no slow frame. The first frame of a launch with a cold cache shows
-what startup costs: 273 pipelines, 107 compiles (13.1 s) -- the case for the
-shipped cache.
+## Purpose
 
-Host: build clean, 11 gates, check-driver and check-shader-cache PASS.
+Per-frame hitch records need bounded instrumentation and clear timing attribution rather than speculative performance causes.
+
+## Evidence status
+
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
+
+## Local record files
+
+The retained implementation and detailed case narrative are linked in the
+original upstream record; this directory does not itself contain a fresh test.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.

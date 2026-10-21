@@ -1,42 +1,32 @@
 # R58: primitive restart on indexed triangle strips
 
-Dolphin's Vulkan backend draws its strips with primitiveRestartEnable, and the
-driver refused every such pipeline, 101 of them in a GameCube game's first 30
-seconds (../PS5_RetroArch, 2026-09-24). Primitive restart is core Vulkan 1.0 for
-strip topologies.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r58-restart/README.md).
 
-Restart is the uconfig register VGT_MULTI_PRIM_IB_RESET_EN (0x3092c, table
-record 0x24b) with the context register VGT_MULTI_PRIM_IB_RESET_INDX (0x2840c,
-record 0x103) set to all ones. From GFX9 only the index type's own bits are
-compared, so the one value serves 16- and 32-bit indices. R58 bracketed each
-restart draw with the enable, 1 before and 0 right after; R64
-(jobs/r64-restart-strips) measured that trailing write taking effect in the
-middle of a long draw. Since R64 the enable is command-buffer state as RADV
-keeps it: written only when a draw needs the other value, each write behind an
-SQ_NON_EVENT, and put back to 0 at vkEndCommandBuffer. A command buffer that
-never restarts records exactly the words it did before R58. Restart on a list
-topology is VK_EXT_primitive_topology_list_restart, which is not exposed, and
-stays refused.
+## Purpose
 
-The probe draws two quads, left and right with a gap between them, as one
-indexed strip {0,1,2,3, 0xffff, 4,5,6,7}; the control draws the same quads as
-one strip joined by degenerate triangles through a pipeline without restart.
+Primitive restart on indexed strips requires correct index and state programming.
 
-PS5 PID 300: both frames PASS with zero mismatches over all 8294400 pixels; the
-gap is the clear colour 0xffff8040 and both quads are 0xff40ff80, so the two
-images are identical. v0-strip and r57-border pass beside it. Both submissions
-replay on the host word for word. Re-captured with R64's words (PID 449): both
-frames PASS again, and the golden and readback here are that run's.
+## Evidence status
 
-Host gate: driver/tests/vk_v0_topology_test.c draws a restarted quad and checks
-that its tables load the all-ones reset index and leave the enable at 0, that
-the enable changes twice, each change behind an SQ_NON_EVENT (R64), and that no
-other topology's draw records either register.
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-Reproduce from the driver root:
+## Local record files
 
-    python3 jobs/r58-restart/check.py jobs/r58-restart/readback.txt
-    python3 jobs/r58-restart/replay.py
+- [check.py](check.py): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+- [readback.txt](readback.txt): retained source record or case helper.
+- [replay.py](replay.py): retained source record or case helper.
 
-Console: deploy the runner while idle, run tools/ps5_console.py battery
-PPSA99988 with this queue.txt, then restore jobs/regression/queue.txt.
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.
