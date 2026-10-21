@@ -66,7 +66,8 @@ def analyze(path, llvm_mc, private_out):
         for n in (128,256):
             if case['mode']=='half_encoding_numeric':continue
             rows=[v for v in measurements if v['id']==ident and v['n']==n and v['phase']=='warm']
-            assert len(rows)==5 and {v['batch'] for v in rows}=={16}
+            assert len(rows)==5 and len({v['batch'] for v in rows})==1
+            assert rows[0]['batch'] in (16,64,256)
             per=[v['GPU_ns']/v['batch'] for v in rows]
             warm[str(n)]=dict(samples=len(rows),GPU_ns_per_dispatch_median=statistics.median(per),
                               GPU_ns_per_dispatch_samples=per,
@@ -76,6 +77,7 @@ def analyze(path, llvm_mc, private_out):
             opcode_counts=counts,warm=warm))
     return dict(schema='ps5-hardware-fixture-observation-v1',log_sha256=hashlib.sha256(raw).hexdigest(),
         cases=selected,verified_output_scalars=sum(v['n']**2 for v in measurements),
+        dispatches_per_timing_sample=next(v['batch'] for v in measurements if v['phase']=='warm'),
         all_outputs_exact=True,actual_wave_sizes_verified=True,forbidden_instructions=[],
         host_disassembler='gfx1030 decoder matching compatibility profile; not independent silicon proof',
         quantized_fixture='Synthetic fixed-scale nibbles, not GGML Q4_0',
