@@ -12,13 +12,27 @@ work separately from downstream measurements; see [UPSTREAM.md](../../UPSTREAM.m
 | `experiment/ai-submit-wait-qualification` | Same fix plus optional idle completion return | Tests executed; default off and unadopted |
 | `experiment/ai-submit-wait` | Initial completion experiment | Historical uncorrected series; do not adopt or pool its timings |
 | `experiment/ai-profile` | Initial model-independent measurement | Historical preparation/minimal-probe series |
+| `experiment/hw-validation` | Bounded actual ISA/resources/numeric fixture and cache-isolated comparison | Native evidence infrastructure |
+| `experiment/hw-mixed-fma` | H1 half-select before F32 widening | Standalone gains; integrated selectable source; independent evidence retained |
+| `experiment/hw-q4-loads` | H3 compiler arm: late invariant addressing | Standalone gains; integrated selectable source; independent evidence retained |
+| `experiment/hw-combined` | H1 then H3 with a matched 256-dispatch control | Separate native/client results; retained opt-in options |
+| `experiment/hw-cumulative-idle` | H1/H3 plus cached idle completion | Standalone driver gains; selectable source integrated; tail limits explicit |
+| `experiment/hw-wave-resources` | H2 resource/wave sweep | Global override withdrawn; faster wave depends on shape |
+| `experiment/hw-coherency-ranges` | H4 copy/visibility policy | Runtime changes deferred pending critical-path evidence |
+| `experiment/hw-pipeline-cache` | H5 cache policy | Test isolation implemented; persistent-cache rollout deferred |
 | Remaining catalog branches | One proposed improvement each | Plans/research unless their own evidence establishes otherwise |
 
 The [current report](submit-wait-qualification.md) retains the failed LLM
 CPU-reference NRMSE gate, unresolved tail acceptance, unchanged practical MOSS
 time, and original-service restoration. Completed tests are not acceptance.
-The default branch publishes documentation and selected evidence; implementation
-files described by runner guides are on the linked qualification source branch.
+The default branch integrates selectable driver source, manual qualification
+tools and selected evidence. Independent qualification branches retain the
+original single-factor source and immutable comparison conditions.
+
+The [hardware compiler report](hardware-compiler-qualification.md) records the
+new independent compiler candidates, selected kernel timing uncertainty,
+application regressions, the retained failed LLM reference gate and rollback.
+These experiments do not inherit acceptance from the completion series.
 
 ## Immutable baselines
 

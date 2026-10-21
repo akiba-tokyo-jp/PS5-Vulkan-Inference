@@ -1,0 +1,311 @@
+{
+  "schema": "ps5-hardware-compiler-builds-v1",
+  "selected_archives": {
+    "control": {
+      "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "base_archive_sha256": "067625939d1433f496e781fcf3f6bde83f6e2cf3c9d2a972921b2e7347d977d4",
+      "archive_sha256": "91842cf1acc654bfcc498028240cb62790b5d8fecf63f12f5be52732b428b1b6",
+      "changed_members": [
+        [
+          "radv_pipeline.c.o",
+          0
+        ]
+      ],
+      "patches": [
+        {
+          "name": "0000-ps5-expose-executable-isa.patch",
+          "sha256": "426e26669da88cded59f0d404208925d1fd98eac8e7273ce994536b3f1c9a7fb"
+        }
+      ],
+      "experimental_defines": []
+    },
+    "fma": {
+      "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "base_archive_sha256": "91842cf1acc654bfcc498028240cb62790b5d8fecf63f12f5be52732b428b1b6",
+      "archive_sha256": "465e7ade99f7370dcaf7ff1ab437c29eeb7b7fb68a2df4c923ebeb663ba18ca6",
+      "changed_members": [
+        [
+          "radv_shader.c.o",
+          0
+        ]
+      ],
+      "patches": [
+        {
+          "name": "0001-ps5-select-half-before-f32-conversion.patch",
+          "sha256": "e4c89680f9af993c0f80e0e7636562e2a4127d4f4364f7a71664cd431c5d4691"
+        }
+      ],
+      "experimental_defines": [
+        "RADV_PS5_EXPERIMENT_FP16_SELECT=1"
+      ]
+    },
+    "licm": {
+      "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "base_archive_sha256": "91842cf1acc654bfcc498028240cb62790b5d8fecf63f12f5be52732b428b1b6",
+      "archive_sha256": "2a320064356be9f497a7045affb3d8d0fb172b2611f3ddfff9084cdaa4d49717",
+      "changed_members": [
+        [
+          "radv_shader.c.o",
+          0
+        ]
+      ],
+      "patches": [
+        {
+          "name": "0001-ps5-hoist-loop-invariant-addressing.patch",
+          "sha256": "e594d2c6d8d68c39560c9ec8dc67e575bbce769b6d673b4158824013bd6fecb4"
+        }
+      ],
+      "experimental_defines": [
+        "RADV_PS5_EXPERIMENT_LATE_LICM=1"
+      ]
+    },
+    "combined": {
+      "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "base_archive_sha256": "91842cf1acc654bfcc498028240cb62790b5d8fecf63f12f5be52732b428b1b6",
+      "archive_sha256": "1abb8ecbf179b6b61016448acdceb78e2b532877353ce054cfff1da99784da6e",
+      "changed_members": [
+        [
+          "radv_shader.c.o",
+          0
+        ]
+      ],
+      "patches": [
+        {
+          "name": "0001-ps5-combine-half-select-late-licm.patch",
+          "sha256": "2362db7feec372d5f79a7b71b1075150871dc4ec43e9b8a458da22cf63facabe"
+        }
+      ],
+      "experimental_defines": [
+        "RADV_PS5_EXPERIMENT_FP16_SELECT=1",
+        "RADV_PS5_EXPERIMENT_LATE_LICM=1"
+      ]
+    }
+  },
+  "member_occurrences_compared": 704,
+  "artifacts": {
+    "fma": {
+      "control": {
+        "SELF_sha256": "253a61efa9cf8ea55f4912b67fc1d6b0b613dc01420e24233e654f06e0160a65",
+        "bytes": 24430458,
+        "fixture_revision": "28c2121aa2bd13e9e7f4c1fd0af5266f2466d4b5",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf"
+      },
+      "candidate": {
+        "SELF_sha256": "a7a7e0b7074a9dfc34ed7dcbf33cab974cb493182c997a897178b1d03f41c5a5",
+        "bytes": 24431610,
+        "fixture_revision": "28c2121aa2bd13e9e7f4c1fd0af5266f2466d4b5",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf"
+      }
+    },
+    "numeric": {
+      "control": {
+        "SELF_sha256": "24174baa3fb1e6daaf6e9df622c5f75f4bfd7a03de591abb231e69aff430dbe1",
+        "bytes": 24435082,
+        "fixture_revision": "e58c654a4bbd11d9c821dd1a4c96865031d9f651",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf"
+      },
+      "fma": {
+        "SELF_sha256": "8972ab8b07dfbf6bb8f9a26d1e3af1dad070e63c17d09858e3d99ab896f41a57",
+        "bytes": 24436234,
+        "fixture_revision": "e58c654a4bbd11d9c821dd1a4c96865031d9f651",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf"
+      },
+      "licm": {
+        "SELF_sha256": "f1b5e47e64a10e9437201c256210386983b7e27ab2d3ea7204ca8d7a3dfd48bf",
+        "bytes": 24435210,
+        "fixture_revision": "7758f0ec0c709c0ccab80976fe285385a3eac62e",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf"
+      }
+    },
+    "llm": {
+      "control": {
+        "SELF_sha256": "c1c615c34cc325c3bb22b50f7a53e3cdc6c42007e3769429ef635a43e7a99ec6",
+        "bytes": 70348730,
+        "fixture_revision": "7758f0ec0c709c0ccab80976fe285385a3eac62e",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf"
+      },
+      "fma": {
+        "SELF_sha256": "e09f0249ea5098e7d40b28ecb0b88e148d22164d36c42392f022358b171f17da",
+        "bytes": 70349882,
+        "fixture_revision": "7758f0ec0c709c0ccab80976fe285385a3eac62e",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf"
+      },
+      "licm": {
+        "SELF_sha256": "4c19cacd1d3c26e013fec76e95952011eb39f7230e7aa2d937af1b6dc1fb823e",
+        "bytes": 70348922,
+        "fixture_revision": "7758f0ec0c709c0ccab80976fe285385a3eac62e",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf"
+      }
+    },
+    "licm": {
+      "candidate": {
+        "SELF_sha256": "179a3a2a2fa80c448f37d008755b1d35b0d0e40e57c8127081aa2fa9c7e50227",
+        "bytes": 24430586,
+        "fixture_revision": "605d7c25c03b160682fca2954ec096088fe2f9d6",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf"
+      },
+      "control": {
+        "SELF_sha256": "253a61efa9cf8ea55f4912b67fc1d6b0b613dc01420e24233e654f06e0160a65",
+        "bytes": 24430458,
+        "fixture_revision": "28c2121aa2bd13e9e7f4c1fd0af5266f2466d4b5",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf"
+      }
+    },
+    "MOSS": {
+      "control": {
+        "SELF_sha256": "9c2ad34886302b808147a381bd2e23fbd8c8fb276742867a216ad20ab5dc21dc",
+        "bytes": 107911447,
+        "driver_archive_sha256": "23c6687ba5e6bc6015ffef9aa5533119d6866d70c1b88ee2e6086ee0f7ae9a53",
+        "application_objects_reused": true,
+        "native_allocator_physical_device_platform_preserved": true,
+        "compiler_changed_members": [],
+        "initializer_slots": 24,
+        "runtime_provider_count": 6
+      },
+      "fma": {
+        "SELF_sha256": "bb7ae77b171201917fb3a166257b919b481f6cc0cf9b60c0e2accb34959d24ab",
+        "bytes": 107912599,
+        "driver_archive_sha256": "d0cd1495e0773e74b43b41267beacbdac0c3c369968bacf6c6990288cf5fda02",
+        "application_objects_reused": true,
+        "native_allocator_physical_device_platform_preserved": true,
+        "compiler_changed_members": [
+          [
+            "radv_shader.c.o",
+            0
+          ]
+        ],
+        "initializer_slots": 24,
+        "runtime_provider_count": 6
+      },
+      "licm": {
+        "SELF_sha256": "983f4880ba60dbfe625e0f7349768e78d57b1d0568f034d708699eca0d75b02e",
+        "bytes": 107911575,
+        "driver_archive_sha256": "bbf834e3031f781170fbb331252d4c92aea9e5b655a6ffd871f367f8680cb2f8",
+        "application_objects_reused": true,
+        "native_allocator_physical_device_platform_preserved": true,
+        "compiler_changed_members": [
+          [
+            "radv_shader.c.o",
+            0
+          ]
+        ],
+        "initializer_slots": 24,
+        "runtime_provider_count": 6
+      },
+      "combined": {
+        "SELF_sha256": "d2f3a9a822fc033367872790a20307e695360d25223dd7909ffee96d4760f7ad",
+        "bytes": 107912743,
+        "driver_archive_sha256": "65ae0d0a7eb4d7319c58c4cdb5782087888d48cd4e5fa98e8d1de666057effca",
+        "application_objects_reused": true,
+        "native_allocator_physical_device_platform_preserved": true,
+        "compiler_changed_members": [
+          [
+            "radv_shader.c.o",
+            0
+          ]
+        ],
+        "initializer_slots": 24,
+        "runtime_provider_count": 6
+      }
+    },
+    "combined_minimal": {
+      "control": {
+        "SELF_sha256": "1446fa10414e0b97d609023f4c87c444c40f70cc8a99d6c222d8009cac9507a6",
+        "bytes": 24435082,
+        "fixture_revision": "bc4ab99b703cc9e66d214de011cf70a8cf00b2b2",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf",
+        "exact_runner_sources": [
+          {
+            "filename": "main.c",
+            "sha256": "d80a174a7a1423b77b6ed9409afce6db4cb24e99e9f83f3adc7ef7d758c016f7"
+          },
+          {
+            "filename": "main.c",
+            "sha256": "d80a174a7a1423b77b6ed9409afce6db4cb24e99e9f83f3adc7ef7d758c016f7"
+          },
+          {
+            "filename": "main.c",
+            "sha256": "3afaac1f38e5010676e4b6330d680b99beabe369bf8d9b59a0876b6e2730e022"
+          }
+        ]
+      },
+      "candidate": {
+        "SELF_sha256": "fb03b0a3db62aac230ead2e0d4311e8ce10ee04092f58e3196237102ef995b2b",
+        "bytes": 24436378,
+        "fixture_revision": "bc4ab99b703cc9e66d214de011cf70a8cf00b2b2",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf",
+        "exact_runner_sources": [
+          {
+            "filename": "main.c",
+            "sha256": "d80a174a7a1423b77b6ed9409afce6db4cb24e99e9f83f3adc7ef7d758c016f7"
+          },
+          {
+            "filename": "main.c",
+            "sha256": "d80a174a7a1423b77b6ed9409afce6db4cb24e99e9f83f3adc7ef7d758c016f7"
+          },
+          {
+            "filename": "main.c",
+            "sha256": "3afaac1f38e5010676e4b6330d680b99beabe369bf8d9b59a0876b6e2730e022"
+          }
+        ]
+      }
+    },
+    "combined_LLM": {
+      "control": {
+        "SELF_sha256": "c1c615c34cc325c3bb22b50f7a53e3cdc6c42007e3769429ef635a43e7a99ec6",
+        "bytes": 70348730,
+        "fixture_revision": "7758f0ec0c709c0ccab80976fe285385a3eac62e",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf",
+        "exact_runner_sources": [
+          {
+            "filename": "main.c",
+            "sha256": "569bb176aee71f6b76c743ba23c56cce88746ffcb86a16f4fc2f59d8ffcac1b3"
+          },
+          {
+            "filename": "main.c",
+            "sha256": "569bb176aee71f6b76c743ba23c56cce88746ffcb86a16f4fc2f59d8ffcac1b3"
+          }
+        ]
+      },
+      "initial_incomplete_candidate": {
+        "SELF_sha256": "685fbba23448058275638ce50b0ecf085ccabe6a802f271810c8778d792aa06c",
+        "bytes": 70350090,
+        "fixture_revision": "bc4ab99b703cc9e66d214de011cf70a8cf00b2b2",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf",
+        "exact_runner_sources": [
+          {
+            "filename": "main.c",
+            "sha256": "569bb176aee71f6b76c743ba23c56cce88746ffcb86a16f4fc2f59d8ffcac1b3"
+          },
+          {
+            "filename": "main.c",
+            "sha256": "569bb176aee71f6b76c743ba23c56cce88746ffcb86a16f4fc2f59d8ffcac1b3"
+          }
+        ]
+      },
+      "candidate": {
+        "SELF_sha256": "dc35eed32490be3b086ab5caa56602b94027c97c809d91c7f1502efbc5d87fc1",
+        "bytes": 70350986,
+        "fixture_revision": "bc4ab99b703cc9e66d214de011cf70a8cf00b2b2",
+        "SDK_revision": "b83202be73e930050e00de0f1b4d9ec46c0391bf",
+        "exact_runner_sources": [
+          {
+            "filename": "main.c",
+            "sha256": "d164223ffcf04275f789714b2dbc2de19d0c7a89df884bb53753ef98f1c82623"
+          },
+          {
+            "filename": "main.c",
+            "sha256": "d164223ffcf04275f789714b2dbc2de19d0c7a89df884bb53753ef98f1c82623"
+          }
+        ],
+        "runner_change_commit": "dfb91b9",
+        "runner_change_uncommitted_at_build": true
+      },
+      "diagnostic_runner_difference": "Filesystem metadata before inference and detailed write/flush/fsync errors only; unchanged model, backend libraries and driver archive"
+    }
+  },
+  "archive_cache_compatible_release": false,
+  "experimental_caches_disabled": true,
+  "production_defaults_changed": false,
+  "CI": false
+}

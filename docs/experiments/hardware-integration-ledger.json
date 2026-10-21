@@ -1,0 +1,166 @@
+{
+  "schema": "ps5-historical-driver-integration-ledger-v1",
+  "planning_baseline": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+  "scope": "Downstream driver changes in this repository; upstream port and preserved MOSS application changes are separate",
+  "historical_branches": [
+    {
+      "branch": "experiment/ai-aco-nir",
+      "inspected_tip": "1f462600a70f24d9f85596c49e82aaa72fc1780a",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-agc-compute",
+      "inspected_tip": "25d3c888d7a6318c3f74efc61b84150ac567cf63",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-async-compute",
+      "inspected_tip": "31a0fdc17521f1745fd9d7a8c8915820079a7a25",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-attention-tiles",
+      "inspected_tip": "3ed2dfaa4c4acdb93fd41386a0e7c6d075f38473",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-cpu-encoder",
+      "inspected_tip": "3148370d562d8eac64e59248bb544b48010cce60",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-cuda-compat",
+      "inspected_tip": "5b79e165138256547c4f2fb25eaba29de9490e20",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-epilogue-fusion",
+      "inspected_tip": "83dc651b0bd3296308f42097bb16b83b2c61fb43",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-ffn-q4-gemm",
+      "inspected_tip": "c459e5878785faf2290698633a98244531eff256",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-fp16-fp32-acc",
+      "inspected_tip": "f254847c444f7c2c69066974ca5d5af208b749a2",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-kv-cache",
+      "inspected_tip": "89a8fbed324954c242d775ecba529dbf6bb97343",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-llm-decode",
+      "inspected_tip": "ed91ad0969b1cf319a4b09ac9dcd1d230c44268a",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-llm-prefill",
+      "inspected_tip": "9a1bf8ad97ae3b5c0c9b3ac4fdc946da42ac3ab0",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-memory-pool",
+      "inspected_tip": "1739f56a95e32cf33c411918eecfa465061f8db6",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-multi-ps5",
+      "inspected_tip": "8b4d569ec5609f663f900d0a6113722cbc667c9f",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-pipeline-cache",
+      "inspected_tip": "e4f4c5a3734bb8478858a0e0acaa2078467b099b",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-profile",
+      "inspected_tip": "9d69b06fba0a1e7fb173c2f794abf211501bfa3d",
+      "driver_patches_since_planning_baseline": [],
+      "status": "measurement_infrastructure_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-rocm-hip",
+      "inspected_tip": "6b20ffc382c1bc2999e791cad7dd8cad4316ca7a",
+      "driver_patches_since_planning_baseline": [],
+      "status": "planning_only_no_driver_patch",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-submit-wait",
+      "inspected_tip": "e0c259700e418e77a866f9f19ea11594be716543",
+      "driver_patches_since_planning_baseline": [
+        "driver/mesa/patches/0001-ps5-skip-idle-marker-poll.patch"
+      ],
+      "status": "idle_completion_experiment_not_adopted",
+      "new_runtime_optimization_enabled_in_combined": false
+    },
+    {
+      "branch": "experiment/ai-submit-wait-qualification",
+      "inspected_tip": "1ead80bd5a39a36ccb54ca59c7a965797f4b972d",
+      "driver_patches_since_planning_baseline": [
+        "driver/mesa/patches/0001-ps5-skip-idle-marker-poll.patch",
+        "driver/mesa/patches/0001-ps5-validate-completion-snapshot.patch"
+      ],
+      "status": "idle_completion_experiment_not_adopted",
+      "new_runtime_optimization_enabled_in_combined": false
+    }
+  ],
+  "combined_enabled_components": [
+    "pinned_upstream_PS5_driver_foundation",
+    "completion_snapshot_correctness_fix",
+    "H1_half_selection_before_widening",
+    "H3_conservative_late_LICM"
+  ],
+  "earlier_idle_completion_speed_path_enabled": false,
+  "all_historical_experiments_combined": false,
+  "production_defaults_changed": false,
+  "CI": false,
+  "cumulative_enabled_components": [
+    "pinned_upstream_PS5_driver_foundation",
+    "completion_snapshot_correctness_fix",
+    "H1_half_selection_before_widening",
+    "H3_conservative_late_LICM",
+    "cached_idle_completion"
+  ],
+  "earlier_idle_speed_path_enabled_in_cumulative": true,
+  "source_integration": "selectable_shared_driver_profiles",
+  "MOSS_whole_generation_gain_required_for_merge": false,
+  "model_specific_driver_rules": false
+}

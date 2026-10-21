@@ -1,0 +1,248 @@
+{
+  "schema": "ps5-native-vulkan-LLM-qualification-v1",
+  "llama_commit": "04f7226a2c12c7f382c545a6db5a034266aa53cb",
+  "model": "stories15M-q4_0.gguf",
+  "model_sha256": "66967fbece6dbe97886593fdbb73589584927e29119ec31f08090732d1861739",
+  "control": {
+    "status": "passed",
+    "warm_samples": 5,
+    "warmup_samples": 2,
+    "process_launches": 1,
+    "model_load_ns": 678851295,
+    "offloaded_layers": 7,
+    "placement": {
+      "GPU_MUL_MAT": 55,
+      "CPU_MUL_MAT": 0,
+      "unknown_MUL_MAT": 0,
+      "timed_context_callback": 0
+    },
+    "memory_snapshots": [
+      {
+        "phase": "model_loaded",
+        "free_bytes": 12219056128,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "context_ready",
+        "free_bytes": 12156862464,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_round_complete",
+        "free_bytes": 12156862464,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_round_complete",
+        "free_bytes": 12152586240,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_round_complete",
+        "free_bytes": 12152586240,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_round_complete",
+        "free_bytes": 12152586240,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_round_complete",
+        "free_bytes": 12152586240,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_round_complete",
+        "free_bytes": 12152586240,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_round_complete",
+        "free_bytes": 12152586240,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_context_and_model_freed",
+        "free_bytes": 12156862464,
+        "total_bytes": 12280922112
+      }
+    ],
+    "configuration": {
+      "prefill_tokens": 64,
+      "decode_tokens": 32,
+      "context": 128,
+      "KV_type_K": 1,
+      "KV_type_V": 1,
+      "vocabulary": 32000,
+      "GPU_rounds": 7,
+      "warmup_rounds": 2
+    },
+    "performance": {
+      "prefill_ns": [
+        5119278,
+        4867335,
+        4852181,
+        4852741,
+        5179497
+      ],
+      "decode_ns": [
+        21075775,
+        21144895,
+        21548949,
+        21365005,
+        21112580
+      ],
+      "decode_calls_ns": [
+        18989913,
+        19026557,
+        19442879,
+        19260696,
+        19013886
+      ],
+      "prefill_tokens_per_second": 13148.879212135595,
+      "decode_tokens_per_second": 1513.3676473683129
+    },
+    "CPU_reference": {
+      "maximum_absolute": 0.2813682556152344,
+      "normalized_RMSE": 0.011599151684714823,
+      "cosine_similarity": 0.9999329581859268,
+      "scalar_count": 1056000,
+      "teacher_forced_equal_contexts": true,
+      "passed": false,
+      "greedy_argmax_agreement": 31,
+      "greedy_argmax_positions": 33
+    },
+    "numeric_vectors_per_round": 33,
+    "saved_scalar_count": 8448000,
+    "full_GPU_repeat_equality": true,
+    "persistent_cache_disabled": true
+  },
+  "candidate": {
+    "status": "passed",
+    "warm_samples": 5,
+    "warmup_samples": 2,
+    "process_launches": 1,
+    "model_load_ns": 526605402,
+    "offloaded_layers": 7,
+    "placement": {
+      "GPU_MUL_MAT": 55,
+      "CPU_MUL_MAT": 0,
+      "unknown_MUL_MAT": 0,
+      "timed_context_callback": 0
+    },
+    "memory_snapshots": [
+      {
+        "phase": "model_loaded",
+        "free_bytes": 12219056128,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "context_ready",
+        "free_bytes": 12156862464,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_round_complete",
+        "free_bytes": 12156862464,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_round_complete",
+        "free_bytes": 12152586240,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_round_complete",
+        "free_bytes": 12152586240,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_round_complete",
+        "free_bytes": 12152586240,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_round_complete",
+        "free_bytes": 12152586240,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_round_complete",
+        "free_bytes": 12152586240,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_round_complete",
+        "free_bytes": 12152586240,
+        "total_bytes": 12280922112
+      },
+      {
+        "phase": "GPU_context_and_model_freed",
+        "free_bytes": 12156862464,
+        "total_bytes": 12280922112
+      }
+    ],
+    "configuration": {
+      "prefill_tokens": 64,
+      "decode_tokens": 32,
+      "context": 128,
+      "KV_type_K": 1,
+      "KV_type_V": 1,
+      "vocabulary": 32000,
+      "GPU_rounds": 7,
+      "warmup_rounds": 2
+    },
+    "performance": {
+      "prefill_ns": [
+        4878081,
+        4854505,
+        4886739,
+        4866614,
+        4866453
+      ],
+      "decode_ns": [
+        20775000,
+        21030632,
+        20905462,
+        21209846,
+        21243524
+      ],
+      "decode_calls_ns": [
+        18687374,
+        18935625,
+        18792977,
+        19112597,
+        19141544
+      ],
+      "prefill_tokens_per_second": 13150.827248678444,
+      "decode_tokens_per_second": 1521.5900311507519
+    },
+    "CPU_reference": {
+      "maximum_absolute": 0.2813682556152344,
+      "normalized_RMSE": 0.011599151684714823,
+      "cosine_similarity": 0.9999329581859268,
+      "scalar_count": 1056000,
+      "teacher_forced_equal_contexts": true,
+      "passed": false,
+      "greedy_argmax_agreement": 31,
+      "greedy_argmax_positions": 33
+    },
+    "numeric_vectors_per_round": 33,
+    "saved_scalar_count": 8448000,
+    "full_GPU_repeat_equality": true,
+    "persistent_cache_disabled": true
+  },
+  "GPU_A_B_exact_equal": true,
+  "compared_GPU_scalars": 7392000,
+  "CPU_reference_limits": {
+    "maximum_absolute": 0.5,
+    "normalized_RMSE": 0.01,
+    "minimum_cosine": 0.999
+  },
+  "production_model_qualified": false,
+  "independent_performance_pairs": 1,
+  "performance_evidence": "exploratory_single_process_per_arm",
+  "CI": false,
+  "passed": false
+}
