@@ -1,29 +1,32 @@
 # R63: Dolphin's skinned vertex record
 
-A GameCube game's animated characters drew with stretched polygons while the scenery
-drew in place. Dolphin gives a skinned vertex a 36-byte record whose first four
-bytes are a matrix index (R8G8B8A8_UINT), with the position at offset 4, the
-normal at 16 and a texture coordinate at 28, where the scenery's records start
-with the position. I suspected the fetch of that record, a four-byte attribute
-ahead of three float ones, and measured it before changing anything: it is
-correct.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r63-skinned/README.md).
 
-The probe's vertex shader reads all four attributes from that record: a band's
-place comes from its position, its colour from its normal's x, its
-coordinate's y and the uniform row (R62) its index selects, so any field read
-from the wrong bytes moves or recolours the band.
+## Purpose
 
-PS5 PID 376, and again in R64's run (PID 449, whose readback and golden these
-are): the four bands PASS with zero mismatches
-over 8294400 pixels. Every Dolphin draw goes through primitive restart, and
-R64 (jobs/r64-restart-strips) found long restart draws broken, which is where
-the stretched polygons point instead. This job stays as a gate on the record's
-layout. The submission replays on the host word for word.
+Application-specific skinned vertex records need a minimal ABI/fetch reproduction before shared-driver acceptance.
 
-Reproduce from the driver root:
+## Evidence status
 
-    python3 jobs/r63-skinned/check.py jobs/r63-skinned/readback.txt
-    python3 jobs/r63-skinned/replay.py
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-Console: deploy the runner while idle, run tools/ps5_console.py battery
-PPSA99988 with this queue.txt, then restore jobs/regression/queue.txt.
+## Local record files
+
+- [check.py](check.py): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+- [readback.txt](readback.txt): retained source record or case helper.
+- [replay.py](replay.py): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.
