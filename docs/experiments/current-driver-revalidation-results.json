@@ -1,0 +1,126 @@
+{
+  "schema": "ps5-current-driver-revalidation-results-v1",
+  "source_main": "4a91aac97b89e93ce93457441856771dc745f9dc",
+  "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "continuous_submission": [
+    {
+      "label": "reval-soak-cumulative-a01",
+      "profile": "cumulative-idle",
+      "driver_archive_sha256": "0f9409a3af8027c81c6bad625c0aaa91265df8850b0f481ac497114c91cb2dba",
+      "SELF_sha256": "ca15dc3d391dc723b1b669a5abaf68fec35424ac4e9c241393340acbc2ddecc6",
+      "queue_results": [
+        {
+          "queue": 0,
+          "elapsed_ns": 1800771064769,
+          "submissions": 1169514,
+          "checked_words": 4865500288,
+          "error": 0,
+          "pending": 0
+        },
+        {
+          "queue": 1,
+          "elapsed_ns": 1800779177208,
+          "submissions": 1168834,
+          "checked_words": 4862311232,
+          "error": 0,
+          "pending": 0
+        }
+      ],
+      "total_submissions": 2338348,
+      "total_checked_words": 9727811520,
+      "normal_OS_close_verified": true,
+      "log_sha256": "59505bea56fca87f437928ab8499b75a063300fb2a332c521dd6dcc54ba1809a",
+      "background_fixture_staging": false,
+      "throughput_comparison_qualified": false,
+      "passed": true
+    },
+    {
+      "label": "reval-soak-combined-a02",
+      "profile": "combined",
+      "driver_archive_sha256": "e488e00c7a19bdc00f4c03d8f0bbf602ef433f07cf26d83faee7a976aeab8f53",
+      "SELF_sha256": "c718c26afa05d435c9f963996ef99a5552f385bb6b688f06b9345340f6c84f5b",
+      "queue_results": [
+        {
+          "queue": 0,
+          "elapsed_ns": 1800770907846,
+          "submissions": 1168718,
+          "checked_words": 4862303808,
+          "error": 0,
+          "pending": 0
+        },
+        {
+          "queue": 1,
+          "elapsed_ns": 1800778938255,
+          "submissions": 1167853,
+          "checked_words": 4858054400,
+          "error": 0,
+          "pending": 0
+        }
+      ],
+      "total_submissions": 2336571,
+      "total_checked_words": 9720358208,
+      "normal_OS_close_verified": true,
+      "log_sha256": "9e0066b41bf8f457516c298d2979e5771c77c920da3fc2f1847d5fa68f5a49da",
+      "background_fixture_staging": true,
+      "throughput_comparison_qualified": false,
+      "passed": true
+    }
+  ],
+  "external_interruption": {
+    "label": "reval-soak-combined-a01",
+    "classification": "incomplete_external_normal_OS_close",
+    "same_process_identity_confirmed_by_Qwen_close_receipt": true,
+    "last_durable_heartbeat_ns": 390157290759,
+    "counted_as_pass": false
+  },
+  "fixture_budget_correction": {
+    "label": "reval-lifetime-cumulative-a01",
+    "classification": "incomplete_operator_normal_close_for_fixture_cycle_ceiling_revision",
+    "original_cycle_ceiling": 512,
+    "replacement_cycle_ceiling": 4096,
+    "required_seconds": 1800,
+    "observed_completed_cycles_at_review": 21,
+    "projected_original_ceiling_seconds": 1714.6386292916316,
+    "projection_is_estimate": true,
+    "projection_assumes_observed_quiet_cycle_mean_continues": true,
+    "ordinary_OS_close_verified": true,
+    "driver_code_changed": false,
+    "numerical_threshold_changed": false,
+    "counted_as_pass": false
+  },
+  "repeated_compiler_lifetime": "not_yet_qualified",
+  "expanded_tails": "not_yet_qualified",
+  "cache_release_identity": "not_yet_qualified",
+  "expanded_float_modes": "not_yet_qualified",
+  "expanded_LLM": "not_yet_qualified",
+  "original_application_restored_after_this_series": false,
+  "CI": false,
+  "completed_soak_shader_parity": {
+    "cases_per_arm": 14,
+    "machine_code_and_resources_equal": true,
+    "host_decoder": "gfx1030 compatibility decoder; not independent silicon identification"
+  },
+  "GPU_timestamp_envelope_sanity": {
+    "minimum_selected_GPU_batch_ns": 1000000,
+    "observations": [
+      {
+        "label": "reval-soak-cumulative-a01",
+        "long_warm_batches": 120,
+        "minimum_GPU_to_CPU_wall_ratio": 0.763624882007363,
+        "median_GPU_to_CPU_wall_ratio": 0.9488674790679964,
+        "maximum_GPU_to_CPU_wall_ratio": 0.9950481056263242,
+        "all_within_CPU_envelope": true
+      },
+      {
+        "label": "reval-soak-combined-a02",
+        "long_warm_batches": 120,
+        "minimum_GPU_to_CPU_wall_ratio": 0.7635299994038969,
+        "median_GPU_to_CPU_wall_ratio": 0.9510813324009593,
+        "maximum_GPU_to_CPU_wall_ratio": 0.9951589455553299,
+        "all_within_CPU_envelope": true
+      }
+    ],
+    "independent_clock_calibration": false,
+    "interpretation": "Descriptive CPU-envelope agreement; not full timestamp accuracy certification"
+  }
+}

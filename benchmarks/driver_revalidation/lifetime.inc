@@ -34,7 +34,7 @@ static void run_qualification(VkPhysicalDevice physical,VkDevice device,VkQueue 
         }
         report("LIFETIME_CYCLE_END index=%u elapsed_ns=%llu retained_objects=0",cycle,(unsigned long long)(clock_ns(CLOCK_MONOTONIC)-start));
         cycle++;
-    } while(clock_ns(CLOCK_MONOTONIC)-start<(uint64_t)seconds*UINT64_C(1000000000) && cycle<512);
+    } while(clock_ns(CLOCK_MONOTONIC)-start<(uint64_t)seconds*UINT64_C(1000000000) && cycle<4096);
     revalidation_quiet=false;
     report("LIFETIME_END cycles=%u elapsed_ns=%llu errors=%d pending=%u",cycle,(unsigned long long)(clock_ns(CLOCK_MONOTONIC)-start),failures,gpu_work_may_be_pending);
     if(!failures && !gpu_work_may_be_pending && clock_ns(CLOCK_MONOTONIC)-start<(uint64_t)seconds*UINT64_C(1000000000)) {

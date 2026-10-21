@@ -44,6 +44,11 @@ claiming familywise coverage across the three contrasts together.
 `analyze_cache.py` checks same-profile serialized inputs, restart feedback and
 incompatible UUID rejection separately from compiler-profile release identity.
 A single cold/restart pair does not qualify a statistical cache speedup.
+`analyze_hardware_blocks.py` reuses the existing bounded ISA decoder on those
+same block logs and compares all 24 matrix timing conditions with 15 paired
+launch medians. Raw binaries/disassembly stay in the supplied private output
+directory. Its simultaneous intervals cover the 24 matrix metrics within one
+contrast, separately from the 42 generic metrics and other profile contrasts.
 
 Builders and analyzers never deploy, launch a console, register a title or run
 CI. Native operation uses the existing exact-owner, one-use permit, proven

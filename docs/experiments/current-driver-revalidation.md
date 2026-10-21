@@ -68,6 +68,10 @@ soak nor evidence of a driver crash. Its logs and failed original close guard
 are retained. A separate recovery record verifies that no native title remains
 and the installed test SELF is unchanged. A new combined-profile case starts
 from zero; the interrupted prefix is excluded from its duration and totals.
+That fresh combined-profile control completed 1,800 seconds with 2,336,571
+submissions and 9,720,358,208 checked words, zero errors and zero pending work.
+The fixture's final status and ordinary-close receipt pass. Selected results
+are recorded in [the current result record](current-driver-revalidation-results.json).
 Public LLM fixture staging overlaps the resumed submission-stability phase;
 these stress counters are not a matched throughput comparison. Only new model
 data paths are written, without loading a model or changing the running SELF.
@@ -79,6 +83,23 @@ mode and expanded LLM cases are not qualified merely because their native
 artifacts build successfully. Their measured outcomes must be recorded before
 closing those gates. The original application is not yet restored during the
 active series. GitHub Actions and other CI remain unused.
+
+A fresh local-ref audit also rechecks all 19 historical `experiment/ai-*`
+branches against the [integration ledger](hardware-integration-ledger.json).
+Every tip still matches its recorded inspected commit. Sixteen proposal
+branches change only the driver README since the planning baseline; they have
+no runtime driver patch to execute. The measurement branch and two historical
+submission branches account for the other three. Keep these unimplemented
+proposals separate from implemented profiles whose qualification is incomplete;
+do not manufacture runtime measurements for a documentation-only plan.
+
+The first repeated-compiler attempt exposed a fixture budget error: measured
+quiet cycles near 3.3 seconds projected the 512-cycle ceiling to approximately
+1,715 seconds, before the required 1,800 seconds. The operator stopped this
+case through ordinary OS close, retained its prefix as incomplete and rebuilt
+the fixture with a 4,096-cycle ceiling. The replacement starts from zero with
+the same driver, duration, outputs and allocation-plateau thresholds. This
+changes the test's maximum iteration budget, not driver code or acceptance.
 
 ## Additional read-only observation
 
@@ -122,3 +143,14 @@ These new logs are separate from the cumulative-versus-combined 15-pair series.
 control/candidate order for each contrast. Its 42-metric simultaneous interval
 applies within that contrast; it is not a simultaneous guarantee across all
 three contrasts.
+
+The same upcoming blocks also retain the unchanged 24 matrix timing conditions:
+half-input/F32-accumulation and synthetic-nibble matrices, three workgroup sizes,
+both actual wave sizes, and dimensions 128/256. Each launch retains five warm
+256-dispatch batches per condition. Analyze all 24 using the 15 paired launch
+medians, df=14, reporting ordinary and 24-metric Bonferroni intervals. Verify
+stable captured ISA/resources within each arm with the existing decoder before
+comparison. This secondary family is declared before those blocks execute; it
+does not provide joint coverage over 66 generic/matrix metrics or all three
+profile contrasts. The previously reported 256/local-64 half-input condition
+remains the reference example rather than selecting the largest new gain.
