@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#version 450
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+layout(local_size_x=8,local_size_y=8) in;
+layout(set=0,binding=0,std430) buffer Data { uint data[]; } b;
+layout(push_constant) uniform Parameters { uint n; uint unused; } p;
+float a(uint i) { return unpackHalf2x16(b.data[i/2])[i%2]; }
+float bb(uint i) { return unpackHalf2x16(b.data[p.n*p.n+i/2])[i%2]; }
+void main() {
+    uint col=gl_GlobalInvocationID.x, row=gl_GlobalInvocationID.y;
+    if (row>=p.n || col>=p.n) return;
+    precise float sum=0.0;
+    for (uint k=0;k<p.n;k++)
+        sum += float(float16_t(a(row*p.n+k))*float16_t(bb(k*p.n+col)));
+    b.data[2*p.n*p.n+row*p.n+col]=floatBitsToUint(sum);
+}

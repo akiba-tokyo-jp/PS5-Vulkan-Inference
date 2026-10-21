@@ -16,10 +16,12 @@ param(
     [string]$Glslang,
     [string]$NativeTool,
     [string]$CleanroomLibc,
+    [string]$SourceDirectory = $PSScriptRoot,
     [switch]$CompileOnly
 )
 $ErrorActionPreference = 'Stop'
 $workspace = (Resolve-Path $WorkspaceRoot).Path
+$probeSource = (Resolve-Path $SourceDirectory).Path
 if (!$SdkRoot) { $SdkRoot = "$workspace/toolchain/ps5-sdk-radv/ps5-payload-sdk" }
 if (!$Clang) { $Clang = "$workspace/toolchain/llvm-mingw-20261006-ucrt-x86_64/bin/clang.exe" }
 if (!$RadvArchive) { $RadvArchive = "$workspace/build/gpu_probe/radv-release/lib/libvulkan_radeon.ps5.a" }
@@ -65,8 +67,11 @@ if ($explicitProspero) {
 }
 [IO.File]::WriteAllText("$out/gen/target-macros.txt", $macros, [Text.UTF8Encoding]::new($false))
 Write-Output "Verified target=$effectiveTriple __PROSPERO__=defined explicit_define_added=$explicitProspero"
-Invoke-Checked $shaderCompiler @('-V','--target-env','vulkan1.1','--vn','probe_spv',"$PSScriptRoot/probe.comp",'-o',"$out/gen/probe_spv.h")
-Invoke-Checked $compiler ($base + @('-std=c11','-Wall','-Wextra','-Werror','-I',$headers,'-I',"$out/gen",'-c',"$PSScriptRoot/main.c",'-o',"$out/obj/gpu_probe.o"))
+foreach ($shaderInput in Get-ChildItem -LiteralPath $probeSource -Filter '*.comp' | Sort-Object Name) {
+    $shaderName = $shaderInput.BaseName + '_spv'
+    Invoke-Checked $shaderCompiler @('-V','--target-env','vulkan1.1','--vn',$shaderName,$shaderInput.FullName,'-o',"$out/gen/$shaderName.h")
+}
+Invoke-Checked $compiler ($base + @('-std=c11','-Wall','-Wextra','-Werror','-I',$headers,'-I',"$out/gen",'-c',"$probeSource/main.c",'-o',"$out/obj/gpu_probe.o"))
 Invoke-Checked $compiler ($base + @('-std=c11','-Wall','-Wextra','-Werror','-c',"$PSScriptRoot/native_compat.c",'-o',"$out/obj/native_compat.o"))
 foreach ($name in @('app_crt','app_cpp_runtime')) {
     Invoke-Checked $compiler ($base + @('-std=c++20','-Wall','-Wextra','-fno-exceptions','-fno-rtti','-c',"$native/$name.cpp",'-o',"$out/obj/$name.o"))
@@ -177,7 +182,9 @@ $stageFiles = @(Get-ChildItem -LiteralPath $title -File -Recurse | Sort-Object F
     [ordered]@{ path = $_.FullName.Substring($title.Length).TrimStart([char[]]'\/').Replace('\','/'); bytes = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
 })
 [IO.File]::WriteAllText("$out/stage-manifest.json", ([ordered]@{ title_id = $TitleId; files = $stageFiles } | ConvertTo-Json -Depth 5) + "`n", [Text.UTF8Encoding]::new($false))
-$inputs = @($compiler,$shaderCompiler,$packager,$libc,$archive,$platform,$builtins,"$PSScriptRoot/main.c","$PSScriptRoot/native_compat.c","$PSScriptRoot/probe.comp","$PSScriptRoot/build.ps1","$native/app_crt.cpp","$native/app_cpp_runtime.cpp","$vk/tools/radv-link.sh","$vk/tooling/psbc/ps5-pie-unwind.ld","$native/ps5-pie.ld","$out/gen/bench_config.h","$out/gen/probe_spv.h","$out/gen/target-macros.txt","$out/eboot.elf","$title/eboot.bin","$title/sce_module/libc.prx","$out/stage-manifest.json") + $runtimes[0..2]
+$inputs = @($compiler,$shaderCompiler,$packager,$libc,$archive,$platform,$builtins,"$probeSource/main.c","$PSScriptRoot/native_compat.c","$PSScriptRoot/build.ps1","$native/app_crt.cpp","$native/app_cpp_runtime.cpp","$vk/tools/radv-link.sh","$vk/tooling/psbc/ps5-pie-unwind.ld","$native/ps5-pie.ld","$out/gen/bench_config.h","$out/gen/probe_spv.h","$out/gen/target-macros.txt","$out/eboot.elf","$title/eboot.bin","$title/sce_module/libc.prx","$out/stage-manifest.json") + $runtimes[0..2]
+$inputs += @(Get-ChildItem -LiteralPath $probeSource -File | Where-Object Extension -in @('.c','.h','.inc','.comp') | ForEach-Object FullName)
+$inputs += @(Get-ChildItem -LiteralPath "$out/gen" -Filter '*_spv.h' | ForEach-Object FullName)
 $hashes = @($inputs | Select-Object -Unique | ForEach-Object { [ordered]@{ path = $_; sha256 = (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant() } })
 $provenance = [ordered]@{
     ps5_vulkan_revision = (& git -C $vk rev-parse HEAD | Out-String).Trim()
