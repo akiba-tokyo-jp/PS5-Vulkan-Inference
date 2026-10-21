@@ -1,40 +1,54 @@
 # FP16 selection before FP32 conversion experiment
 
-This is shared RADV/NIR compiler work in the unofficial downstream derivative
-of PS5_Vulkan. The pinned Mesa source is
-`1ba9874f478657ccf6da72ce55f0260164cc0bd0`. Application shaders and precision
-policy are unchanged between compiler arms.
+Branch: `experiment/hw-mixed-fma`. This is shared RADV/NIR compiler work in
+the unofficial downstream derivative of PS5_Vulkan. Mesa pin:
+`1ba9874f478657ccf6da72ce55f0260164cc0bd0`. Identical application shaders,
+precision, allocator and queue policy are retained between compiler arms.
 
-The first standalone console inventory exposed two half-to-single conversions
-followed by a 32-bit conditional select for each dynamically selected packed
-half input. The candidate selects the original half bits before a single
-conversion. It requires scalar destinations, two single-use F16-to-F32
-conversions, and identical per-instruction floating-point controls. It copies
-those controls to the replacement conversion and preserves the shader execution
-modes. F32 accumulation and all PS5 dot/scratch restrictions remain unchanged.
+The minimal inventory exposed duplicated half-to-single conversions followed
+by a 32-bit select for dynamically chosen packed-half inputs. The candidate
+selects the original half bits before one conversion. It requires scalar
+destinations, two single-use F16-to-F32 conversions, and identical conversion
+floating-point controls. It copies those controls and preserves shader
+execution modes. F32 accumulation and all PS5 dot/scratch restrictions remain
+unchanged. The patch is native compute-only and disabled without
+`RADV_PS5_EXPERIMENT_FP16_SELECT=1`.
 
-The patch is compute-only and disabled unless compiled with
-`RADV_PS5_EXPERIMENT_FP16_SELECT=1` for the native target. Host checks compile
-the actual patched function against the existing host NIR library, test six
-positive/negative/idempotence shapes and 131,072 exact selected IEEE half
-widenings. These checks are not native exceptional-value or model qualification.
+The actual patched NIR function passed six structural/control/exclusion cases
+and 131,072 selected-half widenings on the host. Five independent alternating
+native A/B pairs passed 68,894,800 fully checked matrix scalars and existing
+copy/fence/concurrent regressions. An added native diagnostic passed 1,048,576
+mixed-FMA results per arm, including half subnormals, signed zero, infinities
+and NaN classification under the unchanged shader's default modes. This does
+not cover all operand combinations or every explicit float-control mode.
 
-Use the common `hardware_optimization` fixture and diagnostic ISA patch on both
-arms. Disable persistent shader caches on both arms to avoid reusing code from
-the unchanged source pin. Before any production/cache-enabled adoption, assign
-a new driver build/cache identity. A binary rebuilt with this experimental
-single-member method is not a cache-compatible release.
+Actual captured ACO code uses `v_fma_mix_f32`: the mixed-input matrix removes
+four F16-to-F32 conversions and shrinks from 348 to 336 bytes. Across local
+sizes 64/128/256 and waves 32/64 at 256x256, paired GPU time drops 10.80-14.23%.
+The synthetic-nibble fixture improves 4.33-8.96%; it is not a real GGML Q4_0
+kernel. Smaller shapes have weaker effects. No increased allocated VGPR/LDS/
+scratch/spill usage was observed. Resource estimates are not physical occupancy.
 
-The initial inventory passed 6,889,480 full scalar comparisons and confirmed
-Wave32/64 from pipeline executable properties. Its synthetic performance differs
-by matrix size, so no global Wave32 default is justified. This is one launch,
-not repeated compiler A/B acceptance. The original MOSS SELF and service were
-restored after inventory. Updated A/B results belong in the result record;
-no speedup or adoption is claimed by this preparation document.
+The small LLM's 7,392,000 GPU A/B scalars match exactly, but both arms retain
+the pre-existing CPU-reference NRMSE failure: 1.159915% versus the 1% limit.
+The patch remains default off and unadopted. Whole-application timing,
+selected evidence, remaining gates and original-service restoration are
+recorded in the [qualification report](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/main/docs/experiments/hardware-compiler-qualification.md).
 
-Required next gates are identical final shader inputs, actual ISA and resource
-comparison, independent alternating native launches, exceptional-value coverage,
-unchanged MOSS/LLM regressions, and the predeclared quality/tail thresholds.
-The previous LLM CPU-reference failure remains a failed gate. Keep this patch
-separate from application-specific kernel changes and from default implementation.
-CI and GitHub Actions are prohibited.
+For manual reproduction, use `driver/mesa/build_members.py` with the exact Mesa
+checkout/compile database, LLVM ar, the common snapshot-fixed/ISA-query control
+archive, a fresh `--out`, this branch's
+`0001-ps5-select-half-before-f32-conversion.patch`, and
+`--define RADV_PS5_EXPERIMENT_FP16_SELECT=1`. Only `radv_shader.c.o` may change
+relative to that control. `check_fp16_select.py` compiles the actual extracted
+transform against a supplied pinned host NIR build; it does not run a build
+graph or CI. The common native fixture is in `benchmarks/hardware_optimization`.
+Use its build/analyze/compare helpers with separate launches and frozen inputs.
+
+Disable persistent caches on both experimental arms. A cache-enabled production
+release needs a distinct verified driver/compiler build/cache identity. Keep
+application-specific allocator/physical-device/platform objects when relinking
+MOSS; replacing the entire generic archive is invalid. Preserve the original
+SELF/configuration and restore it via normal OS closure. Never combine this
+factor with LICM/kernel changes in the same qualification. CI and GitHub
+Actions remain prohibited.
