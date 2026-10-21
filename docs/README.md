@@ -15,6 +15,9 @@ are not rewritten as new evidence.
 - [Current status](VULKAN_PROBE_ACTIVE.md): completed gates and remaining scope.
 - [AI specification](ps5_ai_gpu_optimization_spec.md): architecture, features,
   alternatives, proposals, estimates, benchmarks, and rollback.
+- [GPU hardware and instruction study](ps5_gpu_hardware_optimization.md): PS5
+  versus desktop RDNA, arithmetic and memory evidence, AGC feasibility, and
+  five prioritized improvements with future verification gates.
 - [Experiment guide](experiments/README.md): immutable baselines and acceptance.
 - [Measured qualification](experiments/submit-wait-qualification.md): minimal,
   continuous, MOSS, LLM, failed gates, and restoration evidence.
@@ -31,6 +34,7 @@ branches. GitHub Actions and every other CI remain prohibited.
 
 | Page | Role |
 | --- | --- |
+| [PS5 GPU hardware and instruction optimization research](ps5_gpu_hardware_optimization.md) | Downstream research and implementation specification |
 | [Instructions for this downstream repository](../AGENTS.md) | Maintained downstream guide |
 | [Contributing to the downstream driver work](../CONTRIBUTING.md) | Maintained downstream guide |
 | [Downstream scope and maintenance](../DOWNSTREAM.md) | Maintained downstream guide |
