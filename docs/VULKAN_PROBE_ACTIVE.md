@@ -5,6 +5,28 @@ This page describes PS5 Vulkan Inference, the derivative of
 upstream active page is [historical context](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/VULKAN_PROBE_ACTIVE.md),
 not this fork's task queue.
 
+## Current task: offline architecture and implementation audit
+
+The owner's current instruction prohibits real-console testing and supersedes
+earlier native authorization. The
+[2026-10-22 architecture review](ps5_driver_architecture_review.md) and
+[51-candidate inventory](experiments/driver-architecture-review-20261022.json)
+record source findings, public PS5/AMD specifications and historical driver
+design comparisons. Replacement-level build, platform, queue and allocator
+designs are included. Eight candidates are correctness/release prerequisites,
+13 are next shared-driver work, 20 need an attributed opportunity, and 10 are
+conditional research or another scope. These are candidates, not achieved
+speedups or newly qualified implementations.
+
+CPU-only extracted sync control flow recorded 32 polls over two passes for 16
+incomplete waits, 15 unnecessary polls in a host-ready WAIT_ANY case, and the
+monotonic numeric deadline supplied to a default-clock condition. The last
+finding also depends on the inspected POSIX implementation and clock contract;
+the stub did not test real pthread timing or console behavior. No console
+connection, native build/execution, relink, deployment or CI occurred. Runtime
+source and disabled persistent-cache policy are unchanged. The prior results
+below remain historical bounded evidence, not new checks under this task.
+
 ## Completed bounded current-profile revalidation
 
 The [current-profile report](experiments/current-driver-revalidation.md) and

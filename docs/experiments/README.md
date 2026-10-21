@@ -6,6 +6,13 @@ work separately from downstream measurements; see [UPSTREAM.md](../../UPSTREAM.m
 
 ## Current source and acceptance
 
+The [offline architecture review](../ps5_driver_architecture_review.md) records
+all 51 candidates identified in the current bounded audit, with a
+[source/evidence inventory](driver-architecture-review-20261022.json).
+The owner's current console-testing prohibition applies to future experiments;
+historical completed native results below do not authorize another launch.
+Candidate branch names are plans until an independent implementation exists.
+
 | Source | Purpose | Status |
 | --- | --- | --- |
 | `fix/ps5-completion-snapshot` | Correct stale submitted-sequence reconstruction | Separate correctness patch; deterministic/native evidence in the report |

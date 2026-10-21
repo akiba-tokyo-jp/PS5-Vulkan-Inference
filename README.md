@@ -37,6 +37,19 @@ tests. A NAVI21 compatibility name does not turn the console into a PC graphics
 board. Native RADV is linked into each title; this project does not install a
 desktop AMD driver or replace PS5 firmware.
 
+## Architecture review and remaining improvement candidates
+
+The [2026-10-22 architecture review](docs/ps5_driver_architecture_review.md)
+records 51 candidates across build/platform design, queues, synchronization,
+memory, transfers, compiler policy, observability and alternative backends.
+The previous bounded improvements do not establish that the upstream driver
+needs no further work. Replacement-level designs and every identified candidate,
+including deferred and client-owned ideas, are retained in the
+[source-audit inventory](docs/experiments/driver-architecture-review-20261022.json).
+The current owner instruction prohibits console testing. This review used
+source/public documentation and CPU-only stubs; it changed no runtime code,
+driver activation or cache policy and started no CI.
+
 ## Integrated shared-driver improvements
 
 The objective is a faster reusable Vulkan/RADV driver for any PS5 client.

@@ -13,6 +13,9 @@ are not rewritten as new evidence.
 - [Upstream provenance](../UPSTREAM.md): original authors, input pins, and licenses.
 - [Downstream scope](../DOWNSTREAM.md): layer boundaries and operating rules.
 - [Current status](VULKAN_PROBE_ACTIVE.md): completed gates and remaining scope.
+- [Driver architecture review](ps5_driver_architecture_review.md): 51 source,
+  hardware and historical-design candidates, including subsystem replacements,
+  priorities, offline evidence, adoption and rollback criteria.
 - [AI specification](ps5_ai_gpu_optimization_spec.md): architecture, features,
   alternatives, proposals, estimates, benchmarks, and rollback.
 - [GPU hardware and instruction study](ps5_gpu_hardware_optimization.md): PS5
@@ -40,6 +43,8 @@ branches. GitHub Actions and every other CI remain prohibited.
 
 | Page | Role |
 | --- | --- |
+| [Driver architecture review](ps5_driver_architecture_review.md) | Current source audit and replacement-level improvement backlog |
+| [Architecture candidate inventory](experiments/driver-architecture-review-20261022.json) | 51 candidates, source hashes, CPU-only results and 19-branch reconciliation |
 | [PS5 GPU hardware and instruction optimization research](ps5_gpu_hardware_optimization.md) | Downstream research and implementation specification |
 | [Shared compiler qualification](experiments/hardware-compiler-qualification.md) | Downstream implementation and bounded evidence |
 | [Half selection transform](experiments/hardware-mixed-fma.md) | H1 source/reproduction and limits |

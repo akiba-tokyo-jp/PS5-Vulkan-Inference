@@ -13,6 +13,12 @@ implementation and native measurements are recorded separately in the
 The original research measurements and acceptance criteria remain intact;
 CI and GitHub Actions remain prohibited.
 
+The later [2026-10-22 architecture review](ps5_driver_architecture_review.md)
+extends the source/hardware audit to 51 candidates, including build, queue,
+synchronization and memory-manager replacement designs. Its CPU-only evidence
+and current console-testing prohibition are separate from this earlier study
+and its historical implementation results.
+
 ## 1. Conclusions and scope
 
 The recommended execution foundation remains Vulkan, PS5 RADV, NIR, and ACO.

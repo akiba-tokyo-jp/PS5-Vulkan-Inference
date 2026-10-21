@@ -1,0 +1,2001 @@
+{
+  "schema": "ps5-driver-architecture-review-v1",
+  "review_date": "2026-10-22",
+  "reviewed_downstream_revision": "872cc1264ad8ba5d6b888b092968fa5858a38c58",
+  "mesa_revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "mesa_version": "26.2.0",
+  "review_branch": "review/driver-architecture-20261022",
+  "scope": "All candidates identified in this bounded source, hardware and historical design audit; not an exhaustive proof over every driver line or every future optimization",
+  "operation_boundary": {
+    "console_access": false,
+    "console_health_queries": false,
+    "native_execution": false,
+    "GPU_execution": false,
+    "native_build": false,
+    "driver_library_loaded": false,
+    "application_relink": false,
+    "deployment": false,
+    "runtime_implementation_changed": false,
+    "CI": false,
+    "GitHub_Actions_started": false,
+    "persistent_cache_policy": "disabled; unchanged"
+  },
+  "evidence_classes": [
+    "public_vendor_or_standard",
+    "pinned_source",
+    "historical_attributed_measurement",
+    "CPU_only_stub_control_flow",
+    "proposed_unverified"
+  ],
+  "candidate_count": 51,
+  "priority_counts": {
+    "P1": 13,
+    "P0": 8,
+    "P2": 20,
+    "P3": 10
+  },
+  "source_hash_convention": "sha256 hashes pinned Git blob bytes; Mesa checkout_sha256 additionally preserves local checkout line endings",
+  "sources": {
+    "build": {
+      "origin": "downstream",
+      "path": "driver/mesa/build_profile.py",
+      "revision": "872cc1264ad8ba5d6b888b092968fa5858a38c58",
+      "sha256": "4b4f1bd9f94ab4d65d7eda1bf9d33312063a58c00b1fab81243bd83df48251b7",
+      "url": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/872cc1264ad8ba5d6b888b092968fa5858a38c58/driver/mesa/build_profile.py"
+    },
+    "members": {
+      "origin": "downstream",
+      "path": "driver/mesa/build_members.py",
+      "revision": "872cc1264ad8ba5d6b888b092968fa5858a38c58",
+      "sha256": "cfb7f5e48004788e54ec4c69f2cc9826deb1555c933b79dd660ba3babc9f179c",
+      "url": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/872cc1264ad8ba5d6b888b092968fa5858a38c58/driver/mesa/build_members.py"
+    },
+    "compose": {
+      "origin": "downstream",
+      "path": "driver/mesa/compose_cumulative.py",
+      "revision": "872cc1264ad8ba5d6b888b092968fa5858a38c58",
+      "sha256": "4ce11445424a48cc0d39220f1ce3ac650c954c8a314979268efb58f23597378a",
+      "url": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/872cc1264ad8ba5d6b888b092968fa5858a38c58/driver/mesa/compose_cumulative.py"
+    },
+    "adapter": {
+      "origin": "downstream",
+      "path": "driver/mesa/replace_native_winsys.py",
+      "revision": "872cc1264ad8ba5d6b888b092968fa5858a38c58",
+      "sha256": "3c32aa06db92b2eae551f8f0f6abd06a92ddc6b134c0e24035f631d3cf5f0fef",
+      "url": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/872cc1264ad8ba5d6b888b092968fa5858a38c58/driver/mesa/replace_native_winsys.py"
+    },
+    "half": {
+      "origin": "downstream",
+      "path": "driver/mesa/patches/0001-ps5-combine-half-select-late-licm.patch",
+      "revision": "872cc1264ad8ba5d6b888b092968fa5858a38c58",
+      "sha256": "2362db7feec372d5f79a7b71b1075150871dc4ec43e9b8a458da22cf63facabe",
+      "url": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/872cc1264ad8ba5d6b888b092968fa5858a38c58/driver/mesa/patches/0001-ps5-combine-half-select-late-licm.patch"
+    },
+    "snapshot": {
+      "origin": "downstream",
+      "path": "driver/mesa/patches/0001-ps5-validate-completion-snapshot.patch",
+      "revision": "872cc1264ad8ba5d6b888b092968fa5858a38c58",
+      "sha256": "a58bb6294c84427e8b26066658ebc82277b8717493d6d095083b01f17c4eae8e",
+      "url": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/872cc1264ad8ba5d6b888b092968fa5858a38c58/driver/mesa/patches/0001-ps5-validate-completion-snapshot.patch"
+    },
+    "idle": {
+      "origin": "downstream",
+      "path": "driver/mesa/patches/0001-ps5-skip-idle-marker-poll.patch",
+      "revision": "872cc1264ad8ba5d6b888b092968fa5858a38c58",
+      "sha256": "f84ff92440cc7a5f07db5756db4721704a0677c861a9e86c998a86e4587efba4",
+      "url": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/872cc1264ad8ba5d6b888b092968fa5858a38c58/driver/mesa/patches/0001-ps5-skip-idle-marker-poll.patch"
+    },
+    "contract": {
+      "origin": "downstream",
+      "path": "docs/driver_integration_contract.md",
+      "revision": "872cc1264ad8ba5d6b888b092968fa5858a38c58",
+      "sha256": "56f5bf70dea7af6897e65c289e8a8c56670b842d4319b70684376faabd52ce8b",
+      "url": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/872cc1264ad8ba5d6b888b092968fa5858a38c58/docs/driver_integration_contract.md"
+    },
+    "ledger": {
+      "origin": "downstream",
+      "path": "docs/experiments/hardware-integration-ledger.json",
+      "revision": "872cc1264ad8ba5d6b888b092968fa5858a38c58",
+      "sha256": "0c234952092d4f7cd913384c6d8b43ddb79f61eb67c3261b1d99d97a375c5428",
+      "url": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/872cc1264ad8ba5d6b888b092968fa5858a38c58/docs/experiments/hardware-integration-ledger.json"
+    },
+    "hardware": {
+      "origin": "downstream",
+      "path": "docs/ps5_gpu_hardware_optimization.md",
+      "revision": "872cc1264ad8ba5d6b888b092968fa5858a38c58",
+      "sha256": "f320c15376de2ca75667a1c1893270918f0e7d9a1bf4a90b246b56b0dbe342c6",
+      "url": "https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/872cc1264ad8ba5d6b888b092968fa5858a38c58/docs/ps5_gpu_hardware_optimization.md"
+    },
+    "winsys": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "f75ca9b2a109a0f68c98c76638746d92fafbd53c65c5b57f54dde0ec852bb1cb",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c",
+      "checkout_sha256": "17b5e1a97a0d6f3f2b184a605421aa0e581a9600ebed006fd9992c8bc61fe17a"
+    },
+    "queue": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/winsys/ps5/radv_ps5_winsys.h",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "dc93ebd0f9ebb4fed30250c2f0a809de5c04c3d5265b7771f36be687bc91806a",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.h",
+      "checkout_sha256": "e066b20aec78b05e7052f49b04d6f00d1a058132e398c55cf6d7dc9ab576b548"
+    },
+    "platform": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/winsys/ps5/radv_ps5_platform.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "d43d9d2031161b683b2dc7b1de028003e5d3169b593ca81cf027985620c23cdd",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/winsys/ps5/radv_ps5_platform.c",
+      "checkout_sha256": "f591876b122a0de0609831afa35d1188155737cbce9197c42418673707e0447f"
+    },
+    "platform_api": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/winsys/ps5/radv_ps5_platform.h",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "24e770da15304fe95a4e0191271bc33f545dc8f964e186408c7996f5bce2aa97",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/winsys/ps5/radv_ps5_platform.h",
+      "checkout_sha256": "7d5541e8f250f74204f38edc788bb06f2a86e5ae97781504306a56d5fade3ee2"
+    },
+    "bo": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/winsys/ps5/radv_ps5_bo.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "1760f1bdfbf1cb26bbcd6986e40e4a9b3540d67c78a2ea9393f6824b0a3a9362",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/winsys/ps5/radv_ps5_bo.c",
+      "checkout_sha256": "cf45ee2bd6631970ba0104e4030e3b5e13aa95c6479739bde800046a2be08752"
+    },
+    "sync": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/winsys/ps5/radv_ps5_sync.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "64dbd418867b0e01b763dc16096fc7a2c34316bea2c14436b7fc608302d9b637",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/winsys/ps5/radv_ps5_sync.c",
+      "checkout_sha256": "a20bccc47ddc246ca63da15fc6dfa0d5bedcaa60628b3e5f8ccfa81fdbb9dcc9"
+    },
+    "cs": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/winsys/ps5/radv_ps5_cs.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "8a108b5f70b5339a9fe2cbf2466869ca81a7b4dc25d3eda44fe8345b15254e10",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c",
+      "checkout_sha256": "9b5d04c42335f34b673a3b3f27267bee17f527479f50b05ea96905623ce54c43"
+    },
+    "physical": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/radv_physical_device.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "6f2ac2b9793cb9162c84df475f1f4586e612df419047b274a14b198cd31d4744",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/radv_physical_device.c",
+      "checkout_sha256": "7d45b34eea70a679450a62eb5ca1e97d8e6a20ea1c97dd0e4886b060b4b6b8d3"
+    },
+    "memory": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/radv_device_memory.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "1e9f6a850cfad3e4120c4a5ae409b99de9efa8244a2cfc3203d270bbaf91e7a0",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/radv_device_memory.c",
+      "checkout_sha256": "e725e998aeb0386169801a07f85cb3239cf9df16a42bd1fd900f39b9ae1c6d4d"
+    },
+    "rqueue": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/radv_queue.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "de7e48165aedd6ad8a0f1a2266f2e626ed278a903ab7c1fff39f6545dfb4bd37",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/radv_queue.c",
+      "checkout_sha256": "7ced4965529634d9fe8139905c8db3b199439a565287d1bbc1bc047ce893930d"
+    },
+    "shader": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/radv_shader.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "2adf5c773ac1ffea88220096761d1d7a239d15cabc887a7c203f2639fa17dc32",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/radv_shader.c",
+      "checkout_sha256": "ee5e8630b49ae61ca966aad58c10bc8de3dfc6defab2a8f5a86d8dff4eeb363b"
+    },
+    "cache": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/radv_pipeline_cache.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "305faca55d308e4ac677e15e08930a48ee24c4d555e664e1216321f6e6cdb302",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/radv_pipeline_cache.c",
+      "checkout_sha256": "6bb8856469bf9cb75d5a00e1ea547581644cb593976744aae1c33590e5fbe8e3"
+    },
+    "descriptor": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/radv_descriptor_set.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "a93529a9317cfc4108b1e84f503d3908c4896f550a1bfc70e7e670b49a15008f",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/radv_descriptor_set.c",
+      "checkout_sha256": "2b0abc05348af9234259a808d3bd13ba369fb1e26fe6123c85618cb16ba9e72b"
+    },
+    "meta": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/meta/radv_meta_buffer.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "0d7786e2ae623f4df3fc2d408a3d51b54369b1804f7b84f1ea5309b731732e7c",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/meta/radv_meta_buffer.c",
+      "checkout_sha256": "4ad837c976c2eafc47eef43b7f76ac1415dd355a30c6a6fedaad9b0a1e5cd9c0"
+    },
+    "dma": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/radv_cp_dma.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "eebe4bc43b63374820f836a910f7dd02851bef1a76ae1d7f27833fb3e0b7b276",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/radv_cp_dma.c",
+      "checkout_sha256": "4768dfa188cc8d5d1b93c688465c680ce1680a1650772af447fdf1e1739b6dd0"
+    },
+    "constants": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/radv_constants.h",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "f1ff3265f7b1c64f8877e2d333e202ea3f90879f4a66d70a341a83c44911ef67",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/radv_constants.h",
+      "checkout_sha256": "e64a0dbee00ebb7019e7e6221bcf4e2e3d5c544daa5455eb3cddd515d88dbd4b"
+    },
+    "threads": {
+      "origin": "mesa",
+      "path": "src/c11/impl/threads_posix.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "61a87567a935f9a9b0b9bb69ea08226f88c292b4b6caa439e9bf7824cb93b29b",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/c11/impl/threads_posix.c",
+      "checkout_sha256": "fc800982ed5b8aa82759c8aa1526b1e9d7b3573b1381b1119075ff578a8d4001"
+    },
+    "monotonic": {
+      "origin": "mesa",
+      "path": "src/util/cnd_monotonic.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "69e07476c2f7bb5a4c17ca0f7030ffe724c71d7744d3b0886734b51f2aa3d1d5",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/util/cnd_monotonic.c",
+      "checkout_sha256": "b343c85a48c59f8927294986b1752bf861f12109a4019f60df5f540279bb5403"
+    },
+    "timeline": {
+      "origin": "mesa",
+      "path": "src/vulkan/runtime/vk_sync_timeline.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "3e9b723aaed823d3b38e8ea032c8a9b8258bf40a41c13cc054724c60eb02360b",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/vulkan/runtime/vk_sync_timeline.c",
+      "checkout_sha256": "f0c5e3897af2d86d48ea96aedf60e3c4ec194d67c7a9b23fa837513e72a76208"
+    },
+    "scheduler": {
+      "origin": "mesa",
+      "path": "src/amd/compiler/aco_scheduler.cpp",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "de9703777f1089d3f620de462aca057a3c918e081aef0b8e6a3e696d9c2d6f9d",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/compiler/aco_scheduler.cpp",
+      "checkout_sha256": "0b15efa21d13aeab3865c6b61d8106019fa340b3cd1abf861cde75999a9a8bc4"
+    },
+    "optimizer": {
+      "origin": "mesa",
+      "path": "src/amd/compiler/aco_optimizer.cpp",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "120427447fd64e1af4eba334a43a9a27a7827a63355040313c300c99b2221fc6",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/compiler/aco_optimizer.cpp",
+      "checkout_sha256": "d6c32bf412f33e0b888e3a44a3d1ad1ebf728e93eeab50342558dfaa270d2cfb"
+    },
+    "instruction": {
+      "origin": "mesa",
+      "path": "src/amd/compiler/instruction_selection/aco_select_nir_alu.cpp",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "1c3e092dd6d82c27e08fca55b11f15d89724a0509c7044b2c441351afd4b4a5b",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/compiler/instruction_selection/aco_select_nir_alu.cpp",
+      "checkout_sha256": "7c2c7e5d1ee8d620853baf88133ccd92ddbf7b5ca16725eee18ac28397a7bd58"
+    },
+    "acnir": {
+      "origin": "mesa",
+      "path": "src/amd/common/nir/ac_nir.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "fac896064b567f0387e47de736cb90d8d7b298b1919543645f5fbd2d66f7c06e",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/common/nir/ac_nir.c",
+      "checkout_sha256": "551638576ae6e1db84bb3b2eb9df7f8dff68c50479c03cb135fffc41f094fe27"
+    },
+    "caps": {
+      "origin": "mesa",
+      "path": "src/amd/common/ac_gpu_info.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "29fe8ecf6dd905d091c7a0fdd662569b4cac7d637ac0ae70beebe0a8c5ad7fa4",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/common/ac_gpu_info.c",
+      "checkout_sha256": "5b623cabc75067f0eae0d4c8aef816df533f09aab017bbe941f57cbb295e98d5"
+    },
+    "gallium_bo": {
+      "origin": "mesa",
+      "path": "src/gallium/winsys/amdgpu/drm/amdgpu_bo.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "a646d7490a8e9d26b97ae5dcf2566beb8814c33fe705eded1b07e2bc76c24332",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/gallium/winsys/amdgpu/drm/amdgpu_bo.c",
+      "checkout_sha256": "1670822bb89faca95f55dd06bfa46e5727dba1661fe02b314c0be4d05fb300a4"
+    },
+    "trace": {
+      "origin": "mesa",
+      "path": "src/amd/vulkan/layers/radv_utrace_layer.c",
+      "revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "sha256": "e74a9d98da0e1d1d8556485f224d62c01e8476a58ccfb6b071f2d4310bea6300",
+      "url": "https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/layers/radv_utrace_layer.c",
+      "checkout_sha256": "59c6c3913c187d8544417d876dfbec180ccb15110d11656d0af7d31329ca2971"
+    }
+  },
+  "cpu_only_results": {
+    "busy_wait_any_16_poll_calls_over_two_passes": 32,
+    "host_ready_wait_any_16_unnecessary_poll_calls": 15,
+    "condition_deadline_from_monotonic_fixture_ns": 1001000000,
+    "condition_waits": 1,
+    "CPU_stubs_only": true,
+    "GPU_calls": 0,
+    "extracted_source_sha256": "a20bccc47ddc246ca63da15fc6dfa0d5bedcaa60628b3e5f8ccfa81fdbb9dcc9",
+    "functions": [
+      "radv_ps5_sync_ready",
+      "radv_ps5_sync_wait_many"
+    ],
+    "native_target_executed": false,
+    "driver_library_loaded": false,
+    "CI": false
+  },
+  "candidates": [
+    {
+      "id": "A01",
+      "title": "Dependency-aware driver build foundation",
+      "priority": "P1",
+      "layer": "build architecture",
+      "feasibility": "high",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "build",
+        "members",
+        "compose"
+      ],
+      "source_finding": "The profile wrapper permits two production replacement members, plus an optional diagnostic member; 704 archive members are required for the pinned input. Header dependencies are not rebuilt as a complete closure.",
+      "proposed_change": "Describe source, headers, generated inputs, member occurrences and allowed differences declaratively. Add a complete reproducible build route and derive partial rebuild closure from dependency files. Preserve the exact 704-member check for the current reference; give each new base its own reviewed manifest.",
+      "expected_effect": "Enables changes across sync, command streams, platform and physical-device identity without ad hoc archive surgery. This is an engineering prerequisite, not a measured inference gain.",
+      "achieved_speedup_claim": null,
+      "risks": "Incomplete ABI or header rebuilds; accidental replacement of client-specific platform objects.",
+      "offline_validation": "Host-only miniature archives: duplicate member names, changed header, generated input, unknown base, stale object, and reproducibility checks; do not build or run native artifacts in this review.",
+      "adoption_criterion": "All intended dependents change, unrelated member occurrences remain identical, and a clean full build agrees at the declared reproducibility boundary.",
+      "withdrawal_or_rollback": "Keep the existing selected-member builder and pinned archive as the reference; reject unknown layouts rather than relax validation.",
+      "dependencies": [],
+      "planned_branch": "review-next/a01-dependency-aware-driver-build-foundation",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "A02",
+      "title": "Fail-closed build and composition checks",
+      "priority": "P0",
+      "layer": "build safety",
+      "feasibility": "high",
+      "implementation_difficulty": "low",
+      "status": "proposed",
+      "evidence": [
+        "build",
+        "members",
+        "compose",
+        "adapter"
+      ],
+      "source_finding": "Input hashes, output containment, member identity, patch path and compiler-return checks use Python assert, which python -O removes.",
+      "proposed_change": "Replace operational guards with explicit checked failures and atomic publication of completed outputs; retain asserts only for programmer-only invariants.",
+      "expected_effect": "Prevents a malformed or mismatched driver archive from being accepted under optimized Python. No runtime throughput claim.",
+      "achieved_speedup_claim": null,
+      "risks": "Changing error behavior or leaving partial artifacts after failure.",
+      "offline_validation": "Run the future guard suite under normal Python and python -O with missing files, wrong hashes, escaping paths, duplicate members and failed compiler stubs.",
+      "adoption_criterion": "Both modes reject every invalid fixture before publishing an archive; valid fixture output is unchanged.",
+      "withdrawal_or_rollback": "Leave current profiles unchanged; quarantine failed output directories.",
+      "dependencies": [],
+      "planned_branch": "review-next/a02-fail-closed-build-and-composition-checks",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "A03",
+      "title": "Complete source and toolchain provenance",
+      "priority": "P1",
+      "layer": "release architecture",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "build",
+        "members",
+        "adapter",
+        "contract"
+      ],
+      "source_finding": "Current manifests record Mesa pin, patch/source hashes, commands and archives, but not a complete downstream revision, compiler/SDK/header closure and client-adapter ABI identity.",
+      "proposed_change": "Add versioned manifests covering downstream commit plus dirty patch digest, profile, compiler/linker hashes, public SDK revision, compile database, generated-header hashes and client adapter; distinguish source integration from actual application relink.",
+      "expected_effect": "Makes cross-client driver changes reproducible and attributable; no inherent GPU gain.",
+      "achieved_speedup_claim": null,
+      "risks": "Recording credentials or machine paths in shared manifests; unstable identifiers.",
+      "offline_validation": "Schema validation, deterministic identity tests, source-dirty fixtures and public/private manifest redaction checks.",
+      "adoption_criterion": "Two declared-identical inputs yield the same canonical identity; any compiler-relevant input change invalidates it.",
+      "withdrawal_or_rollback": "Preserve earlier immutable evidence and record a schema transition without rewriting historical receipts.",
+      "dependencies": [
+        "A01",
+        "A02"
+      ],
+      "planned_branch": "review-next/a03-complete-source-and-toolchain-provenance",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "A04",
+      "title": "Versioned platform and allocator adapter contract",
+      "priority": "P1",
+      "layer": "platform architecture",
+      "feasibility": "high",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "adapter",
+        "compose",
+        "platform_api",
+        "platform",
+        "contract"
+      ],
+      "source_finding": "Client-native archives can substitute radv_ps5_platform_native.o for the generic platform object. The current composition intentionally preserves that object; changing generic platform.c alone will not necessarily reach a client.",
+      "proposed_change": "Separate a versioned platform operations interface from shared policy for memory ownership, visibility, kick readiness and submit errors. Require adapter capabilities and hashes. Audit each active adapter before consolidation; keep required address contracts.",
+      "expected_effect": "Makes platform improvements reusable by MOSS, WAI and LLM clients instead of silently bypassed. Removes future divergence; runtime effect depends on each adapter.",
+      "achieved_speedup_claim": null,
+      "risks": "ABI drift, allocation ownership, shader address windows, and differing initialization/cache policy.",
+      "offline_validation": "Mock two adapters and check ABI rejection, capability negotiation, ownership and error propagation; inspect link maps without console access.",
+      "adoption_criterion": "Generic and client adapters satisfy the same declared contract and preserve client-required mappings.",
+      "withdrawal_or_rollback": "Version the interface; keep old adapter selection and exact client artifacts available.",
+      "dependencies": [
+        "A01",
+        "A03"
+      ],
+      "planned_branch": "review-next/a04-versioned-platform-and-allocator-adapter-cont",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "A05",
+      "title": "Explicit PS5 capability and revision model",
+      "priority": "P1",
+      "layer": "hardware abstraction",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "winsys",
+        "caps",
+        "physical",
+        "hardware"
+      ],
+      "source_finding": "The port constructs a NAVI21/GFX10.3-compatible device description and overlays selected GFX1013 traits. Some topology fields are provisional; PC family identity is not a console feature guarantee.",
+      "proposed_change": "Centralize measured traits, modeled values and exclusions in a versioned original-PS5 profile. Generate consistency checks for compiler, API limits and address layout; preserve unknown status and separate future hardware revisions.",
+      "expected_effect": "Avoids inherited desktop assumptions and makes targeted specialization auditable; does not add instructions or units.",
+      "achieved_speedup_claim": null,
+      "risks": "An over-broad capability bit can select unsafe code throughout RADV/ACO.",
+      "offline_validation": "Capability dependency tests, shader-disassembly snapshots and source checks against retained upstream negative observations.",
+      "adoption_criterion": "Every exposed feature has a stated evidence class, and all established exclusions remain enforced.",
+      "withdrawal_or_rollback": "Select the previous profile; never silently promote an unverified feature.",
+      "dependencies": [],
+      "planned_branch": "review-next/a05-explicit-ps5-capability-and-revision-model",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "A06",
+      "title": "Maintainable upstream and patch lifecycle",
+      "priority": "P2",
+      "layer": "source maintenance",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "members",
+        "half",
+        "ledger"
+      ],
+      "source_finding": "The repository maintains source patches over a single Mesa pin. Most early ai-* branches were plans, not implemented driver changes.",
+      "proposed_change": "Keep one independent implementation branch per mechanism, explicit prerequisite edges and source tests. Periodically compare relevant upstream changes and backport selectively; maintain full source ownership and license notices.",
+      "expected_effect": "Reduces integration fragility and prevents a planning branch from being counted as completed optimization.",
+      "achieved_speedup_claim": null,
+      "risks": "Wholesale Mesa updates can invalidate PS5 workarounds and historic comparisons.",
+      "offline_validation": "Patch-application checks against the exact pin, dependency graph checks, and review of upstream changes by touched subsystem.",
+      "adoption_criterion": "A candidate has code, a reproducible control, and separate source/offline/native acceptance fields.",
+      "withdrawal_or_rollback": "Keep pinned source and published baseline tags; no history rewrite.",
+      "dependencies": [
+        "A01",
+        "A03"
+      ],
+      "planned_branch": "review-next/a06-maintainable-upstream-and-patch-lifecycle",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "Q01",
+      "title": "Monotonic condition-variable deadlines",
+      "priority": "P0",
+      "layer": "synchronization",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "source_issue_and_cpu_control_flow_evidence",
+      "evidence": [
+        "sync",
+        "winsys",
+        "threads",
+        "monotonic",
+        "timeline"
+      ],
+      "source_finding": "wait_many forms an absolute timeout from os_time_get_nano, while the generic queue uses cnd_init. The recorded POSIX implementation initializes pthread conditions with default attributes, whose timeout clock is realtime. The two clock domains differ.",
+      "proposed_change": "Use Mesa u_cnd_monotonic consistently for queue waits, or a verified equivalent in the platform contract; check initialization and wait errors. Confirm actual linked client threading implementation before asserting native impact.",
+      "expected_effect": "Eliminates an invalid timed-wait deadline and possible rapid retry/CPU consumption. Native incidence and latency improvement remain unmeasured.",
+      "achieved_speedup_claim": null,
+      "risks": "Platform support for pthread_condattr_setclock, lost wakeups, and timeout semantics.",
+      "offline_validation": "CPU-only fixtures for finite/zero/infinite waits, spurious wakeups, signal-before-wait and clock jumps. Existing extracted-function stub records the monotonic numeric deadline; it does not exercise real pthread timing.",
+      "adoption_criterion": "Predicate and condition use the same clock; bounded timeout tests pass and initialization fails cleanly.",
+      "withdrawal_or_rollback": "Retain old profile for comparison; never fall back silently to the wrong clock.",
+      "dependencies": [
+        "A01"
+      ],
+      "planned_branch": "review-next/q01-monotonic-condition-variable-deadlines",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "Q02",
+      "title": "One completion sample per wait scan",
+      "priority": "P1",
+      "layer": "synchronization",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "source_issue_and_cpu_control_flow_evidence",
+      "evidence": [
+        "sync",
+        "winsys",
+        "idle",
+        "snapshot"
+      ],
+      "source_finding": "sync_ready polls the same queue once per pending GPU sequence, and wait_many continues scanning WAIT_ANY even after a host-ready object. The idle fast path does not remove this repeated busy sampling.",
+      "proposed_change": "Take one valid completion snapshot per predicate pass; reuse it across sequence comparisons and return early for a satisfied WAIT_ANY. Preserve lock ordering and the existing submitted/marker snapshot correctness fix.",
+      "expected_effect": "For N pending waits a busy pass can need one marker poll instead of N. CPU-only fixture observed 32 polls across two passes for 16 waits, and 15 unnecessary polls with one host-ready WAIT_ANY. These counts are not GPU or application speedups.",
+      "achieved_speedup_claim": null,
+      "risks": "Missed signals, racing reset/move, and incorrect low-32-bit sequence expansion.",
+      "offline_validation": "Extracted-function control-flow fixtures plus future host interleaving tests for WAIT_ANY/ALL/PENDING, reset, move, mixed host/GPU and zero wait count.",
+      "adoption_criterion": "No outcome changes; at most one required marker sample per scan and no poll for an immediately sufficient host state.",
+      "withdrawal_or_rollback": "Disable batching independently while retaining Q01 and snapshot correctness.",
+      "dependencies": [
+        "Q01"
+      ],
+      "planned_branch": "review-next/q02-one-completion-sample-per-wait-scan",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "Q03",
+      "title": "Deadline-aware adaptive wait policy",
+      "priority": "P2",
+      "layer": "synchronization",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "winsys",
+        "sync"
+      ],
+      "source_finding": "The current source spins for 1.5 ms, then sleeps 1 ms; all-pending WAIT_ANY sleeps 100 us. Sleep durations are fixed rather than clamped to the remaining deadline.",
+      "proposed_change": "Use bounded spin/backoff informed by observed completion intervals, clamp sleep to remaining time, and retain the 10-second progress watchdog and precise timeout meanings.",
+      "expected_effect": "Can reduce CPU consumption or wake latency depending on dispatch duration. Faster waits and lower CPU use are competing objectives; no fixed speedup is claimed.",
+      "achieved_speedup_claim": null,
+      "risks": "Decode tail latency, scheduler noise and busy-loop CPU power.",
+      "offline_validation": "Fake-clock boundary and overflow tests; future host concurrency tests with configurable completion schedules.",
+      "adoption_criterion": "No deadline overshoot introduced by the chosen sleep budget; later native tests must pass predeclared latency and CPU-use bounds.",
+      "withdrawal_or_rollback": "Keep fixed policy as a selectable control; freeze adaptive state on errors.",
+      "dependencies": [
+        "Q01",
+        "Q02"
+      ],
+      "planned_branch": "review-next/q03-deadline-aware-adaptive-wait-policy",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "Q04",
+      "title": "Immutable submission plans outside the queue lock",
+      "priority": "P1",
+      "layer": "command submission",
+      "feasibility": "high",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "cs",
+        "queue"
+      ],
+      "source_finding": "cs_submit constructs pieces, units and starts dynarrays while holding the process-wide submit lock, then copies command words into the ring.",
+      "proposed_change": "Build immutable stream metadata at finalize or in a generation-keyed preparation step, reserve bounded scratch capacity, and leave sequence assignment, ring claim, required copy and ordered submission inside the critical section.",
+      "expected_effect": "Removes repeated metadata allocation/planning and reduces lock hold time in short or multi-thread submissions. Actual byte copying remains required by the working PS5 path.",
+      "achieved_speedup_claim": null,
+      "risks": "Stale plans after reset or secondary changes; split/preamble semantics and out-of-memory handling.",
+      "offline_validation": "Pure host packet-boundary planner with empty, secondary, postamble, exact-limit, multi-part and failure fixtures; compare output word-for-word with the old planner.",
+      "adoption_criterion": "Identical packet order and completion placement; no steady-state metadata allocations for repeated plans after warmup.",
+      "withdrawal_or_rollback": "Use the old planner behind an independent switch; invalidate all cached metadata on generation change.",
+      "dependencies": [
+        "A01"
+      ],
+      "planned_branch": "review-next/q04-immutable-submission-plans-outside-the-queue-",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "Q05",
+      "title": "Bounded command-stream chunk reuse",
+      "priority": "P2",
+      "layer": "command recording",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "cs"
+      ],
+      "source_finding": "Command streams begin at 20K dwords and may grow to 256K-dword chunks; reset frees the extra chunks.",
+      "proposed_change": "Retain a capped high-water chunk pool per command pool or stream with explicit trim and allocation-failure behavior.",
+      "expected_effect": "Reduces host allocation churn for recurring command recording. Reused command buffers that never grow may gain nothing.",
+      "achieved_speedup_claim": null,
+      "risks": "Retained memory, stale content and invalid reuse while work is in flight.",
+      "offline_validation": "Record/reset/trim/secondary lifecycle models with allocator failure injection and bounds checking.",
+      "adoption_criterion": "No growth in retained bytes after stable workload warmup, exact emitted output, and correct trim semantics.",
+      "withdrawal_or_rollback": "Return to free-on-reset without changing Vulkan-visible lifetime rules.",
+      "dependencies": [
+        "A01"
+      ],
+      "planned_branch": "review-next/q05-bounded-command-stream-chunk-reuse",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "Q06",
+      "title": "Submission-ring retirement and oversized-buffer reuse",
+      "priority": "P2",
+      "layer": "command memory",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "cs",
+        "queue",
+        "platform"
+      ],
+      "source_finding": "The ring is 16 MiB with 4096 in-flight records. A claim above half the ring receives a dedicated Direct allocation; overlap checks walk in-flight records and retirement occurs under the submit lock.",
+      "proposed_change": "Instrument claim/overlap cost first. Consider completed-sequence-indexed FIFO range accounting, bounded dedicated-buffer reuse and deferred frees outside the critical section, with explicit retained ownership until completion.",
+      "expected_effect": "Can reduce Direct allocation and host bookkeeping for large/repeated submissions; current linear scan is bounded and may already be cheap.",
+      "achieved_speedup_claim": null,
+      "risks": "Ring overlap, wraparound, reclaim races and unbounded pool growth.",
+      "offline_validation": "Host ring reference model covering wrap, saturation, dedicated claims, partial failures and out-of-order CPU observers.",
+      "adoption_criterion": "No range is reused before proven completion; lower bookkeeping work on the target fixture with bounded memory.",
+      "withdrawal_or_rollback": "Retain original ring algorithm and constants unless a separate measured change justifies them.",
+      "dependencies": [
+        "Q04",
+        "A04"
+      ],
+      "planned_branch": "review-next/q06-submission-ring-retirement-and-oversized-buff",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "Q07",
+      "title": "Reliable kick-worker initialization and lifecycle",
+      "priority": "P0",
+      "layer": "platform submission",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "platform",
+        "winsys"
+      ],
+      "source_finding": "Kick initialization ignores mutex/condition failures and detaches a thread only if creation succeeds. A failed thrd_create leaves no worker, while later submissions can still return success. Queue synchronization initialization also ignores return codes.",
+      "proposed_change": "Publish explicit ready/failed state, propagate errors, and define process-lifetime or stop/join ownership. A synchronous suspend fallback is eligible only after its public API contract is verified.",
+      "expected_effect": "Avoids reporting successful wake scheduling when initialization failed; improves diagnosability rather than established throughput.",
+      "achieved_speedup_claim": null,
+      "risks": "Initialization order, late callbacks and shutdown while GPU work remains outstanding.",
+      "offline_validation": "CPU adapter stubs fail each initialization stage and verify cleanup, publication order and no use of uninitialized locks.",
+      "adoption_criterion": "Every path has a valid worker or an explicit failure; no ambiguous automatic GPU retry.",
+      "withdrawal_or_rollback": "Retain required kick behavior; keep resources until ordinary OS close if completion is uncertain.",
+      "dependencies": [
+        "A04",
+        "A02"
+      ],
+      "planned_branch": "review-next/q07-reliable-kick-worker-initialization-and-lifec",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "Q08",
+      "title": "Explicit queue submission and fault state machine",
+      "priority": "P0",
+      "layer": "queue architecture",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "cs",
+        "winsys",
+        "queue",
+        "rqueue"
+      ],
+      "source_finding": "submitted_seq is published before a multi-part AGC submission loop completes. Partial failure can leave claims and completion uncertainty. RADV already propagates submit failure as device lost; the additional concern is the process-global queue shared by multiple VkDevices.",
+      "proposed_change": "Specify prepared, published, accepted/ambiguous, completed and faulted states. Latch a shared fault, reject new work consistently and retain possibly referenced memory until normal OS close. Do not roll back sequence numbers or replay uncertain work.",
+      "expected_effect": "Makes failure behavior coherent across devices and permits safer refactoring. No claim that this caused an earlier console power-off.",
+      "achieved_speedup_claim": null,
+      "risks": "Premature free, double submission and divergence between per-device and process-global error state.",
+      "offline_validation": "Stub failure at each submission part, concurrent contexts and wait paths; check that no ambiguous resource is reclaimed.",
+      "adoption_criterion": "All observers see consistent failure and no new submission/reuse occurs after an ambiguous shared fault.",
+      "withdrawal_or_rollback": "Keep the working success path; on uncertainty preserve the resource graph and rely on ordinary OS close.",
+      "dependencies": [
+        "Q07",
+        "A04"
+      ],
+      "planned_branch": "review-next/q08-explicit-queue-submission-and-fault-state-mac",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "Q09",
+      "title": "Transactional shared GPU-state programming",
+      "priority": "P0",
+      "layer": "submission correctness",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "cs"
+      ],
+      "source_finding": "Tessellation ring setup ignores the preceding wait result, logs setter failure but still updates cached ring state; the off-chip parameter flag is set even if its setter fails. These are graphics compatibility paths rather than a proven AI bottleneck.",
+      "proposed_change": "Check the prerequisite completion and setter result, publish cached state only on success, and propagate a consistent failure without submitting dependent commands.",
+      "expected_effect": "Prevents cached software state from claiming hardware setup that failed. Normal inference may not touch these paths.",
+      "achieved_speedup_claim": null,
+      "risks": "Graphics regressions, lock unwinding and partial native state updates.",
+      "offline_validation": "Host setter/wait failure stubs and cached-state transition assertions.",
+      "adoption_criterion": "Failed programming never marks the state ready or permits dependent submission.",
+      "withdrawal_or_rollback": "Keep native register values and working setup sequence unchanged; revert only the independent error-handling candidate.",
+      "dependencies": [
+        "Q08"
+      ],
+      "planned_branch": "review-next/q09-transactional-shared-gpu-state-programming",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "Q10",
+      "title": "Timeline and wait-before-signal scheduling foundation",
+      "priority": "P3",
+      "layer": "synchronization architecture",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "sync",
+        "timeline",
+        "winsys"
+      ],
+      "source_finding": "Timeline semaphores are already implemented by Mesa over the binary PS5 sync type with threaded submission; they are not missing. Signals before GPU completion are represented by queue sequences.",
+      "proposed_change": "Measure wrapper allocation and host scheduling before considering a direct sequence-backed timeline type or shared completion service. Keep wait-before-signal behavior, forward progress and device isolation explicit.",
+      "expected_effect": "May reduce host wrapper overhead for semaphore-heavy clients; no demonstrated current bottleneck.",
+      "achieved_speedup_claim": null,
+      "risks": "Timeline ordering, reset/move lifetime and deadlocks across submitting threads.",
+      "offline_validation": "Host semantic model and Vulkan sync test-case selection; no native execution while prohibited.",
+      "adoption_criterion": "Full timeline semantics and lower host work on representative independent fixtures; otherwise keep the existing wrapper.",
+      "withdrawal_or_rollback": "Retain the existing Mesa timeline implementation as the default control.",
+      "dependencies": [
+        "Q01",
+        "Q08"
+      ],
+      "planned_branch": "review-next/q10-timeline-and-wait-before-signal-scheduling-fo",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "Q11",
+      "title": "Real asynchronous compute backend",
+      "priority": "P3",
+      "layer": "queue backend redesign",
+      "feasibility": "unverified",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "winsys",
+        "cs",
+        "platform_api",
+        "hardware"
+      ],
+      "source_finding": "Four compute queues are advertised on the graphics path but serialize through one AGC DCB queue. A queue count does not establish hardware overlap.",
+      "proposed_change": "Keep the current serialized backend. Separately establish public compute-queue creation, packet/descriptor, synchronization, address and lifecycle contracts before building an optional native async backend.",
+      "expected_effect": "Potential overlap exists only for complementary work; saturated compute kernels may gain nothing or contend for bandwidth.",
+      "achieved_speedup_claim": null,
+      "risks": "Unsupported public API, concurrent engine hazards and client-visible queue-family semantics.",
+      "offline_validation": "Public header/symbol contract inventory and host multi-queue dependency model only; no experimental packet execution.",
+      "adoption_criterion": "Later authorized tests must demonstrate genuine overlap and cross-queue visibility with bounded benefit; otherwise do not expose a new backend.",
+      "withdrawal_or_rollback": "Select the one-queue backend; never reinterpret existing logical queues as proven independent engines.",
+      "dependencies": [
+        "A04",
+        "Q08",
+        "T02"
+      ],
+      "planned_branch": "review-next/q11-real-asynchronous-compute-backend",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "Q12",
+      "title": "Sequence, locking and shared-resource lifetime proof",
+      "priority": "P1",
+      "layer": "queue correctness",
+      "feasibility": "high",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "snapshot",
+        "idle",
+        "winsys",
+        "cs",
+        "queue"
+      ],
+      "source_finding": "Completion expands a low-32-bit marker to a 64-bit sequence and shares global ring/marker state. A snapshot race fix already exists, so old unpatched polling must not be treated as the current control.",
+      "proposed_change": "Document invariants and lock order, test wrap and stale observations, define outstanding-sequence bounds, and audit multi-device destruction and helper-packet ownership without force-reset recovery.",
+      "expected_effect": "Provides a correctness foundation for reducing locks/polls and redesigning queues; not an additional measured fast path.",
+      "achieved_speedup_claim": null,
+      "risks": "Rare wrap races, use-after-free and faulted shared state.",
+      "offline_validation": "Host deterministic interleaving and randomized reference-model tests near 2^32 boundaries, idle races and resource retirement.",
+      "adoption_criterion": "Completion never exceeds a valid submitted snapshot, never regresses, and resources retire only after valid completion.",
+      "withdrawal_or_rollback": "Retain existing snapshot patch and conservative resource retention; reject an optimization that breaks any invariant.",
+      "dependencies": [
+        "Q08"
+      ],
+      "planned_branch": "review-next/q12-sequence-locking-and-shared-resource-lifetime",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "M01",
+      "title": "Faster virtual-range allocator",
+      "priority": "P1",
+      "layer": "memory allocator",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "platform"
+      ],
+      "source_finding": "Granule first-fit search, free checks and marking iterate one bit at a time. Replay allocation also scans from the top. A 256 GiB virtual region at 2 MiB granularity has 131072 entries; it is not 256 GiB of physical RAM.",
+      "proposed_change": "First try whole-word skips/masks and a next-fit hint while preserving exact replay placement. If fragmentation traces justify it, replace the search with free-run summaries or a balanced range allocator supporting low/high/exact placement.",
+      "expected_effect": "Reduces allocator metadata work in dense or fragmented maps. A 64-bit bitmap is not evidence of a 64x whole-application improvement.",
+      "achieved_speedup_claim": null,
+      "risks": "Alignment, fragmentation, replay determinism and integer overflow.",
+      "offline_validation": "Randomized host allocation/free/replay sequences against a bit-level oracle, boundary alignments and exhausted ranges; record probes per operation.",
+      "adoption_criterion": "Identical legal allocation semantics with lower worst-case search work on declared traces and bounded metadata.",
+      "withdrawal_or_rollback": "Keep the bit-level reference allocator and replay/address invariants.",
+      "dependencies": [
+        "A04"
+      ],
+      "planned_branch": "review-next/m01-faster-virtual-range-allocator",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "M02",
+      "title": "Bounded Direct-memory reuse and small-allocation arenas",
+      "priority": "P2",
+      "layer": "physical-memory management",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "bo",
+        "platform",
+        "shader",
+        "descriptor",
+        "gallium_bo"
+      ],
+      "source_finding": "Ordinary PS5 BO creation allocates/maps Direct memory per BO. RADV already has shader arenas and descriptor pools; the Gallium amdgpu winsys also demonstrates cached/slab BO handling, but it is not this Vulkan implementation.",
+      "proposed_change": "Add reuse only for compatible internal allocation classes, with completion-aware retirement, a memory cap and pressure trimming. Consider suballocation for small internal buffers after measuring existing arena coverage; keep externally visible VkDeviceMemory and special allocations separate.",
+      "expected_effect": "Can reduce OS allocation/map calls and physical fragmentation; long-lived preallocated models may show little steady-state gain.",
+      "achieved_speedup_claim": null,
+      "risks": "Address stability, ZERO/GTT initialization, sparse/imported/placed/replay memory and retained capacity.",
+      "offline_validation": "Allocator stubs, class-partition checks, retirement oracle, pressure/trim and zeroing tests.",
+      "adoption_criterion": "Fewer physical allocation calls on churn fixtures without increasing declared peak/retained budget or violating public memory semantics.",
+      "withdrawal_or_rollback": "Turn off reuse per allocation class and drain only completed cached blocks.",
+      "dependencies": [
+        "A04",
+        "M01",
+        "Q12"
+      ],
+      "planned_branch": "review-next/m02-bounded-direct-memory-reuse-and-small-allocat",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "M03",
+      "title": "Per-BO completion tracking where it is used",
+      "priority": "P3",
+      "layer": "memory synchronization",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "bo",
+        "cs",
+        "trace"
+      ],
+      "source_finding": "buffer_wait_for_idle waits for the latest global queue sequence; cs_add_buffer has no residency work. The inspected normal-tree call site for this BO wait is the tracing layer, so a hot inference bottleneck is not established.",
+      "proposed_change": "Only if an actual consumer needs it, track BO last-use sequences or tracing-specific dependencies. Do not add universal per-BO tracking overhead merely to replace this infrequent call.",
+      "expected_effect": "Can avoid unrelated waits in diagnostic or future allocation reuse paths; current model-speed benefit is unproven.",
+      "achieved_speedup_claim": null,
+      "risks": "Per-submit tracking cost, secondary command buffers and incomplete lifetime tracking.",
+      "offline_validation": "Source call-site inventory and host last-use oracle before implementation.",
+      "adoption_criterion": "A real call path and lower end-to-end host work justify tracking; otherwise retain global waiting.",
+      "withdrawal_or_rollback": "Remove optional tracking and restore the global completion bound.",
+      "dependencies": [
+        "Q12",
+        "M02"
+      ],
+      "planned_branch": "review-next/m03-per-bo-completion-tracking-where-it-is-used",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "M04",
+      "title": "Transactional unmap/free and quarantine",
+      "priority": "P0",
+      "layer": "memory correctness",
+      "feasibility": "high",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "platform",
+        "bo"
+      ],
+      "source_finding": "memory_free logs failed unmap but still releases granules and physical memory and clears the handle; BO accounting is decremented before cleanup. Placed unmap helpers also cannot report failure to their callers.",
+      "proposed_change": "Return cleanup status internally, quarantine failed mappings with ownership intact, update accounting transactionally and keep a bounded fault record. Define process-exit ownership for unrecoverable mappings.",
+      "expected_effect": "Prevents metadata from reporting reusable or freed resources after unsuccessful cleanup; no observed console corruption is asserted.",
+      "achieved_speedup_claim": null,
+      "risks": "Leaks under failure, double frees and reuse of still-mapped physical memory.",
+      "offline_validation": "CPU mapping stubs fail unmap/release/reserve stages and verify ownership, accounting and no reuse.",
+      "adoption_criterion": "No resource can be both quarantined/live and free; reporting reflects retained ownership.",
+      "withdrawal_or_rollback": "Keep uncertain mappings until normal OS close; do not attempt speculative release retries.",
+      "dependencies": [
+        "A04",
+        "Q08"
+      ],
+      "planned_branch": "review-next/m04-transactional-unmap-free-and-quarantine",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "M05",
+      "title": "Checked sizes, alignments and submission counts",
+      "priority": "P0",
+      "layer": "memory and command validation",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "platform",
+        "cs",
+        "bo"
+      ],
+      "source_finding": "Allocation sizes are rounded and some granule counts are narrowed to uint32_t; command word totals also use uint32_t additions. This is an arithmetic-boundary audit candidate, not proof a valid current request overflows.",
+      "proposed_change": "Use checked add/multiply/round-up before narrowing or OS allocation; reject unsupported sizes and alignments early and consistently.",
+      "expected_effect": "Prevents wrap-dependent underallocation and malformed planning paths, with negligible expected valid-path cost.",
+      "achieved_speedup_claim": null,
+      "risks": "Changing Vulkan error selection or rejecting a formerly accepted legal boundary.",
+      "offline_validation": "Host boundary/property tests around UINT32_MAX, UINT64_MAX, maximum VA, maximum submission and alignment limits.",
+      "adoption_criterion": "Every accepted size is representable through all derived calculations; invalid requests fail before mutation.",
+      "withdrawal_or_rollback": "Preserve documented valid ranges and control errors; keep each subsystem change independent.",
+      "dependencies": [],
+      "planned_branch": "review-next/m05-checked-sizes-alignments-and-submission-count",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "M06",
+      "title": "Unified-pool heap-budget accounting",
+      "priority": "P1",
+      "layer": "memory reporting",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "physical",
+        "winsys",
+        "memory"
+      ],
+      "source_finding": "The PS5 query assigns the same driver byte count to allocated_vram and allocated_vram_vis, while generic APU budget code sums them. That composition can count one underlying allocation twice. Generic APU reporting also divides one pool into logical GTT/VRAM heaps.",
+      "proposed_change": "Define non-overlapping internal accounting and one physical-pool budget model; test the existing two-heap and optional unified-heap policies before changing advertised heap structure. Treat unavailable capacity queries as unknown.",
+      "expected_effect": "More accurate capacity/pressure signals can prevent unnecessary offload or OOM decisions. Reporting fixes do not increase physical RAM.",
+      "achieved_speedup_claim": null,
+      "risks": "Application memory-type selection and budget compatibility; imported or quarantined allocations.",
+      "offline_validation": "Pure host budget fixtures with known pool, available, driver, GTT/VRAM, imported and quarantined bytes; explicitly test the D+D composition.",
+      "adoption_criterion": "Each physical byte is counted once in physical usage and each logical report obeys its documented budget relationship.",
+      "withdrawal_or_rollback": "Keep heap layout stable for the first accounting fix; change layout only as a separate profile.",
+      "dependencies": [
+        "M04"
+      ],
+      "planned_branch": "review-next/m06-unified-pool-heap-budget-accounting",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "M07",
+      "title": "Sparse-binding range coalescing",
+      "priority": "P3",
+      "layer": "virtual memory",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "platform",
+        "bo",
+        "winsys"
+      ],
+      "source_finding": "Sparse resources already reserve virtual ranges and map/unmap at bind time; PRT residency bits are not available. They must not be presented as a missing implementation or a proven paged-KV acceleration path.",
+      "proposed_change": "After identifying a real sparse client, coalesce adjacent compatible binds and preserve wait-before-bind semantics and shared-zero behavior. Add rollback for partial CPU mapping changes.",
+      "expected_effect": "May reduce OS mapping calls for contiguous updates; no benefit established for current nonsparse clients.",
+      "achieved_speedup_claim": null,
+      "risks": "Alias permissions, zero semantics, replay addresses and partial mapping failure.",
+      "offline_validation": "Host virtual-map oracle with adjacent/gapped/overlapping binds and stage failure injection.",
+      "adoption_criterion": "Identical binding map and visibility ordering with fewer calls for the targeted sparse pattern.",
+      "withdrawal_or_rollback": "Keep per-bind mapping and current non-PRT feature restrictions.",
+      "dependencies": [
+        "M04",
+        "M05"
+      ],
+      "planned_branch": "review-next/m07-sparse-binding-range-coalescing",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "M08",
+      "title": "Imported and placed mapping ownership contract",
+      "priority": "P2",
+      "layer": "memory API boundary",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "bo",
+        "platform",
+        "platform_api"
+      ],
+      "source_finding": "Imported pointers gain GPU permissions via Mprotect; placed mappings create CPU aliases while the GPU keeps the original VA. These are distinct from owned Direct allocations.",
+      "proposed_change": "Record ownership, alias permissions, alignment, cleanup result and required visibility per mapping class. Preserve owner memory on import failure/destroy and verify alias teardown independently.",
+      "expected_effect": "Enables safe pooling and zero-copy evaluation without confusing shared memory with automatic visibility.",
+      "achieved_speedup_claim": null,
+      "risks": "Permission changes, stale aliases and accidental release of application-owned memory.",
+      "offline_validation": "CPU contract stubs for import, map-at, reserve-on-unmap, failure and destroy paths.",
+      "adoption_criterion": "Each class has one explicit lifetime and visibility contract; no imported physical ownership is transferred implicitly.",
+      "withdrawal_or_rollback": "Use existing allocation classes and mapping behavior until the new contract is proven.",
+      "dependencies": [
+        "A04",
+        "M04"
+      ],
+      "planned_branch": "review-next/m08-imported-and-placed-mapping-ownership-contrac",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "T01",
+      "title": "PS5-specific copy/fill routing thresholds",
+      "priority": "P2",
+      "layer": "transfer policy",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "meta",
+        "constants",
+        "dma",
+        "winsys"
+      ],
+      "source_finding": "RADV uses a 4096-byte compute buffer-op threshold and 1024-byte update threshold. The slow-PCIe dGPU preference is already bypassed on PS5 because has_dedicated_vram is false.",
+      "proposed_change": "Compare existing compute, CP-DMA and inline-update routes by size/alignment/flags; specialize only a measured crossover table for this profile. Do not treat CP-DMA as an independent SDMA queue.",
+      "expected_effect": "Can reduce small-transfer overhead or improve large-copy throughput. Fixing an inactive desktop PCIe branch would have no effect.",
+      "achieved_speedup_claim": null,
+      "risks": "Sparse, overlap and cache-domain constraints; extra pipeline compilation.",
+      "offline_validation": "Source route/flag matrix and host command-encoding comparison; later authorized bandwidth/latency sweeps are required.",
+      "adoption_criterion": "Same transfer contents and semantics, improved declared size cohorts without material regressions elsewhere.",
+      "withdrawal_or_rollback": "Restore current thresholds and generic route selection.",
+      "dependencies": [
+        "A05",
+        "T02"
+      ],
+      "planned_branch": "review-next/t01-ps5-specific-copy-fill-routing-thresholds",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "T02",
+      "title": "Explicit CPU/GPU visibility matrix and range batching",
+      "priority": "P1",
+      "layer": "cache coherency",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "platform",
+        "bo",
+        "cs",
+        "winsys"
+      ],
+      "source_finding": "cpu_flush performs range CLFLUSHOPT with surrounding MFENCE. Command submission, completion markers and zero initialization use it; completion packets also request GPU cache actions. UMA does not remove these obligations.",
+      "proposed_change": "Document producer/consumer, mapping type, dirty range and ordering for every operation. Batch adjacent proven-dirty command ranges only after evidence; keep marker invalidation and required release visibility. Make generic and native adapters agree.",
+      "expected_effect": "May reduce cache-line and fence overhead if redundant operations are established. No cache removal or bandwidth gain is qualified now.",
+      "achieved_speedup_claim": null,
+      "risks": "Stale commands/readback, ordering races and adapter-specific coherence differences.",
+      "offline_validation": "Host call-range oracle and source ordering audit; future authorized producer/consumer visibility fixtures, never a blanket flush-disable trial.",
+      "adoption_criterion": "Every ownership transition retains a proof of visibility; fewer operations only for demonstrated redundant ranges.",
+      "withdrawal_or_rollback": "Retain current conservative cache sequence as a selectable control.",
+      "dependencies": [
+        "A04",
+        "Q12"
+      ],
+      "planned_branch": "review-next/t02-explicit-cpu-gpu-visibility-matrix-and-range-",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "T03",
+      "title": "Required zero-initialization without redundant work",
+      "priority": "P2",
+      "layer": "allocation initialization",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "bo",
+        "platform"
+      ],
+      "source_finding": "GTT or ZERO_VRAM BOs are explicitly cleared and flushed because stale contents previously broke event status. Skipping zeroing is not a valid fixed-hardware shortcut.",
+      "proposed_change": "Track clean state only for safely retired internal cached blocks, or compare an ordered GPU clear for large compatible allocations. Never return logically zero memory before initialization completion.",
+      "expected_effect": "Could avoid re-clearing known-clean blocks or move large clears off the CPU; may add queue synchronization instead.",
+      "achieved_speedup_claim": null,
+      "risks": "Information leakage, stale events and first-use races.",
+      "offline_validation": "Host dirty/clean state machine and failure injection; later authorized zero-readback tests across reuse and sizes.",
+      "adoption_criterion": "Every required byte is initialized before first legal access and total initialization cost decreases for a real allocation class.",
+      "withdrawal_or_rollback": "Restore unconditional required memset/flush and discard any unproven clean-state metadata.",
+      "dependencies": [
+        "M02",
+        "T02"
+      ],
+      "planned_branch": "review-next/t03-required-zero-initialization-without-redundan",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "T04",
+      "title": "Barrier and cache-action audit with semantic attribution",
+      "priority": "P2",
+      "layer": "driver synchronization",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "dma",
+        "meta",
+        "cs",
+        "rqueue"
+      ],
+      "source_finding": "Barriers span RADV resource transitions, copy helpers, postambles and completion. No complete workload trace currently proves which actions are redundant.",
+      "proposed_change": "Attribute emitted cache/wait actions to Vulkan dependencies and PS5 requirements, then remove or merge only identical implied actions within a verified boundary. Do not fuse application graphs in the driver.",
+      "expected_effect": "Potentially reduces pipeline stalls in barrier-heavy clients; theoretical only until packet traces and dependency proof exist.",
+      "achieved_speedup_claim": null,
+      "risks": "Subtle read/write, queue-family, image-layout and aliasing errors.",
+      "offline_validation": "Host packet/dependency snapshots for read-after-write, write-after-read, host visibility and multi-part boundaries.",
+      "adoption_criterion": "All dependency tests retain required ordering and later native standalone cohorts show useful benefit.",
+      "withdrawal_or_rollback": "Restore conservative emission per action; keep application barriers intact.",
+      "dependencies": [
+        "T02",
+        "Q12"
+      ],
+      "planned_branch": "review-next/t04-barrier-and-cache-action-audit-with-semantic-",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "C01",
+      "title": "Extend proven half-input conversion folding",
+      "priority": "P2",
+      "layer": "NIR compiler",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "half",
+        "shader",
+        "optimizer",
+        "instruction"
+      ],
+      "source_finding": "H1 already handles a guarded scalar half-select before F32 widening. ACO already supports mixed-input FMA; wider/vector or alternative half patterns are not automatically covered.",
+      "proposed_change": "Use a model-independent shader corpus to find missed half packing/select/conversion patterns, extend one proven rule at a time and retain FP32 accumulation and float controls.",
+      "expected_effect": "Can reduce conversions or move instructions for affected shaders only. Existing H1 measurements do not predict an incremental gain.",
+      "achieved_speedup_claim": null,
+      "risks": "Rounding, denormals, NaN, signed zero, contraction and register pressure.",
+      "offline_validation": "NIR equivalence/unit fixtures and ISA/register-count comparison; keep explicit strict and relaxed control modes.",
+      "adoption_criterion": "A specific missed pattern has fewer useful-path instructions without precision or resource regressions; later native numeric qualification required.",
+      "withdrawal_or_rollback": "Disable the new rule independently; retain the accepted H1 scope.",
+      "dependencies": [
+        "A01",
+        "A03"
+      ],
+      "planned_branch": "review-next/c01-extend-proven-half-input-conversion-folding",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "C02",
+      "title": "Pass placement and bounded invariant motion",
+      "priority": "P2",
+      "layer": "NIR pass architecture",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "half",
+        "shader"
+      ],
+      "source_finding": "H3 adds LICM to a general late-algebraic helper with multiple call paths. The source does not establish that every invocation is beneficial.",
+      "proposed_change": "Record per-stage invocation and pass progress, test idempotence and phase interaction, and restrict new invariant/address motion to safe semantics and demonstrated missed cases.",
+      "expected_effect": "Can reduce compiler work or repeated address arithmetic; over-hoisting can instead increase live ranges and spills.",
+      "achieved_speedup_claim": null,
+      "risks": "Speculative memory access, volatile operations and excessive VGPR lifetimes.",
+      "offline_validation": "Loop/control-flow corpus, instruction counts, compile-time measurements and register demand before/after each phase.",
+      "adoption_criterion": "Equivalent IR and bounded compile-time/resource cost with a specific beneficial transformation.",
+      "withdrawal_or_rollback": "Keep the prior H3 implementation as the independent control.",
+      "dependencies": [
+        "A01",
+        "A03"
+      ],
+      "planned_branch": "review-next/c02-pass-placement-and-bounded-invariant-motion",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "C03",
+      "title": "PS5-aware ACO scheduling cost policy",
+      "priority": "P2",
+      "layer": "ACO scheduler",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "scheduler",
+        "caps",
+        "winsys"
+      ],
+      "source_finding": "ACO scheduling already uses register demand, occupancy targets and memory instruction classes. It is not a scheduler-free baseline.",
+      "proposed_change": "Compare PS5-profile resource limits and instruction classes against a fixed corpus, then tune one scheduling heuristic only when a reproducible wait/live-range problem is visible.",
+      "expected_effect": "Potential latency hiding or reduced spills; increasing occupancy alone is not a speedup and can hurt instruction locality.",
+      "achieved_speedup_claim": null,
+      "risks": "Broad shader regressions and undocumented console hazards.",
+      "offline_validation": "ACO tests, disassembly, wait-state validation, register/spill/occupancy reports and host compile-time comparison.",
+      "adoption_criterion": "Reduced target resource/stall proxy without corpus regression; final performance remains unqualified until authorized native work.",
+      "withdrawal_or_rollback": "Profile-gate the cost change and retain upstream scheduling.",
+      "dependencies": [
+        "A05",
+        "V03"
+      ],
+      "planned_branch": "review-next/c03-ps5-aware-aco-scheduling-cost-policy",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "C04",
+      "title": "Per-shader wave and CU/WGP decisions",
+      "priority": "P2",
+      "layer": "compiler resource policy",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "shader",
+        "physical",
+        "hardware"
+      ],
+      "source_finding": "Wave selection and WGP policy already exist; WGP is disabled for LDS-using shaders in the inspected helper. Earlier blanket wave overrides did not justify adoption.",
+      "proposed_change": "Investigate metadata-driven choices only for demonstrably misclassified shaders, honor required subgroup size and validate topology assumptions before altering CU/WGP mode.",
+      "expected_effect": "Potential shape-dependent improvement for reductions or memory-bound shaders; no universal Wave32 or Wave64 winner.",
+      "achieved_speedup_claim": null,
+      "risks": "LDS throughput, subgroup semantics, register pressure and hardware hangs in known restricted modes.",
+      "offline_validation": "Both-wave corpus with subgroup requirements, LDS usage, ISA and resource reports; preserve prior negative experiment decisions.",
+      "adoption_criterion": "Independent workloads benefit without established cross-workload regression; otherwise close the candidate.",
+      "withdrawal_or_rollback": "Use current heuristics and all existing hardware exclusions.",
+      "dependencies": [
+        "A05",
+        "C03"
+      ],
+      "planned_branch": "review-next/c04-per-shader-wave-and-cu-wgp-decisions",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "C05",
+      "title": "Legal vector-load and store formation",
+      "priority": "P2",
+      "layer": "NIR and ACO memory lowering",
+      "feasibility": "high",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "acnir",
+        "optimizer",
+        "shader"
+      ],
+      "source_finding": "Generic vectorization and load lowering already exist. Alignment, range, robustness, volatility and use patterns can leave scalar operations in AI shaders.",
+      "proposed_change": "Capture proven missed adjacent access patterns and improve vector formation while respecting Vulkan bounds and memory qualifiers.",
+      "expected_effect": "Can reduce address/instruction overhead and improve coalescing; does not multiply physical memory bandwidth.",
+      "achieved_speedup_claim": null,
+      "risks": "Out-of-bounds vector access, alignment and changed memory ordering.",
+      "offline_validation": "Aligned/misaligned, tail, robust-access and volatile corpus with exact lowered access-range checks.",
+      "adoption_criterion": "Fewer legal operations without widening observable access or raising spill/resource cost.",
+      "withdrawal_or_rollback": "Disable only the new combine rule; retain scalar fallback.",
+      "dependencies": [
+        "V03",
+        "A01"
+      ],
+      "planned_branch": "review-next/c05-legal-vector-load-and-store-formation",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "C06",
+      "title": "Quantized unpack and scale instruction combining",
+      "priority": "P2",
+      "layer": "NIR and ACO arithmetic",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "optimizer",
+        "instruction",
+        "acnir",
+        "hardware"
+      ],
+      "source_finding": "Q4/Q8 storage does not imply working integer-dot acceleration. Existing integer unpack, conversion and floating MAC lowering remains the supported basis.",
+      "proposed_change": "Optimize common bitfield, sign extension, scale and conversion patterns without assuming dot hardware or changing quantization formats.",
+      "expected_effect": "Can reduce instructions for quantized clients; decode may remain memory-bound and exact gains are unknown.",
+      "achieved_speedup_claim": null,
+      "risks": "Signedness, scale rounding, packed tails and overfitting to one GGML format.",
+      "offline_validation": "Multiple quantization block shapes, exhaustive small integer domains, float-control cases and ISA comparison.",
+      "adoption_criterion": "Identical dequantization semantics and lower instruction/resource cost across more than one kernel fixture.",
+      "withdrawal_or_rollback": "Retain established arithmetic lowering and no accelerated-dot capability.",
+      "dependencies": [
+        "C05",
+        "V03"
+      ],
+      "planned_branch": "review-next/c06-quantized-unpack-and-scale-instruction-combin",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "C07",
+      "title": "Uniform address and scalar-memory selection",
+      "priority": "P2",
+      "layer": "compiler divergence and memory",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "optimizer",
+        "scheduler",
+        "shader"
+      ],
+      "source_finding": "ACO already uses divergence information and separate scalar/vector memory paths; no missing generic uniform-load implementation is asserted.",
+      "proposed_change": "Find incorrectly divergent or repeated uniform address calculations in the corpus; improve only safe scalar selection/commoning within memory-order constraints.",
+      "expected_effect": "May reduce VGPR/address work for genuinely uniform read-only data; scalar cache pressure can negate benefits.",
+      "achieved_speedup_claim": null,
+      "risks": "Incorrect uniformity, mutable buffers, helper-lane behavior and cache ordering.",
+      "offline_validation": "Uniform/divergent address tests, mutable versus read-only memory, barriers and register-class snapshots.",
+      "adoption_criterion": "Uniformity proof and semantic equality precede any performance claim.",
+      "withdrawal_or_rollback": "Use current divergence/selection logic for unproven cases.",
+      "dependencies": [
+        "V03",
+        "C05"
+      ],
+      "planned_branch": "review-next/c07-uniform-address-and-scalar-memory-selection",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "C08",
+      "title": "Subgroup lowering and LDS-aware lane operations",
+      "priority": "P2",
+      "layer": "compiler subgroup lowering",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "instruction",
+        "shader",
+        "acnir",
+        "hardware"
+      ],
+      "source_finding": "Shuffle, permute and reduction lowering already exists. ISA-wide LDS properties do not by themselves establish PS5 bank behavior or a missed compiler transformation.",
+      "proposed_change": "Inspect reductions/broadcasts for avoidable LDS roundtrips or inefficient lane operations, preserving masks, subgroup size and cross-workgroup boundaries.",
+      "expected_effect": "Potentially lowers LDS traffic or synchronization inside supported subgroup patterns. Kernel tile/layout changes remain client work.",
+      "achieved_speedup_claim": null,
+      "risks": "Inactive lanes, non-power-of-two groups and incorrect reduction precision/order.",
+      "offline_validation": "Wave32/64 lane/mask oracle, subgroup shape corpus and emitted barrier/LDS instruction comparison.",
+      "adoption_criterion": "Equivalent required subgroup semantics and fewer relevant operations; no automatic floating reduction reassociation.",
+      "withdrawal_or_rollback": "Retain existing lowering for unsupported or numerically constrained patterns.",
+      "dependencies": [
+        "A05",
+        "V03"
+      ],
+      "planned_branch": "review-next/c08-subgroup-lowering-and-lds-aware-lane-operatio",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "C09",
+      "title": "Scratch and register-pressure reduction",
+      "priority": "P2",
+      "layer": "compiler allocation and ABI",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "shader",
+        "scheduler",
+        "optimizer",
+        "winsys",
+        "hardware"
+      ],
+      "source_finding": "The working PS5 profile uses buffer scratch and excludes the problematic flat-scratch path. Large live ranges can cause spill traffic even when source ALU counts improve.",
+      "proposed_change": "Make spills, scratch bytes and VGPR lifetimes explicit acceptance metrics; tune local recomputation/liveness only for demonstrated cases. Keep the proven scratch ABI.",
+      "expected_effect": "Can remove expensive scratch traffic where spills exist; zero-spill kernels will not benefit from this route.",
+      "achieved_speedup_claim": null,
+      "risks": "Compiler complexity and scratch-address correctness; unsafe retargeting.",
+      "offline_validation": "High-pressure and zero-spill control corpus, ACO register validation and scratch access snapshots.",
+      "adoption_criterion": "Fewer spills without excessive ALU/compile-time cost or ABI changes.",
+      "withdrawal_or_rollback": "Keep upstream register allocation/scheduling and buffer-scratch fallback.",
+      "dependencies": [
+        "V03",
+        "C03"
+      ],
+      "planned_branch": "review-next/c09-scratch-and-register-pressure-reduction",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "C10",
+      "title": "Profile-derived shader and pipeline cache identity",
+      "priority": "P0",
+      "layer": "cache correctness",
+      "feasibility": "high",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "physical",
+        "cache",
+        "build",
+        "members"
+      ],
+      "source_finding": "Current profiles replace shader/winsys objects while retaining the physical-device cache UUID implementation and the same Mesa build-id override. Previous qualification recorded shared UUIDs across profiles; caches remain disabled.",
+      "proposed_change": "Derive identity from compiler-relevant source/profile/ABI input, rebuild the relevant identity object and cover disk, pipeline and shader-binary identities consistently. Include future adapter capability differences where compiler-visible.",
+      "expected_effect": "Makes safe cache qualification possible and prevents incompatible profile reuse. This change alone does not improve warm live-pipeline execution.",
+      "achieved_speedup_claim": null,
+      "risks": "Incomplete identity inputs and stale disk/application cache compatibility.",
+      "offline_validation": "Deterministic identity tests, cross-profile invalidation, changed-patch/header cases and cache-header semantic checks.",
+      "adoption_criterion": "Different compiler-relevant inputs produce distinct verified identities; unchanged inputs reuse consistently.",
+      "withdrawal_or_rollback": "Persistent caches stay disabled until a separate release gate passes.",
+      "dependencies": [
+        "A01",
+        "A03",
+        "A05"
+      ],
+      "planned_branch": "review-next/c10-profile-derived-shader-and-pipeline-cache-ide",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "C11",
+      "title": "Qualified persistent cache and compile concurrency",
+      "priority": "P2",
+      "layer": "pipeline compilation",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "cache",
+        "shader",
+        "physical",
+        "platform",
+        "contract"
+      ],
+      "source_finding": "Mesa already has shader/pipeline caching and compilation machinery; production persistence is disabled because profile identity is not qualified. The generic platform also has default cache-directory setup that client policy must override correctly.",
+      "proposed_change": "After C10, compare memory cache, serialized pipeline cache and disk database separately; bound writer concurrency and corruption recovery. Measure process-cold, live-pipeline warm and weight-load phases separately.",
+      "expected_effect": "Could reduce startup/recompile time for recurring pipelines; cannot be credited with improving kernels already resident in memory.",
+      "achieved_speedup_claim": null,
+      "risks": "Stale/corrupt cache, storage exhaustion, thread behavior and silent cache policy mismatch.",
+      "offline_validation": "Host serialization/identity tests and filesystem failure stubs; later separately authorized native cache compatibility tests.",
+      "adoption_criterion": "Cache isolation, correctness and bounded storage pass before activation; demonstrate reduced compilation time in matched cold conditions.",
+      "withdrawal_or_rollback": "Keep both persistent cache types disabled and preserve the no-cache control.",
+      "dependencies": [
+        "C10",
+        "A04"
+      ],
+      "planned_branch": "review-next/c11-qualified-persistent-cache-and-compile-concur",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "C12",
+      "title": "Instruction-by-instruction PS5 capability research",
+      "priority": "P3",
+      "layer": "ISA and feature qualification",
+      "feasibility": "unverified",
+      "implementation_difficulty": "high",
+      "status": "research_only_unverified",
+      "evidence": [
+        "winsys",
+        "caps",
+        "instruction",
+        "hardware"
+      ],
+      "source_finding": "NAVI21 compatibility is not proof of every RDNA2 opcode. The port disables accelerated dots and upstream recorded failed v_dot4_u32_u8 computation; BF16/FP8 matrix, MFMA/WMMA paths are not exposed.",
+      "proposed_change": "Maintain an opcode/operand/precision matrix and host encoding/disassembly tests. Record unknown individual variants rather than enabling a family flag. Any future console test requires new authorization and a bounded safe fixture.",
+      "expected_effect": "Could clarify conservative exclusions; no unsupported unit or theoretical INT8 gain is assumed.",
+      "achieved_speedup_claim": null,
+      "risks": "Wrong results, unsupported instructions, unsafe hazards and global feature fan-out.",
+      "offline_validation": "Public ISA comparison and host assembly/disassembly only. No opcode trial on the console in this review.",
+      "adoption_criterion": "Independent positive correctness and performance evidence plus complete lowering/capability coverage; negative cases remain excluded.",
+      "withdrawal_or_rollback": "Retain all current feature exclusions and compatibility target.",
+      "dependencies": [
+        "A05"
+      ],
+      "planned_branch": "review-next/c12-instruction-by-instruction-ps5-capability-res",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "V01",
+      "title": "Optional structured driver telemetry",
+      "priority": "P1",
+      "layer": "observability",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "cs",
+        "winsys",
+        "bo",
+        "platform"
+      ],
+      "source_finding": "Submission telemetry prints a 10-second stderr window; several dump/annotation hooks are empty. Unsupported counters/read-register and GPUVM fault queries return no data.",
+      "proposed_change": "Add opt-in counters for allocations, cache lines, waits, lock hold, ring pressure, submit parts and compiler resources with explicit unsupported fields. Keep tracing off during timing and avoid private tensors/addresses in public output.",
+      "expected_effect": "Locates real bottlenecks and prevents optimizing an inactive path; telemetry itself is not an inference speedup.",
+      "achieved_speedup_claim": null,
+      "risks": "Observer overhead, contention and misleading busy/bandwidth estimates.",
+      "offline_validation": "Disabled-path code/cost inspection and deterministic counter fixtures; validate schema and redaction.",
+      "adoption_criterion": "No work or formatting on disabled hot paths beyond the agreed gate; unavailable metrics remain unknown.",
+      "withdrawal_or_rollback": "Disable diagnostics independently and preserve ordinary error reporting.",
+      "dependencies": [
+        "A03"
+      ],
+      "planned_branch": "review-next/v01-optional-structured-driver-telemetry",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "V02",
+      "title": "Non-intrusive timestamp and calibration semantics",
+      "priority": "P1",
+      "layer": "measurement and query correctness",
+      "feasibility": "medium",
+      "implementation_difficulty": "high",
+      "status": "proposed",
+      "evidence": [
+        "cs",
+        "winsys",
+        "physical"
+      ],
+      "source_finding": "read_gpu_clock submits a helper packet, holds submit_lock while polling up to one second, and uses shared marker-page storage. It returns zero on failure. This calibration path can perturb work; normal GPU timestamp queries are a different measurement.",
+      "proposed_change": "Document clock domain and perturbation, validate query error/deviation handling and helper-storage lifetime after timeout. Prefer in-stream queries for operation timing; do not reuse ambiguous helper storage without a completion argument.",
+      "expected_effect": "More trustworthy measurements and less calibration interference; no throughput gain promised.",
+      "achieved_speedup_claim": null,
+      "risks": "Timestamp wrap, stalled helper ownership, false success and confusing 10 ns counter period with real timing accuracy.",
+      "offline_validation": "Host helper state/failure fixtures, conversion/valid-bit tests and source audit of query callers; no GPU-clock sampling now.",
+      "adoption_criterion": "Failure is distinguishable as required by the caller contract; query storage and uncertainty remain correct.",
+      "withdrawal_or_rollback": "Retain conservative query behavior or report unsupported under a reviewed feature change; never fabricate timestamps.",
+      "dependencies": [
+        "Q08",
+        "Q12",
+        "V01"
+      ],
+      "planned_branch": "review-next/v02-non-intrusive-timestamp-and-calibration-seman",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "V03",
+      "title": "Workload-independent compiler and driver corpus",
+      "priority": "P1",
+      "layer": "qualification architecture",
+      "feasibility": "high",
+      "implementation_difficulty": "medium",
+      "status": "proposed",
+      "evidence": [
+        "contract",
+        "hardware",
+        "ledger",
+        "shader"
+      ],
+      "source_finding": "Historical standalone tests cover bounded mechanisms; several tails and LLM CPU-reference gates remain unresolved. A MOSS timing alone does not represent future inference workloads.",
+      "proposed_change": "Version a corpus covering small/large GEMM, quantized unpack, reductions, memory-bound decode-like access, compute/copy, synchronization and multiple resource shapes; track ISA and all semantic requirements before performance selection.",
+      "expected_effect": "Allows shared-driver decisions independent of one image model and catches regressions before costly integration.",
+      "achieved_speedup_claim": null,
+      "risks": "Overfitting fixture shapes or confusing exact GPU A/B equality with correct CPU-reference quality.",
+      "offline_validation": "Host compile/IR tests and existing evidence-schema review first; define later paired native cohorts without executing them.",
+      "adoption_criterion": "Each optimization has a model-independent benefit hypothesis, correctness oracle, tail policy and separate client-quality status.",
+      "withdrawal_or_rollback": "Keep immutable controls and failed/inconclusive gates visible; do not remove unfavorable samples.",
+      "dependencies": [
+        "A03"
+      ],
+      "planned_branch": "review-next/v03-workload-independent-compiler-and-driver-corp",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "X01",
+      "title": "Direct native AGC compute comparison",
+      "priority": "P3",
+      "layer": "alternative backend",
+      "feasibility": "unverified",
+      "implementation_difficulty": "high",
+      "status": "research_only_unverified",
+      "evidence": [
+        "platform",
+        "cs",
+        "hardware",
+        "contract"
+      ],
+      "source_finding": "The current Vulkan driver already reaches AGC for native submission. Bypassing Vulkan would additionally require a public shader ABI, descriptors, dispatch and synchronization implementation; it does not unlock arithmetic hardware.",
+      "proposed_change": "Only after a CPU-cost attribution shows driver overhead dominates, design an isolated backend using public interfaces and identical compiler-generated kernel, memory, precision and fence conditions.",
+      "expected_effect": "Potentially reduces API/command-management overhead for a narrow use case; kernel throughput may be unchanged.",
+      "achieved_speedup_claim": null,
+      "risks": "Large duplicated runtime, missing public ABI and loss of reusable Vulkan semantics.",
+      "offline_validation": "Public contract inventory and host command/ABI comparison; no proprietary SDK dependency and no native execution.",
+      "adoption_criterion": "A legal public interface and measured incremental benefit justify maintenance; otherwise keep shared Vulkan.",
+      "withdrawal_or_rollback": "Keep the Vulkan backend and exact public API behavior; never replace it merely on theoretical appeal.",
+      "dependencies": [
+        "A04",
+        "Q08",
+        "V01"
+      ],
+      "planned_branch": "review-next/x01-direct-native-agc-compute-comparison",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "X02",
+      "title": "ROCm and HIP runtime portability",
+      "priority": "P3",
+      "layer": "alternative runtime",
+      "feasibility": "low",
+      "implementation_difficulty": "high",
+      "status": "deferred_alternative",
+      "evidence": [
+        "hardware",
+        "contract",
+        "platform_api"
+      ],
+      "source_finding": "PS5 has no established amdgpu/KFD/HSA execution substrate in this native environment. HIP source similarity does not provide queues, GPUVM, loader ABI or compatible device libraries.",
+      "proposed_change": "Inventory portable kernel algorithms separately from a runtime port; prefer expressing useful algorithms through supported Vulkan shaders. Treat a native HIP runtime as a separate feasibility project.",
+      "expected_effect": "Algorithm reuse may help client kernels; a runtime rewrite has no demonstrated shared-driver speed benefit.",
+      "achieved_speedup_claim": null,
+      "risks": "Very high maintenance, unsupported platform assumptions and unsuitable code licensing/dependencies.",
+      "offline_validation": "Source/API dependency inventory against public implementations only; no installation or deployment.",
+      "adoption_criterion": "A complete public runtime dependency plan and clear advantage over existing Vulkan are required before investment.",
+      "withdrawal_or_rollback": "Keep Vulkan/RADV/ACO; do not present a HIP build as supported PS5 execution.",
+      "dependencies": [],
+      "planned_branch": "review-next/x02-rocm-and-hip-runtime-portability",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "X03",
+      "title": "CUDA compatibility or source translation",
+      "priority": "P3",
+      "layer": "alternative software interface",
+      "feasibility": "low",
+      "implementation_difficulty": "high",
+      "status": "deferred_alternative",
+      "evidence": [
+        "hardware",
+        "contract"
+      ],
+      "source_finding": "CUDA binaries and NVIDIA-specific matrix instructions are not native AMD execution. Translation can reuse algorithms but cannot supply missing PS5 instructions or runtime services.",
+      "proposed_change": "Consider small source-level ports only for identified useful kernels; do not build a general compatibility layer as a driver optimization without a distinct reuse case.",
+      "expected_effect": "Possible reduction in porting effort for selected code; no inherent hardware throughput advantage.",
+      "achieved_speedup_claim": null,
+      "risks": "Compatibility surface, numerical differences and long-term engineering cost.",
+      "offline_validation": "Public source/license inventory and algorithm-level mapping to supported Vulkan operations.",
+      "adoption_criterion": "A specific reusable kernel and lower total implementation cost than a direct Vulkan port.",
+      "withdrawal_or_rollback": "Use the Vulkan source implementation and avoid dependence on proprietary runtime code.",
+      "dependencies": [],
+      "planned_branch": "review-next/x03-cuda-compatibility-or-source-translation",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "X04",
+      "title": "SSD I/O and non-compute special hardware",
+      "priority": "P3",
+      "layer": "platform research boundary",
+      "feasibility": "unverified",
+      "implementation_difficulty": "high",
+      "status": "research_only_unverified",
+      "evidence": [
+        "hardware",
+        "platform_api"
+      ],
+      "source_finding": "Sony publishes custom I/O, SSD and audio/ray hardware, but no public evidence here establishes using those blocks as general AI matrix engines or a direct tensor streaming route.",
+      "proposed_change": "Keep loading/decompression/storage analysis separate from shader execution. Investigate only a public, supported API with an actual loading bottleneck; do not infer AI acceleration from dedicated media/audio/RT units.",
+      "expected_effect": "Potential startup/load overlap is distinct from steady-state generation or token decode.",
+      "achieved_speedup_claim": null,
+      "risks": "Unavailable public interfaces and confusion between storage and DRAM bandwidth.",
+      "offline_validation": "Public API availability and offline load-path/source inventory only.",
+      "adoption_criterion": "A supported interface and a measured load bottleneck, without replacing proven memory visibility.",
+      "withdrawal_or_rollback": "Keep existing loading and no special-unit dependency.",
+      "dependencies": [],
+      "planned_branch": "review-next/x04-ssd-i-o-and-non-compute-special-hardware",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "X05",
+      "title": "AI kernel and application opportunities kept separate",
+      "priority": "P2",
+      "layer": "client GPU kernel and application",
+      "feasibility": "high",
+      "implementation_difficulty": "high",
+      "status": "client_scope_not_driver_implementation",
+      "evidence": [
+        "contract",
+        "ledger",
+        "hardware"
+      ],
+      "source_finding": "Attention tiling, GEMM epilogues, LoRA/ControlNet reuse, Q4 FFN, KV layout, prefill/decode and CPU-to-GPU operator migration depend on algorithms and tensor shapes. They cannot all be implemented as transparent driver changes.",
+      "proposed_change": "Record and hand off kernel tiling/fusion, F32-accumulated half input, quantized reuse, model residency, encoder GPU migration and KV layout as client candidates. Driver work supplies better legal code generation, allocation and submission to every client.",
+      "expected_effect": "These may exceed a driver-only gain when they reduce tensor traffic or dispatch count, but no application speedup is estimated here.",
+      "achieved_speedup_claim": null,
+      "risks": "Changing numerical quality, model behavior and coupling the driver to one model.",
+      "offline_validation": "Specify equivalent operators and shapes, CPU references and traffic/dispatch models in the client repository; this audit makes no client edits.",
+      "adoption_criterion": "Client-owned correctness and performance evidence; no model-name rules enter the driver.",
+      "withdrawal_or_rollback": "Keep the current application and shared-driver boundary.",
+      "dependencies": [],
+      "planned_branch": "review-next/x05-ai-kernel-and-application-opportunities-kept-",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    },
+    {
+      "id": "X06",
+      "title": "Multiple-PS5 inference boundary",
+      "priority": "P3",
+      "layer": "distributed application",
+      "feasibility": "unverified",
+      "implementation_difficulty": "high",
+      "status": "client_scope_not_driver_implementation",
+      "evidence": [
+        "contract",
+        "ledger",
+        "hardware",
+        "winsys"
+      ],
+      "source_finding": "The native winsys exposes no cross-console GPU memory or external-fd sharing. Additional consoles do not create a larger coherent local GPU heap.",
+      "proposed_change": "Keep batching, replica routing or model partitioning at application/network level; document staging and communication rather than redesign local Vulkan as a distributed memory fabric.",
+      "expected_effect": "Possible aggregate throughput from replicas; single-request latency can worsen with communication.",
+      "achieved_speedup_claim": null,
+      "risks": "Network bottlenecks and distributed failure/quality behavior.",
+      "offline_validation": "Offline communication/partition cost model only; no remote console access.",
+      "adoption_criterion": "A client-specific measured scale-out benefit and explicit network/ownership contract.",
+      "withdrawal_or_rollback": "Use independent single-console execution and keep the local driver unchanged.",
+      "dependencies": [],
+      "planned_branch": "review-next/x06-multiple-ps5-inference-boundary",
+      "new_implementation_in_this_review": false,
+      "new_native_validation": "prohibited"
+    }
+  ],
+  "historical_branch_crosswalk": [
+    {
+      "branch": "experiment/ai-aco-nir",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "1f462600a70f24d9f85596c49e82aaa72fc1780a",
+      "candidate_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-agc-compute",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "25d3c888d7a6318c3f74efc61b84150ac567cf63",
+      "candidate_ids": [
+        "X01"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-async-compute",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "31a0fdc17521f1745fd9d7a8c8915820079a7a25",
+      "candidate_ids": [
+        "Q11"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-attention-tiles",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "3ed2dfaa4c4acdb93fd41386a0e7c6d075f38473",
+      "candidate_ids": [
+        "C08",
+        "X05"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-cpu-encoder",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "3148370d562d8eac64e59248bb544b48010cce60",
+      "candidate_ids": [
+        "X05"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-cuda-compat",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "5b79e165138256547c4f2fb25eaba29de9490e20",
+      "candidate_ids": [
+        "X03"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-epilogue-fusion",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "83dc651b0bd3296308f42097bb16b83b2c61fb43",
+      "candidate_ids": [
+        "X05"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-ffn-q4-gemm",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "c459e5878785faf2290698633a98244531eff256",
+      "candidate_ids": [
+        "C06",
+        "X05"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-fp16-fp32-acc",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "f254847c444f7c2c69066974ca5d5af208b749a2",
+      "candidate_ids": [
+        "C01",
+        "X05"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-kv-cache",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "89a8fbed324954c242d775ecba529dbf6bb97343",
+      "candidate_ids": [
+        "M07",
+        "X05"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-llm-decode",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "ed91ad0969b1cf319a4b09ac9dcd1d230c44268a",
+      "candidate_ids": [
+        "C06",
+        "Q03",
+        "X05"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-llm-prefill",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "9a1bf8ad97ae3b5c0c9b3ac4fdc946da42ac3ab0",
+      "candidate_ids": [
+        "C01",
+        "C05",
+        "X05"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-memory-pool",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "1739f56a95e32cf33c411918eecfa465061f8db6",
+      "candidate_ids": [
+        "M01",
+        "M02",
+        "M06"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-multi-ps5",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "8b4d569ec5609f663f900d0a6113722cbc667c9f",
+      "candidate_ids": [
+        "X06"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-pipeline-cache",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "e4f4c5a3734bb8478858a0e0acaa2078467b099b",
+      "candidate_ids": [
+        "C10",
+        "C11"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-profile",
+      "historical_status": "measurement_infrastructure_no_driver_patch",
+      "inspected_tip": "9d69b06fba0a1e7fb173c2f794abf211501bfa3d",
+      "candidate_ids": [
+        "V01",
+        "V02",
+        "V03"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-rocm-hip",
+      "historical_status": "planning_only_no_driver_patch",
+      "inspected_tip": "6b20ffc382c1bc2999e791cad7dd8cad4316ca7a",
+      "candidate_ids": [
+        "X02"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-submit-wait",
+      "historical_status": "idle_completion_experiment_not_adopted",
+      "inspected_tip": "e0c259700e418e77a866f9f19ea11594be716543",
+      "candidate_ids": [
+        "Q02",
+        "Q03",
+        "Q12"
+      ],
+      "review_does_not_promote_old_status": true
+    },
+    {
+      "branch": "experiment/ai-submit-wait-qualification",
+      "historical_status": "idle_completion_experiment_not_adopted",
+      "inspected_tip": "1ead80bd5a39a36ccb54ca59c7a965797f4b972d",
+      "candidate_ids": [
+        "Q02",
+        "Q03",
+        "Q12"
+      ],
+      "review_does_not_promote_old_status": true
+    }
+  ],
+  "coverage_limits": [
+    "No exhaustive review of all 704 compiled implementation files",
+    "Client-native platform adapters identified as a boundary, not all individually audited",
+    "No new GPU measurements, hardware topology identification or instruction qualification",
+    "No new driver patch or default activation; prior failed and inconclusive gates unchanged"
+  ]
+}
