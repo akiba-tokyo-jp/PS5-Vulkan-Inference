@@ -5,7 +5,7 @@ This page describes PS5 Vulkan Inference, the derivative of
 upstream active page is [historical context](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/VULKAN_PROBE_ACTIVE.md),
 not this fork's task queue.
 
-## Current revalidation interruption
+## Current revalidation in progress
 
 The [current-profile follow-on](experiments/current-driver-revalidation.md)
 completed two separate 30-minute submission soaks with zero errors. Its
@@ -33,8 +33,10 @@ pending work, constant 6,307,840-byte driver allocation and verified ordinary
 close. These are bounded functional results, not statistical speedup or
 30-minute lifetime qualification. The revised cache round trips and explicit float pair subsequently passed;
 compiler profiles share the same cache UUID, so persistent-cache activation
-remains blocked. Expanded LLM cases are recorded in the linked current report;
-exact GPU A/B equality and CPU-reference quality are separate gates.
+remains blocked. All six expanded LLM pairs completed: 46,656,000 GPU values
+match exactly between profiles. The short Q8 CPU-reference case passes, while
+the other five cases fail their reference gate identically on both profiles.
+The functional observer is stopped and the fixed latency cohorts are in progress.
 
 ## Shared completion work
 
@@ -99,7 +101,8 @@ not silently enable every profile or claim all tail/client gates passed.
 
 ## Remaining qualifications
 
-Full CTS for these artifacts, production-size LLMs, long contexts, other console
-revisions/firmware, multi-console execution, and lifetime stability are unproved.
+Full CTS for these artifacts, larger production LLMs, model/context coverage
+beyond the fixed six cases, other console revisions/firmware, multi-console
+execution, and long lifetime stability are unproved.
 Other catalog branches remain plans unless their own implementation/evidence
 says otherwise. Future work requires its own scoped experiment and acceptance.

@@ -320,7 +320,7 @@ establish GPU A/B equality within this fixture, not full float-mode conformance
 or all possible operand pairs. The complete-vector SHA-256 is
 `1ccc29bb94655ec4a7c1c8158841d6ec9696ad58ff4000f65964fede75b8bc4b`.
 
-The LLM cohort currently has 4/6 completed comparison pairs. Each
+The LLM cohort currently has 6/6 completed comparison pairs. Each
 case uses three GPU rounds (one warmup and two warm observations), one
 teacher-forced CPU round, complete saved logits, exact fixed model hashes and
 token streams, and persistent caching disabled before backend initialization.
@@ -337,6 +337,8 @@ qualification, not a natural-language task-quality evaluation.
 | stories15M Q4_0 / 2048 | 12,384,000 | Exact | 1.449804% | **Fail** |
 | TinyLlama 1.1B Q4_K_M / 128 | 3,168,000 | Exact | 1.615349% | **Fail** |
 | TinyLlama 1.1B Q8_0 / 128 | 3,168,000 | Exact | 0.785940% | Pass |
+| TinyLlama 1.1B Q4_K_M / 2048 | 12,384,000 | Exact | 2.620051% | **Fail** |
+| TinyLlama 1.1B Q8_0 / 2048 | 12,384,000 | Exact | 1.296558% | **Fail** |
 
 The full CPU gate requires maximum absolute error <=0.5, NRMSE <=1%, and cosine
 similarity >=0.999. Equal GPU outputs establish no arithmetic change between
@@ -349,6 +351,8 @@ remain failures. Production-wide model quality is unproved.
 | stories15M Q4_0 / 2048 | 51189.714 / 52052.865 | 1331.808 / 1330.243 |
 | TinyLlama 1.1B Q4_K_M / 128 | 1653.114 / 1722.953 | 299.183 / 298.582 |
 | TinyLlama 1.1B Q8_0 / 128 | 1705.285 / 1737.033 | 231.473 / 231.503 |
+| TinyLlama 1.1B Q4_K_M / 2048 | 2803.199 / 2890.289 | 255.760 / 256.343 |
+| TinyLlama 1.1B Q8_0 / 2048 | 2990.134 / 3004.839 | 208.437 / 207.720 |
 
 These throughput observations come from one independent process and two warm
 observations per profile. The read-only functional observer was active. Do not
