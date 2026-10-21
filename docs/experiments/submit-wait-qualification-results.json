@@ -1,0 +1,3934 @@
+{
+  "schema": "ps5-vulkan-driver-qualification-v1",
+  "independent_launch_pairs": 5,
+  "pair_orders": [
+    "AB",
+    "BA",
+    "AB",
+    "BA",
+    "AB"
+  ],
+  "historical_uncorrected_results_pooled": false,
+  "fence_poll_ns": {
+    "control_launch_medians": [
+      349.9693,
+      350.731,
+      350.314,
+      350.282,
+      349.3839
+    ],
+    "candidate_launch_medians": [
+      34.8085,
+      34.7764,
+      34.8165,
+      34.7925,
+      34.8005
+    ],
+    "control_median": 350.282,
+    "candidate_median": 34.8005,
+    "paired_change_percent": [
+      -90.05384186555791,
+      -90.0845947464011,
+      -90.061344964803,
+      -90.06728864172295,
+      -90.03946661537638
+    ],
+    "median_change_percent": -90.06500476758725
+  },
+  "dispatch": {
+    "0": {
+      "median": {
+        "control_launch_medians": [
+          36966,
+          37126,
+          37125,
+          37687,
+          36645
+        ],
+        "candidate_launch_medians": [
+          34961,
+          36644,
+          35602,
+          36966,
+          35442
+        ],
+        "control_median": 37125,
+        "candidate_median": 35602,
+        "paired_change_percent": [
+          -5.4239030460423105,
+          -1.2982815277702953,
+          -4.102356902356908,
+          -1.9131265423090182,
+          -3.2828489562013896
+        ],
+        "median_change_percent": -4.102356902356908
+      },
+      "p95": {
+        "control_launch_medians": [
+          41617,
+          49314,
+          40413,
+          101114,
+          55087
+        ],
+        "candidate_launch_medians": [
+          42337,
+          38730,
+          37446,
+          42819,
+          42658
+        ],
+        "control_median": 49314,
+        "candidate_median": 42337,
+        "paired_change_percent": [
+          1.7300622341831495,
+          -21.462465020075438,
+          -7.341696978694978,
+          -57.65274838301323,
+          -22.562492058017313
+        ],
+        "median_change_percent": -14.148112097984345
+      }
+    },
+    "1": {
+      "median": {
+        "control_launch_medians": [
+          127575,
+          127575,
+          127976,
+          128056,
+          127254
+        ],
+        "candidate_launch_medians": [
+          126452,
+          126933,
+          126292,
+          126292,
+          126132
+        ],
+        "control_median": 127575,
+        "candidate_median": 126292,
+        "paired_change_percent": [
+          -0.8802665098961437,
+          -0.503233392122282,
+          -1.3158717259486141,
+          -1.3775223339788867,
+          -0.8817011645999351
+        ],
+        "median_change_percent": -1.0056829316088534
+      },
+      "p95": {
+        "control_launch_medians": [
+          144494,
+          128537,
+          144654,
+          131103,
+          129981
+        ],
+        "candidate_launch_medians": [
+          127815,
+          128216,
+          320742,
+          144575,
+          127575
+        ],
+        "control_median": 131103,
+        "candidate_median": 128216,
+        "paired_change_percent": [
+          -11.543039849405512,
+          -0.24973353975897838,
+          121.73047409681033,
+          10.275889949123961,
+          -1.8510397673506152
+        ],
+        "median_change_percent": -2.2020853832482867
+      }
+    },
+    "2": {
+      "median": {
+        "control_launch_medians": [
+          144093,
+          144254,
+          145697,
+          144975,
+          145215
+        ],
+        "candidate_launch_medians": [
+          144735,
+          143853,
+          145056,
+          145136,
+          145376
+        ],
+        "control_median": 144975,
+        "candidate_median": 145056,
+        "paired_change_percent": [
+          0.44554558514293685,
+          -0.2779818930497613,
+          -0.4399541514238492,
+          0.1110536299361975,
+          0.1108700891781167
+        ],
+        "median_change_percent": 0.05587170201759584
+      },
+      "p95": {
+        "control_launch_medians": [
+          149305,
+          150508,
+          154839,
+          151792,
+          149707
+        ],
+        "candidate_launch_medians": [
+          159409,
+          151070,
+          152673,
+          157003,
+          151470
+        ],
+        "control_median": 150508,
+        "candidate_median": 152673,
+        "paired_change_percent": [
+          6.767355413415488,
+          0.37340207829483774,
+          -1.3988723771142908,
+          3.432987245704644,
+          1.1776336443853674
+        ],
+        "median_change_percent": 1.43846174289739
+      }
+    }
+  },
+  "control": [
+    {
+      "status": "passed",
+      "dispatch": {
+        "0": {
+          "wall_ns": {
+            "n": 31,
+            "median": 36966,
+            "p95": 41617,
+            "minimum": 34641,
+            "maximum": 60459
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 3800,
+            "p95": 3880,
+            "minimum": 3760,
+            "maximum": 3920
+          }
+        },
+        "1": {
+          "wall_ns": {
+            "n": 31,
+            "median": 127575,
+            "p95": 144494,
+            "minimum": 126773,
+            "maximum": 481112
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 94960,
+            "p95": 95520,
+            "minimum": 94600,
+            "maximum": 446320
+          }
+        },
+        "2": {
+          "wall_ns": {
+            "n": 31,
+            "median": 144093,
+            "p95": 149305,
+            "minimum": 66474,
+            "maximum": 380239
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 100960,
+            "p95": 105440,
+            "minimum": 24280,
+            "maximum": 105760
+          }
+        }
+      },
+      "fence_poll_per_call_equivalent_ns": {
+        "n": 31,
+        "median": 349.9693,
+        "p95": 353.6257,
+        "minimum": 348.149,
+        "maximum": 355.0851
+      },
+      "copies": {
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 399804,
+            "p95": 402531,
+            "minimum": 398442,
+            "maximum": 402531
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 357280,
+            "p95": 358720,
+            "minimum": 350920,
+            "maximum": 358720
+          },
+          "payload_bytes": 67108864,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "16": {
+          "wall_ns": {
+            "n": 5,
+            "median": 5925142,
+            "p95": 5983356,
+            "minimum": 5894510,
+            "maximum": 5983356
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 5334520,
+            "p95": 5664240,
+            "minimum": 5323520,
+            "maximum": 5664240
+          },
+          "payload_bytes": 1073741824,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "128": {
+          "wall_ns": {
+            "n": 5,
+            "median": 44493767,
+            "p95": 44775058,
+            "minimum": 43436683,
+            "maximum": 44775058
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 43670840,
+            "p95": 43682040,
+            "minimum": 43213600,
+            "maximum": 43682040
+          },
+          "payload_bytes": 8589934592,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "512": {
+          "wall_ns": {
+            "n": 5,
+            "median": 174566708,
+            "p95": 175106196,
+            "minimum": 171571702,
+            "maximum": 175106196
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 173680280,
+            "p95": 173901760,
+            "minimum": 170892480,
+            "maximum": 173901760
+          },
+          "payload_bytes": 34359738368,
+          "zero_timeout_results": [
+            2
+          ]
+        }
+      },
+      "reference_gemm": {
+        "0": {
+          "wall_ns": {
+            "n": 5,
+            "median": 216260,
+            "p95": 232537,
+            "minimum": 195091,
+            "maximum": 232537
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 186440,
+            "p95": 203480,
+            "minimum": 165120,
+            "maximum": 203480
+          },
+          "operations": 33554432
+        },
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 135032,
+            "p95": 136395,
+            "minimum": 133268,
+            "maximum": 136395
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 105640,
+            "p95": 107000,
+            "minimum": 105360,
+            "maximum": 107000
+          },
+          "operations": 33554432
+        },
+        "2": {
+          "wall_ns": {
+            "n": 5,
+            "median": 121481,
+            "p95": 122283,
+            "minimum": 121240,
+            "maximum": 122283
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 92400,
+            "p95": 93280,
+            "minimum": 92040,
+            "maximum": 93280
+          },
+          "operations": 33554432
+        }
+      },
+      "timeout_checks": [
+        {
+          "unsignaled": 1,
+          "requested_ns": 0,
+          "elapsed_ns": 3288,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1,
+          "elapsed_ns": 3608,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000,
+          "elapsed_ns": 3208,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000000,
+          "elapsed_ns": 1005204,
+          "result": 2
+        }
+      ],
+      "stress": [
+        {
+          "queue": 0,
+          "elapsed_ns": 2002320967,
+          "submissions": 1297,
+          "checked_words": 6374144,
+          "error": 0,
+          "pending": 0
+        },
+        {
+          "queue": 1,
+          "elapsed_ns": 2007104749,
+          "submissions": 1299,
+          "checked_words": 6374272,
+          "error": 0,
+          "pending": 0
+        }
+      ],
+      "timestamp_outside_CPU_envelope": 0,
+      "fragment_allocations": 24,
+      "fragment_holes_refilled": 12,
+      "numeric_mismatches": 0,
+      "stress_requested_seconds": 2,
+      "submissions": 2756,
+      "budget_snapshots": [
+        {
+          "heap": 0,
+          "budget_bytes": 4074045440,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8148090880,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4018847744,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8050294784,
+          "usage_bytes": 12615680
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4018847744,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8050294784,
+          "usage_bytes": 12615680
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "dispatch": {
+        "0": {
+          "wall_ns": {
+            "n": 31,
+            "median": 37126,
+            "p95": 49314,
+            "minimum": 33597,
+            "maximum": 77058
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 3800,
+            "p95": 3920,
+            "minimum": 3760,
+            "maximum": 3960
+          }
+        },
+        "1": {
+          "wall_ns": {
+            "n": 31,
+            "median": 127575,
+            "p95": 128537,
+            "minimum": 125409,
+            "maximum": 128858
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 94920,
+            "p95": 95160,
+            "minimum": 94720,
+            "maximum": 95240
+          }
+        },
+        "2": {
+          "wall_ns": {
+            "n": 31,
+            "median": 144254,
+            "p95": 150508,
+            "minimum": 65271,
+            "maximum": 320741
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 100920,
+            "p95": 105440,
+            "minimum": 23920,
+            "maximum": 105520
+          }
+        }
+      },
+      "fence_poll_per_call_equivalent_ns": {
+        "n": 31,
+        "median": 350.731,
+        "p95": 354.1229,
+        "minimum": 348.6222,
+        "maximum": 356.0714
+      },
+      "copies": {
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 401087,
+            "p95": 408705,
+            "minimum": 395475,
+            "maximum": 408705
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 355320,
+            "p95": 359840,
+            "minimum": 351800,
+            "maximum": 359840
+          },
+          "payload_bytes": 67108864,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "16": {
+          "wall_ns": {
+            "n": 5,
+            "median": 5980629,
+            "p95": 5998431,
+            "minimum": 5960102,
+            "maximum": 5998431
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 5341480,
+            "p95": 5789400,
+            "minimum": 5315400,
+            "maximum": 5789400
+          },
+          "payload_bytes": 1073741824,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "128": {
+          "wall_ns": {
+            "n": 5,
+            "median": 44570585,
+            "p95": 44682283,
+            "minimum": 43448310,
+            "maximum": 44682283
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 43672440,
+            "p95": 43698960,
+            "minimum": 43266480,
+            "maximum": 43698960
+          },
+          "payload_bytes": 8589934592,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "512": {
+          "wall_ns": {
+            "n": 5,
+            "median": 172760050,
+            "p95": 174092652,
+            "minimum": 171665279,
+            "maximum": 174092652
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 172246360,
+            "p95": 173313280,
+            "minimum": 170689040,
+            "maximum": 173313280
+          },
+          "payload_bytes": 34359738368,
+          "zero_timeout_results": [
+            2
+          ]
+        }
+      },
+      "reference_gemm": {
+        "0": {
+          "wall_ns": {
+            "n": 5,
+            "median": 183304,
+            "p95": 187072,
+            "minimum": 180498,
+            "maximum": 187072
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 155040,
+            "p95": 157840,
+            "minimum": 150760,
+            "maximum": 157840
+          },
+          "operations": 33554432
+        },
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 133429,
+            "p95": 135353,
+            "minimum": 132547,
+            "maximum": 135353
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 105120,
+            "p95": 105800,
+            "minimum": 104400,
+            "maximum": 105800
+          },
+          "operations": 33554432
+        },
+        "2": {
+          "wall_ns": {
+            "n": 5,
+            "median": 122123,
+            "p95": 122924,
+            "minimum": 120839,
+            "maximum": 122924
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 92440,
+            "p95": 93200,
+            "minimum": 91760,
+            "maximum": 93200
+          },
+          "operations": 33554432
+        }
+      },
+      "timeout_checks": [
+        {
+          "unsignaled": 1,
+          "requested_ns": 0,
+          "elapsed_ns": 3207,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1,
+          "elapsed_ns": 3529,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000,
+          "elapsed_ns": 3207,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000000,
+          "elapsed_ns": 1003521,
+          "result": 2
+        }
+      ],
+      "stress": [
+        {
+          "queue": 0,
+          "elapsed_ns": 2002234367,
+          "submissions": 1298,
+          "checked_words": 6374208,
+          "error": 0,
+          "pending": 0
+        },
+        {
+          "queue": 1,
+          "elapsed_ns": 2007018309,
+          "submissions": 1299,
+          "checked_words": 6374272,
+          "error": 0,
+          "pending": 0
+        }
+      ],
+      "timestamp_outside_CPU_envelope": 0,
+      "fragment_allocations": 24,
+      "fragment_holes_refilled": 12,
+      "numeric_mismatches": 0,
+      "stress_requested_seconds": 2,
+      "submissions": 2757,
+      "budget_snapshots": [
+        {
+          "heap": 0,
+          "budget_bytes": 4074045440,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8148090880,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "dispatch": {
+        "0": {
+          "wall_ns": {
+            "n": 31,
+            "median": 37125,
+            "p95": 40413,
+            "minimum": 35362,
+            "maximum": 47389
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 3800,
+            "p95": 3920,
+            "minimum": 3760,
+            "maximum": 3920
+          }
+        },
+        "1": {
+          "wall_ns": {
+            "n": 31,
+            "median": 127976,
+            "p95": 144654,
+            "minimum": 125250,
+            "maximum": 518960
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 94880,
+            "p95": 95160,
+            "minimum": 94560,
+            "maximum": 479320
+          }
+        },
+        "2": {
+          "wall_ns": {
+            "n": 31,
+            "median": 145697,
+            "p95": 154839,
+            "minimum": 65030,
+            "maximum": 221152
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 102280,
+            "p95": 111320,
+            "minimum": 24040,
+            "maximum": 169680
+          }
+        }
+      },
+      "fence_poll_per_call_equivalent_ns": {
+        "n": 31,
+        "median": 350.314,
+        "p95": 356.6808,
+        "minimum": 348.109,
+        "maximum": 357.7232
+      },
+      "copies": {
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 396196,
+            "p95": 397479,
+            "minimum": 394512,
+            "maximum": 397479
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 351800,
+            "p95": 352000,
+            "minimum": 350840,
+            "maximum": 352000
+          },
+          "payload_bytes": 67108864,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "16": {
+          "wall_ns": {
+            "n": 5,
+            "median": 5975818,
+            "p95": 5987766,
+            "minimum": 5953848,
+            "maximum": 5987766
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 5332120,
+            "p95": 5554440,
+            "minimum": 5320760,
+            "maximum": 5554440
+          },
+          "payload_bytes": 1073741824,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "128": {
+          "wall_ns": {
+            "n": 5,
+            "median": 43748524,
+            "p95": 44655902,
+            "minimum": 43308627,
+            "maximum": 44655902
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 43234760,
+            "p95": 43591360,
+            "minimum": 43018640,
+            "maximum": 43591360
+          },
+          "payload_bytes": 8589934592,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "512": {
+          "wall_ns": {
+            "n": 5,
+            "median": 174926019,
+            "p95": 175180126,
+            "minimum": 174021046,
+            "maximum": 175180126
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 173648320,
+            "p95": 174106120,
+            "minimum": 173035280,
+            "maximum": 174106120
+          },
+          "payload_bytes": 34359738368,
+          "zero_timeout_results": [
+            2
+          ]
+        }
+      },
+      "reference_gemm": {
+        "0": {
+          "wall_ns": {
+            "n": 5,
+            "median": 184025,
+            "p95": 197176,
+            "minimum": 182422,
+            "maximum": 197176
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 154960,
+            "p95": 168480,
+            "minimum": 153280,
+            "maximum": 168480
+          },
+          "operations": 33554432
+        },
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 134952,
+            "p95": 153956,
+            "minimum": 133508,
+            "maximum": 153956
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 105600,
+            "p95": 108280,
+            "minimum": 105080,
+            "maximum": 108280
+          },
+          "operations": 33554432
+        },
+        "2": {
+          "wall_ns": {
+            "n": 5,
+            "median": 120759,
+            "p95": 125570,
+            "minimum": 118995,
+            "maximum": 125570
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 92720,
+            "p95": 93520,
+            "minimum": 91680,
+            "maximum": 93520
+          },
+          "operations": 33554432
+        }
+      },
+      "timeout_checks": [
+        {
+          "unsignaled": 1,
+          "requested_ns": 0,
+          "elapsed_ns": 3288,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1,
+          "elapsed_ns": 3528,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000,
+          "elapsed_ns": 3207,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000000,
+          "elapsed_ns": 1003280,
+          "result": 2
+        }
+      ],
+      "stress": [
+        {
+          "queue": 0,
+          "elapsed_ns": 2002984180,
+          "submissions": 1300,
+          "checked_words": 6374336,
+          "error": 0,
+          "pending": 0
+        },
+        {
+          "queue": 1,
+          "elapsed_ns": 2007768523,
+          "submissions": 1297,
+          "checked_words": 6374144,
+          "error": 0,
+          "pending": 0
+        }
+      ],
+      "timestamp_outside_CPU_envelope": 0,
+      "fragment_allocations": 24,
+      "fragment_holes_refilled": 12,
+      "numeric_mismatches": 0,
+      "stress_requested_seconds": 2,
+      "submissions": 2757,
+      "budget_snapshots": [
+        {
+          "heap": 0,
+          "budget_bytes": 4074045440,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8148090880,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "dispatch": {
+        "0": {
+          "wall_ns": {
+            "n": 31,
+            "median": 37687,
+            "p95": 101114,
+            "minimum": 35202,
+            "maximum": 116189
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 3800,
+            "p95": 66360,
+            "minimum": 3800,
+            "maximum": 81840
+          }
+        },
+        "1": {
+          "wall_ns": {
+            "n": 31,
+            "median": 128056,
+            "p95": 131103,
+            "minimum": 126292,
+            "maximum": 132627
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 94920,
+            "p95": 95160,
+            "minimum": 94560,
+            "maximum": 95160
+          }
+        },
+        "2": {
+          "wall_ns": {
+            "n": 31,
+            "median": 144975,
+            "p95": 151792,
+            "minimum": 132948,
+            "maximum": 153395
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 101480,
+            "p95": 108200,
+            "minimum": 89480,
+            "maximum": 109480
+          }
+        }
+      },
+      "fence_poll_per_call_equivalent_ns": {
+        "n": 31,
+        "median": 350.282,
+        "p95": 354.7884,
+        "minimum": 326.2665,
+        "maximum": 358.493
+      },
+      "copies": {
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 396758,
+            "p95": 398842,
+            "minimum": 393069,
+            "maximum": 398842
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 351280,
+            "p95": 352040,
+            "minimum": 350920,
+            "maximum": 352040
+          },
+          "payload_bytes": 67108864,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "16": {
+          "wall_ns": {
+            "n": 5,
+            "median": 5941820,
+            "p95": 5961786,
+            "minimum": 5892666,
+            "maximum": 5961786
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 5399960,
+            "p95": 5780720,
+            "minimum": 5323600,
+            "maximum": 5780720
+          },
+          "payload_bytes": 1073741824,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "128": {
+          "wall_ns": {
+            "n": 5,
+            "median": 43539882,
+            "p95": 44769766,
+            "minimum": 43463545,
+            "maximum": 44769766
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 43297600,
+            "p95": 43744120,
+            "minimum": 43237720,
+            "maximum": 43744120
+          },
+          "payload_bytes": 8589934592,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "512": {
+          "wall_ns": {
+            "n": 5,
+            "median": 172847452,
+            "p95": 174026098,
+            "minimum": 171460405,
+            "maximum": 174026098
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 171709920,
+            "p95": 172905200,
+            "minimum": 170262840,
+            "maximum": 172905200
+          },
+          "payload_bytes": 34359738368,
+          "zero_timeout_results": [
+            2
+          ]
+        }
+      },
+      "reference_gemm": {
+        "0": {
+          "wall_ns": {
+            "n": 5,
+            "median": 183063,
+            "p95": 543497,
+            "minimum": 180738,
+            "maximum": 543497
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 154720,
+            "p95": 306720,
+            "minimum": 152960,
+            "maximum": 306720
+          },
+          "operations": 33554432
+        },
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 134471,
+            "p95": 134952,
+            "minimum": 133429,
+            "maximum": 134952
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 105040,
+            "p95": 106080,
+            "minimum": 104240,
+            "maximum": 106080
+          },
+          "operations": 33554432
+        },
+        "2": {
+          "wall_ns": {
+            "n": 5,
+            "median": 123486,
+            "p95": 139362,
+            "minimum": 121401,
+            "maximum": 139362
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 93240,
+            "p95": 93680,
+            "minimum": 92600,
+            "maximum": 93680
+          },
+          "operations": 33554432
+        }
+      },
+      "timeout_checks": [
+        {
+          "unsignaled": 1,
+          "requested_ns": 0,
+          "elapsed_ns": 3207,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1,
+          "elapsed_ns": 3207,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000,
+          "elapsed_ns": 3528,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000000,
+          "elapsed_ns": 1002398,
+          "result": 2
+        }
+      ],
+      "stress": [
+        {
+          "queue": 0,
+          "elapsed_ns": 2002229796,
+          "submissions": 1299,
+          "checked_words": 6374272,
+          "error": 0,
+          "pending": 0
+        },
+        {
+          "queue": 1,
+          "elapsed_ns": 2007017026,
+          "submissions": 1300,
+          "checked_words": 6374336,
+          "error": 0,
+          "pending": 0
+        }
+      ],
+      "timestamp_outside_CPU_envelope": 0,
+      "fragment_allocations": 24,
+      "fragment_holes_refilled": 12,
+      "numeric_mismatches": 0,
+      "stress_requested_seconds": 2,
+      "submissions": 2759,
+      "budget_snapshots": [
+        {
+          "heap": 0,
+          "budget_bytes": 4074045440,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8148090880,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "dispatch": {
+        "0": {
+          "wall_ns": {
+            "n": 31,
+            "median": 36645,
+            "p95": 55087,
+            "minimum": 34320,
+            "maximum": 121642
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 3800,
+            "p95": 3920,
+            "minimum": 3760,
+            "maximum": 86640
+          }
+        },
+        "1": {
+          "wall_ns": {
+            "n": 31,
+            "median": 127254,
+            "p95": 129981,
+            "minimum": 125089,
+            "maximum": 133348
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 94920,
+            "p95": 95360,
+            "minimum": 94560,
+            "maximum": 95360
+          }
+        },
+        "2": {
+          "wall_ns": {
+            "n": 31,
+            "median": 145215,
+            "p95": 149707,
+            "minimum": 64710,
+            "maximum": 150909
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 101200,
+            "p95": 105840,
+            "minimum": 24080,
+            "maximum": 106280
+          }
+        }
+      },
+      "fence_poll_per_call_equivalent_ns": {
+        "n": 31,
+        "median": 349.3839,
+        "p95": 354.4998,
+        "minimum": 326.8598,
+        "maximum": 356.4483
+      },
+      "copies": {
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 395635,
+            "p95": 398843,
+            "minimum": 391946,
+            "maximum": 398843
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 352120,
+            "p95": 353400,
+            "minimum": 350600,
+            "maximum": 353400
+          },
+          "payload_bytes": 67108864,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "16": {
+          "wall_ns": {
+            "n": 5,
+            "median": 5980389,
+            "p95": 5993940,
+            "minimum": 5969003,
+            "maximum": 5993940
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 5341600,
+            "p95": 5810760,
+            "minimum": 5324440,
+            "maximum": 5810760
+          },
+          "payload_bytes": 1073741824,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "128": {
+          "wall_ns": {
+            "n": 5,
+            "median": 44582292,
+            "p95": 44796627,
+            "minimum": 43491530,
+            "maximum": 44796627
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 43653320,
+            "p95": 43676200,
+            "minimum": 43209400,
+            "maximum": 43676200
+          },
+          "payload_bytes": 8589934592,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "512": {
+          "wall_ns": {
+            "n": 5,
+            "median": 172665030,
+            "p95": 173820904,
+            "minimum": 171715475,
+            "maximum": 173820904
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 172120440,
+            "p95": 173107880,
+            "minimum": 170553280,
+            "maximum": 173107880
+          },
+          "payload_bytes": 34359738368,
+          "zero_timeout_results": [
+            2
+          ]
+        }
+      },
+      "reference_gemm": {
+        "0": {
+          "wall_ns": {
+            "n": 5,
+            "median": 186431,
+            "p95": 195412,
+            "minimum": 182262,
+            "maximum": 195412
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 156600,
+            "p95": 158520,
+            "minimum": 152480,
+            "maximum": 158520
+          },
+          "operations": 33554432
+        },
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 134792,
+            "p95": 135914,
+            "minimum": 133268,
+            "maximum": 135914
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 105200,
+            "p95": 106320,
+            "minimum": 104520,
+            "maximum": 106320
+          },
+          "operations": 33554432
+        },
+        "2": {
+          "wall_ns": {
+            "n": 5,
+            "median": 121642,
+            "p95": 122443,
+            "minimum": 121000,
+            "maximum": 122443
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 92640,
+            "p95": 93400,
+            "minimum": 92240,
+            "maximum": 93400
+          },
+          "operations": 33554432
+        }
+      },
+      "timeout_checks": [
+        {
+          "unsignaled": 1,
+          "requested_ns": 0,
+          "elapsed_ns": 3207,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1,
+          "elapsed_ns": 3127,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000,
+          "elapsed_ns": 3368,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000000,
+          "elapsed_ns": 1002880,
+          "result": 2
+        }
+      ],
+      "stress": [
+        {
+          "queue": 0,
+          "elapsed_ns": 2002374852,
+          "submissions": 1298,
+          "checked_words": 6374208,
+          "error": 0,
+          "pending": 0
+        },
+        {
+          "queue": 1,
+          "elapsed_ns": 2007159275,
+          "submissions": 1298,
+          "checked_words": 6374208,
+          "error": 0,
+          "pending": 0
+        }
+      ],
+      "timestamp_outside_CPU_envelope": 0,
+      "fragment_allocations": 24,
+      "fragment_holes_refilled": 12,
+      "numeric_mismatches": 0,
+      "stress_requested_seconds": 2,
+      "submissions": 2756,
+      "budget_snapshots": [
+        {
+          "heap": 0,
+          "budget_bytes": 4074045440,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8148090880,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        }
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "status": "passed",
+      "dispatch": {
+        "0": {
+          "wall_ns": {
+            "n": 31,
+            "median": 34961,
+            "p95": 42337,
+            "minimum": 33518,
+            "maximum": 53724
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 3800,
+            "p95": 3880,
+            "minimum": 3760,
+            "maximum": 3920
+          }
+        },
+        "1": {
+          "wall_ns": {
+            "n": 31,
+            "median": 126452,
+            "p95": 127815,
+            "minimum": 125009,
+            "maximum": 127896
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 94880,
+            "p95": 95200,
+            "minimum": 94480,
+            "maximum": 95400
+          }
+        },
+        "2": {
+          "wall_ns": {
+            "n": 31,
+            "median": 144735,
+            "p95": 159409,
+            "minimum": 126132,
+            "maximum": 230613
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 102400,
+            "p95": 115920,
+            "minimum": 83560,
+            "maximum": 180120
+          }
+        }
+      },
+      "fence_poll_per_call_equivalent_ns": {
+        "n": 31,
+        "median": 34.8085,
+        "p95": 35.867,
+        "minimum": 33.9185,
+        "maximum": 35.883
+      },
+      "copies": {
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 393951,
+            "p95": 396356,
+            "minimum": 392427,
+            "maximum": 396356
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 351240,
+            "p95": 351560,
+            "minimum": 350560,
+            "maximum": 351560
+          },
+          "payload_bytes": 67108864,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "16": {
+          "wall_ns": {
+            "n": 5,
+            "median": 5904613,
+            "p95": 5987365,
+            "minimum": 5882803,
+            "maximum": 5987365
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 5345520,
+            "p95": 5751280,
+            "minimum": 5317800,
+            "maximum": 5751280
+          },
+          "payload_bytes": 1073741824,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "128": {
+          "wall_ns": {
+            "n": 5,
+            "median": 43640434,
+            "p95": 44742582,
+            "minimum": 43449112,
+            "maximum": 44742582
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 43262400,
+            "p95": 43728840,
+            "minimum": 43214200,
+            "maximum": 43728840
+          },
+          "payload_bytes": 8589934592,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "512": {
+          "wall_ns": {
+            "n": 5,
+            "median": 173836540,
+            "p95": 174804377,
+            "minimum": 171479008,
+            "maximum": 174804377
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 173000160,
+            "p95": 174026120,
+            "minimum": 170181840,
+            "maximum": 174026120
+          },
+          "payload_bytes": 34359738368,
+          "zero_timeout_results": [
+            2
+          ]
+        }
+      },
+      "reference_gemm": {
+        "0": {
+          "wall_ns": {
+            "n": 5,
+            "median": 186030,
+            "p95": 351533,
+            "minimum": 177931,
+            "maximum": 351533
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 158480,
+            "p95": 192600,
+            "minimum": 149560,
+            "maximum": 192600
+          },
+          "operations": 33554432
+        },
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 133749,
+            "p95": 134792,
+            "minimum": 131744,
+            "maximum": 134792
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 106440,
+            "p95": 106600,
+            "minimum": 104680,
+            "maximum": 106600
+          },
+          "operations": 33554432
+        },
+        "2": {
+          "wall_ns": {
+            "n": 5,
+            "median": 120438,
+            "p95": 122523,
+            "minimum": 119557,
+            "maximum": 122523
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 92400,
+            "p95": 93080,
+            "minimum": 92280,
+            "maximum": 93080
+          },
+          "operations": 33554432
+        }
+      },
+      "timeout_checks": [
+        {
+          "unsignaled": 1,
+          "requested_ns": 0,
+          "elapsed_ns": 3448,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1,
+          "elapsed_ns": 3207,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000,
+          "elapsed_ns": 3608,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000000,
+          "elapsed_ns": 1003280,
+          "result": 2
+        }
+      ],
+      "stress": [
+        {
+          "queue": 0,
+          "elapsed_ns": 2002201731,
+          "submissions": 1300,
+          "checked_words": 6374336,
+          "error": 0,
+          "pending": 0
+        },
+        {
+          "queue": 1,
+          "elapsed_ns": 2006987197,
+          "submissions": 1297,
+          "checked_words": 6374144,
+          "error": 0,
+          "pending": 0
+        }
+      ],
+      "timestamp_outside_CPU_envelope": 0,
+      "fragment_allocations": 24,
+      "fragment_holes_refilled": 12,
+      "numeric_mismatches": 0,
+      "stress_requested_seconds": 2,
+      "submissions": 2757,
+      "budget_snapshots": [
+        {
+          "heap": 0,
+          "budget_bytes": 4074045440,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8148090880,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "dispatch": {
+        "0": {
+          "wall_ns": {
+            "n": 31,
+            "median": 36644,
+            "p95": 38730,
+            "minimum": 34640,
+            "maximum": 92213
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 3840,
+            "p95": 4000,
+            "minimum": 3760,
+            "maximum": 4000
+          }
+        },
+        "1": {
+          "wall_ns": {
+            "n": 31,
+            "median": 126933,
+            "p95": 128216,
+            "minimum": 125651,
+            "maximum": 477504
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 94960,
+            "p95": 95600,
+            "minimum": 94600,
+            "maximum": 353840
+          }
+        },
+        "2": {
+          "wall_ns": {
+            "n": 31,
+            "median": 143853,
+            "p95": 151070,
+            "minimum": 133349,
+            "maximum": 157003
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 101160,
+            "p95": 108480,
+            "minimum": 89680,
+            "maximum": 111760
+          }
+        }
+      },
+      "fence_poll_per_call_equivalent_ns": {
+        "n": 31,
+        "median": 34.7764,
+        "p95": 35.3056,
+        "minimum": 33.9345,
+        "maximum": 35.6745
+      },
+      "copies": {
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 398521,
+            "p95": 401328,
+            "minimum": 394513,
+            "maximum": 401328
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 352520,
+            "p95": 353760,
+            "minimum": 352080,
+            "maximum": 353760
+          },
+          "payload_bytes": 67108864,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "16": {
+          "wall_ns": {
+            "n": 5,
+            "median": 5979347,
+            "p95": 5984719,
+            "minimum": 5947753,
+            "maximum": 5984719
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 5362800,
+            "p95": 5470280,
+            "minimum": 5315040,
+            "maximum": 5470280
+          },
+          "payload_bytes": 1073741824,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "128": {
+          "wall_ns": {
+            "n": 5,
+            "median": 43518312,
+            "p95": 43575564,
+            "minimum": 43451998,
+            "maximum": 43575564
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 43076320,
+            "p95": 43391560,
+            "minimum": 42711880,
+            "maximum": 43391560
+          },
+          "payload_bytes": 8589934592,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "512": {
+          "wall_ns": {
+            "n": 5,
+            "median": 175053834,
+            "p95": 175125761,
+            "minimum": 174939329,
+            "maximum": 175125761
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 173941680,
+            "p95": 174362800,
+            "minimum": 173716440,
+            "maximum": 174362800
+          },
+          "payload_bytes": 34359738368,
+          "zero_timeout_results": [
+            2
+          ]
+        }
+      },
+      "reference_gemm": {
+        "0": {
+          "wall_ns": {
+            "n": 5,
+            "median": 182502,
+            "p95": 184025,
+            "minimum": 180979,
+            "maximum": 184025
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 154480,
+            "p95": 156080,
+            "minimum": 151880,
+            "maximum": 156080
+          },
+          "operations": 33554432
+        },
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 132466,
+            "p95": 133589,
+            "minimum": 131905,
+            "maximum": 133589
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 105240,
+            "p95": 105360,
+            "minimum": 104720,
+            "maximum": 105360
+          },
+          "operations": 33554432
+        },
+        "2": {
+          "wall_ns": {
+            "n": 5,
+            "median": 120518,
+            "p95": 122123,
+            "minimum": 119556,
+            "maximum": 122123
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 92880,
+            "p95": 93280,
+            "minimum": 92200,
+            "maximum": 93280
+          },
+          "operations": 33554432
+        }
+      },
+      "timeout_checks": [
+        {
+          "unsignaled": 1,
+          "requested_ns": 0,
+          "elapsed_ns": 3529,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1,
+          "elapsed_ns": 3047,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000,
+          "elapsed_ns": 3609,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000000,
+          "elapsed_ns": 1002799,
+          "result": 2
+        }
+      ],
+      "stress": [
+        {
+          "queue": 0,
+          "elapsed_ns": 2002063090,
+          "submissions": 1299,
+          "checked_words": 6374272,
+          "error": 0,
+          "pending": 0
+        },
+        {
+          "queue": 1,
+          "elapsed_ns": 2006850160,
+          "submissions": 1298,
+          "checked_words": 6374208,
+          "error": 0,
+          "pending": 0
+        }
+      ],
+      "timestamp_outside_CPU_envelope": 0,
+      "fragment_allocations": 24,
+      "fragment_holes_refilled": 12,
+      "numeric_mismatches": 0,
+      "stress_requested_seconds": 2,
+      "submissions": 2757,
+      "budget_snapshots": [
+        {
+          "heap": 0,
+          "budget_bytes": 4074045440,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8148090880,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "dispatch": {
+        "0": {
+          "wall_ns": {
+            "n": 31,
+            "median": 35602,
+            "p95": 37446,
+            "minimum": 33438,
+            "maximum": 118514
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 3800,
+            "p95": 3920,
+            "minimum": 3680,
+            "maximum": 86920
+          }
+        },
+        "1": {
+          "wall_ns": {
+            "n": 31,
+            "median": 126292,
+            "p95": 320742,
+            "minimum": 125330,
+            "maximum": 405417
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 94920,
+            "p95": 95280,
+            "minimum": 94640,
+            "maximum": 372360
+          }
+        },
+        "2": {
+          "wall_ns": {
+            "n": 31,
+            "median": 145056,
+            "p95": 152673,
+            "minimum": 130943,
+            "maximum": 153956
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 102280,
+            "p95": 108000,
+            "minimum": 88960,
+            "maximum": 111360
+          }
+        }
+      },
+      "fence_poll_per_call_equivalent_ns": {
+        "n": 31,
+        "median": 34.8165,
+        "p95": 36.6768,
+        "minimum": 33.9104,
+        "maximum": 36.757
+      },
+      "copies": {
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 396356,
+            "p95": 401007,
+            "minimum": 394753,
+            "maximum": 401007
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 351840,
+            "p95": 354920,
+            "minimum": 350760,
+            "maximum": 354920
+          },
+          "payload_bytes": 67108864,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "16": {
+          "wall_ns": {
+            "n": 5,
+            "median": 5982073,
+            "p95": 5987125,
+            "minimum": 5890582,
+            "maximum": 5987125
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 5320960,
+            "p95": 5784080,
+            "minimum": 5315160,
+            "maximum": 5784080
+          },
+          "payload_bytes": 1073741824,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "128": {
+          "wall_ns": {
+            "n": 5,
+            "median": 43571394,
+            "p95": 44649167,
+            "minimum": 43488242,
+            "maximum": 44649167
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 43228800,
+            "p95": 43730800,
+            "minimum": 43176720,
+            "maximum": 43730800
+          },
+          "payload_bytes": 8589934592,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "512": {
+          "wall_ns": {
+            "n": 5,
+            "median": 172994191,
+            "p95": 175092243,
+            "minimum": 171568655,
+            "maximum": 175092243
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 171713280,
+            "p95": 173575520,
+            "minimum": 170632160,
+            "maximum": 173575520
+          },
+          "payload_bytes": 34359738368,
+          "zero_timeout_results": [
+            2
+          ]
+        }
+      },
+      "reference_gemm": {
+        "0": {
+          "wall_ns": {
+            "n": 5,
+            "median": 182662,
+            "p95": 187955,
+            "minimum": 179535,
+            "maximum": 187955
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 154920,
+            "p95": 159240,
+            "minimum": 152720,
+            "maximum": 159240
+          },
+          "operations": 33554432
+        },
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 132947,
+            "p95": 133589,
+            "minimum": 131905,
+            "maximum": 133589
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 104960,
+            "p95": 105480,
+            "minimum": 104160,
+            "maximum": 105480
+          },
+          "operations": 33554432
+        },
+        "2": {
+          "wall_ns": {
+            "n": 5,
+            "median": 120438,
+            "p95": 121562,
+            "minimum": 118915,
+            "maximum": 121562
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 92560,
+            "p95": 93120,
+            "minimum": 92200,
+            "maximum": 93120
+          },
+          "operations": 33554432
+        }
+      },
+      "timeout_checks": [
+        {
+          "unsignaled": 1,
+          "requested_ns": 0,
+          "elapsed_ns": 3368,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1,
+          "elapsed_ns": 3448,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000,
+          "elapsed_ns": 3288,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000000,
+          "elapsed_ns": 1003440,
+          "result": 2
+        }
+      ],
+      "stress": [
+        {
+          "queue": 0,
+          "elapsed_ns": 2002628638,
+          "submissions": 1300,
+          "checked_words": 6374336,
+          "error": 0,
+          "pending": 0
+        },
+        {
+          "queue": 1,
+          "elapsed_ns": 2007413302,
+          "submissions": 1298,
+          "checked_words": 6374208,
+          "error": 0,
+          "pending": 0
+        }
+      ],
+      "timestamp_outside_CPU_envelope": 0,
+      "fragment_allocations": 24,
+      "fragment_holes_refilled": 12,
+      "numeric_mismatches": 0,
+      "stress_requested_seconds": 2,
+      "submissions": 2758,
+      "budget_snapshots": [
+        {
+          "heap": 0,
+          "budget_bytes": 4074045440,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8148090880,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "dispatch": {
+        "0": {
+          "wall_ns": {
+            "n": 31,
+            "median": 36966,
+            "p95": 42819,
+            "minimum": 34801,
+            "maximum": 97665
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 3800,
+            "p95": 3960,
+            "minimum": 3760,
+            "maximum": 65240
+          }
+        },
+        "1": {
+          "wall_ns": {
+            "n": 31,
+            "median": 126292,
+            "p95": 144575,
+            "minimum": 125330,
+            "maximum": 250900
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 95040,
+            "p95": 95640,
+            "minimum": 94560,
+            "maximum": 217360
+          }
+        },
+        "2": {
+          "wall_ns": {
+            "n": 31,
+            "median": 145136,
+            "p95": 157003,
+            "minimum": 136075,
+            "maximum": 160451
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 102360,
+            "p95": 111360,
+            "minimum": 92560,
+            "maximum": 112040
+          }
+        }
+      },
+      "fence_poll_per_call_equivalent_ns": {
+        "n": 31,
+        "median": 34.7925,
+        "p95": 35.3217,
+        "minimum": 33.9184,
+        "maximum": 35.5943
+      },
+      "copies": {
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 397880,
+            "p95": 407582,
+            "minimum": 393149,
+            "maximum": 407582
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 352880,
+            "p95": 361360,
+            "minimum": 351480,
+            "maximum": 361360
+          },
+          "payload_bytes": 67108864,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "16": {
+          "wall_ns": {
+            "n": 5,
+            "median": 5968682,
+            "p95": 5991454,
+            "minimum": 5930674,
+            "maximum": 5991454
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 5343280,
+            "p95": 5795720,
+            "minimum": 5321320,
+            "maximum": 5795720
+          },
+          "payload_bytes": 1073741824,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "128": {
+          "wall_ns": {
+            "n": 5,
+            "median": 43527934,
+            "p95": 43718775,
+            "minimum": 43287137,
+            "maximum": 43718775
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 43009680,
+            "p95": 43124200,
+            "minimum": 42754600,
+            "maximum": 43124200
+          },
+          "payload_bytes": 8589934592,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "512": {
+          "wall_ns": {
+            "n": 5,
+            "median": 174956811,
+            "p95": 175356133,
+            "minimum": 174144933,
+            "maximum": 175356133
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 173687720,
+            "p95": 174328800,
+            "minimum": 173557040,
+            "maximum": 174328800
+          },
+          "payload_bytes": 34359738368,
+          "zero_timeout_results": [
+            2
+          ]
+        }
+      },
+      "reference_gemm": {
+        "0": {
+          "wall_ns": {
+            "n": 5,
+            "median": 179295,
+            "p95": 185790,
+            "minimum": 178332,
+            "maximum": 185790
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 151120,
+            "p95": 157480,
+            "minimum": 150640,
+            "maximum": 157480
+          },
+          "operations": 33554432
+        },
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 131985,
+            "p95": 132707,
+            "minimum": 131183,
+            "maximum": 132707
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 104240,
+            "p95": 105280,
+            "minimum": 104040,
+            "maximum": 105280
+          },
+          "operations": 33554432
+        },
+        "2": {
+          "wall_ns": {
+            "n": 5,
+            "median": 120920,
+            "p95": 126051,
+            "minimum": 119557,
+            "maximum": 126051
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 92320,
+            "p95": 92760,
+            "minimum": 91840,
+            "maximum": 92760
+          },
+          "operations": 33554432
+        }
+      },
+      "timeout_checks": [
+        {
+          "unsignaled": 1,
+          "requested_ns": 0,
+          "elapsed_ns": 3609,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1,
+          "elapsed_ns": 3127,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000,
+          "elapsed_ns": 3448,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000000,
+          "elapsed_ns": 1002077,
+          "result": 2
+        }
+      ],
+      "stress": [
+        {
+          "queue": 0,
+          "elapsed_ns": 2002626714,
+          "submissions": 1301,
+          "checked_words": 6374400,
+          "error": 0,
+          "pending": 0
+        },
+        {
+          "queue": 1,
+          "elapsed_ns": 2007412100,
+          "submissions": 1296,
+          "checked_words": 6374080,
+          "error": 0,
+          "pending": 0
+        }
+      ],
+      "timestamp_outside_CPU_envelope": 0,
+      "fragment_allocations": 24,
+      "fragment_holes_refilled": 12,
+      "numeric_mismatches": 0,
+      "stress_requested_seconds": 2,
+      "submissions": 2757,
+      "budget_snapshots": [
+        {
+          "heap": 0,
+          "budget_bytes": 4074045440,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8148090880,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "dispatch": {
+        "0": {
+          "wall_ns": {
+            "n": 31,
+            "median": 35442,
+            "p95": 42658,
+            "minimum": 33197,
+            "maximum": 46348
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 3800,
+            "p95": 3920,
+            "minimum": 3760,
+            "maximum": 3920
+          }
+        },
+        "1": {
+          "wall_ns": {
+            "n": 31,
+            "median": 126132,
+            "p95": 127575,
+            "minimum": 124849,
+            "maximum": 127656
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 94840,
+            "p95": 95080,
+            "minimum": 94560,
+            "maximum": 95200
+          }
+        },
+        "2": {
+          "wall_ns": {
+            "n": 31,
+            "median": 145376,
+            "p95": 151470,
+            "minimum": 67355,
+            "maximum": 341590
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 102960,
+            "p95": 108360,
+            "minimum": 26200,
+            "maximum": 290840
+          }
+        }
+      },
+      "fence_poll_per_call_equivalent_ns": {
+        "n": 31,
+        "median": 34.8005,
+        "p95": 35.9712,
+        "minimum": 33.9265,
+        "maximum": 36.9655
+      },
+      "copies": {
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 397078,
+            "p95": 400526,
+            "minimum": 389621,
+            "maximum": 400526
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 354440,
+            "p95": 359840,
+            "minimum": 351200,
+            "maximum": 359840
+          },
+          "payload_bytes": 67108864,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "16": {
+          "wall_ns": {
+            "n": 5,
+            "median": 5978545,
+            "p95": 5989370,
+            "minimum": 5891945,
+            "maximum": 5989370
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 5326880,
+            "p95": 5481960,
+            "minimum": 5318680,
+            "maximum": 5481960
+          },
+          "payload_bytes": 1073741824,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "128": {
+          "wall_ns": {
+            "n": 5,
+            "median": 43556079,
+            "p95": 44588146,
+            "minimum": 43324023,
+            "maximum": 44588146
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 43263680,
+            "p95": 43509000,
+            "minimum": 42851320,
+            "maximum": 43509000
+          },
+          "payload_bytes": 8589934592,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "512": {
+          "wall_ns": {
+            "n": 5,
+            "median": 174893223,
+            "p95": 175079253,
+            "minimum": 174224396,
+            "maximum": 175079253
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 173774320,
+            "p95": 174096480,
+            "minimum": 173605520,
+            "maximum": 174096480
+          },
+          "payload_bytes": 34359738368,
+          "zero_timeout_results": [
+            2
+          ]
+        }
+      },
+      "reference_gemm": {
+        "0": {
+          "wall_ns": {
+            "n": 5,
+            "median": 183064,
+            "p95": 189238,
+            "minimum": 179535,
+            "maximum": 189238
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 155280,
+            "p95": 160640,
+            "minimum": 150960,
+            "maximum": 160640
+          },
+          "operations": 33554432
+        },
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 133509,
+            "p95": 135434,
+            "minimum": 132146,
+            "maximum": 135434
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 106400,
+            "p95": 106800,
+            "minimum": 105520,
+            "maximum": 106800
+          },
+          "operations": 33554432
+        },
+        "2": {
+          "wall_ns": {
+            "n": 5,
+            "median": 121080,
+            "p95": 139041,
+            "minimum": 119957,
+            "maximum": 139041
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 92840,
+            "p95": 93120,
+            "minimum": 92240,
+            "maximum": 93120
+          },
+          "operations": 33554432
+        }
+      },
+      "timeout_checks": [
+        {
+          "unsignaled": 1,
+          "requested_ns": 0,
+          "elapsed_ns": 3608,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1,
+          "elapsed_ns": 3208,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000,
+          "elapsed_ns": 3288,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000000,
+          "elapsed_ns": 1003921,
+          "result": 2
+        }
+      ],
+      "stress": [
+        {
+          "queue": 0,
+          "elapsed_ns": 2002020271,
+          "submissions": 1297,
+          "checked_words": 6374144,
+          "error": 0,
+          "pending": 0
+        },
+        {
+          "queue": 1,
+          "elapsed_ns": 2006804855,
+          "submissions": 1299,
+          "checked_words": 6374272,
+          "error": 0,
+          "pending": 0
+        }
+      ],
+      "timestamp_outside_CPU_envelope": 0,
+      "fragment_allocations": 24,
+      "fragment_holes_refilled": 12,
+      "numeric_mismatches": 0,
+      "stress_requested_seconds": 2,
+      "submissions": 2756,
+      "budget_snapshots": [
+        {
+          "heap": 0,
+          "budget_bytes": 4074045440,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8148090880,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        }
+      ]
+    }
+  ],
+  "inference_speedup_inferred": false,
+  "hardware_peak_inferred": false,
+  "external_timestamp_calibration": false,
+  "CI": false,
+  "reference_gemm": {
+    "0": {
+      "wall_ns": {
+        "control_launch_medians": [
+          216260,
+          183304,
+          184025,
+          183063,
+          186431
+        ],
+        "candidate_launch_medians": [
+          186030,
+          182502,
+          182662,
+          179295,
+          183064
+        ],
+        "control_median": 184025,
+        "candidate_median": 182662,
+        "paired_change_percent": [
+          -13.978544344770183,
+          -0.4375245493824509,
+          -0.74066023638093,
+          -2.0583077956768947,
+          -1.806030113017687
+        ],
+        "median_change_percent": -0.74066023638093
+      },
+      "gpu_ns": {
+        "control_launch_medians": [
+          186440,
+          155040,
+          154960,
+          154720,
+          156600
+        ],
+        "candidate_launch_medians": [
+          158480,
+          154480,
+          154920,
+          151120,
+          155280
+        ],
+        "control_median": 155040,
+        "candidate_median": 154920,
+        "paired_change_percent": [
+          -14.996781806479298,
+          -0.3611971104231171,
+          -0.025813113061434745,
+          -2.326783867631854,
+          -0.8429118773946365
+        ],
+        "median_change_percent": -0.07739938080495445
+      }
+    },
+    "1": {
+      "wall_ns": {
+        "control_launch_medians": [
+          135032,
+          133429,
+          134952,
+          134471,
+          134792
+        ],
+        "candidate_launch_medians": [
+          133749,
+          132466,
+          132947,
+          131985,
+          133509
+        ],
+        "control_median": 134792,
+        "candidate_median": 132947,
+        "paired_change_percent": [
+          -0.9501451507790692,
+          -0.7217321571772239,
+          -1.4857134388523319,
+          -1.8487257475589547,
+          -0.9518369042673114
+        ],
+        "median_change_percent": -1.368775594990801
+      },
+      "gpu_ns": {
+        "control_launch_medians": [
+          105640,
+          105120,
+          105600,
+          105040,
+          105200
+        ],
+        "candidate_launch_medians": [
+          106440,
+          105240,
+          104960,
+          104240,
+          106400
+        ],
+        "control_median": 105200,
+        "candidate_median": 105240,
+        "paired_change_percent": [
+          0.7572889057175347,
+          0.11415525114155667,
+          -0.60606060606061,
+          -0.7616146230007614,
+          1.1406844106463865
+        ],
+        "median_change_percent": 0.03802281368820992
+      }
+    },
+    "2": {
+      "wall_ns": {
+        "control_launch_medians": [
+          121481,
+          122123,
+          120759,
+          123486,
+          121642
+        ],
+        "candidate_launch_medians": [
+          120438,
+          120518,
+          120438,
+          120920,
+          121080
+        ],
+        "control_median": 121642,
+        "candidate_median": 120518,
+        "paired_change_percent": [
+          -0.8585704760415203,
+          -1.3142487492118549,
+          -0.2658186967431031,
+          -2.0779683526877535,
+          -0.4620114762993066
+        ],
+        "median_change_percent": -0.9240229525986132
+      },
+      "gpu_ns": {
+        "control_launch_medians": [
+          92400,
+          92440,
+          92720,
+          93240,
+          92640
+        ],
+        "candidate_launch_medians": [
+          92400,
+          92880,
+          92560,
+          92320,
+          92840
+        ],
+        "control_median": 92640,
+        "candidate_median": 92560,
+        "paired_change_percent": [
+          0.0,
+          0.47598442232799076,
+          -0.17256255392580355,
+          -0.9867009867009835,
+          0.21588946459412117
+        ],
+        "median_change_percent": -0.08635578583765513
+      }
+    }
+  },
+  "copy": {
+    "1": {
+      "wall_ns": {
+        "control_launch_medians": [
+          399804,
+          401087,
+          396196,
+          396758,
+          395635
+        ],
+        "candidate_launch_medians": [
+          393951,
+          398521,
+          396356,
+          397880,
+          397078
+        ],
+        "control_median": 396758,
+        "candidate_median": 397078,
+        "paired_change_percent": [
+          -1.4639673439985623,
+          -0.6397614482643421,
+          0.04038405233772746,
+          0.2827920293982711,
+          0.36473011740618677
+        ],
+        "median_change_percent": 0.08065369822409796
+      },
+      "gpu_ns": {
+        "control_launch_medians": [
+          357280,
+          355320,
+          351800,
+          351280,
+          352120
+        ],
+        "candidate_launch_medians": [
+          351240,
+          352520,
+          351840,
+          352880,
+          354440
+        ],
+        "control_median": 352120,
+        "candidate_median": 352520,
+        "paired_change_percent": [
+          -1.6905508284818627,
+          -0.7880220646178104,
+          0.011370096645824113,
+          0.45547711227511556,
+          0.6588662955810509
+        ],
+        "median_change_percent": 0.11359763716913829
+      }
+    },
+    "16": {
+      "wall_ns": {
+        "control_launch_medians": [
+          5925142,
+          5980629,
+          5975818,
+          5941820,
+          5980389
+        ],
+        "candidate_launch_medians": [
+          5904613,
+          5979347,
+          5982073,
+          5968682,
+          5978545
+        ],
+        "control_median": 5975818,
+        "candidate_median": 5978545,
+        "paired_change_percent": [
+          -0.34647270900849403,
+          -0.02143587238064848,
+          0.10467186249647487,
+          0.4520837049927451,
+          -0.0308341146370239
+        ],
+        "median_change_percent": 0.04563391990852761
+      },
+      "gpu_ns": {
+        "control_launch_medians": [
+          5334520,
+          5341480,
+          5332120,
+          5399960,
+          5341600
+        ],
+        "candidate_launch_medians": [
+          5345520,
+          5362800,
+          5320960,
+          5343280,
+          5326880
+        ],
+        "control_median": 5341480,
+        "candidate_median": 5343280,
+        "paired_change_percent": [
+          0.20620411958338636,
+          0.3991403131716309,
+          -0.20929761520745993,
+          -1.0496374047215151,
+          -0.27557286206379983
+        ],
+        "median_change_percent": 0.03369852550230146
+      }
+    },
+    "128": {
+      "wall_ns": {
+        "control_launch_medians": [
+          44493767,
+          44570585,
+          43748524,
+          43539882,
+          44582292
+        ],
+        "candidate_launch_medians": [
+          43640434,
+          43518312,
+          43571394,
+          43527934,
+          43556079
+        ],
+        "control_median": 44493767,
+        "candidate_median": 43556079,
+        "paired_change_percent": [
+          -1.9178708784086562,
+          -2.3609135935729775,
+          -0.40488223099823806,
+          -0.027441507535552745,
+          -2.3018399323211147
+        ],
+        "median_change_percent": -2.107459231312103
+      },
+      "gpu_ns": {
+        "control_launch_medians": [
+          43670840,
+          43672440,
+          43234760,
+          43297600,
+          43653320
+        ],
+        "candidate_launch_medians": [
+          43262400,
+          43076320,
+          43228800,
+          43009680,
+          43263680
+        ],
+        "control_median": 43653320,
+        "candidate_median": 43228800,
+        "paired_change_percent": [
+          -0.9352693925740785,
+          -1.3649798362537102,
+          -0.013785204312455335,
+          -0.664979121244591,
+          -0.8925781590037096
+        ],
+        "median_change_percent": -0.972480443640944
+      }
+    },
+    "512": {
+      "wall_ns": {
+        "control_launch_medians": [
+          174566708,
+          172760050,
+          174926019,
+          172847452,
+          172665030
+        ],
+        "candidate_launch_medians": [
+          173836540,
+          175053834,
+          172994191,
+          174956811,
+          174893223
+        ],
+        "control_median": 172847452,
+        "candidate_median": 174893223,
+        "paired_change_percent": [
+          -0.4182744856482068,
+          1.3277282566195092,
+          -1.104368584527149,
+          1.2203587473189836,
+          1.2904714984846688
+        ],
+        "median_change_percent": 1.1835702385708302
+      },
+      "gpu_ns": {
+        "control_launch_medians": [
+          173680280,
+          172246360,
+          173648320,
+          171709920,
+          172120440
+        ],
+        "candidate_launch_medians": [
+          173000160,
+          173941680,
+          171713280,
+          173687720,
+          173774320
+        ],
+        "control_median": 172246360,
+        "candidate_median": 173687720,
+        "paired_change_percent": [
+          -0.3915931042948517,
+          0.9842414086428386,
+          -1.1143442101829715,
+          1.151826289360569,
+          0.9608852963657322
+        ],
+        "median_change_percent": 0.8368014279082514
+      }
+    }
+  },
+  "long_copy_timestamp_CPU_slope_ratio": {
+    "control": [
+      0.9995118046881096,
+      1.002999115410927,
+      0.9941763257485592,
+      0.9930765847660736,
+      1.003001044527952
+    ],
+    "candidate": [
+      0.9964795721309821,
+      0.9949050873116997,
+      0.9927499866967023,
+      0.9942871230650475,
+      0.9937070049277149
+    ]
+  },
+  "soak": {
+    "control": {
+      "status": "passed",
+      "dispatch": {
+        "0": {
+          "wall_ns": {
+            "n": 31,
+            "median": 37286,
+            "p95": 39612,
+            "minimum": 35042,
+            "maximum": 62304
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 3800,
+            "p95": 3920,
+            "minimum": 3760,
+            "maximum": 27600
+          }
+        },
+        "1": {
+          "wall_ns": {
+            "n": 31,
+            "median": 127174,
+            "p95": 129900,
+            "minimum": 125891,
+            "maximum": 495947
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 94960,
+            "p95": 95440,
+            "minimum": 94520,
+            "maximum": 462160
+          }
+        },
+        "2": {
+          "wall_ns": {
+            "n": 31,
+            "median": 145376,
+            "p95": 149305,
+            "minimum": 131343,
+            "maximum": 162616
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 101480,
+            "p95": 104760,
+            "minimum": 87320,
+            "maximum": 105200
+          }
+        }
+      },
+      "fence_poll_per_call_equivalent_ns": {
+        "n": 31,
+        "median": 350.3702,
+        "p95": 357.2661,
+        "minimum": 348.3576,
+        "maximum": 357.3303
+      },
+      "copies": {
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 400286,
+            "p95": 414960,
+            "minimum": 395395,
+            "maximum": 414960
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 355920,
+            "p95": 368680,
+            "minimum": 351400,
+            "maximum": 368680
+          },
+          "payload_bytes": 67108864,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "16": {
+          "wall_ns": {
+            "n": 5,
+            "median": 5977903,
+            "p95": 5982473,
+            "minimum": 5962187,
+            "maximum": 5982473
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 5330520,
+            "p95": 5414080,
+            "minimum": 5320520,
+            "maximum": 5414080
+          },
+          "payload_bytes": 1073741824,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "128": {
+          "wall_ns": {
+            "n": 5,
+            "median": 43555517,
+            "p95": 44567698,
+            "minimum": 43473969,
+            "maximum": 44567698
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 42988760,
+            "p95": 43524040,
+            "minimum": 42829080,
+            "maximum": 43524040
+          },
+          "payload_bytes": 8589934592,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "512": {
+          "wall_ns": {
+            "n": 5,
+            "median": 174860267,
+            "p95": 175048623,
+            "minimum": 174010783,
+            "maximum": 175048623
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 173681960,
+            "p95": 174124840,
+            "minimum": 173417640,
+            "maximum": 174124840
+          },
+          "payload_bytes": 34359738368,
+          "zero_timeout_results": [
+            2
+          ]
+        }
+      },
+      "reference_gemm": {
+        "0": {
+          "wall_ns": {
+            "n": 5,
+            "median": 184105,
+            "p95": 186992,
+            "minimum": 181620,
+            "maximum": 186992
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 154120,
+            "p95": 157560,
+            "minimum": 151880,
+            "maximum": 157560
+          },
+          "operations": 33554432
+        },
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 134631,
+            "p95": 135513,
+            "minimum": 133428,
+            "maximum": 135513
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 105720,
+            "p95": 106360,
+            "minimum": 104520,
+            "maximum": 106360
+          },
+          "operations": 33554432
+        },
+        "2": {
+          "wall_ns": {
+            "n": 5,
+            "median": 121882,
+            "p95": 127735,
+            "minimum": 120679,
+            "maximum": 127735
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 93160,
+            "p95": 93800,
+            "minimum": 92360,
+            "maximum": 93800
+          },
+          "operations": 33554432
+        }
+      },
+      "timeout_checks": [
+        {
+          "unsignaled": 1,
+          "requested_ns": 0,
+          "elapsed_ns": 3208,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1,
+          "elapsed_ns": 3528,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000,
+          "elapsed_ns": 3288,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000000,
+          "elapsed_ns": 1003520,
+          "result": 2
+        }
+      ],
+      "stress": [
+        {
+          "queue": 0,
+          "elapsed_ns": 1800766018139,
+          "submissions": 1168842,
+          "checked_words": 4862311744,
+          "error": 0,
+          "pending": 0
+        },
+        {
+          "queue": 1,
+          "elapsed_ns": 1800775373372,
+          "submissions": 1168026,
+          "checked_words": 4859113984,
+          "error": 0,
+          "pending": 0
+        }
+      ],
+      "timestamp_outside_CPU_envelope": 0,
+      "fragment_allocations": 24,
+      "fragment_holes_refilled": 12,
+      "numeric_mismatches": 0,
+      "stress_requested_seconds": 1800,
+      "submissions": 2337028,
+      "budget_snapshots": [
+        {
+          "heap": 0,
+          "budget_bytes": 4074045440,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8148090880,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        }
+      ]
+    },
+    "candidate": {
+      "status": "passed",
+      "dispatch": {
+        "0": {
+          "wall_ns": {
+            "n": 31,
+            "median": 36404,
+            "p95": 40493,
+            "minimum": 33517,
+            "maximum": 59337
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 3760,
+            "p95": 3840,
+            "minimum": 3760,
+            "maximum": 3920
+          }
+        },
+        "1": {
+          "wall_ns": {
+            "n": 31,
+            "median": 126693,
+            "p95": 129259,
+            "minimum": 124769,
+            "maximum": 144735
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 95000,
+            "p95": 95440,
+            "minimum": 94680,
+            "maximum": 95480
+          }
+        },
+        "2": {
+          "wall_ns": {
+            "n": 31,
+            "median": 144333,
+            "p95": 286342,
+            "minimum": 131504,
+            "maximum": 439897
+          },
+          "gpu_ns": {
+            "n": 31,
+            "median": 101760,
+            "p95": 111120,
+            "minimum": 89680,
+            "maximum": 238440
+          }
+        }
+      },
+      "fence_poll_per_call_equivalent_ns": {
+        "n": 31,
+        "median": 34.8085,
+        "p95": 35.4259,
+        "minimum": 33.9184,
+        "maximum": 36.5325
+      },
+      "copies": {
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 397079,
+            "p95": 411672,
+            "minimum": 393550,
+            "maximum": 411672
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 352560,
+            "p95": 368840,
+            "minimum": 350480,
+            "maximum": 368840
+          },
+          "payload_bytes": 67108864,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "16": {
+          "wall_ns": {
+            "n": 5,
+            "median": 5980630,
+            "p95": 5989530,
+            "minimum": 5875667,
+            "maximum": 5989530
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 5332160,
+            "p95": 5777480,
+            "minimum": 5314680,
+            "maximum": 5777480
+          },
+          "payload_bytes": 1073741824,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "128": {
+          "wall_ns": {
+            "n": 5,
+            "median": 43537877,
+            "p95": 44695594,
+            "minimum": 43330838,
+            "maximum": 44695594
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 43237040,
+            "p95": 43619160,
+            "minimum": 43039680,
+            "maximum": 43619160
+          },
+          "payload_bytes": 8589934592,
+          "zero_timeout_results": [
+            2
+          ]
+        },
+        "512": {
+          "wall_ns": {
+            "n": 5,
+            "median": 174908779,
+            "p95": 175072919,
+            "minimum": 172819788,
+            "maximum": 175072919
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 173656960,
+            "p95": 174095360,
+            "minimum": 172063240,
+            "maximum": 174095360
+          },
+          "payload_bytes": 34359738368,
+          "zero_timeout_results": [
+            2
+          ]
+        }
+      },
+      "reference_gemm": {
+        "0": {
+          "wall_ns": {
+            "n": 5,
+            "median": 181620,
+            "p95": 185308,
+            "minimum": 179294,
+            "maximum": 185308
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 154680,
+            "p95": 157720,
+            "minimum": 151480,
+            "maximum": 157720
+          },
+          "operations": 33554432
+        },
+        "1": {
+          "wall_ns": {
+            "n": 5,
+            "median": 131905,
+            "p95": 133910,
+            "minimum": 131023,
+            "maximum": 133910
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 104760,
+            "p95": 106040,
+            "minimum": 104040,
+            "maximum": 106040
+          },
+          "operations": 33554432
+        },
+        "2": {
+          "wall_ns": {
+            "n": 5,
+            "median": 120118,
+            "p95": 121641,
+            "minimum": 118594,
+            "maximum": 121641
+          },
+          "gpu_ns": {
+            "n": 5,
+            "median": 93000,
+            "p95": 93520,
+            "minimum": 92120,
+            "maximum": 93520
+          },
+          "operations": 33554432
+        }
+      },
+      "timeout_checks": [
+        {
+          "unsignaled": 1,
+          "requested_ns": 0,
+          "elapsed_ns": 3368,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1,
+          "elapsed_ns": 3448,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000,
+          "elapsed_ns": 3528,
+          "result": 2
+        },
+        {
+          "unsignaled": 1,
+          "requested_ns": 1000000,
+          "elapsed_ns": 1003120,
+          "result": 2
+        }
+      ],
+      "stress": [
+        {
+          "queue": 0,
+          "elapsed_ns": 1800765541035,
+          "submissions": 1168686,
+          "checked_words": 4862301760,
+          "error": 0,
+          "pending": 0
+        },
+        {
+          "queue": 1,
+          "elapsed_ns": 1800775088393,
+          "submissions": 1167993,
+          "checked_words": 4859111872,
+          "error": 0,
+          "pending": 0
+        }
+      ],
+      "timestamp_outside_CPU_envelope": 0,
+      "fragment_allocations": 24,
+      "fragment_holes_refilled": 12,
+      "numeric_mismatches": 0,
+      "stress_requested_seconds": 1800,
+      "submissions": 2336839,
+      "budget_snapshots": [
+        {
+          "heap": 0,
+          "budget_bytes": 4074045440,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8148090880,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        },
+        {
+          "heap": 0,
+          "budget_bytes": 4053794816,
+          "usage_bytes": 0
+        },
+        {
+          "heap": 1,
+          "budget_bytes": 8120205312,
+          "usage_bytes": 12615680
+        }
+      ]
+    }
+  }
+}

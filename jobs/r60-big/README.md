@@ -1,33 +1,32 @@
 # R60: pixel stages larger than 20 KiB; submitting a refused command buffer
 
-Dolphin's ubershader pipelines were refused ("shaders of 24652 bytes do not fit
-before the linked context"): each pipeline's stage workspace put the linked
-context at 0x5000 and the uniforms at 0x6000, which capped the shaders at
-20 KiB. Dolphin then submitted the command buffer whose recording had been
-refused, and the Vulkan runtime's assert in vk_queue_submit_add_command_buffer
-aborted the title.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r60-big/README.md).
 
-- Shaders that end before 0x5000 keep the runner's layout word for word, so
-  every existing golden is unchanged. Larger ones place the linked context on
-  the next 4 KiB region after their code and the uniforms on the one after, in
-  a workspace grown in 64 KiB steps. The draw reads both from the pipeline.
-- vkQueueSubmit(2) refuses a command buffer that is not executable with
-  VK_ERROR_UNKNOWN and a sentence, and runs nothing in that submission.
+## Purpose
 
-The probe's pixel shader is generated (shaders/r60/big.frag): a thousand terms
-the compiler cannot fold feed a test with a fixed outcome, so its 32 KiB of code
-must draw (0.25, 0.5, 0.75, 1) on every pixel.
+Large shader stages and refused command-buffer submission require bounded allocation and explicit failure handling.
 
-PS5 PID 337: PASS, zero mismatches over all 8294400 pixels (0xffbf8040), with
-r59-fragcoord beside it. The submission replays on the host word for word; the
-host AGC model now replays linked areas from any 4 KiB boundary of a captured
-stage, not only 0x5000.
+## Evidence status
 
-Host gate: driver/tests/vk_v0_topology_test.c creates and draws the 32 KiB stage,
-then records a command buffer the driver refuses (a primary executing a
-primary): vkEndCommandBuffer fails and vkQueueSubmit returns VK_ERROR_UNKNOWN.
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-Reproduce from the driver root:
+## Local record files
 
-    python3 jobs/r60-big/check.py jobs/r60-big/readback.txt
-    python3 jobs/r60-big/replay.py
+- [check.py](check.py): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+- [readback.txt](readback.txt): retained source record or case helper.
+- [replay.py](replay.py): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.

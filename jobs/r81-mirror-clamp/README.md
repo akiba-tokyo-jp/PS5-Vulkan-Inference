@@ -1,31 +1,31 @@
 # R81: VK_KHR_sampler_mirror_clamp_to_edge
 
-LRPS2's device-creation wrapper enables this extension on every device it
-creates, whether the device lists it or not, so its hardware renderer could not
-create a device here (VK_ERROR_EXTENSION_NOT_PRESENT). The address mode is one
-field of the sampler word: SQ_TEX_MIRROR_ONCE_LAST_TEXEL, the value RADV
-writes. The driver now lists the extension and encodes the mode, and refuses it
-on a device that did not enable the extension, as Vulkan requires. (My fork of
-LRPS2 also stops asking for it unconditionally: it now checks the device's
-list first.)
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r81-mirror-clamp/README.md).
 
-The probe (`r81-mirror-clamp`, c7-mip's shaders) samples a 4x4 texture over
-texel indices -8 to 11 on both axes, nearest, in three 4K frames: clamp to
-edge and mirrored repeat as controls, then mirror clamp to edge, which mirrors
-an index once about zero and clamps beyond. The three differ left of and above
-the texture, so a mode read as another fails there. Every pixel is checked
-except those within the reported subtexel precision of a texel boundary.
+## Purpose
 
-PS5 PID 170: all three frames match in every checked pixel (the corner reads
-texel 0, texel 0 and texel 3 in turn), and R57's border-colour case passes
-unchanged in the same run. Host: the C4 texture test refuses the mode without
-the extension, creates the sampler with it, and checks the descriptor carries
-mirror-once on U and V.
+Mirror-clamp feature enumeration, extension enablement, native encoding, and sampled output are separate checks.
 
-Reproduce from the driver root:
+## Evidence status
 
-    python3 jobs/r81-mirror-clamp/check.py jobs/r81-mirror-clamp/readback.txt
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-Console: build the driver and the runner, deploy while idle, then run
-tools/ps5_console.py battery PPSA99988 with this queue.txt. The raw log is the
-ignored Klog_Logs/r81-mirror-clamp.log.
+## Local record files
+
+- [check.py](check.py): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+- [readback.txt](readback.txt): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.

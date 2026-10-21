@@ -1,51 +1,67 @@
-# PS5 RADV driver experiments
+# Shared PS5 RADV completion patches
 
-These patches target PS5_Mesa, not the older `ps5vk` implementation. Keep the
-unmodified archive and the exact Mesa pin as the control. Apply one patch per
-improvement branch; the existing installed MOSS/LLM drivers remain the control
-until their own regression gates pass.
+This English guide belongs to the unofficial inference-driver derivative of
+[PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan). Its original authorship
+and license chain are recorded in [UPSTREAM.md](../../UPSTREAM.md).
 
-## Idle-marker experiment
+## Matching source revision
 
-`patches/0001-ps5-skip-idle-marker-poll.patch` skips CPU cache maintenance only
-when the queue's cached completion equals its submitted snapshot. Cached
-completion has already been established by reading the GPU marker. Returning
-that snapshot cannot signal completion of a later concurrent submission.
-Pending work still flushes/reads the marker and updates completion with CAS.
-The existing timeout, wait spin/sleep, barriers and ring ownership are unchanged.
+`main` publishes this documentation and selected evidence. The implementation
+is on `experiment/ai-submit-wait-qualification`; the measured source snapshot is
+[available at its pinned revision](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/b52300a7995c40eed5763409673c8c4a024a204f/driver/mesa/build_idle_marker.py). Select that branch before
+using the local commands below. This guide does not merge code into `main`.
 
-The patch is MIT, matching the modified Mesa winsys. It changes no shaders or
-GPU instructions. There is no application-specific model/shape condition.
+## Baseline and separate changes
 
-Manual Windows build (no CI, no console access):
+The Mesa source pin is `1ba9874f478657ccf6da72ce55f0260164cc0bd0` (26.2.0), from
+[mihawk-99/PS5_Mesa](https://github.com/mihawk-99/PS5_Mesa). These are downstream
+changes to the shared PS5 winsys. Their modified Mesa source retains MIT terms;
+no application-specific FFN/math or ACO/NIR code changes are part of this series.
 
-```text
-python driver/mesa/build_idle_marker.py --mesa-source <pinned-Mesa-checkout>
-  --compile-commands <existing-target-build/compile_commands.json>
-  --archive <unmodified-release-archive> --llvm-ar <llvm-ar.exe>
-  --out .local/idle-marker-build
-```
+Apply `0001-ps5-validate-completion-snapshot.patch` first. A concurrent new
+submission can make the sampled submitted sequence stale before its marker is
+read, leading to false wrapped completion reconstruction. Rechecking the
+snapshot defers to cached completion when it changed. Both fixed variants pass
+the deterministic 24-schedule model; original code fails five schedules.
 
-Join those arguments into one command. The script validates the exact base
-archive hash and source pin, applies the patch to a new local source copy,
-reuses its original PS5 compile recipe, and replaces one archive member.
-It checks all 704 ELF members by name and occurrence, including duplicate
-basenames, and rejects any other changed member. It never modifies the source
-checkout or original build. Local manifests contain private paths and stay
-untracked. `benchmarks/vulkan_minimal/build.ps1 -RadvArchive <candidate>` links
-the candidate into the standalone probe.
+Only then consider `0001-ps5-skip-idle-marker-poll.patch`, which returns cached
+completion when it already equals the submitted snapshot. Outstanding work
+retains the original marker flush/read path. Marker packets, barriers, timeout/
+spin policy, ring ownership, allocator, precision, and instruction selection
+remain unchanged. The speed path is opt-in and unadopted after failed acceptance.
 
-`check_idle_marker.py` compiles the actual control/candidate poll functions
-into a host harness. Supply `--control-source`, `--candidate-source`, `--clang`
-and a fresh `--out`. It checks idle, outstanding work, progress, a new submit
-after the sampled sequence, repeated polls and 32-bit marker wrap. This
-deterministic model does not prove all multithreaded interleavings.
+## Manual archive preparation
 
-The console gate uses exact integer readback and successful fences, then
-repeated Vulkan queries of an already completed fence. Dispatch latency and
-poll latency are different results; faster polling alone does not establish
-faster inference. Require repeated independent/reversed-order runs, timeout
-and multiqueue stress, and MOSS/LLM numerical/memory/stability regression tests
-before adoption. A candidate archive is selected explicitly; default remains
-the unmodified archive. Roll back by normally closing the probe, verifying
-owner absence, and restoring the prior verified artifact.
+`build_idle_marker.py` reads the exact pinned compile command, compiles a private
+copy of one source member, copies the baseline archive, and replaces that member.
+It does not edit the vendor checkout, deploy, or run CI. Required arguments are
+`--mesa-source`, `--compile-commands`, `--archive`, `--llvm-ar`, `--out`, and repeated
+`--patch`. Use a fresh repository-local output directory and preserve patch order.
+
+| Archive | SHA256 |
+| --- | --- |
+| Original generic control | `149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa` |
+| Snapshot-fixed control | `067625939d1433f496e781fcf3f6bde83f6e2cf3c9d2a972921b2e7347d977d4` |
+| Fixed plus idle candidate | `352bb02a770a68f4da5d6c834094ca6dc2f653552512cb3784ef4839bd63354a` |
+
+The historical output filename is `libvulkan_radeon.idle-marker.a` for either
+build; use manifest digests/patches to distinguish them. Compare all 704 ELF
+members by name and occurrence because member names can repeat. Only
+`winsys_ps5_radv_ps5_winsys.c.o` may differ.
+
+An application-specific native archive may contain different device/allocator
+members. `replace_native_winsys.py` preserves those and requires its original
+winsys bytes to match the pinned generic baseline. Replacing the entire native
+archive is not equivalent and can break owned-pool semantics.
+
+## Verification boundary
+
+The host helpers extract actual source functions and model idle/pending,
+concurrent snapshot, and low-32-bit wrap schedules. They are deterministic
+regressions, not every-interleaving proofs or native execution. Follow them
+with the bounded native runner and unchanged-application tests.
+
+PS5 RADV is statically linked, so qualification identifies each relinked SELF
+and its source/archive/SDK/shader provenance. There is no system-wide driver
+installer here. The [report](../../docs/experiments/submit-wait-qualification.md)
+records exact outputs, failures, latency limits, and original-service restoration.

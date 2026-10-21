@@ -1,0 +1,156 @@
+{
+  "schema": 1,
+  "base_ref": "ai-gpu-experiments-v1",
+  "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+  "spec_commit": "327b0353bda42a3c741d6640234f1c7175fc724d",
+  "created_branches": 18,
+  "implementation_changes": false,
+  "console_operations": 0,
+  "ci_runs_started": 0,
+  "branches": [
+    {
+      "experiment_id": "profile",
+      "branch": "experiment/ai-profile",
+      "initial_commit": "6c32ed0f71f28999c97aab46217a564241a052f8",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "ffn-q4-gemm",
+      "branch": "experiment/ai-ffn-q4-gemm",
+      "initial_commit": "7d2de1cfa8fe760aee1ddf3e0f4acdb2f93a7a04",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "attention-tiles",
+      "branch": "experiment/ai-attention-tiles",
+      "initial_commit": "18dc2ed6b6e4b6b771efc5c1aaa965a12ec0bd6a",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "memory-pool",
+      "branch": "experiment/ai-memory-pool",
+      "initial_commit": "85bcab8f39984fc9d51aea271d1cfa664e56342a",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "epilogue-fusion",
+      "branch": "experiment/ai-epilogue-fusion",
+      "initial_commit": "03e040af93c47b0cae1f5d2de9f74fc28f3dffe3",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "fp16-fp32-acc",
+      "branch": "experiment/ai-fp16-fp32-acc",
+      "initial_commit": "aba2dbf469faf0c3ccdc22ede00b6e038c51401a",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "pipeline-cache",
+      "branch": "experiment/ai-pipeline-cache",
+      "initial_commit": "045d22ae0f69cd0efd10510d998e85667af9e25b",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "llm-prefill",
+      "branch": "experiment/ai-llm-prefill",
+      "initial_commit": "130a15c11b6b6cc5f7756f7e2f4c58ebb37cb5f7",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "llm-decode",
+      "branch": "experiment/ai-llm-decode",
+      "initial_commit": "86f1458e254d079136530a2db362e567f9646dd1",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "kv-cache",
+      "branch": "experiment/ai-kv-cache",
+      "initial_commit": "b2dcd3a89b221390fd1724814856455b8e64cbf4",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "cpu-encoder",
+      "branch": "experiment/ai-cpu-encoder",
+      "initial_commit": "8439ac7f6e723876d0d7d2de27c34f8cd6ef8b6e",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "aco-nir",
+      "branch": "experiment/ai-aco-nir",
+      "initial_commit": "57a24d5ac6610df93a5141c91401e68c586d53d0",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "submit-wait",
+      "branch": "experiment/ai-submit-wait",
+      "initial_commit": "d5d9945f06e3f2a430808d55f2e20bedcd4d8905",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "agc-compute",
+      "branch": "experiment/ai-agc-compute",
+      "initial_commit": "da7da8bbd3deeda6824aab11e9d47d9ab87a15c3",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "async-compute",
+      "branch": "experiment/ai-async-compute",
+      "initial_commit": "ecae1b429fea93445f92abc9e9ecf8b22eae04fa",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "multi-ps5",
+      "branch": "experiment/ai-multi-ps5",
+      "initial_commit": "228e8a587c8c74f5e9987a7a247f8293cf0af603",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "rocm-hip",
+      "branch": "experiment/ai-rocm-hip",
+      "initial_commit": "3769c8349fe2d6fe5181117cdec99b0c20cf6b4d",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    },
+    {
+      "experiment_id": "cuda-compat",
+      "branch": "experiment/ai-cuda-compat",
+      "initial_commit": "4ab854190b1074a6466ed17da599669120b59a1b",
+      "base_commit": "3054eb1061a9e81af6e65a8703e17b2c4f8f4b23",
+      "plan_check": "passed",
+      "result_template": "not_run"
+    }
+  ]
+}
