@@ -1,0 +1,53 @@
+From: PS5 Vulkan Inference downstream
+Subject: [PATCH] radv: revisit loop-invariant addressing after descriptor lowering
+
+Experimental native compute-only late LICM. Pure ALU may move; read-only SMEM
+requires dominance or explicit CAN_SPECULATE and existing can-reorder checks.
+Disabled without the explicit build define. Mesa-derived change: MIT.
+No instruction capability or precision change. Assign a distinct build/cache
+identity before cache-enabled production use.
+
+--- a/src/amd/vulkan/radv_shader.c
++++ b/src/amd/vulkan/radv_shader.c
+@@ -279,6 +279,28 @@
+    }
+ }
+ 
++#if defined(__PROSPERO__) && defined(RADV_PS5_EXPERIMENT_LATE_LICM)
++/* Descriptor lowering adds address arithmetic after the ordinary LICM pass.
++ * Speculate pure ALU. Memory operations require dominance or Mesa's explicit
++ * CAN_SPECULATE permission, plus existing reordering/read-only requirements. */
++static bool
++radv_nir_late_licm_filter(nir_instr *instr, nir_loop *loop, bool dominates_exit)
++{
++   (void)loop;
++   if (instr->type == nir_instr_type_alu)
++      return true;
++   if (instr->type != nir_instr_type_intrinsic)
++      return false;
++   nir_intrinsic_instr *intrin = nir_instr_as_intrinsic(instr);
++   if (!nir_intrinsic_has_access(intrin))
++      return false;
++   const unsigned required = ACCESS_NON_WRITEABLE | ACCESS_SMEM_AMD;
++   const unsigned access = nir_intrinsic_access(intrin);
++   return (access & required) == required &&
++          (dominates_exit || (access & ACCESS_CAN_SPECULATE));
++}
++#endif
++
+ void
+ radv_optimize_nir_algebraic_late(nir_shader *nir)
+ {
+@@ -301,6 +323,12 @@
+       NIR_LOOP_PASS(_, skip, nir, nir_opt_cse);
+    }
+    _mesa_set_destroy(skip, NULL);
++#if defined(__PROSPERO__) && defined(RADV_PS5_EXPERIMENT_LATE_LICM)
++   if (nir->info.stage == MESA_SHADER_COMPUTE) {
++      NIR_PASS(_, nir, nir_opt_licm, radv_nir_late_licm_filter);
++      NIR_PASS(_, nir, nir_opt_dce);
++   }
++#endif
+ }
+ 
+ void
