@@ -136,3 +136,12 @@ an identified native owner, successful fences before release, and no overlapping
 GPU titles. Uncertain GPU completion retains resources until normal title close.
 GitHub Actions and every other CI remain prohibited. Manual host builds and
 tests are allowed. Do not publish console addresses, tokens or runtime binaries.
+
+## Repository language
+
+Write project-authored README files, documentation, diagrams, code comments,
+user-facing messages, and new commit/PR descriptions in English. Keep technical
+identifiers, API contracts, measurements, and third-party license/attribution
+text intact. Translate documentation without changing runtime behavior or
+claiming new hardware verification. Existing historical commits and pinned
+experiment baselines remain immutable.

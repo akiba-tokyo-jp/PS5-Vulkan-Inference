@@ -1,409 +1,414 @@
-# PS5生成AI向けGPU高速化・ドライバ最適化仕様
+# PS5 generative-AI GPU acceleration and driver optimization specification
 
-調査日：2026-10-21 JST。対象：既存WAI画像生成、別プロジェクトのMOSS Image、今後のLLM推論。
+Research date: 2026-10-21 JST. Targets: existing WAI image generation, separate MOSS Image project, and future LLM inference.
 
-## 1. 結論と今回の範囲
+## 1. Conclusions and scope
 
-**現行のVulkan＋PS5版RADV＋ACOを維持し、実形状に特化した行列積・Attention・メモリ配置を先に改善する。** 固定ハードウェアへの特化は合理的だが、PS5をPC向けNAVI21そのものとして扱わず、PS5の命令差分、共有メモリ、数値条件を特化対象にする。ドライバー更新だけによる短縮率は未測定であり、約束できない。
+**Retain Vulkan + PS5 RADV + ACO and first improve real-shape matrix products, Attention, and memory placement.** Fixed-hardware specialization is reasonable, but PS5 is not a PC NAVI21: specialize for its instruction differences, shared memory, and numeric requirements. Driver-update-only savings are unmeasured and cannot be promised.
 
-WAIの117.600秒は、保存記録にあるV16・1024×1024・20 steps・LoRA＋OpenPoseの**ウォーム1枚**として条件を特定できた。最新ビルドの反復平均には置き換えない。MOSSの既存GPU計測は行列積とAttentionの優先度を裏付けるが、異なるモデル・4 stepsの値をWAIの20 stepsへ外挿しない。
+Saved records identify WAI 117.600 seconds as **1 warm image** with V16/1024×1024/20 steps/LoRA + OpenPose. It is not a repeated mean for the latest build. Existing MOSS GPU measurements support prioritizing matrix products/Attention, but its different model/4 steps cannot be extrapolated to WAI 20 steps.
 
-今回はソースと保存済み記録の読取、公開資料の比較、仕様・証拠要約の作成だけを行う。ドライバー、シェーダー、アプリの演算実装は変更しない。PS5への接続・起動・停止・配置・ログ取得・生成・ベンチマークは行わない。MOSS完了を記録から推定して実機作業を解禁せず、所有者の完了確認を待つ。GitHub Actionsを含むCIは起動しない。新規privateリポジトリは初回push前にActionsを無効化した。
+This work only reads source/saved records, compares public material, and writes specifications/evidence summaries. No arithmetic implementation changes to driver/shaders/apps, PS5 connections/startup/shutdown/deployment/log collection/generation/benchmarks. Do not infer MOSS completion from records to unlock hardware work; await owner confirmation. No CI including GitHub Actions. Actions was disabled before the new private repository's first push.
 
-### 証拠の区分
+## # Evidence categories
 
-| 表記 | 意味 |
+| Label | Meaning |
 | --- | --- |
-| 公開仕様 | Sony・AMD・Khronos・各OSS作者の公開情報。現在のアプリでの成功を意味しない |
-| コード確認 | 調査対象のソースに実装がある。ビルド・配備・全入力での成功とは別 |
-| 既存実測 | 以前の利用者環境で保存された記録を今回読んだもの。今回の実機測定は0件 |
-| 未確認 | 根拠や必要な実測が不足。対応・非対応の断定をしない |
-| 提案／仮定計算 | 今後の実験仕様・採否基準・条件付き見積もり。実績や性能保証ではない |
+| Public specification | Public Sony/AMD/Khronos/OSS-author information; not success in this app |
+| Code inspection | Source implements it; distinct from build/deployment/all-input success |
+| Existing measurement | Previously saved user-environment records read now; 0 new hardware measurements |
+| Unverified | Insufficient evidence/measurements; no definitive supported/unsupported claim |
+| Proposal/conditional estimate | Future experiment criteria/conditional calculation, not achieved performance or guarantee |
 
-既存実測の抽出値・条件・元ファイルのSHA256は[証拠要約](evidence/ps5-ai-gpu-research-20261021.json)に保存する。元のprivate prompt、画像、認証情報、接続先、実機由来の非公開バイナリは収録しない。
+Extracted measurements, conditions, and original-file SHA 256 values are in the [evidence summary](evidence/ps5-ai-gpu-research-20261021.json). Original private prompts, images, credentials, endpoints, and private hardware-derived binaries are excluded.
 
-## 2. 現行GPU実行環境
+## 2. Current GPU runtime
 
-### 2.1 構成図
+## # 2.1 Architecture
 
 ```mermaid
 flowchart TD
-  H[Windows: ビルド・API中継・PNG受信] --> A[PS5 nativeアプリ / stable-diffusion.cpp]
-  A --> C[PS5 CPU: CLIP / Qwen・制御・重み管理]
-  A --> G[GGML Vulkan: graph・tensor・pipeline]
-  G --> R[静的リンクPS5 RADV / Vulkan runtime]
-  S[GLSLからビルドしたSPIR-V] --> R
-  R --> N[NIR最適化 → ACO → PS5互換GPU命令]
-  N --> W[PS5 winsys: Direct memory・submit・fence・cache]
-  W --> O[公開OSSの宣言で呼ぶ既存AGC / kernelサービス]
-  O --> Q[現移植ではgraphics ringへ直列submit]
-  Q --> GPU[PS5カスタムAMD GPU]
-  C <--> M[CPU/GPU共有GDDR6・Direct pool]
+  H[Windows: build, API relay, PNG retrieval] --> A[PS5 native app / stable-diffusion.cpp]
+  A --> C[PS5 CPU: CLIP / Qwen, control, weight management]
+  A --> G[GGML Vulkan: graphs, tensors, pipelines]
+  G --> R[Statically linked PS5 RADV / Vulkan runtime]
+  S[SPIR-V built from GLSL] --> R
+  R --> N[NIR optimization → ACO → PS5-compatible GPU instructions]
+  N --> W[PS5 winsys: Direct memory, submit, fences, cache]
+  W --> O[Existing AGC / kernel services through public OSS declarations]
+  O --> Q[Current port serializes submissions on the graphics ring]
+  Q --> GPU[PS5 custom AMD GPU]
+  C <--> M[CPU/GPU shared GDDR 6 / Direct pool]
   GPU <--> M
-  A --> V[VideoOut: 表示・flip・専用表示領域]
-  P[将来のLLMアプリ / llama.cpp等] -. 採用版とGPU実績は別途確定 .-> G
+  A --> V[VideoOut: display, flip, dedicated display allocation]
+  P[Future LLM app / llama.cpp etc.] -. Version and GPU results require separate verification .-> G
 ```
 
-Windowsでlearned推論を行ったという記録ではない。現行WAIはPS5 CPUでCLIP、PS5 VulkanでUNet・ControlNet・TAESDXLを実行する。MOSSのQwenはCPU経路、DiT・Attention・VAEはVulkan経路である。これと汎用LLMのGPUチャット機能の実証は分ける。
+These records do not describe Windows learned inference. WAI uses CPU CLIP and Vulkan UNet/ControlNet/TAESDXL. MOSS uses CPU Qwen and Vulkan DiT/Attention/VAE. Generic LLM GPU-chat demonstration is separate.
 
-OSは専用のFreeBSD系環境で、Linuxのamdgpu/KFDをそのまま利用する構成ではない。正確な現在のカーネル内部版は未確認。画面出力は既存VideoOut系サービス、推論はRADV内のcompute処理であり、表示形式修正をAI演算性能向上と数えない。PC用AMD Adrenalinをインストールして置換する方式は採用しない。
+The OS is a specialized FreeBSD-derived environment, not Linux amdgpu/KFD. Exact current kernel internals are unverified. Existing VideoOut services handle display; RADV compute handles inference. Display-format fixes are not AI arithmetic speedups. PC AMD Adrenalin replacement is not adopted.
 
-### 2.2 バージョンとビルド来歴
+## # 2.2 Versions and build provenance
 
-| 対象 | 調査で確認できた版・構造 | 限界 |
+| Component | Verified version/structure | Limitation |
 | --- | --- | --- |
-| PS5_Vulkan | import `f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed` | probeとドライバー構築基盤。WAIアプリ自身ではない |
-| PS5_Mesa / RADV | Mesa **26.2.0**、pin `1ba9874f478657ccf6da72ce55f0260164cc0bd0` | upstream mainやPC配布版を指す値ではない |
-| ACO / NIR | 上記Mesaコミット内。ACOの独立した製品版番号はない | ACO/NIR変更はMesa pinとビルド設定で識別する |
-| native SDK fork | ビルド記録は `b83202be73e930050e00de0f1b4d9ec46c0391bf`、公開v0.42ベース | 初期lockのPayloadSDK `b5efad5…`、別用途v0.44と混同しない |
-| ホストツール | LLVM/Clang 23.1.3、SPIR-V Translator 23.1.2、SPIRV-Tools 2026.4.1 | ホスト依存。ターゲットRADVのLLVM shader backendはOFF、ACOを使用 |
-| stable-diffusion.cpp | 初期lock `8cd731e7b4667eb8f40a153315b9a7125d09a58d`＋ローカル生成ソース／overlay | WAI V16/V18・MOSSは別の変更集合。初期lockだけでは最終SELFを再現できない |
-| Vulkan公開範囲 | forkはVulkan 1.4を広告、正式conformance versionは0.0.0.0 | 作者のCTS報告をKhronos認証取得や全機能成功と読み替えない |
-| LLM | lockにPS5LM、ローカル比較資料に別forkとllama.cppの参照あり | 配備済みLLMの正確なcommit・SELF・モデル・tokens/sは今回の資料から確定しない |
+| PS5_Vulkan | Import `f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed` | Probe/driver build foundation, not the WAI app |
+| PS5_Mesa / RADV | Mesa **26.2.0**, pin `1ba9874f478657ccf6da72ce55f0260164cc0bd0` | Not upstream main or a PC distribution |
+| ACO / NIR | Within the Mesa commit above; no independent ACO product version | Identify changes by Mesa pin/build configuration |
+| Native SDK fork | Build records `b83202be73e930050e00de0f1b4d9ec46c0391bf`, based on public v0.42 | Distinguish initial PayloadSDK lock `b5efad5…` and other-purpose v0.44 |
+| Host tools | LLVM/Clang 23.1.3, SPIR-V Translator 23.1.2, SPIRV-Tools 2026.4.1 | Host dependencies; target RADV LLVM shader backend OFF, ACO used |
+| stable-diffusion.cpp | Initial lock `8cd731e7b4667eb8f40a153315b9a7125d09a58d` + local generated source/overlay | WAI V16/V18 and MOSS have different changes; initial lock alone cannot reproduce final SELF |
+| Public Vulkan support | Fork advertises Vulkan1.4; formal conformance version 0.0.0.0 | Author CTS reports do not mean Khronos certification/all-function success |
+| LLM | Lock references PS5LM; local comparisons reference another fork/llama.cpp | Exact deployed LLM commit/SELF/model/tokens per second are not established here |
 
-確認箇所：作業環境の `dependencies.lock.json`、`docs/radv-build.md`、`cmake/ps5-engine/vulkan_icd_bridge.cpp`、`native/native_wai_controlnet_v16/ggml/ggml-vulkan.cpp`、MOSS overlay。Mesaは[固定コミット](https://github.com/mihawk-99/PS5_Mesa/tree/1ba9874f478657ccf6da72ce55f0260164cc0bd0)、構築基盤は[PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan/tree/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed)を参照。
+Inspected workspace `dependencies.lock.json`, `docs/radv-build.md`, `cmake/ps5-engine/vulkan_icd_bridge.cpp`, `native/native_wai_controlnet_v16/ggml/ggml-vulkan.cpp`, and MOSS overlay. See [pinned Mesa](https://github.com/mihawk-99/PS5_Mesa/tree/1ba9874f478657ccf6da72ce55f0260164cc0bd0) and [PS5_Vulkan foundation](https://github.com/mihawk-99/PS5_Vulkan/tree/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed).
 
-RADVは `libvulkan_radeon.ps5.a` をnativeアプリへ静的リンクし、ICD bridge経由で呼ぶ。デスクトップの共有libvulkan／ICD JSON差替え方式ではない。ドライバー更新にはリンクし直したアプリと成果物SHA256の対応が必要になる。
+Native statically links `libvulkan_radeon.ps5.a` through an ICD bridge, rather than replacing desktop shared libvulkan/ICD JSON. Driver updates require matching relinked apps and artifact SHA 256 records.
 
-### 2.3 ハードウェアと利用可能機能
+## # 2.3 Hardware and available features
 
-通常PS5の公開仕様はRDNA 2系カスタムGPU、最大2.23GHz、約10.3TFLOPS、GDDR6 16GB、帯域448GB/s。いずれも公称値で、アプリが16GB全量や448GB/sを占有できる意味ではない。PS5 Proへ同じ性能表を適用しない。[Sony公式仕様](https://blog.playstation.com/2020/03/18/unveiling-new-details-of-playstation-5-hardware-technical-specs/)
+Standard PS5 public specs: custom RDNA 2-family GPU, up to 2.23GHz, about 10.3TFLOPS, 16GB GDDR 6,448GB/s. These nominal values do not grant the app all 16GB or 448GB/s. Do not apply the same table to PS5 Pro. [Sony specifications](https://blog.playstation.com/2020/03/18/unveiling-new-details-of-playstation-5-hardware-technical-specs/)
 
-| 機能 | 状態の分類 | 根拠と運用仕様 |
+| Feature | Classification | Evidence and operational requirements |
 | --- | --- | --- |
-| FP32 compute | 実装済み・既存実測あり | WAIの基準演算。MOSSのQ4／LoRA累積もF32を維持 |
-| FP16 storage・shaderFloat16 | 実装済み・既存実測あり | 現起動能力／MOSSで使用。保存精度・演算入力・累積精度を別々に記録 |
-| FP16累積の全面採用 | 未採用・既存試験で不合格 | 旧MOSS Q4ゲートで41/153不一致、max abs 0.0947755。FP16対応だけでは数値成功にならない |
-| packed FP16演算 | コンパイラ実装あり、形状ごとの速度未確認 | 半精度値の使用が常に2倍速を意味しない。最終ISA、変換数、F32累積の費用を調べる |
-| INT8型／整数dotのAPI | 実装あり | `shaderInt8`／integer-dot APIの存在と、加速プロパティを区別 |
-| 高速INT8 packed dot | 現PS5プロファイルでは非提供 | winsysは `has_accelerated_dot_product=false`。既知の命令差分があるので能力を偽装しない。低水準の全命令を今回再測定したわけではない |
-| Q4_K等の量子化 | 実装済み・MOSS既存実測あり | パック重みの解凍＋積和。INT4 tensor unitの利用を意味しない |
-| BF16 native shader | 現RADVでは未提供 | Mesaの拡張公開条件がGFX11以上、現PS5互換プロファイルは対象外。BF16保存値の変換可能性とは別 |
-| cooperative matrix / WMMA / CDNA MFMA | 現プロファイル非対応 | RADVのcooperative matrix公開条件はGFX11以上。RDNA3/CDNA用行列命令をPS5 RDNA2系で使う設計は不可。未公開の独自命令の有無は未確認 |
-| subgroup・shuffle・reduce・Wave32/64 | 実装あり、選定は個別検証 | 能力queryと生成ISAで実サイズを確認。既存backendはsubgroupSizeControlを無効にする経路もあり、APIに値を指定するだけでは保証されない |
-| LDS・VGPR・scratch | 実装あり | tileごとの占有とspillを確認。winsysはflat scratchを無効化しbuffer経由へ回避。PCの安全仮定に戻さない |
-| GPU timestamp | 既存MOSS実測あり | 当該queueでvalidBits64、period10ns。別SELF・firmware・queueは再確認が必要 |
-| GPU性能カウンター | 現移植で未提供 | `has_perf_counters=false`。GPU使用率%、実GDDR帯域、実クロックの連続値は未測定 |
-| 複数queue・timeline | API実装あり | timelineはbinary sync上のruntime処理。queue数と同時実行能力を同一視しない |
-| 真の非同期Compute | 現移植では未実装 | compute/transferもgraphics ringへsubmitして直列化。PS5の別compute queueへの安全な公開制御は未確認 |
-| CPU/GPU共有メモリ | 実装済み・既存実測あり | UMAとして `has_dedicated_vram=false`、all_vram_visible。CPU mappingとGPU VAは管理が必要 |
-| Shader/Pipeline Cache | Mesa実装あり | アプリの永続VkPipelineCache運用・実際のhit率は未確認。モデル／conditioning cacheとは別 |
+| FP32 compute | Implemented; prior measurements | WAI baseline arithmetic; MOSS Q4/LoRA retains F32 accumulation |
+| FP16 storage/shaderFloat16 | Implemented; prior measurements | Startup capabilities/MOSS use; record storage/input/accumulation precision separately |
+| Universal FP16 accumulation | Not adopted; failed prior tests | Old MOSS Q4 gate: 41/153 mismatches, max abs 0.0947755. FP16 capability alone does not establish numeric success |
+| Packed FP16 arithmetic | Compiler implementation; per-shape speed unverified | Half precision does not automatically give 2× speed; inspect final ISA, conversions, F32-accumulation costs |
+| INT8/integer-dot API | Implemented | Distinguish `shaderInt8`/integer-dot API presence from acceleration properties |
+| Accelerated packed INT8 dot | Not exposed in current PS5 profile | winsys `has_accelerated_dot_product=false`; preserve known instruction workarounds, not fabricated capabilities. Not all low-level instructions remeasured |
+| Q4_K quantization | Implemented; MOSS measured | Packed-weight decoding/multiply-accumulate, not INT4 tensor units |
+| Native BF16 shader | Not exposed by current RADV | Mesa extension conditions require GFX11+, excluding current PS5 compatibility profile. BF16 storage conversion is separate |
+| Cooperative matrix / WMMA / CDNA MFMA | Unsupported in current profile | RADV exposure requires GFX11+. RDNA 3/CDNA matrix instructions cannot be assumed on PS5 RDNA 2-family hardware; private custom instructions unverified |
+| Subgroups/shuffle/reduce/Wave32/64 | Implemented; selection needs testing | Verify capability queries/final ISA. Backend may disable subgroupSizeControl; specifying an API size is insufficient |
+| LDS/VGPR/scratch | Implemented | Check per-tile occupancy/spills. winsys disables flat scratch in favor of buffers; preserve existing workarounds |
+| GPU timestamps | Existing MOSS measurements | Queue validBits 64, period 10ns; recheck other SELFs/firmware/queues |
+| GPU performance counters | Unavailable in current port | `has_perf_counters=false`; utilization%, actual GDDR bandwidth/clocks unmeasured |
+| Multiple queues/timeline | API implemented | Timeline uses runtime handling over binary sync; queue count is not concurrent execution capability |
+| True asynchronous Compute | Unimplemented in current port | Compute/transfer serialize on graphics ring; safe public control of another PS5 compute queue unverified |
+| CPU/GPU shared memory | Implemented; prior measurements | UMA `has_dedicated_vram=false`/all_vram_visible; CPU mappings/GPU VA still require management |
+| Shader/Pipeline Cache | Mesa implementation | App persistent VkPipelineCache policy/hit rate unverified; separate from model/conditioning cache |
 
-「現プロファイル非対応」はソフトウェア公開条件まで確認した分類である。BF16や高速INT8の全シリコン仕様を独自に確定したという主張にはしない。命令差分の根拠は[PS5 winsys](https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c)、拡張の条件は[physical device実装](https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/radv_physical_device.c)。
+Current-profile unsupported means software exposure conditions were inspected, not all BF16/accelerated-INT8 silicon specifications independently established. See [PS5 winsys](https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c) for instruction differences and [physical-device code](https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/radv_physical_device.c) for extension conditions.
 
-### 2.4 コンパイル・キャッシュ・メモリ・同期
+## # 2.4 Compilation, caches, memory, synchronization
 
-SPIR-VからNIRを経てACOが命令選択・レジスター割当・スケジューリングを行う。PS5版はGFX10.3/NAVI21のコンパイラ互換モデルに、GC10.1.3系の実際の差分を取り込む。デバイス名を見てPC用命令一式を解禁してはいけない。[RADVの構成](https://docs.mesa3d.org/drivers/radv.html)、[PS5版Mesaの説明](https://github.com/mihawk-99/PS5_Mesa)
+SPIR-V passes through NIR to ACO instruction selection/register allocation/scheduling. The PS5 port combines a GFX10.3/NAVI21 compiler compatibility model with actual GC10.1.3-family differences. Device names do not authorize all PC instructions. [RADV architecture](https://docs.mesa3d.org/drivers/radv.html), [PS5 Mesa](https://github.com/mihawk-99/PS5_Mesa)
 
-キャッシュは少なくとも、①ビルド済SPIR-V、②プロセス内pipeline、③Mesa shader disk cache、④アプリが保存するVkPipelineCache、⑤モデル重み・conditioning・graphの再利用を別のものとして扱う。Mesaのdisk cacheとpipeline cache処理は存在するが、WAI117.6秒の③④のhit/miss件数は記録されていない。forkのファイル処理対策を再実装する前に現実装を確認する。将来の永続キーはMesa/ACO pin、shader hash、specialization、device/driver UUID、pipelineCacheUUID、数値モードを含め、異なるABIのデータを混用しない。[Khronos pipeline cache資料](https://docs.vulkan.org/samples/latest/samples/performance/pipeline_cache/README.html)
+Distinguish at least:① built SPIR-V,② process-local pipelines,③ Mesa shader disk cache,④ app-persisted VkPipelineCache,⑤ model/conditioning/graph reuse. Mesa disk/pipeline caches exist, but WAI 117.6-second records lack③/④ hit/miss counts. Inspect existing file workarounds before reimplementing them. Future persistent keys include Mesa/ACO pin, shader hash, specialization, device/driver UUID, pipelineCacheUUID, numeric mode; do not mix ABIs. [Khronos pipeline cache](https://docs.vulkan.org/samples/latest/samples/performance/pipeline_cache/README.html)
 
-Direct poolは重み・workspace・CPU借用領域を持つ。WAIでは512MiB region、shader／descriptorには32bit VA窓の制約があり、総容量以外に最大連続空き・配置・寿命が重要である。物理共有だからといってCPUポインターをGPUポインターへ無条件に流用しない。GPU完了前の解放、非同期実行中のcache書換えは不可。
+Direct pools hold weights/workspace/CPU loans. WAI uses 512MiB regions; shaders/descriptors have 32bit VA-window limits. Largest contiguous space, placement, and lifetime matter beyond total capacity. Shared physical memory does not permit arbitrary CPU-pointer reuse as GPU pointers. Do not free before GPU completion or rewrite caches during async execution.
 
-現在のwinsysはsubmit前のcache処理とmarker/fenceの観測を持つ。native経路にはCLFLUSHOPT＋MFENCEが既にある。共有メモリのcoherence観測はVulkanのexecution/memory dependencyや所有権管理を不要にしない。待機のCPU wallにはGPU演算が含まれるため、fence wait全体の削除やbarrier省略を改善案にしない。
+winsys already performs pre-submit cache handling and marker/fence observation; native includes CLFLUSHOPT + MFENCE. Coherence observations do not remove Vulkan execution/memory dependencies or ownership. CPU wait time includes GPU computation; do not propose removing all fence waits/barriers.
 
-## 3. 保存済み性能と比較基準
+## 3. Saved performance and baselines
 
-### 3.1 WAI 117.600秒の固定条件
+## # 3.1 Fixed conditions for WAI 117.600 seconds
 
-| 項目 | 確認値 |
+| Item | Verified value |
 | --- | --- |
-| 構成 | WAI V16、WAI-Illustrious-SDXL v17.0、1024×1024 |
-| 生成 | 20 steps、CFG5、Euler ancestral `euler_a`、seed20261018 |
-| 追加条件 | 漫画LoRA強度1・monochrome無効、OpenPose ControlNet強度1 |
-| 入力 | 同一prompt/negative、サイズ対応の同一control画像。private fixtureは別保管 |
-| 実行 | PS5 CPU CLIP、Vulkan UNet/ControlNet/TAESDXL、FP32演算 |
-| メモリ | Direct予約9,879,683,072B＝9422MiB、推論予算8.75GiB |
-| cache | 同一プロセスで256→1024実行後、同じ1024条件を再度生成。model_loaded_before=true、CLIP0.00秒 |
-| 時間 | native `generation_seconds=117.599516`、表示丸め117.600秒、n=1 |
-| 内訳の観測 | UNet graph call76.813秒、ControlNet32.135秒・20回。内部待機込みCPU wall |
-| 検査 | 非有限値0、CFG fallbackなし、CPU CLIP借用残量0、PNGは保存済み1024基準と全バイト一致 |
+| Configuration | WAI V16, WAI-Illustrious-SDXL v17.0,1024×1024 |
+| Generation | 20 steps, CFG 5, Euler ancestral `euler_a`, seed 20261018 |
+| Extensions | Manga LoRA strength 1, monochrome disabled; OpenPose ControlNet strength 1 |
+| Inputs | Identical prompt/negative and size-matched control image; private fixture retained separately |
+| Execution | PS5 CPU CLIP, Vulkan UNet/ControlNet/TAESDXL, FP32 arithmetic |
+| Memory | Direct reservation 9,879,683,072B＝9422MiB, inference budget 8.75GiB |
+| Cache | Same-process 256→1024 followed by identical 1024; model_loaded_before=true, CLIP 0.00 seconds |
+| Time | Native `generation_seconds=117.599516`, rounded display 117.600 seconds, n=1 |
+| Observed breakdown | UNet graph calls 76.813 seconds; ControlNet 32.135 seconds/20 calls; CPU wall including waits |
+| Checks | Nonfinite 0, no CFG fallback, CPU CLIP outstanding borrowing 0, byte-identical saved 1024 baseline PNG |
 
-PNG SHA256は `98eaa144fa64e8160352709df84f34420249d09023f03e108682d95de9dd8b0d`。原記録の条件は作業環境の `docs/optimization-20261019.md` と同名evidence JSONで確認した。モデル／LoRA／controlファイルの完全hash、当時のshader cache状態、実クロック・温度は本要約だけでは揃わないため、新しい再現実験のmanifestで補う。
+PNG SHA 256:`98eaa144fa64e8160352709df84f34420249d09023f03e108682d95de9dd8b0d`. Original conditions were checked in workspace `docs/optimization-20261019.md` and its evidence JSON. Full model/LoRA/control hashes, historical shader-cache state, clocks, and temperature are not complete in this summary; new experiment manifests must supply them.
 
-| 保存済み1024条件 | 秒 | 比較上の意味 |
+| Saved 1024 condition | Seconds | Comparison meaning |
 | --- | ---: | --- |
-| V10 app-cold | 184.026332 | モデル未読込、n=1、OS disk cacheは未flush |
-| V16 app-cold | 161.397149 | 同じユーザー生成条件、n=1。割当・CFG fallback等も変わった構成全体 |
-| V16 256後の1024、conditioning miss | 132.951936 | モデル読込済み、CLIP15秒。完全warmとは異なる |
-| V16 次の同じ1024、conditioning hit | 117.599516 | 今回の歴史的warm参照値 |
+| V10 app-cold | 184.026332 | Model unloaded, n=1, OS disk cache not flushed |
+| V16 app-cold | 161.397149 | Same user generation settings, n=1; whole configuration including allocation/CFG fallback changes |
+| V16 first 1024 after 256, conditioning miss | 132.951936 | Model loaded, CLIP 15 seconds; not fully warm |
+| V16 next identical 1024, conditioning hit | 117.599516 | Historical warm reference used here |
 
-184.026→161.397の約12.3%はアプリ変更群を含む単発観測。117.6との差をドライバーだけの効果にしない。現在はWAI V18等の変更があり、別カタログの124.176～124.446秒やIP＋mask等の別条件も存在する。これらを同じ比較系列へ混ぜない。将来は**V16参照系列と現行版の新基準系列**を別IDで管理する。
+The approximately 12.3% decrease 184.026→161.397 is a single observation including app changes. The difference from 117.6 cannot be assigned to drivers alone. Later WAI V18 and different conditions exist, including another catalog at 124.176–124.446 seconds and IP/masks. Keep these separate. Future **V16 reference and current-version baseline series** require distinct IDs.
 
-UNet76.813秒とControlNet32.135秒は排他的なGPU時間ではない。単純に加算して残差をCPUオーバーヘッドと断定できない。117.6秒だけからGPU使用率や実効TFLOPSは計算できない。warmではCLIPが0秒なので、CPU CLIPのGPU移行はこのケースの主要短縮策にならない。
+UNet 76.813/ControlNet 32.135 seconds are not exclusive GPU durations; adding them does not establish residual CPU overhead.117.6 seconds alone cannot determine utilization/effective TFLOPS. Warm CLIP is 0 seconds, so GPU offload is not a primary saving for this case.
 
-### 3.2 MOSS：別ワークロードで確認された優先対象
+## # 3.2 MOSS: priorities verified in a separate workload
 
-保存済み `moss-dit-gpu-profile-20261021.md/.json` の1024・完全DiT forward 2回のGPU区間は19.831548秒。これは**前段のDiT optimization mask15、追加kernel導入前**のprofileであり、全生成や全4 forwardの排他的内訳ではない。
+Saved `moss-dit-gpu-profile-20261021.md/.json` measured 19.831548 seconds across 2 complete DiT GPU forwards at 1024. This profiles **earlier DiT optimization mask 15, before additional kernels**, not exclusive whole-generation/all 4-forward timing.
 
-| GPU親演算の分類 | 秒 | サンプル区間内割合 |
+| GPU parent-operation category | Seconds | Share of sampled intervals |
 | --- | ---: | ---: |
 | FFN up/gate＋down | 7.962438 | 40.15% |
 | Flash Attention | 5.039632 | 25.41% |
 | QKV | 2.975969 | 15.01% |
-| Attention出力O | 0.995355 | 5.02% |
-| LoRA down/up＋付随処理 | 1.263481 | 6.37% |
-| RMS単体 | 0.324258 | 1.64% |
+| Attention output O | 0.995355 | 5.02% |
+| LoRA down/up and associated work | 1.263481 | 6.37% |
+| RMS alone | 0.324258 | 1.64% |
 
-shader種別の行列積66.56%は同じtimestampの別分類であり、この表に足さない。256ではAttention約5%だったため、1024の優先度は小画像だけでは決めない。
+Matrix shaders'66.56% is another classification of the same timestamps; do not add it. Attention was about 5% at 256, so 1024 priorities cannot use small images alone.
 
-同一coreのoptimization mask0→15で51.146425→47.760891秒、6.62%短縮した既存単発比較がある。4 Euler steps／CFG1／seed20261020、Q4_K main、rank144 F32 adapter、専用sigmasの**MOSS専用条件**である。実装済みはtext projection・2 refine層・RoPEの生成内再利用、SiTU、norm/modulation/residual、Q/K RoPE、LoRA ADD・pack等。
+A prior same-core optimization mask 0→15 comparison measured 51.146425→47.760891 seconds, 6.62%. These are **MOSS-specific**4 Euler steps/CFG 1/seed 20261020/Q4_K main/rank 144 F32 adapter/dedicated sigmas. Implemented changes include within-generation text projection/2 refine-layer/RoPE reuse, SiTU, norm/modulation/residual, Q/K RoPE, LoRA ADD/packing.
 
-さらに読取時点の最新資料 `moss-dit-kernels-20261021.md/.json` は、optimization15へ**別のkernel mask15＋対象Attentionのoccupancy調整**を追加した既存実績を報告している。FFN/QKV/OのGEMM単位Q4→F16一時展開＋F32累積、LoRA vec4、512-lane RMS融合、限定shared-KV Attentionが実装済みになった。
+Latest documents at inspection time, `moss-dit-kernels-20261021.md/.json`, report existing results adding **separate kernel mask 15 + target Attention occupancy adjustment** to optimization 15. Implemented: per-GEMM Q4→F16 temporary decoding/F32 accumulation for FFN/QKV/O, LoRA vec 4,512-lane RMS fusion, limited shared-KV Attention.
 
-| 追加kernelの比較系列 | 256後の1024初回 | 同プロセスの次の1024 | 2観測の平均 |
+| Added-kernel comparison | First 1024 after 256 | Next 1024, same process | Mean of 2 observations |
 | --- | ---: | ---: | ---: |
-| 同時期に再測定した旧版 | 47.800313秒 | 47.162467秒 | 47.481390秒 |
-| 追加kernel15＋FA occupancy調整 | 45.415880秒 | 44.839066秒 | 45.127473秒 |
+| Contemporaneously remeasured old version | 47.800313 s | 47.162467 s | 47.481390 s |
+| Added kernel 15 + FA occupancy adjustment | 45.415880 s | 44.839066 s | 45.127473 s |
 
-平均の差は4.96%だが、cache状態の異なる初回1024と次の1024をまとめた順次2観測平均であり、交互A/B・温度統制・同一warm条件の反復統計ではない。各位置同士でも比較する。元のLDS制限を残したshared-KV案は平均51.578863秒へ悪化して棄却され、対象経路だけ制限を外した版が採用された。**shader資源設定の改良でありdriver改造ではない。**
+Mean difference 4.96% combines first/next 1024 with differing cache states in 2 sequential observations, not alternating controlled warm statistics. Compare corresponding 1024 positions too. Original-LDS-limit shared-KV averaged 51.578863 seconds and was rejected; removing the limit only for that path was adopted. **This changes shader resources, not the driver.**
 
-旧版と追加kernel版のPNGは不一致で、1024のMAE3.5000/255・PSNR28.91dBという差がある。既存gate＋追加20 GPU検査は成功したが、同画質・任意prompt・長期安定性は未確認。owned Directの高水位・生成後残量は96MiB増、物理予約は不変。既存実績を今回の実装や新規提案の効果に再計上しない。Q4 GEMM本体の更なるepilogue融合は残る候補である。最新kernel15のoperator別GPU profileはこの前段表からは分からず、再測定を先行させる。
+Old/new PNGs differ: 1024 MAE 3.5000/255, PSNR 28.91dB. Existing gates plus 20 GPU tests passed, but equal quality/arbitrary prompts/long-term stability remain unverified. Owned Direct high-water/final usage increased 96MiB; physical reservation stayed fixed. Do not recount these existing results as new implementation/proposal effects. Further Q4 GEMM epilogue fusion remains. The preceding table does not profile latest kernel 15; reprofile first.
 
-当該profile版のDiT submit driver呼出合計0.033984秒はDiT部分だけで、47.777175秒の全生成の約0.0711%に相当する。直接AGCでその区間を全部0にできると仮定しても、その観測範囲の短縮上限は約34ms。fence wait40.313510秒はGPU計算待ちを含む。AGCで全GPU実行時間が変わらない限り、40秒を削除できる根拠にはならない。
+That profiler's DiT submit-driver total 0.033984 seconds covers DiT only, about 0.0711% of full 47.777175-second generation. Even hypothetical reduction to 0 via direct AGC saves at most about 34ms within this scope. Fence wait 40.313510 seconds includes GPU work; AGC cannot justify eliminating 40 seconds without changing GPU execution.
 
-過去のFFN chunk2048は約8.03%遅く、F16 LoRA storageは約637.875MiB節約と約1.55%の時間増を記録した。Wave32/WG256のVGPR削減でも速度改善が得られず、BK64/Wave64変更は約1.78%遅い旧測定がある。**より小さいレジスター数・半精度化・大きいtileが必ず速い、とはしない。** 最新の限定kernel選択の成功も、他形状や任意のoccupancy設定の成功には一般化しない。
+Earlier FFN chunk 2048 was about 8.03% slower; F16 LoRA saved about 637.875MiB while adding about 1.55% time. Wave32/WG 256 VGPR reduction did not improve speed; earlier BK 64/Wave64 was about 1.78% slower. **Fewer registers, half precision, or larger tiles are not automatically faster.** Recent limited-kernel success does not generalize to other shapes/occupancy settings.
 
-### 3.3 ボトルネックの判定
+## # 3.3 Bottleneck assessment
 
-| 対象 | 確認できたこと | 未確認／次の測定 |
+| Target | Verified | Unverified/next measurements |
 | --- | --- | --- |
-| WAI | UNet/ControlNet呼出が大きい。初回はCLIP・重み準備もある | operator別GPU時間、実帯域、算術効率、pipeline compile回数 |
-| 断片化 | 旧WAIで160MiB要求、総空き762.53MiB、最大連続152MiBの失敗記録 | 最新版のサイズ往復・LoRA切替時の最大連続空き |
-| MOSS | 前段サンプルGPU区間のGEMM・Attentionが支配的。最新限定kernelの追加短縮も記録あり | kernel15での再profile、全forward、反復分布、独立寄与と品質 |
-| 同期・CPU | 一部ログfsyncの過大負担は既に修正済み | CPU記録・GPU idle・実依存待ちの分離。既存修正を再提案しない |
-| GPU使用率・帯域 | 純GPU timestampは取得実績あり | busy率、DRAM counter、実効TFLOPSは未測定。時刻計測からbusy率を捏造しない |
-| LLM | Vulkan実装や公開PS5LMの参照はある | 当環境の採用binary、offload率、prefill/decode、KV量、tokens/sは未確定 |
+| WAI | Large UNet/ControlNet calls; first run also CLIP/weight preparation | Operator GPU times, actual bandwidth, arithmetic efficiency, pipeline compile counts |
+| Fragmentation | Old WAI: 160MiB request, total free 762.53MiB, largest span 152MiB failure | Latest size/LoRA-switch contiguous-space behavior |
+| MOSS | Earlier sampled GEMM/Attention dominance; later limited-kernel savings | Kernel 15 reprofiling, all forwards, repeated distribution, independent contributions/quality |
+| Synchronization/CPU | Excessive log fsync partly fixed already | Separate CPU recording/GPU idle/dependency waits; do not repropose completed fixes |
+| GPU utilization/bandwidth | GPU timestamps previously obtained | Busy rate, DRAM counters, effective TFLOPS unmeasured; timestamps do not establish utilization |
+| LLM | Vulkan/public PS5LM references exist | Selected binary, offload, prefill/decode, KV size, tokens/s unestablished |
 
-## 4. ドライバー・実行基盤の比較
+## 4. Driver/runtime comparison
 
-| 方式 | 現状・前提 | 再利用と費用 | 性能の見込み／判断 |
+| Approach | State/prerequisites | Reuse/cost | Performance outlook/decision |
 | --- | --- | --- | --- |
-| Vulkan＋RADV＋ACO | 現行の生成実績あり。PS5 winsysと命令差分を既に実装 | GGML graph・shader・数値gateを維持。形状特化kernelの追加は比較的局所的 | 第一選択。ISA・帯域・dispatchを測って改善。ドライバー更新だけの倍率は未測定 |
-| AGC直接Compute | 既存RADVもAGC submitを利用。専用native経路の必要部品は一部公開 | shader metadata、register、descriptor、VA、barrier、fence、cache、エラー処理を新backendが負担 | 同じ命令ならGPU演算の自動高速化はない。CPU submitが支配的な場合だけ検証価値 |
-| ROCm／HIP | PS5は公式対応表外。PS5 OS向けHSA/HIP runtimeを確認できない | runtime、queue、signal、code-object loader、メモリ・例外・OS backendの移植が必要 | 大規模研究。既存カーネル取得目的だけでは費用に見合いにくい。性能倍率は未確認 |
-| HIPIFY等ソース変換 | CUDA C++→HIP C++の変換手段は公開 | CUDA固有API、warp、ライブラリを手直し。HIP変換だけではPS5 runtime問題は解決しない | アルゴリズム／tile設計の参考や限定移植向け |
-| ZLUDA等バイナリ互換 | 公開CUDA互換プロジェクトは存在 | API/ABI、PTX変換、ライブラリ、メモリ／同期／OS runtimeを広く維持する必要 | PS5動作の根拠なし。少数AI演算のための独自全面開発は非推奨 |
+| Vulkan + RADV + ACO | Existing generation; PS5 winsys/instruction differences implemented | Retains GGML graphs/shaders/gates; shape-specific kernels are local changes | First choice: measure ISA/bandwidth/dispatch; driver-update-only multiplier unknown |
+| Direct AGC Compute | RADV already uses AGC submission; some native components public | New backend must handle shader metadata/registers/descriptors/VA/barriers/fences/cache/errors | Identical ISA does not automatically accelerate GPU math; useful only if CPU submission dominates |
+| ROCm/HIP | PS5 outside official support; no verified PS5 HSA/HIP runtime | Port runtime, queues, signals, code-object loader, memory, exceptions, OS backend | Large research effort; difficult to justify for a few kernels; multiplier unknown |
+| HIPIFY source conversion | Public CUDA C++→HIP C++ tools | Adapt CUDA APIs, warps, libraries; HIP conversion does not solve PS5 runtime | Algorithm/tile reference or limited port |
+| ZLUDA-like binary compatibility | Public CUDA-compatibility projects exist | Broad API/ABI, PTX, libraries, memory/sync/OS maintenance | No PS5-operation evidence; full custom compatibility for a few AI operations is discouraged |
 
-### 4.1 Vulkan＋RADV＋ACOの改善仕様
+## # 4.1 Vulkan/RADV/ACO optimization requirements
 
-ACO/NIRでは、実shaderごとにSPIR-V・最終ISA・VGPR/SGPR・LDS・scratch・load/store・変換命令を比較する。F16 storage＋F32 accumulation、Q4解凍との融合、ベクトルload、定数展開を優先する。ソースpinだけを新しくして性能が上がったとみなさない。未対応dot／WMMA命令を有効化する変更は禁止する。
+For each shader compare SPIR-V, final ISA, VGPR/SGPR, LDS, scratch, loads/stores, conversions. Prioritize F16 storage/F32 accumulation, Q4 decode fusion, vector loads, constant specialization. New pins alone are not evidence of speedup. Never enable unsupported dot/WMMA instructions.
 
-Wave32/64・workgroup・tile・split-Kはモデル形状別に少数候補を選ぶ。head128／tokens4202等の固定形状ではspecializationによる分岐除去・unrollを比較できるが、spill・LDS増・occupancy低下も測定する。subgroup境界を越える還元の正しさ、tail、非連続tensorを維持する。[AMD RDNA指針](https://gpuopen.com/learn/rdna-performance-guide/)、[occupancyの注意点](https://gpuopen.com/learn/occupancy-explained/)、[Khronos specialization資料](https://docs.vulkan.org/samples/latest/samples/performance/specialization_constants/README.html)
+Choose few Wave32/64, workgroup, tile, split-K candidates per model shape. Fixed head 128/tokens 4202 permit branch removal/unrolling through specialization, but measure spills, LDS, occupancy loss. Preserve cross-subgroup reductions, tails, noncontiguous tensors. [AMD RDNA guide](https://gpuopen.com/learn/rdna-performance-guide/), [occupancy](https://gpuopen.com/learn/occupancy-explained/), [Khronos specialization](https://docs.vulkan.org/samples/latest/samples/performance/specialization_constants/README.html)
 
-cacheの改善はcold compile・再起動をまたぐ再利用を対象とし、既にcompileがないwarmの短縮は期待しない。非同期Computeは現状のqueue数を増やすだけでは実現しない。まず単一ring上の不要なsubmit・copyを減らす。別hardware queueは公開された安全な所有権・依存・復旧方法を確認できるまで保留する。
+Cache improvements target cold compilation/restart reuse, not already-compiled warm cases. More API queues alone do not provide async Compute. First reduce unnecessary single-ring submits/copies. Defer separate hardware queues until public safe ownership/dependency/recovery contracts are established.
 
-UMAの最適化は、一度用意した重みのGPU可視配置維持、workspaceの事前確保、実buffer範囲によるalias検査、GPU完了後の再利用を中心にする。ゼロcopy化はCPU cache処理とGPU競合を含む実測で採用する。全barrier削除やCPUポインターの単純な別名化はしない。
+UMA work should retain GPU-visible weights, preallocate workspace, check aliasing with actual buffer ranges, and reuse after GPU completion. Adopt zero-copy only from measurements including CPU cache handling/GPU contention. Do not remove all barriers or simply alias CPU pointers.
 
-### 4.2 Sony AGC直接利用の実現範囲
+## # 4.2 Scope of direct Sony AGC use
 
-公開PS5版RADVが利用するnativeサービスを、公開OSS宣言と既存環境の正当な実行権限の範囲で呼ぶ限定backendは、**設計上の研究候補**になる。Vulkanを経由しないdispatchには、compute shader binaryとPS5用metadata、resource binding、command buffer、同期・cache管理が揃う必要がある。Sony非公開SDKの入手や転載を前提にしない。
+A limited backend invoking existing PS5 RADV native services through public OSS declarations and legitimate execution privileges is a **research design candidate**. Non-Vulkan dispatch needs compute binaries, PS5 metadata, bindings, commands, synchronization/cache handling. Do not assume access to or redistribute Sony's private SDK.
 
-[opengnm-psbc](https://github.com/PS4-OpenGNM/opengnm-psbc)はSPIR-V→NIR→ACOの公開コンパイル経路を持つ。ただしREADMEの具体的な実機確認はPS4のVS/PSで、PS5 compute全体の検証ではない。PS4のGNMコンテナ／CsShaderをPS5 AGCへそのまま渡せると断定しない。PS5 compute metadataと命令の適合は別gateにする。
+[opengnm-psbc](https://github.com/PS4-OpenGNM/opengnm-psbc) provides public SPIR-V→NIR→ACO compilation. Its concrete README hardware verification covers PS4 VS/PS, not full PS5 compute. Do not assume PS4 GNM containers/CsShader directly work with PS5 AGC; PS5 metadata/ISA compatibility needs separate gates.
 
-共存は最初に**排他的な逐次backend切替**で行う。Vulkanとnativeが同じ資源を同時に書かない。external memory/semaphore相互運用の公開契約が確認できない限り、VkBufferやfenceを私的に流用しない。最初の比較は独立bufferのGEMM一つとし、同じshader/ACO生成コード・dtype・layout・入力・GPU時間を揃える。差がCPU記録時間だけか、GPUの命令・配置まで変わったのかを分ける。GGML graph全体の移行は高難度であり、限定kernel以上へ広げる前に採否判定する。
+Initially coexist through **exclusive sequential backend switching**, with no concurrent writes. Do not privately reuse VkBuffers/fences without public external-memory/semaphore contracts. First compare a GEMM on independent buffers, fixing shader/ACO code, dtype, layout, inputs, GPU timing. Distinguish CPU-recording differences from changed GPU instructions/placement. Moving whole GGML graphs is difficult; decide feasibility before expanding beyond limited kernels.
 
 ### 4.3 AMD ROCm / HIP
 
-調査時のAMD公開資料ではROCm Core SDK 10.1.0が掲載されている。HIP等のcomponent版番号は別管理である。Linux／Windows等の対応機種のソフトウェアであり、PS5専用ドライバーの配布を意味しない。[AMD release notes](https://rocm.docs.amd.com/en/latest/about/release-notes.html)、[互換表](https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html)
+At research time, AMD public documentation listed ROCm Core SDK10.1.0; HIP and other components use separate versions. Linux/Windows support does not imply a PS5 driver release. [AMD releases](https://rocm.docs.amd.com/en/latest/about/release-notes.html), [compatibility](https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html)
 
-native Linuxの標準構成はamdgpuと `/dev/kfd`／`/dev/dri` を使う。Windows/WSLは別backendで、これらのLinuxノードをPS5に作るだけでは動作しない。[AMDのruntime前提](https://rocm.docs.amd.com/en/latest/install/docker-containers.html)
+Standard native Linux uses amdgpu and `/dev/kfd`/`/dev/dri`. Windows/WSL use other backends; creating Linux device nodes on PS5 is insufficient. [AMD runtime prerequisites](https://rocm.docs.amd.com/en/latest/install/docker-containers.html)
 
-必要な移植範囲は①HSA/ROCrまたは代替backend、②HIP APIとstream/event/launch、③PS5向けcode object・loader・kernel ABI、④queue/doorbell/signalsまたはAGC変換、⑤memory/atomic/coherence、⑥障害処理、⑦BLAS等の依存群。RDNA/CDNAやwave、MFMA依存のrocBLAS/Composable Kernel/Triton等のbinaryをPS5へ無変更で持ち込む案は成立を確認できない。
+Required ports include① HSA/ROCr or alternative backend,② HIP APIs/streams/events/launch,③ target code objects/loader/kernel ABI,④ queues/doorbells/signals or AGC translation,⑤ memory/atomics/coherence,⑥ fault handling,⑦ BLAS dependencies. Unmodified RDNA/CDNA/wave/MFMA-dependent rocBLAS, Composable Kernel, Triton binaries are not established as usable.
 
-再利用するなら、対応ライセンスを確認した単一演算の数式・tiling・load方式をGLSL/SPIR-Vへ手移植する方を先に評価する。ROCm全移植は人月単位以上の研究になり得るが、これは未見積もり要素が大きい工数感であり確約ではない。限定Vulkan kernelは一演算単位で中断・比較でき、現在の画像生成を維持しやすい。
+First evaluate licensed single-operation formulas/tiling/load designs manually ported to GLSL/SPIR-V. Full ROCm can imply person-months or more, an uncertain effort impression rather than a commitment. Limited Vulkan kernels permit operation-level interruption/comparison while preserving image generation.
 
-### 4.4 CUDA互換・変換の評価
+## # 4.4 CUDA compatibility/conversion assessment
 
-[HIPIFY](https://github.com/ROCm/HIPIFY)はソース変換手段で、CUDA用binaryをそのままPS5で実行するruntimeではない。[ZLUDA](https://github.com/vosen/ZLUDA)は非NVIDIA向け互換方式の公開例だが、その性能説明をPS5の保証として引用しない。cuBLAS/cuDNN/NCCL等のAPIカバレッジ、PTX版、動的コード生成、atomic、streamの意味、PS5 OSへの適合は個別問題である。
+[HIPIFY](https://github.com/ROCm/HIPIFY) converts source; it is not a PS5 CUDA-binary runtime. [ZLUDA](https://github.com/vosen/ZLUDA) is a public non-NVIDIA compatibility example, not PS5 performance evidence. cuBLAS/cuDNN/NCCL coverage, PTX versions, dynamic codegen, atomics, stream semantics, and PS5 OS integration are separate problems.
 
-CUDA専用実装の保有量が非常に多く、長期の共通runtime維持費を回収できる場合のみ互換層の研究を再検討する。現状の主要演算がGEMM・Attention・量子化decodeに集中する用途では、少数のVulkan kernelへ設計を移す方が合理的と判断する。互換化そのものがGPU命令性能を上げるわけではない。
+Reconsider compatibility only with enough CUDA assets to justify sustained shared-runtime maintenance. For workloads concentrated in GEMM, Attention, and quantized decoding, porting designs into a few Vulkan kernels is more reasonable. Compatibility itself does not accelerate GPU instructions.
 
-## 5. 生成AI演算ごとの改善層
+## 5. Optimization layers by AI operation
 
-| 用途・演算 | 第一に改良する層 | 仕様案 | ドライバー／命令側の役割 |
+| Use/operation | Primary layer | Proposal | Driver/instruction role |
 | --- | --- | --- | --- |
-| WAI UNet／Transformer GEMM・conv | GPU kernel＋アプリ | 実M/N/K・strideを収集、tile・im2col再利用・vector load。次元固定の限定dispatch | ACO出力のspill・F16変換・loadを検査。PS5 capabilityは維持 |
-| MOSS FFN Q4 up/down | GPU kernel | 現行GEMM単位predecodeを対照に、tile内load再利用・LDS配置・F32累積・正確なepilogue融合を追加比較 | 高速INT8 dotを前提にしない。Q4を全量dense化しない |
-| Attention | GPU kernel＋graph | 最新限定shared-KV経路を対照にhead128等のtile・layout/copy・split-Kを追加比較。softmax安定性維持 | subgroup・LDS・occupancy。既採用の対象限定LDS制限除去を新提案に再計上しない |
-| FP16混合精度 | shader＋数値方針 | storage/input F16、accumulatorとsoftmax等をF32。precisionを演算ごとに指定 | packed mathが出るかISA確認。BF16/WMMAの有効化で代用しない |
-| LoRA | アプリ＋kernel | 独立q/k/vとrank/scaleを保持、ADD/packの既存融合を維持、GEMM epilogue拡張を検討 | 融合でVGPRやreadが増えれば撤退。runtime adapter変更をcache keyへ |
-| ControlNet | graph＋kernel | 実装済CFG batchingを維持、shapeごとのworkspace共有、重み再転送を計測して削減 | driverのみで条件分岐やgraphを理解させない |
-| 重み・activation再利用 | アプリ／GGML allocator | immutable／scratch領域分離、size class、事前確保、最大連続空き監視、完了後recycle | VA窓・alignment・cache/fenceの契約維持 |
-| CPU CLIP／Qwen | アプリ＋backend | coldとcache missを対象に段階的offload、VRAMとの交換条件を評価 | WAI warm CLIP0秒、LLM decodeとは別目的。容量不足ならCPU維持 |
-| LLM Q4等の量子化GEMM | GGML Vulkan kernel | prefillは大M GEMM、decodeは小M matvec別経路。解凍＋積和融合、read coalescing | dot acceleration queryを守る。tensor core前提を外す |
-| LLM KV cache | アプリ＋Attention kernel | K/Vの型、layout、context、GQA、appendの局所性を固定。量子化KVは品質別試験 | barrierとaliasing、long contextでの帯域／容量を評価 |
-| Prefill／Decode制御 | アプリ＋graph | batch/ubatch、command再利用、tokenごとのCPU同期・readbackを最小化 | 必須完了待ちは残し、GPU未完了のlogitsやKVを読まない |
-| 将来の複数PS5 | scheduler＋通信 | 最初は独立request分散、同一モデルを各機に常駐。token単位モデル分割は別研究 | 複数機のGDDRを一つのVkDeviceのメモリとして扱わない |
+| WAI UNet/Transformer GEMM/conv | GPU kernel/app | Gather actual M/N/K/strides; tiles, im 2col reuse, vector loads, fixed-dimension dispatch | Inspect ACO spills/F16 conversion/loads; preserve PS5 capabilities |
+| MOSS FFN Q4 up/down | GPU kernel | Compare tile-load reuse, LDS, F32 accumulation, exact epilogues against per-GEMM predecode | No accelerated-INT8 assumption or full Q4 dense expansion |
+| Attention | GPU kernel/graph | Compare head 128 tiles, layout/copy, split-K with current limited shared-KV; preserve softmax | Subgroups/LDS/occupancy; do not recount adopted LDS-limit removal |
+| FP16 mixed precision | Shader/numeric policy | F16 storage/input, F32 accumulation/softmax; per-operation precision | Inspect packed ISA; no BF16/WMMA substitution |
+| LoRA | App/kernel | Preserve independent q/k/v, rank/scale, existing ADD/pack fusion; examine GEMM epilogues | Withdraw if registers/reads grow; adapter changes in cache keys |
+| ControlNet | Graph/kernel | Retain CFG batching, share shape-specific workspace, measure/reduce weight retransfers | Driver alone cannot infer graph/conditions |
+| Weight/activation reuse | App/GGML allocator | Separate immutable/scratch, size classes, preallocation, largest-span monitoring, post-completion recycling | Preserve VA/alignment/cache/fence contracts |
+| CPU CLIP/Qwen | App/backend | Stage cold/cache-miss offload; evaluate memory tradeoffs | Warm WAI CLIP 0 seconds differs from LLM decode; retain CPU if capacity fails |
+| LLM Q4/other quantized GEMM | GGML Vulkan kernel | Separate large-M prefill GEMM/small-M decode matvec; decode-MAC fusion, coalesced reads | Respect dot-acceleration queries; no tensor-core assumptions |
+| LLM KV cache | App/Attention kernel | Fix type/layout/context/GQA/append locality; separate quality tests for quantized KV | Evaluate barriers/aliasing, long-context bandwidth/capacity |
+| Prefill/decode control | App/graph | Batch/ubatch, command reuse, minimize per-token CPU sync/readback | Preserve required completion; never read unfinished logits/KV |
+| Future multi-PS5 | Scheduler/network | Start with independent requests/model per console; token-level splitting separate | Do not treat multiple GDDR pools as one VkDevice |
 
-多機化では単一LLMのtensor parallelより独立requestのthroughput向上を先に測る。モデル分割は層ごとの転送量、実ネット帯域、往復latency、同期回数に制約され、概算通信下限 `Tcomm >= bytes/Bnet + messages*latency` が演算削減を上回れば採用しない。PS5間高速GPU interconnectを仮定しない。
+Measure independent-request throughput before single-LLM tensor parallelism. Splitting depends on per-layer transfers, actual bandwidth, roundtrip latency, and synchronization. Reject when `Tcomm >= bytes/Bnet + messages*latency` exceeds saved computation. No assumed high-speed inter-PS5 GPU interconnect.
 
-## 6. 改善優先順位・採否条件
+## 6. Priorities and adoption criteria
 
-以下の期待効果は測定済み倍率ではない。「条件付き」は7章の式で見積もり、実験後に更新する。高／中／低は現コードを起点とする相対評価。
+Expected effects below are not measured multipliers. Conditional estimates use section 7 and require updates after testing. High/medium/low are relative to current code.
 
-| 優先・候補 | 改善対象 | 実現可能性／難易度 | 期待する効果と根拠 | 主なリスク | 検証方法 | 採用条件／撤退条件 |
+| Priority/candidate | Target | Feasibility/difficulty | Expected effect/evidence | Risks | Verification | Adopt/withdraw |
 | --- | --- | --- | --- | --- | --- | --- |
-| P0 来歴・timestamp・形状profile | アプリ／計測 | 高／低～中 | 最新kernel15の比率を再確定し誤認を減らす。計測自体は高速化と数えない | query負担・scope重複 | B0/B3/B4、計測OFF比較 | 有効結果100%、追加submit/wait0、end-to-end負担1%以内を目標。満たせなければ粗粒度化 |
-| P1 FFN/Q4 GEMM追加特化 | GPU kernel／ACO確認 | 高／高 | 前段サンプルFFN40.15%。対象20%短縮なら前段区間内約8.03%短縮という仮定計算。最新寄与は再profileが必要 | 精度、VGPR/LDS、tail | B1実形状＋B5、既存predecodeを対照 | kernel中央値5%以上・全体3%以上を目標、数値gate維持。再現差なし／品質失敗なら旧kernel |
-| P1 Attention tile追加調整 | GPU kernel | 中～高／高 | 前段サンプル25.41%。対象20%短縮なら前段区間内約5.08%短縮。最新shared-KVでの率は未知 | softmax精度、LDS競合、長系列 | B1/B5/B6、head/length別、既存調整版を対照 | 同上。256だけ速い候補、p95悪化5%超は対象限定または撤退 |
-| P1 workspace・断片化削減 | アプリ／GGML | 高／中 | 実際の連続領域不足に対処。allocation失敗回避が主目的、速度値は未推定 | 寿命・alias・予約圧迫 | B7、サイズ往復・adapter切替 | 最大連続空きが実要求＋既定余裕以上、残量リーク0。常駐増でOOMなら旧配置 |
-| P2 exact epilogue・copy融合 | GPU kernel／graph | 中／中～高 | dispatchとread/write削減。MOSSの既存6.62%は追加効果に再計上しない | 演算順・LoRA分岐・register増 | B1/B3/B5、独立q/k/v | exact系は既存gate＋PNG一致。全体3%未満でもメモリ改善目的なら別採否 |
-| P2 F16 storage＋F32累積 | kernel／アプリ | 中／中 | 帯域・容量節約。既存MOSSのF16累積失敗から全FP16化は除外 | 変換費・精度・初回cache | B1/B5/B8 | 既存閾値を緩めず成功。F16 LoRAの既存遅化を上回る根拠なければ速度策として撤退 |
-| P2 persistent pipeline cache | アプリ／driver cache | 中／中 | coldにcompileがある場合のみ削減可能。warm効果は未確認 | stale/破損cache・I/O | B0/B3、compile時間・hit数 | cold中央値5%以上を目標、warm悪化なし。compileが微小なら保留 |
-| P2 LLM prefill/decode分離 | GGML kernel／アプリ | 中／高 | 大GEMMと帯域型matvecを別最適化。当環境の基準値は未測定 | offload漏れ・KV精度 | B6/B8、同GGUF・context | pp/tgを別に5%以上目標、他方p95悪化5%超は形状限定。品質悪化なら撤退 |
-| P3 CPU encoder段階offload | アプリ | 中／高 | cold／prompt変更時のCPU時間のみ対象。warm CLIP0秒には効果なし | GPU pool圧迫・モデル切替 | B5 cold/cache miss＋B7 | 全体改善と容量gate両立。warmだけを根拠に採用しない |
-| P3 ACO/NIR pin更新・局所修正 | compiler／driver | 中／高 | ISAに具体的なspill等を見つけた場合。更新だけの効果は未推定 | 命令差分・ABI・広範な回帰 | B1～B8、同shaderで旧新比較 | 対象5%かつ全体3%目標、PS5回避策維持。新fault／数値失敗ならarchiveごと戻す |
-| P3 submit/待機policy改善 | driver／runtime | 中／高 | idle gapが確認された時だけ。MOSS DiT submit測定区間は約34ms | busy spin、timeout、解放競合 | B3/B4、CPU時間とidle gap | 実クリティカルパス短縮を確認。wait wallを根拠にbarrier削除しない |
-| P4 AGC限定kernel比較 | GPU制御／compiler | 未確認／高 | dispatch CPU負担が支配的なら候補。同じISAの演算速度向上は未保証 | metadata、同期、資源所有権 | 8章の同一kernel比較 | 全体5%以上かつ維持費に見合うことを目標。GPU同等・CPU差微小ならRADV維持 |
-| P4 真の非同期Compute | driver／OS基盤 | 未確認／高 | 独立workと空き資源がある場合だけoverlap余地 | hang、cache競合、障害復旧 | 公開queue制御の証明後B4/B8 | 依存と所有権を説明できなければ着手しない。単ringより遅ければ撤退 |
-| 保留 ROCm/HIP全移植 | runtime／driver／compiler | 低／非常に高 | 再利用資産は増える可能性。PS5性能の根拠なし | KFD/HSA/ABI不在・開発費 | 単一kernelとruntime最小機能の別研究 | 必要APIと費用上限を先に確定。限定Vulkan移植で目的達成なら終了 |
-| 保留 CUDA全面互換 | runtime／compiler／library | 低／非常に高 | 資産移植が主目的。演算高速化の直接策にはならない | API互換・ライセンス・維持費 | API棚卸し・代表kernel限定試験 | 大量資産を再利用できる定量根拠がなければ採用しない |
+| P0 provenance/timestamps/shapes | App/measurement | High/low–medium | Reprofile latest kernel 15; measurement is not acceleration | Query overhead/overlap | B0/B3/B4, instrumentation OFF control | Target 100% valid, 0 extra submit/wait, at most 1% end-to-end overhead; otherwise coarsen |
+| P1 further FFN/Q4 specialization | Kernel/ACO inspection | High/high | Earlier FFN 40.15%; hypothetical 20% target reduction gives 8.03% within that sample; latest share unknown | Precision, VGPR/LDS, tails | B1 real shapes+B5, existing predecode control | Target 5% kernel-median/3% overall, retain gates; withdraw on noise/quality failure |
+| P1 Attention tiles | Kernel | Medium–high/high | Earlier 25.41%; hypothetical 20% gives 5.08% within sample; latest share unknown | Softmax, LDS, long sequences | B1/B5/B6 by head/length, current adjusted control | Same targets; restrict/withdraw if only 256 improves or p95 worsens above 5% |
+| P1 workspace/fragmentation | App/GGML | High/medium | Address measured contiguous-space failures; speed unestimated | Lifetime, alias, reservation | B7, size/adapter switches | Largest span covers request+margin, 0 leaks; restore placement on OOM |
+| P2 exact epilogue/copy fusion | Kernel/graph | Medium/medium–high | Reduce dispatch/read-write; do not recount prior 6.62% | Order, LoRA branches, registers | B1/B3/B5, independent q/k/v | Gates+identical PNG for exact paths; sub 3% speed may be separately accepted for memory |
+| P2 F16 storage/F32 accumulation | Kernel/app | Medium/medium | Bandwidth/capacity savings; exclude universal FP16 arithmetic after MOSS failure | Conversion, accuracy, cold cache | B1/B5/B8 | No relaxed thresholds; withdraw as speed measure absent evidence exceeding prior F16-LoRA slowdown |
+| P2 persistent pipeline cache | App/driver cache | Medium/medium | Only saves cold compilation; warm effect unknown | Stale/corrupt cache, I/O | B0/B3, compile times/hits | Target 5% cold-median gain, no warm regression; defer if compilation negligible |
+| P2 separate LLM prefill/decode | GGML/app | Medium/high | Optimize large GEMM/bandwidth matvec separately; local baseline unmeasured | Offload gaps, KV accuracy | B6/B8, same GGUF/context | Target 5% pp/tg independently; restrict if other p95 worsens above 5%; reject quality loss |
+| P3 staged CPU-encoder offload | App | Medium/high | Cold/prompt-miss CPU time only; warm CLIP 0 seconds cannot improve | GPU capacity/model switching | B5 cold/miss+B7 | Full-time and capacity gains together; not warm-only justification |
+| P3 ACO/NIR pin/local fixes | Compiler/driver | Medium/high | Concrete ISA spill issue required; pin-only effect unknown | Instructions, ABI, regressions | B1–B8, same shader | Target 5% operation/3% overall, preserve PS5 workarounds; restore archive on faults/numeric failure |
+| P3 submission/waits | Driver/runtime | Medium/high | Only measured idle gaps; MOSS DiT submit scope about 34ms | Spin, timeouts, release races | B3/B4, CPU/idle gaps | Actual critical-path gain; no barrier removal justified by wait wall |
+| P4 limited AGC kernel | GPU control/compiler | Unknown/high | Candidate only if CPU dispatch dominates; same-ISA gain unproven | Metadata, sync, ownership | Section 8 identical kernel | Target 5% overall plus justified cost; retain RADV if GPU equal/CPU gain tiny |
+| P4 true async Compute | Driver/OS | Unknown/high | Overlap only with independent work/spare resources | Hangs, cache, recovery | B4/B8 after public queue proof | Explain dependencies/ownership first; reject if slower than one ring |
+| Deferred full ROCm/HIP port | Runtime/driver/compiler | Low/very high | Potential asset reuse, no PS5 speed evidence | Missing KFD/HSA/ABI, cost | Separate single-kernel/minimal-runtime study | Establish APIs/cost cap first; stop if limited Vulkan suffices |
+| Deferred full CUDA compatibility | Runtime/compiler/libraries | Low/very high | Asset portability, not direct acceleration | API, licenses, maintenance | API inventory/representative kernels | Reject absent quantified large asset reuse |
 
-各数値は**提案する採用目標**であり達成予測ではない。誤差より小さい差は「差なし」とする。性能向上がなくてもOOM解消など別目的で採る場合は、その目的と速度の費用を別途記録する。
+Numbers are **proposed adoption targets**, not predicted achievements. Differences below uncertainty count as no difference. Adoption for another goal such as OOM relief must separately record that goal and speed cost.
 
-## 7. 改善効果の見積もり方
+## 7. Estimating improvement
 
-### 7.1 理論性能と実効性能
+## # 7.1 Theoretical versus effective performance
 
-公称FP32上限は約10.3TFLOPS。変動クロック、メモリ共有、命令mix、占有率、依存で低下する。F16 storageを使うだけで上限を2倍にしたり、INT8 TOPSへ換算したりしない。GEMMの有効演算は `F=2*M*N*K`（FMAを2 FLOP）とし、Q4 unpack／scale／softmaxは別の処理量を記録する。
+Nominal FP32 ceiling is about 10.3TFLOPS, reduced by dynamic clocks, shared memory, instruction mix, occupancy, and dependencies. F16 storage alone does not give 2× the ceiling or imply INT8 TOPS. GEMM useful work is `F=2*M*N*K` (FMA=2 FLOP); record Q4 unpack/scaling/softmax separately.
 
-`Peffective = F / GPU_seconds`、`Blogical = logical_read_write_bytes / GPU_seconds` とする。FLOP数が確定していない画像生成全体からTFLOPSを逆算しない。実際のDRAM bytesを取れないときは「論理帯域」と表記し、cache hitによる448GB/s超の見掛け値を実DRAM帯域にしない。
+Use `Peffective = F / GPU_seconds` and `Blogical = logical_read_write_bytes / GPU_seconds`. Do not infer TFLOPS from whole-image time without known FLOPs. Without actual DRAM bytes, call it logical bandwidth; cache-driven apparent values above 448GB/s are not DRAM bandwidth.
 
-Rooflineの参考式は `P <= min(Pcompute, Bmeasured * arithmetic_intensity)`。現時点ではBmeasuredや全演算量が不足し、WAIの理論比効率やGPU使用率は**算出不可**。必要な入力をB1/B2/B4で取得する。
+Roofline reference: `P <= min(Pcompute, Bmeasured * arithmetic_intensity)`. Missing Bmeasured/full work currently makes WAI theoretical efficiency/utilization **incalculable**. Gather inputs via B1/B2/B4.
 
-### 7.2 条件付き計算
+## # 7.2 Conditional estimates
 
-排他的なクリティカルパス割合f、対象の速度倍率sが測れた場合だけ、`Tnew = T0*((1-f)+f/s) + added_overhead` を使う。例えば**仮定として**117.6秒の25%を2倍速にでき、追加費用0なら102.9秒（12.5%短縮）。f=25%はWAIで測った値ではなく、この値をロードマップの約束にしない。
+Only with measured exclusive critical-path fraction f and target speedup s use `Tnew = T0*((1-f)+f/s) + added_overhead`. **Hypothetically**, accelerating 25% by 2× of 117.6 seconds with 0 overhead gives 102.9 seconds (12.5% reduction). f=25% was not measured for WAI and is no roadmap promise.
 
-MOSSのsampled区間では、FFN時間を20%減らせる仮定なら `19.831548 - 7.962438*0.20 = 18.2390604秒`。Attentionの20%短縮なら18.8236216秒。どちらも**2 forwardの測定区間に限定した感度分析**で、47.76秒の全生成やWAIの117.6秒へ同じ率を掛けない。複数候補は相互作用があるため短縮率を足さない。
+For sampled MOSS intervals, hypothetical 20% FFN reduction gives `19.831548 - 7.962438*0.20 = 18.2390604 seconds`;20% Attention reduction gives 18.8236216 seconds. These are **sensitivity estimates for 2 sampled forwards only**, not percentages applicable to full 47.76-second generation or WAI 117.6 seconds. Interactions prevent adding savings.
 
-メモリ上限は公称16GBよりアプリ実予約・予算を優先する。WAI9422MiB／予算8.75GiBと、MOSS予約10GiB／推論9.5GiB／pool外reserve1GiBは別構成。後者の値をWAIへ無断適用しない。重みW要素の一括F16展開だけで最低2W bytes必要になり、元Q4・activation・adapter・workspaceが加算される。9.5GiBを重みだけに使っても上限は約51億要素で、実際にはさらに小さい。全面predecodeを容量確認なしに採用せず、既存のGEMM単位scratch方式を対照に限定cacheを比較する。
+Use actual reservations/budgets rather than nominal 16GB. WAI 9422MiB/budget 8.75GiB differs from MOSS10GiB/budget 9.5GiB/outside reserve 1GiB; do not apply the latter to WAI without authorization. Dense F16 decoding alone needs at least 2W bytes for W weights, plus original Q4, activations, adapters, workspace. Even 9.5GiB solely for weights caps at about 5.1 billion elements, less in practice. Compare limited caches against current per-GEMM scratch, not unchecked whole-model predecode.
 
-LLM decodeの粗い下限は `Ttoken >= bytes_actually_read_per_token / Bmeasured`。全重みをtokenごとに読む仮定なら重み＋KV転送が支配し得るが、GQA・cache・batch・実読出量によって変わる。448GB/sを実帯域としてtokens/sを約束しない。
+Rough LLM decode bound: `Ttoken >= bytes_actually_read_per_token / Bmeasured`. Reading all weights per token can make weights/KV bandwidth dominant, but GQA, cache, batching, actual reads matter. Do not promise tokens/s using nominal 448GB/s.
 
-## 8. ベンチマーク仕様
+## 8. Benchmark specification
 
-**ここに記す実行は将来計画であり、今回は一つも実施しない。** 自動CI・console自動巡回・自動再試行は作らない。所有者がMOSS完了を確認した後、既存アプリの安全な通常終了と復帰手順に従って、範囲を限定して評価する。
+**All execution here is future planning; none is performed in this task.** No automatic CI/console polling/retries. After owner-confirmed MOSS completion, evaluate limited scope using existing safe shutdown/recovery procedures.
 
-### 8.1 B0：再現manifestとcache条件
+## # 8.1 B0: reproduction manifest and cache conditions
 
-各結果へ、hardware型、firmware、SELF/archive SHA256、ソースcommit＋差分hash、SDK/toolchain版、Mesa/ACO pin、shader/SPIR-V hash、driver/device/cache UUID、queue/capability dump、メモリ予約／予算、精度mode、モデル/tokenizer/LoRA/VAE/controlのhash、入力fixture hash、sampler/sigmas/seed、steps/CFG、batch/ubatch/context、backend/fallbackを保存する。private入力は本文をcommitせずfixture IDとhashを記録する。
+Record hardware, firmware, SELF/archive SHA 256, source commit/diff hash, SDK/toolchain, Mesa/ACO, shader/SPIR-V hashes, driver/device/cache UUIDs, queue/capabilities, reservation/budget, precision, model/tokenizer/LoRA/VAE/control hashes, input fixture hash, sampler/sigmas/seed, steps/CFG, batch/ubatch/context, backend/fallback. Private input text is excluded; record fixture IDs/hashes.
 
-cache軸は独立管理する：C1 app/model未読込、C2 同一プロセスmodel読込済み＋conditioning miss、C3 同一設定conditioning hit、C4 process再起動＋persistent shader/pipeline cache hit、C5 実験専用cache miss。OS disk cacheをflushできなければ「OS cache未統制」と明記し、完全coldとは呼ばない。既存cacheを削除せず実験namespaceを分ける。
+Separate cache axes: C1 app/model unloaded, C2 same-process loaded model/conditioning miss, C3 same-settings conditioning hit, C4 process restart/persistent shader-pipeline hit, C5 dedicated experimental miss. Without OS-cache flush, label OS cache uncontrolled, not fully cold. Preserve existing caches through separate experimental namespaces.
 
-warm-up後、A/B順序を交互に最低3組、比較用warm有効サンプルを各5以上、app-coldは各3以上を目標とする。中央値、範囲、p95、平均、標準偏差、生データ、除外理由を保存する。少数nのp95は安定した母集団推定ではないと明記する。既存MOSSの「プロセス最大4試行」等の制約を緩めず、必要な通常再起動を挟む。温度・clockを取れない場合は交互順序・休止条件・run順を残し、不確実性として扱う。
+After warmup, target at least 3 alternating A/B pairs, 5 valid warm samples/arm, and 3 app-cold samples/arm. Save median, range, p95, mean, standard deviation, raw data, exclusions; small-n p95 is not stable population estimation. Preserve existing MOSS maximum 4 attempts/process, using normal restarts. If temperature/clocks unavailable, record alternation, rest intervals, run order, and uncertainty.
 
-### 8.2 測定群
+## # 8.2 Measurement groups
 
-| ID・測定対象 | 入力・条件 | 出力・比較方法 |
+| ID/target | Inputs/conditions | Outputs/comparison |
 | --- | --- | --- |
-| B1 FP32/F16/INT8/Q4行列積 | 正方256/512/1024/2048と実profileのM/N/K、LLM M=1/32/512。K3072/8192、Attention head64/128等は実モデルと照合。tile tail・stride・transposeを含む | GPU ns、2MNK/GPU時間、dtype/acc別、ISA、VGPR/LDS/spill。INT8 APIが実行できてもdot加速なしならその事実を記す。BF16/cooperative非提供はN/A |
-| B2 メモリ帯域・転送 | fill/read/copy/triad、1MiB/16MiB/256MiB/512MiB、pool余裕内でcacheを超えるworking set。CPU→GPU準備、GPU→CPU確認、flushを個別測定 | copyはread＋writeの2B/t、triadは定義した3B/t。論理帯域とCPU memcpy時間、mapping/cache費用。UMAなのでPCIe帯域とは表記しない |
-| B3 dispatch・compile・同期 | empty/最小kernel、反復1/10/100/1000、同一command内batchと複数submit、compile/cache miss/hitを分離 | CPU記録/submit/待機、GPU dispatch区間、ns/dispatch、pipeline compile件数。空kernelの差を大kernelへそのまま外挿しない |
-| B4 CPUとGPUの時間 | graph→command→submit→GPU→fence→readbackの相関ID。重み読込、allocation、compile、host演算を分離 | 排他的CPU区間・包括scopeを明示。GPU区間の和、経過span、idle gapを別値にし、wait wallをCPU overheadとしない |
-| B5 画像生成全体 | WAI V16参照は3.1条件。現行WAIは別基準ID。MOSSは4 steps/専用sigmas/rank144等を独立fixtureにする | native generationとAPI所要時間を別計測。cold/warm、step数、各工程、fallback、PNG/finite検査。256はsmoke、1024が主評価 |
-| B6 LLM Prefill/Decode | 採用commit/GGUF/tokenizer確定後、固定prompt tokens128/512/2048、decode128 tokens、context512/2048/8192は容量内のみ。batch/ubatch、KV型、GQA、offload層数固定 | prefill tokens/実prefill秒、decode tokens/逐次decode秒、TTFTとtoken latency p50/p95を別表示。prompt/tokenization/load/sample/network含否を明示 |
-| B7 容量・断片化 | 256→1024→256、LoRA/control有無と切替、context伸長、OOM境界は既存予算内で限定 | reserved/owned/live/peak、CPU借用、最大連続空き、allocation回数/失敗、GPU完了後残量。RSSとGPU-labelled重複分を加算しない |
-| B8 数値・品質・安定性 | kernel fixture→既存全数値gate→固定画像／LLM corpus→連続試験の順 | 下記品質gate、fault/NaN/Inf/timeout0、資源返却、出力取得一致。エラーを速い実行として集計しない |
+| B1 FP32/F16/INT8/Q4 products | Squares 256/512/1024/2048, actual M/N/K, LLM M=1/32/512; verify K3072/8192, head 64/128 against models; tails, strides, transpose | GPU ns, 2MNK/time, dtype/accumulation, ISA, VGPR/LDS/spills; report nonaccelerated INT8 honestly; unexposed BF16/cooperative=N/A |
+| B2 bandwidth/transfers | Fill/read/copy/triad, 1MiB/16MiB/256MiB/512MiB, cache-exceeding working sets within pool; separate CPU→GPU, GPU→CPU, flush | Copy 2B/t, defined triad 3B/t; logical bandwidth, CPU memcpy, mapping/cache costs; UMA is not PCIe |
+| B3 dispatch/compile/sync | Empty/minimal kernels, repeats 1/10/100/1000, single-command batching/multiple submissions, separate compile/cache miss/hit | CPU recording/submit/wait, GPU intervals, ns/dispatch, compile counts; no direct extrapolation from empty to large kernels |
+| B4 CPU/GPU correlation | IDs across graph→command→submit→GPU→fence→readback; separate loading/allocation/compile/host math | Label exclusive/inclusive scopes; separate GPU sums/spans/idle gaps; wait wall is not CPU overhead |
+| B5 full images | WAI V16 section 3.1, current WAI separate ID; MOSS4steps/sigmas/rank 144 separate fixture | Native/API times separate, cold/warm, steps, phases, fallback, PNG/finite; 256 smoke, 1024 primary |
+| B6 LLM prefill/decode | After fixed commit/GGUF/tokenizer: prompt 128/512/2048, decode 128, context 512/2048/8192 if capacity permits; fixed batch/ubatch, KV, GQA, offload | Separate prefill/decode tokens per second, TTFT, token p50/p95; state inclusion of prompts/tokenization/loading/sampling/network |
+| B7 capacity/fragmentation | 256→1024→256, LoRA/control switches, context growth, limited OOM boundaries within budget | Reserved/owned/live/peak, CPU borrowing, largest span, allocation/failures, post-GPU retained usage; no RSS/GPU-peak summation |
+| B8 numerics/quality/stability | Kernel fixture→all gates→fixed image/LLM corpus→continuous tests | Gates below, 0 faults/NaN/Inf/timeouts, resource return, retrieved-output equality; errors are not fast runs |
 
-LLMのpp/tgを分ける設計は[llama-bench公式説明](https://github.com/ggml-org/llama.cpp/blob/master/tools/llama-bench/README.md)に合わせる。ただしベンチ結果の比較には固定commitの実引数を添え、PS5向け実行可否は事前のhost確認と後日の実機gateで判定する。
+Separate LLM pp/tg according to [official llama-bench](https://github.com/ggml-org/llama.cpp/blob/master/tools/llama-bench/README.md). Comparisons need actual arguments/pinned commits; PS5 feasibility requires preliminary host checks and later hardware gates.
 
-### 8.3 GPU timestampの信頼性と誤差
+## # 8.3 Timestamp validity and uncertainty
 
-1. 起動ごとに対象queueのtimestampValidBits、physical deviceのtimestampPeriod、query対応を取得する。既存MOSSの64bit/10nsを固定値として埋め込まない。10nsは単位であって測定精度の保証ではない。
-2. 同じqueueの順序付けされた区間を測る。開始は前のworkを含めない境界、終了は対象computeの完了を保証するstageとbarrierを使う。compute stage同士のtimestampだけで前後dispatchの重なりを排除したとみなさず、採用するVulkan timestamp規則を固定する。
-3. 既存完了fence後にavailabilityを確認して読み戻す。hot pathへquery取得の追加WAIT・submit・queue idleを入れない。query reset/reuseは完了と寿命を守る。必要なhost cache操作も記録する。
-4. 差分はvalidBitsの幅でwrapを処理し、0bit／availabilityなし／順序異常／overflowは無効結果として除外理由を残す。異なるqueueやCPU clockと直接引き算しない。calibrated timestampが実際に使えなければCPU/GPUの絶対時刻整列は行わない。
-5. empty query、既知の短・長kernel反復、計測ON/OFFを比較する。GPU spanとCPU完了時間の範囲整合を確認し、計測負担を報告する。noiseより小さい差を改善と扱わない。
-6. 親graphとshader分類は同じdispatchの別集計。scope IDとparent IDを保存し、包括scopeを合算しない。timestampだけではCU busy率・DRAM counter・実クロックは測れない。
+1. Each startup queries queue timestampValidBits, device timestampPeriod, and query support. Do not hardcode historical 64bit/10ns; 10ns is a unit, not accuracy assurance.
+2. Measure ordered intervals on the same queue. Start boundaries exclude preceding work; ending stages/barriers ensure target compute completion. Compute-stage timestamps alone do not prove adjacent-dispatch nonoverlap; fix the Vulkan timestamp rules used.
+3. Check availability/read back after existing completed fences. No extra query WAIT/submit/queue-idle in hot paths. Respect query reset/reuse lifetimes and record host cache operations.
+4. Handle wraps using validBits; exclude 0bit/unavailable/misordered/overflow results with reasons. Never directly subtract across queues/CPU clocks. Without working calibrated timestamps, do not align absolute CPU/GPU time.
+5. Compare empty queries, known short/long repeated kernels, and measurement ON/OFF. Check GPU span versus CPU-completion bounds; report overhead. Noise-level differences are not improvements.
+6. Parent-graph/shader classifications summarize the same dispatches. Retain scope/parent IDs; do not sum inclusive scopes. Timestamps cannot measure CU busy%, DRAM counters, or clocks.
 
-仕様の根拠は[Khronos Queries](https://docs.vulkan.org/spec/latest/chapters/queries.html)。当環境の精度検証はまだ追加していない。
+Basis:[Khronos Queries](https://docs.vulkan.org/spec/latest/chapters/queries.html). Additional local accuracy verification remains undone.
 
-### 8.4 数値・品質と長期安定性の採用gate
+## # 8.4 Numeric, quality, long-term acceptance gates
 
-精度を維持する融合・配置変更は、元GPU kernelとのtensor比較、既存数値gateの全成功、固定fixtureのPNG全バイト一致を基本とする。演算順を変える場合はmax abs/relative、RMSE、非有限値を記録し、既存許容値を緩めて成功にしない。MOSS最新記録のQ4基準はabs0.001＋rel0.01、追加融合／Attentionはabs2e-5＋rel2e-5である。小行列はCPU高精度参照も使うが、CPU参照成功だけでPS5成功とはしない。既存kernel15の旧版との画素差は3.2の限定実績として記録し、今後の品質基準を既に満たしたとは主張しない。
+Precision-preserving fusion/placement requires original-GPU tensor comparisons, all existing gates, and byte-identical fixed-fixture PNGs by default. Changed operation order records max abs/relative, RMSE, nonfinites without relaxed tolerances. Latest MOSS Q4 tolerance abs 0.001+rel 0.01; fusion/Attention abs 2e-5+rel 2e-5. CPU high-precision small-matrix references supplement, not replace, PS5 proof. Prior kernel 15 pixel differences remain limited evidence in 3.2, not automatic future-quality acceptance.
 
-混合精度や量子化KVは別の品質変更として管理する。提案する追加最低基準は、固定画像集合でSSIM>=0.99・LPIPS<=0.01、目視で意味／構図／ControlNet追従の劣化なし、LLM固定corpusのperplexity相対悪化1%以内・logits誤差とtop-k一致率を併記、とする。これらの閾値は**未校正の暫定値**であり、既存gateより緩い場合は既存gateを優先する。指標だけで意味品質を保証せず、品質許容を変える採用は別途明示する。
+Manage mixed precision/quantized KV as separate quality changes. Proposed minimums: fixed-image SSIM>=0.99/LPIPS<=0.01, no visible semantic/composition/ControlNet degradation; LLM corpus relative perplexity regression<=1%, plus logits error/top-k agreement. These are **uncalibrated provisional thresholds**; stricter existing gates take precedence. Metrics alone do not guarantee semantic quality; changed quality acceptance must be explicit.
 
-安定性はまず限定fixture、次に通常終了を挟む繰返し、将来の承認された連続試験へ広げる。最終目標は同条件100要求または2時間以上でfault/timeout/nonfinite0、終了後owned残量の単調増加0、最大連続空きの継続悪化なし。MOSSの現制限を解除して今これを実行しない。失敗時に自動再送・強制kill・曖昧なGPU資源の手動解放を行わず、既存の停止・通常復帰手順へ戻す。
+Start with limited fixtures, then repeats separated by normal shutdown, and later authorized continuous tests. Final target: 100 same-condition requests or at least 2 hours, 0 faults/timeouts/nonfinites, 0 monotonic retained-owned growth or worsening largest spans. Do not lift current MOSS caps to run this now. On failure, no retries/forced kill/manual release of ambiguous GPU resources; use existing stop/normal recovery.
 
-### 8.5 RADV対AGCの公平な比較
+## # 8.5 Fair RADV/AGC comparison
 
-同一compiler pin・shader hash・数値精度・入出力配置・work量・clock/cache条件を固定し、まず一つのGEMMで①CPU記録/submit、②GPU時間、③同期/readback、④結果誤差を比較する。機械語が異なる場合は「API差」ではなくcompiler/kernel差も含むと明示する。AGC側も同じcache/fence保証を実装し、保証を省いた速い経路とは比較しない。
+Fix compiler pin, shader hash, precision, buffer placement, work, clocks/cache. First compare a GEMM:① CPU recording/submit,② GPU time,③ sync/readback,④ error. Different machine code means compiler/kernel differences too, not API alone. AGC must provide identical cache/fence guarantees; do not compare by removing them.
 
-同じ命令のGPU時間が変わらずCPU差だけなら、そのクリティカルパス寄与を全生成へ戻して評価する。ネイティブ経路に必要なshader metadataや同期契約を公開情報だけで確定できなければ、比較は未実施のまま終了する。
+If GPU time for identical instructions stays equal and only CPU differs, evaluate that contribution on the full critical path. If public information cannot establish metadata/synchronization, leave comparison unperformed and stop.
 
-## 9. 推奨アーキテクチャ
+## 9. Recommended architecture
 
-共通のGGML graph／tensor管理とRADVを標準backendとして保持し、**能力＋形状＋dtype＋adapter条件で選ぶPS5専用kernel registry**を追加する将来設計を推奨する。未知形状・未対応精度は既存kernelへ戻す。PS5名だけで新経路を選ばず、実際のextension/propertyとビルドmanifestを照合する。
+Retain common GGML graphs/tensors and RADV default backend; future **PS5 kernel registry selected by capabilities + shape + dtype + adapter**. Unknown shapes/precisions fall back. PS5 name alone is insufficient; match actual properties/extensions/build manifests.
 
-registryの各候補はdefault OFF、独立した数値gate、速度／容量実績、対応形状、archive/SELF hash、fallback理由を持つ。融合は一演算群ずつ、量子化方式や推論stepsの変更は別実験とする。既存API・モデル形式・ControlNet/LoRA機能・CPU fallback条件を保つ。既存機能を削って速くする案は同一品質比較から除く。
+Each candidate defaults OFF, with independent numeric gates, time/capacity evidence, supported shapes, archive/SELF hashes, and fallback reasons. Fuse one operation group per experiment; quantization/step changes are separate. Preserve APIs, formats, ControlNet/LoRA, CPU-fallback conditions. Removing features is not an equal-quality speed comparison.
 
-ドライバーの責務は正しい命令能力・VA・submit・同期・cache管理、コンパイラは命令生成、AI kernelは数式とデータ再利用、アプリはgraphと寿命とモデル条件に分ける。**GEMM/Attentionの計算再利用、LoRA融合、KV layoutのような演算知識が必要な改善は、ドライバーを改造するよりAI kernel／graphで行う方が合理的**である。
+Drivers own capabilities/VA/submission/sync/cache; compilers generate instructions; kernels own formulas/reuse; apps own graphs/lifetimes/model conditions. **Operation-aware work such as GEMM/Attention reuse, LoRA fusion, and KV layout belongs in kernels/graphs more naturally than drivers.**
 
-AGCは必要性が定量化された時だけ限定backendとして追加する候補に留める。ROCm/HIP／CUDA互換は現在の標準経路に組み込まない。
+AGC remains a limited-backend candidate only after quantified need. Do not integrate ROCm/HIP/CUDA compatibility into the current default path.
 
-## 10. 実装ロードマップ・成功基準・ロールバック
+## 10. Roadmap, success criteria, rollback
 
-本章は後日の作業案であり、今回の実装許可やMOSS完了確認の代わりにはならない。全段階でGitHub Actions／その他CIは禁止を継続し、所有者の指示変更がなければhostの手動確認だけを用いる。
+This is future planning, not current implementation permission or MOSS completion. CI/GitHub Actions remain prohibited throughout; manual host checks only unless the owner changes instructions.
 
-| 段階 | 作業・開始条件 | 成功基準 | 中止・ロールバック |
+| Stage | Work/prerequisites | Success | Stop/rollback |
 | --- | --- | --- | --- |
-| 0 今回 | 読取調査、仕様、private downstreamと証拠要約。console操作なし | 出典と分類、117.6秒条件、未確認項目、採否条件が揃う。Actions無効・run0確認 | doc差分だけ戻せる。driver／既存SELFは変更しない |
-| 1 後日のhost準備 | 実装再開の指示後、manifest・profile設計・shape抽出・限定kernel prototype | compile/静的検査・host数値参照成功、既定経路OFF、旧成果物保持 | コンパイル失敗やABI差でprototypeを撤回。host成功をconsole成功としない |
-| 2 基準の再確定 | **所有者がMOSS Image完了を確認**してから、通常手順で限定実機測定 | B0～B8の基準、WAI現行版とV16系列、LLM採用版を区別。timestampの有効性確認 | 新fault・メモリ異常なら実験を止め、元SELF/config/archiveへ通常復帰 |
-| 3 kernel優先 | GEMM→Attention→exact融合→allocatorを一つずつ比較 | 6章の改善率目標、既存精度gate、容量、p95、出力品質を満たす | 形状ごとのswitchをOFF。精度失敗、noise内の差、OOMは旧kernelへ |
-| 4 compiler/driver限定 | ISA上の具体的問題、compile/submit/idle負担が確認された場合 | 同shader対照で改善と非回帰を確認。PS5命令回避策を維持 | pin・SDK・archive・SELFを一組で戻す。cache namespaceも旧版へ |
-| 5 AGC比較 | 公開情報だけでmetadata／同期契約と資源所有権を説明できる場合 | 一kernelの正しさと全体寄与を確認、全体5%目標と維持費を評価 | 利益微小／契約不明なら移行終了。RADVを継続 |
-| 6 LLM／多機 | 単機のpp/tg・KV品質基準を確定後 | shape別pp/tg、long context、独立requestのthroughputを定量化 | model shardingの通信費が利益を上回れば独立request方式へ |
-| 研究保留 | ROCm/HIP全移植・CUDA全面互換・別compute queue | API/OS依存表、費用上限、限定実証の採否を別仕様化できること | 目的を既存Vulkanで達成できれば着手しない／中断 |
+| 0 Current | Read-only research, specification, private downstream/evidence, no console | Sources/categories, 117.6 conditions, unknowns, criteria; Actions disabled/runs 0 | Revert docs only; driver/SELF unchanged |
+| 1 Future host preparation | After resumption instruction: manifests, profiles, shapes, limited prototypes | Compile/static/host references pass; default OFF; retain prior artifacts | Withdraw on compile/ABI failures; host success is not console success |
+| 2 Reestablish baseline | **Owner confirms MOSS Image completion**, then limited normal-procedure hardware tests | B0–B8, distinct current WAI/V16/LLM series, valid timestamps | Stop faults/memory anomalies; normally restore SELF/config/archive |
+| 3 Kernels first | Compare GEMM→Attention→exact fusion→allocator separately | Section 6 targets, gates, capacity, p95, quality | Disable per-shape switches; restore on errors/noise/OOM |
+| 4 Limited compiler/driver | Concrete ISA, compile/submit/idle issue verified | Same-shader gain/nonregression; preserve PS5 workarounds | Restore pin/SDK/archive/SELF/cache namespace together |
+| 5 AGC comparison | Public metadata/sync/ownership contracts established | Correct kernel/full contribution, target 5%, justified maintenance | End migration on tiny gain/unknown contracts; retain RADV |
+| 6 LLM/multiple consoles | Single-device pp/tg/KV quality fixed | Quantify shape-specific pp/tg, long context, independent throughput | Prefer independent requests if sharding communication exceeds benefit |
+| Deferred research | Full ROCm/HIP, full CUDA compatibility, separate compute queue | Separate API/OS matrix, cost cap, limited-feasibility decision | Do not start/continue if existing Vulkan meets the goal |
 
-切戻しは単にgit revertするだけでなく、以前の検証済みSELF、RADV archive、設定、shader、数値mode、cache namespaceを対応付けて保存する。通常のジョブ完了・idle・OS終了を確認して復帰し、firmware更新・システム領域変更・既存モデル破壊を伴わない方式にする。今回はその切替自体も実施しない。
+Rollback is more than git revert: retain matching verified SELF, RADV archive, configuration, shaders, numeric mode, cache namespace. Confirm job completion/idle/OS shutdown, then recover without firmware/system-area changes or model damage. No switching is performed in this task.
 
-## 11. 出典と未解決事項
+## 11. Sources and open questions
 
-### 調査したローカル資料
+## # Local material reviewed
 
-| 資料ID | 読取対象（各元プロジェクトからの相対パス） | 用途 |
+| ID | Source-project-relative documents | Purpose |
 | --- | --- | --- |
-| W1 | WAI `docs/optimization-20261019.md` / `optimization-20261019-evidence.json` | 117.599516秒と13成功記録、条件、PNG |
-| W2 | WAI `docs/unet-profile-logsync-20261019.md` | CPU wallの限界、既修正fsync、断片化 |
-| W3 | WAI `docs/radv-build.md` / `dependencies.lock.json` | Mesa/SDK/host toolchain来歴 |
-| W4 | WAI `docs/feature-classification-20261019.md` | V18の別条件記録と適用範囲 |
-| M1 | MOSS `docs/moss-dit-gpu-profile-20261021.md/.json` | GPU profileとquery条件、CPU submit |
-| M2 | MOSS `docs/moss-dit-fusion-20261020.md` | 既実装の融合、6.62%、精度・メモリの限界 |
-| M3 | MOSS `docs/moss-turbo-memory-options-20261020.md` | chunk/F16 storageの棄却・交換条件 |
-| M4 | MOSS `docs/moss-dit-kernels-20261021.md/.json` / `docs/status.md` | 読取時点の追加kernel基準、2観測平均、画像差、＋96MiB |
-| M5 | MOSS `docs/moss-mixed-precision-20261020.md` / `moss-performance-optimization-20261020.md` | FP16候補の拒否とF32累積による修正 |
-| W5 | WAI `docs/moss-performance-mixed-20261020.txt` / `moss-operator-optimization-20261020.txt` | 旧精度・tile比較。現Turbo4への外挿禁止 |
-| W6 | WAI `docs/PS5LM-comparison-20261018.txt` | 公開LLMと画像生成の条件差 |
-| C1 | Mesa winsys / physical device、WAI V16 backend、MOSS overlay | API広告・実装・未測定候補の区別 |
+| W1 | WAI `docs/optimization-20261019.md` / `optimization-20261019-evidence.json` | 117.599516 seconds, 13 successes, conditions, PNGs |
+| W2 | WAI `docs/unet-profile-logsync-20261019.md` | CPU-wall limits, completed fsync fixes, fragmentation |
+| W3 | WAI `docs/radv-build.md` / `dependencies.lock.json` | Mesa/SDK/host-toolchain provenance |
+| W4 | WAI `docs/feature-classification-20261019.md` | V18 distinct conditions/scope |
+| M1 | MOSS `docs/moss-dit-gpu-profile-20261021.md/.json` | GPU/query profiling, CPU submits |
+| M2 | MOSS `docs/moss-dit-fusion-20261020.md` | Existing fusions, 6.62%, numeric/memory limits |
+| M3 | MOSS `docs/moss-turbo-memory-options-20261020.md` | Chunk/F16-storage decisions/tradeoffs |
+| M4 | MOSS `docs/moss-dit-kernels-20261021.md/.json` / `docs/status.md` | Latest inspected kernel baseline, 2-observation mean, image differences,+96MiB |
+| M5 | MOSS `docs/moss-mixed-precision-20261020.md` / `moss-performance-optimization-20261020.md` | FP16 rejection/F32-accumulation correction |
+| W5 | WAI `docs/moss-performance-mixed-20261020.txt` / `moss-operator-optimization-20261020.txt` | Historical precision/tile comparisons; no extrapolation to Turbo4 |
+| W6 | WAI `docs/PS5LM-comparison-20261018.txt` | Public-LLM/image-generation condition differences |
+| C1 | Mesa winsys/physical device, WAI V16 backend, MOSS overlay | Distinguish API advertisement, implementation, unmeasured candidates |
 
-これらは今回の読取時点のsnapshotであり、他作業で更新され得る。主要な元文書hashと抽出内容を[証拠JSON](evidence/ps5-ai-gpu-research-20261021.json)に固定する。元ログの再配布や公開を前提にせず、private fixtureは所有者の環境で管理する。
+These are inspection-time snapshots and may change elsewhere. [Evidence JSON](evidence/ps5-ai-gpu-research-20261021.json) fixes key document hashes/extracts. It assumes no redistribution of raw logs; owners retain private fixtures locally.
 
-### 公開一次資料の補足
+## # Additional public primary sources
 
-上記本文のリンクに加えて、[llama.cppのVulkan build](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md)は一般的なbackendの出典であり、PS5の動作保証ではない。[AMD ROCm向けWindows driver release](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-ROCM-10-01.html)はPC向け配布で、PS5へ適用する仕様ではない。OSSを取り込む場合は各ファイルのlicense・NOTICEを保持し、AGCの非公開SDK・権利上利用できないshader/compilerコード・実機抽出moduleを依存や成果物に含めない。
+[llama.cpp Vulkan build](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md) is a general backend reference, not PS5 assurance. [AMD ROCm Windows driver release](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-ROCM-10-01.html) is PC distribution, not a PS5 specification. Preserve licenses/NOTICE when importing OSS; exclude private AGC SDKs, unusable-rights shader/compiler code, and hardware-extracted modules from dependencies/artifacts.
 
-未解決の必須項目は、①現行SELFと全source差分の完全対応、②WAI全演算のGPU profile、③実帯域・実クロック／busy率取得可否、④配備LLMとpp/tg/KVの基準、⑤AGC compute metadata／相互運用の公開契約、⑥長時間・任意入力の安定性である。確認できるまで「未確認」を維持する。
+Required open items:① exact current SELF/full-source correspondence,② full WAI GPU operator profile,③ availability of actual bandwidth/clocks/busy%,④ deployed LLM/pp/tg/KV baseline,⑤ public AGC metadata/interoperability contracts,⑥ long-term/arbitrary-input stability. Keep each unverified until established.
 
-## 所有者の開発再開指示後の追記
+## Update after the owner's development-resumption instruction
 
-所有者がPS5側の完了と開発・実機検証を明示的に許可し、対象をMOSS/LLM共通の
-Vulkanドライバー高速化へ限定した。本文の「今回実装しない／実機を使わない」は
-調査段階の記録であり、現在の実験段階は `AGENTS.md` の再開指示に従う。
-CI/GitHub Actions禁止は維持する。
+The owner explicitly confirmed PS5-side completion and authorized development
+and hardware verification, limited to Vulkan driver acceleration shared by
+MOSS/LLM. Statements above excluding implementation/hardware work record the
+research phase; current experiments follow the resumption instruction in
+`AGENTS.md`. CI/GitHub Actions remain prohibited.
 
-最初にモデルやGGMLを含まない最小Vulkanプログラムを作成した。
-[計測branch](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-profile)で
-未変更RADVの3ケース・111回の整数readbackとfence完了を確認した。
-[同期実験branch](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-submit-wait)では
-完了確認済みqueueのmarker cache操作を省く1要因だけを変更し、同じ最小プログラムで比較した。
+A minimal Vulkan program without models or GGML was created first.
+The [profiling branch](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-profile)
+verified 3 cases, 111 integer readbacks, and completed fences on unchanged RADV.
+The [synchronization branch](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-submit-wait)
+changes only marker-cache handling for already-completed queues and compares
+the same minimal program.
 
-完了済みfence照会のhot loopは1回換算約350→32 ns（31ブロック中央値）を観測した。
-dispatch全体では初回に明確な差がなく、追加比較も約1～4%の差に留まる。
-各armの独立起動数が不足しており、推論高速化や長時間安定性は未確認。
-候補は実験branchのみで既定OFF、元のMOSS SELFと通常サービスは復元・動作確認済み。
-WAIの117.600秒やMOSSの生成時間を、このdriverの改善率へ外挿していない。
-詳細な条件、全summary、hash、採否条件、再現手順は同期実験branchの
-`docs/experiments/submit-wait/idle-marker-20261021.md` に記録した。
+Completed-fence hot-loop queries measured about 350→32 ns per call (median of
+31 blocks). Full dispatch showed no clear initial difference; additional
+comparisons differed by only about 1–4%. Independent launches per arm remain
+insufficient; inference acceleration and long-term stability are unverified.
+The candidate remains default OFF on its experimental branch. The original
+MOSS SELF/service were restored and verified. WAI's 117.600 seconds and MOSS
+generation times are not extrapolated into driver-improvement percentages.
+Detailed conditions, summaries, hashes, acceptance criteria, and reproduction
+steps are recorded on the synchronization branch in
+`docs/experiments/submit-wait/idle-marker-20261021.md`.
