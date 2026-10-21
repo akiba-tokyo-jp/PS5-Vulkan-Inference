@@ -41,7 +41,10 @@ latency cases passed. Completed-fence query equivalent medians are 350.306 ns
 and 31.585 ns, a paired 90.953% time reduction. Of 42 simultaneous generic
 metrics, 35 qualify within the 5% boundary and seven remain inconclusive; no
 regression above 5% is established. Four of six prior focused tails qualify.
-The independent four-profile blocks are now in progress.
+The first individual-profile attempt stopped on a missing ISA diagnostic in
+the H1 build, after a verified ordinary close. Its failure is retained. A new
+fixed cohort with common diagnostic objects and unchanged arithmetic/winsys
+members uses the separate `reval-block-v2` labels.
 
 ## Shared completion work
 

@@ -28,6 +28,13 @@ title with an explicitly supplied archive. Modes are:
   comparison with NaN classification separated from NaN payloads. These
   samples do not exhaust every valid shader, operand pair or float mode.
 
+All four hardware modes require the binary executable-representation diagnostic.
+Build the driver with `build_profile.py --capture-isa` and supply its matching
+manifest through `-RadvProfileManifest`, or leave the manifest next to the
+archive as `manifest.private.json`. The builder checks `capture_isa=true` and
+the archive hash before creating output. This admission check is separate from
+native confirmation that actual shader bytes can be retrieved.
+
 `build_llm.ps1` uses the same pinned llama.cpp libraries and a parameterized
 copy of the existing fixture. Supply immutable model identity, context, prefill
 and decode counts. Three GPU rounds (one warmup, two measured) and one
@@ -55,6 +62,9 @@ same block logs and compares all 24 matrix timing conditions with 15 paired
 launch medians. Raw binaries/disassembly stay in the supplied private output
 directory. Its simultaneous intervals cover the 24 matrix metrics within one
 contrast, separately from the 42 generic metrics and other profile contrasts.
+Both block analyzers accept `--case-prefix reval-block-v2` for a separately
+declared replacement cohort. Never mix an incomplete original attempt into its
+15 blocks or silently relabel a failed native case as passed.
 
 Builders and analyzers never deploy, launch a console, register a title or run
 CI. Native operation uses the existing exact-owner, one-use permit, proven

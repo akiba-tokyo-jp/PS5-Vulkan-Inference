@@ -4,6 +4,7 @@ param(
     [Parameter(Mandatory)][string]$OutDir,
     [Parameter(Mandatory)][string]$BuildId,
     [Parameter(Mandatory)][string]$RadvArchive,
+    [string]$RadvProfileManifest,
     [ValidateSet('control','candidate')][string]$Arm='candidate',
     [ValidateSet('tail','lifetime','cache','precision')][string]$Mode='tail',
     [ValidatePattern('^[a-z0-9-]{1,40}$')][string]$CacheNamespace='cumulative-20261021-v1',
@@ -11,6 +12,11 @@ param(
 )
 $ErrorActionPreference='Stop'
 if (Test-Path -LiteralPath $OutDir) { throw 'Preserve existing output' }
+if (!$RadvProfileManifest) { $RadvProfileManifest=Join-Path (Split-Path $RadvArchive -Parent) 'manifest.private.json' }
+if (!(Test-Path -LiteralPath $RadvProfileManifest)) { throw 'A matching driver profile manifest with capture_isa=true is required' }
+$profile=Get-Content -LiteralPath $RadvProfileManifest -Raw | ConvertFrom-Json
+if ($profile.capture_isa -ne $true) { throw 'This hardware fixture requires the diagnostic ISA query; build the profile with --capture-isa' }
+if ((Get-FileHash -LiteralPath $RadvArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $profile.archive_sha256) { throw 'Driver profile manifest does not match the archive' }
 $root=Split-Path $PSScriptRoot -Parent
 $source=Join-Path $OutDir 'source/benchmarks/hardware_optimization'
 New-Item -ItemType Directory -Path $source -Force | Out-Null
@@ -74,7 +80,9 @@ if ($Mode -eq 'tail') {
 $recipe=Join-Path $OutDir 'recipe'
 New-Item -ItemType Directory -Path $recipe | Out-Null
 foreach ($name in @('build.ps1','lifetime.inc','cache.inc','cache_feedback.inc','precision.inc','generate_float_controls.py')) { Copy-Item -LiteralPath "$PSScriptRoot/$name" -Destination $recipe }
+Copy-Item -LiteralPath $RadvProfileManifest -Destination "$recipe/radv-profile-manifest.private.json"
 $provenance=@("$recipe/build.ps1","$recipe/lifetime.inc","$recipe/cache.inc","$recipe/cache_feedback.inc","$recipe/precision.inc","$recipe/generate_float_controls.py","$OutDir/source/benchmarks/vulkan_qualification/main.c","$OutDir/source/benchmarks/vulkan_qualification/qualification.inc")
+$provenance+="$recipe/radv-profile-manifest.private.json"
 if ($Mode -eq 'precision') { $provenance+="$source/float-controls-manifest.json" }
 & "$root/vulkan_minimal/build.ps1" -WorkspaceRoot $WorkspaceRoot -OutDir "$OutDir/native" -BuildId $BuildId -LogPath "/download0/qualification-$Arm-log" -GoPath "/download0/qualification-$Arm-permit" -RadvArchive $RadvArchive -SourceDirectory $source -ExtraProvenanceFiles $provenance
 if ($LASTEXITCODE -ne 0) { throw 'Manual revalidation fixture build failed' }

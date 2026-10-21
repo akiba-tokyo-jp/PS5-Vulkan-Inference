@@ -16,6 +16,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--evidence-root', type=Path, required=True)
     parser.add_argument('--out-dir', type=Path, required=True)
+    parser.add_argument('--case-prefix', default='reval-block')
     args = parser.parse_args()
     prior = BASE.parent / 'docs/experiments/hardware-source-integration-results.json'
     prior_bytes = prior.read_bytes()
@@ -26,7 +27,7 @@ def main():
         order = ORDERS[index % len(ORDERS)]
         launch_orders.append(order)
         for profile in order:
-            label = f'reval-block-{index + 1:02}-{profile.lower()}'
+            label = f'{args.case_prefix}-{index + 1:02}-{profile.lower()}'
             cycle = args.evidence_root / label
             receipt = json.loads((cycle / 'close-minimal/complete.private.json').read_text())
             assert receipt['normal_OS_close_accepted'] and receipt['native_eboot_count'] == 0
@@ -43,6 +44,7 @@ def main():
             control_profile='correctness_only',
             candidate_profile=name,
             candidate_block_letter=letter,
+            case_prefix=args.case_prefix,
             focus_record_sha256=hashlib.sha256(prior_bytes).hexdigest(),
             simultaneous_comparison_scope='42 generic metrics within this control/profile contrast',
             across_three_contrasts_familywise_adjustment=False,

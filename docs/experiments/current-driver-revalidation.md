@@ -428,6 +428,47 @@ The independent H1/H3/cumulative block cohort follows with its original fixed
 sample count. Default activation, the failed CPU-reference gates and the failed
 compiler-profile cache-release gate remain unchanged.
 
+## Individual-profile diagnostic admission correction
+
+The first four-profile attempt passed its correctness-only case, then stopped
+on `reval-block-01-b`. That H1 case passed all 321 dispatch readbacks and 107
+completed-fence rounds, but reported `END status=failed failures=1` while
+retrieving the first matrix pipeline's executable representation. Only text
+representations were available; the fixture required the diagnostic binary
+`AMD machine code` representation. No matrix timing sample, copy phase or
+concurrent-submission phase ran in that failed case. Its ordinary OS close was
+accepted and native owner absence verified. Preserve this native failure.
+
+The selected H1 and H3 archives both had `capture_isa=false`. Earlier artifact
+readiness verified hashes but missed this required diagnostic capability. This
+is a test-build admission error, not demonstrated arithmetic corruption or a
+proved H1 driver regression. The builder now rejects a missing, uncaptured or
+hash-mismatched profile manifest before creating output. A manual negative
+check rejected the old H1 archive before compilation or console access.
+
+New H1/H3 archives add exactly the known diagnostic `radv_pipeline.c.o` from the
+captured correctness-only control. Each retains the other 703 of 704 archive
+members byte-for-byte, including shader compilation and winsys behavior. The
+cumulative archive uses that exact diagnostic object too; its diagnostic source
+already matched the control, and its other 703 members also remain unchanged.
+All four profiles now share diagnostic object SHA-256
+`77ade623f847e1af5f2697c99188f8a7efcd2772468e50c3470ad4adc4fee1de`.
+The four relinked fixtures have identical sets of 25 source files and 50 verified
+provenance entries each. No optimization, arithmetic, synchronization, warmup,
+sample count or acceptance threshold was changed.
+
+The two original cases remain separate and are excluded from the new fixed
+15-block cohort. New labels start with `reval-block-v2`; both block analyzers
+receive that explicit prefix. The replacement cohort starts at block one with
+the same declared ABDC/BCAD/CDBA/DACB orders, 101 generic warm observations,
+five 256-dispatch matrix batches and 15 paired block observations. Restarting
+for this identified diagnostic error is not a performance-based optional stop.
+The completed 15-pair cumulative-versus-combined result remains unchanged.
+The first replacement H1 case passed: all 14 actual machine-code captures,
+176 matrix observations and 16 additional half-encoding checks were retained,
+and ordinary close succeeded. This confirms the diagnostic recovery, not the
+completion or statistical acceptance of all 15 new blocks.
+
 ## Additional read-only observation
 
 During the first cumulative soak, the public ABI references in
