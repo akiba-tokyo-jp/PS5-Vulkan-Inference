@@ -25,14 +25,32 @@ def block_prefix_overrides(parser, entries):
     return selected
 
 
+def case_prefix_overrides(parser, entries):
+    """Replace an unmeasured slot while preserving its original failed attempt."""
+    selected = {}
+    for entry in entries:
+        slot, separator, prefix = entry.partition('=')
+        number, hyphen, letter = slot.partition('-')
+        if (not separator or not hyphen or not number.isdecimal()
+                or not 1 <= int(number) <= 15 or letter not in ('a', 'b', 'c', 'd')):
+            parser.error('--case-prefix-override requires BLOCK-LETTER=PREFIX, for example 12-b=reval-block-v2r')
+        key = f'{int(number)}-{letter}'
+        if key in selected:
+            parser.error('Duplicate --case-prefix-override slot')
+        selected[key] = block_prefix_overrides(parser, [f'{number}={prefix}'])[int(number)]
+    return selected
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--evidence-root', type=Path, required=True)
     parser.add_argument('--out-dir', type=Path, required=True)
     parser.add_argument('--case-prefix', default='reval-block')
     parser.add_argument('--block-prefix-override', action='append', default=[], metavar='BLOCK=PREFIX')
+    parser.add_argument('--case-prefix-override', action='append', default=[], metavar='BLOCK-LETTER=PREFIX')
     args = parser.parse_args()
     overrides = block_prefix_overrides(parser, args.block_prefix_override)
+    case_overrides = case_prefix_overrides(parser, args.case_prefix_override)
     prior = BASE.parent / 'docs/experiments/hardware-source-integration-results.json'
     prior_bytes = prior.read_bytes()
     previous = json.loads(prior_bytes)
@@ -42,7 +60,7 @@ def main():
         order = ORDERS[index % len(ORDERS)]
         launch_orders.append(order)
         for profile in order:
-            prefix = overrides.get(index + 1, args.case_prefix)
+            prefix = case_overrides.get(f'{index + 1}-{profile.lower()}', overrides.get(index + 1, args.case_prefix))
             label = f'{prefix}-{index + 1:02}-{profile.lower()}'
             cycle = args.evidence_root / label
             receipt = json.loads((cycle / 'close-minimal/complete.private.json').read_text())
@@ -62,6 +80,7 @@ def main():
             candidate_block_letter=letter,
             case_prefix=args.case_prefix,
             block_prefix_overrides=overrides,
+            case_prefix_overrides=case_overrides,
             focus_record_sha256=hashlib.sha256(prior_bytes).hexdigest(),
             simultaneous_comparison_scope='42 generic metrics within this control/profile contrast',
             across_three_contrasts_familywise_adjustment=False,

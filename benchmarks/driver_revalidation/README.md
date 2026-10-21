@@ -73,6 +73,11 @@ replacement such as `--block-prefix-override 9=reval-block-v2r`. Declare the
 replacement before inspecting effects, retain every original partial result
 separately, keep the fixed block count and order, and publish the override map.
 The option never changes warmups, thresholds or statistical sample size.
+An identified slot with no GPU permit and no timing samples can instead use
+`--case-prefix-override 12-b=reval-block-v2r` after its failed native attempt is
+normally closed and retained. Publish that override and the interruption in
+launch order. Case overrides take precedence over block overrides; neither
+option excuses dropping a measured regression or rerunning uncertain GPU work.
 
 Builders and analyzers never deploy, launch a console, register a title or run
 CI. Native operation uses the existing exact-owner, one-use permit, proven

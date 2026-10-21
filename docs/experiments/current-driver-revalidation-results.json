@@ -1227,5 +1227,32 @@
     "effect_based_exclusion": false,
     "thresholds_or_warmups_changed": false,
     "CI": false
+  },
+  "prepermit_owner_observation_recovery": {
+    "original_case": "reval-block-v2-12-b",
+    "ordinary_native_launch_calls": 1,
+    "failed_guard": "ShellCore exact=0 during read-only owner observation",
+    "exact_failed_field": "unidentified by original log",
+    "GPU_permit_uploaded": false,
+    "GPU_calls": 0,
+    "native_END": "END status=failed failures=1",
+    "failure_marker": "FAIL GPU_skipped",
+    "timing_samples": 0,
+    "original_refusal_and_native_failure_retained": true,
+    "later_double_snapshot_same_boot_and_all_eight_services": true,
+    "fresh_observe_changed_only_exclusive_log_path": true,
+    "same_native_owner_verified": true,
+    "guards_weakened": false,
+    "ordinary_close_calls": 1,
+    "ordinary_close_accepted_owner_absent": true,
+    "replacement_case": "reval-block-v2r-12-b",
+    "replacement_declared_before_individual_effect_inspection": true,
+    "other_three_measured_block_12_arms_retained": true,
+    "block_order": "DACB",
+    "technical_delay_preserved": true,
+    "primary_independent_blocks": 15,
+    "effect_based_exclusion": false,
+    "thresholds_or_warmups_changed": false,
+    "CI": false
   }
 }

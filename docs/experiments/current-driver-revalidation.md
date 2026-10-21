@@ -50,6 +50,29 @@ change; it does not turn an interrupted 30-minute test into a pass.
 
 ## Status
 
+### Pre-permit observation refusal in block 12
+
+`reval-block-v2-12-b` received one successful ordinary launch request, but the
+subsequent read-only owner observation refused because the ShellCore guard
+returned `exact=0`. The original log does not identify which compared field
+failed. No GPU permit or configuration was uploaded. The native title's
+120-second permit wait expired with `native_owner_permit=0 GPU_calls=0`,
+`FAIL GPU_skipped` and `END status=failed failures=1`; it produced no timing
+samples. This is a retained admission failure, not an arithmetic regression.
+
+A fresh read-only double snapshot matched the original boot and all eight
+service identities. A fresh observation helper changed only its exclusive log
+path, preserving all identity, artifact and registration guards and the original
+launch receipt. It confirmed the same native owner, which was normally closed
+once. The refusal and zero-GPU native failure remain in their original paths.
+
+Before inspecting individual-profile effects, its unmeasured B slot is replaced
+under `reval-block-v2r-12-b`. Block 12 keeps its three successful measured arms
+and DACB order, with the technical delay recorded. Unlike the multi-hour gap in
+block 9, this is a short pre-measurement interruption; no measured B value is
+discarded. The primary cohort remains 15 blocks with unchanged warmups, batches
+and thresholds. Offline results publish both block and case prefix overrides.
+
 ### Second transport interruption and block 9 replacement
 
 During `reval-block-v2-09-d`, result polling lost host reachability. On

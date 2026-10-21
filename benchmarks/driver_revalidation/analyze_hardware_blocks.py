@@ -9,7 +9,7 @@ from pathlib import Path
 import statistics
 
 from analyze_tails import t_quantile
-from analyze_profile_blocks import ORDERS, PROFILES, block_prefix_overrides
+from analyze_profile_blocks import ORDERS, PROFILES, block_prefix_overrides, case_prefix_overrides
 
 spec = importlib.util.spec_from_file_location('hardware_observation',
     Path(__file__).resolve().parent.parent / 'hardware_optimization/analyze.py')
@@ -73,14 +73,17 @@ def main():
     parser.add_argument('--out-dir', type=Path, required=True)
     parser.add_argument('--case-prefix', default='reval-block')
     parser.add_argument('--block-prefix-override', action='append', default=[], metavar='BLOCK=PREFIX')
+    parser.add_argument('--case-prefix-override', action='append', default=[], metavar='BLOCK-LETTER=PREFIX')
     args = parser.parse_args()
     overrides = block_prefix_overrides(parser, args.block_prefix_override)
+    case_overrides = case_prefix_overrides(parser, args.case_prefix_override)
     values = {letter: [] for letter in 'ABCD'}
     args.private_out.mkdir(parents=True, exist_ok=False)
     orders = [ORDERS[index % 4] for index in range(15)]
     for index, order in enumerate(orders, 1):
         for letter in order:
-            label = f'{overrides.get(index, args.case_prefix)}-{index:02}-{letter.lower()}'
+            prefix = case_overrides.get(f'{index}-{letter.lower()}', overrides.get(index, args.case_prefix))
+            label = f'{prefix}-{index:02}-{letter.lower()}'
             folder = args.evidence_root / label
             closed = json.loads((folder / 'close-minimal/complete.private.json').read_text())
             assert closed['normal_OS_close_accepted'] and closed['native_eboot_count'] == 0
@@ -91,7 +94,7 @@ def main():
         paired_orders = ['AB' if order.index('A') < order.index(letter) else 'BA' for order in orders]
         result = compare_matrix(values['A'], values[letter], paired_orders)
         result.update(candidate_profile=name, launch_order_blocks=orders, case_prefix=args.case_prefix,
-                      block_prefix_overrides=overrides)
+                      block_prefix_overrides=overrides, case_prefix_overrides=case_overrides)
         with (args.out_dir / f'{name}.json').open('x') as stream:
             json.dump(result, stream, indent=2, allow_nan=False)
             stream.write('\n')
