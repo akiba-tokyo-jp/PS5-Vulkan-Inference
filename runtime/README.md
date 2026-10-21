@@ -1,37 +1,38 @@
-# The generated runtime module (libc.prx)
+# Source-generated native runtime companion
 
-`sce_module/libc.prx` is the module a title carries where the console's loader
-expects a C library companion. It is generated, not copied: `make libc` (or
-`tools/rebuild-libc.sh`) builds `tooling/native/libc_builder.cpp` and runs it on the
-two manifests in `tooling/native/runtime/`, then signs the result as a fake SELF.
-The code is Copyright (C) 2026 BlackBearReloaded (ps5-native-app-boilerplate),
-GPL-3.0-or-later.
+This English guide belongs to the unofficial inference-driver derivative of
+[PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan). Its original authorship
+and license chain are recorded in [UPSTREAM.md](../UPSTREAM.md).
 
-What the module contains:
+The inherited title carries a generated `sce_module/libc.prx` companion where
+the loader expects it. The source is `tooling/native/libc_builder.cpp` plus
+the versioned manifests under `tooling/native/runtime/`; the generated binary
+is ignored. Preserve BlackBearReloaded's source attribution and GPL notices.
 
-- a few dozen bytes of machine code written by the builder: an initializer that hands
-  the title's `malloc`/`free`/`posix_memalign` to the kernel's heap hook and registers
-  three thread callbacks, and functions that return zero;
-- loader metadata: the NIDs, ELF bindings, types and sizes of the symbols the
-  console's libc exports (`api-surface.txt`, recorded by observing that module, as
-  its header says), the imports it declares (`imports.txt`), and a
-  segment layout that matches what the loader accepts.
+## Contents and evidence
 
-It contains no instructions or data copied from a console module. That is
-established by the generator's source, and by reproduction: on 2026-09-29 the
-module rebuilt from this repository's committed files alone was byte-identical to
-the one below, which is also the `libc.prx` in every published PS5_RetroArch release
-(v0.1.0-alpha.1 to v0.5.0-alpha.5). The name "clean-room", used for this module
-elsewhere, is BlackBearReloaded's description of how it was written; this
-repository has no record of that process beyond the source itself.
+The builder emits small compatibility functions/initialization and loader
+metadata for symbol bindings, types, sizes, imports, and segment layout. It
+contains no copied console-runtime instructions or data. Observed API-surface
+metadata is documented as such rather than represented as a full libc source.
 
-The expected artifact has SHA-256:
+The retained reproduction digest is:
 
 ```text
 e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036
 ```
 
-Generate it from the repository root with `make libc`, then verify it from this
-directory with `sha256sum -c libc.prx.sha256`. The generated file is ignored by
-Git; a normal build creates it too. The upstream description of the generator and
-its compatibility scope is ps5-native-app-boilerplate's `docs/RUNTIME_SHIM.md`.
+The original source/manifests reproduce this artifact. "Clean-room" is the
+original author's characterization; reproducibility is not a separate audit of
+their historical process. This documentation change does not rebuild or publish
+the binary and does not create a new loader/firmware compatibility claim.
+
+## Manual maintenance
+
+The inherited `make libc` or `tools/rebuild-libc.sh` path generates the artifact;
+the local checksum file can verify it. Use the matching pinned toolchain and
+inspect ELF/import/initializer changes with focused checks before any authorized
+native use. Do not invoke CI or commit the generated module.
+
+See [runtime boundaries](../docs/RUNTIME_SHIM.md), [native tooling](../docs/NATIVE_TOOLING.md),
+and the [original runtime record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/runtime/README.md).

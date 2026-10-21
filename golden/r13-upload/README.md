@@ -1,30 +1,38 @@
-# R13 region upload records — console PID 198
+# R13 region upload records
 
-Question: preserve uploaded/copy pixels while recording one row-image upload
-region once, rather than one 272-byte record per row. Host metadata measurements
-and runnable GDB stress witness: `../../jobs/r13-upload/README.md`.
+This page documents inherited golden material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/golden/r13-upload/README.md).
 
-PPSA99988 PID 198, `jobs/r13-upload/queue.txt`: m2-solid, c4-padded,
-c7-mip-upload and c7-copy PASS. 486 PASS records, zero FAIL; the known benign
-VideoOut unregister-busy warning preceded closure. The runner was closed.
-Readback probe results: `readback.txt` (JSON). Twelve submissions replay exactly
-with this run's m2-solid register defaults (`host-replay.txt`); older goldens
-are unchanged. This proves driver bytes/streams, not yet the port's full map.
+## Purpose
 
-Archive: 14,383,804 bytes, SHA-256
-`b3bb7ac99730e894895fb817f956eb48616eaa856dc1fe1ffd3d31b8221e52f0`.
-Two deployed ELF reads match each other and every PT_LOAD byte of the local
-build/eboot.elf; hashes are in `deployed-proof.txt`. The console converts SELF,
-so this compares program bytes rather than the container's trailing metadata.
+Region-based upload recording preserves source/destination pitches and execution order while reducing per-row metadata.
 
-Hardware reproduction after the explicit driver/runner builds and deployment:
+## Evidence status
 
-```sh
-python3 tools/ps5_console.py battery PPSA99988 jobs/r13-upload/queue.txt --output Klog_Logs/r13-upload.log --timeout 300
-python3 tools/ps5_console.py kill PPSA99988
-python3 tools/golden.py extract Klog_Logs/r13-upload.log golden/r13-upload
-```
+Historical upstream golden/reference captures. Their scope is the recorded artifact and cases, not a new downstream run.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-Host replay: use the recipe in `../r12-pitch/README.md`, changing the golden/work
-directories to r13-upload/r13-replay and running c4-padded, c7-mip-upload and
-c7-copy. The host verifies submission words; only the PS5 proves rendered pixels.
+## Local record files
+
+- [deployed-proof.txt](deployed-proof.txt): retained source record or case helper.
+- [host-replay.txt](host-replay.txt): retained source record or case helper.
+- [readback.txt](readback.txt): retained source record or case helper.
+
+Additional captured files in this directory remain unchanged. Their original
+meaning and artifact context are defined by the pinned source record.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.
+
+
+<!-- Stable historical section links; full original sections are in the cited source. -->
+<a id="r13-region-upload-records--console-pid-198"></a>
