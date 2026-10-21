@@ -1,69 +1,123 @@
-# Cumulative H1/H3 and idle-completion experiment
+# Cumulative shared-driver qualification and integration
 
-The owner requested a follow-on cumulative candidate after the H1/H3 combined
-series. Branch: `experiment/hw-cumulative-idle`. Preserve that completed series
-and compare the H1/H3 driver with the same driver plus the earlier measured
-idle-completion speed path. The shared completion-snapshot correctness fix
-remains enabled on both arms. This experiment is not adopted by its existence.
+Main integrates selectable, model-independent compiler and completion mechanisms.
+The source-merge criterion is standalone driver benefit with no established
+slowdown in other tested work. MOSS whole-image speed is not a prerequisite.
+Client application/kernel changes belong to their own development work. Read
+the [integration contract](../driver_integration_contract.md) before relinking.
 
-Only `winsys_ps5_radv_ps5_winsys.c.o` changes relative to H1/H3. Reuse the exact
-previously qualified control/candidate winsys objects at the same Mesa pin.
-`driver/mesa/compose_cumulative.py` verifies both donor archives, patch identities,
-the client's control object and all 704 member occurrences before composing a
-fresh archive. Shader/compiler, client allocator/platform members, caches,
-precision, models, application objects and settings remain unchanged.
+## Composition and controlled difference
 
-The earlier speed option returned already-observed completion for an idle
-submitted snapshot. It had a faster hot completed-fence query, but no practical
-MOSS improvement and unresolved quality/tail acceptance. Keep that evidence
-separate from this new interaction test; adding independent percentages is
-invalid. See the [integration ledger](hardware-integration-ledger.md) and
-[earlier completion report](submit-wait-qualification.md).
+The first combined profile includes the shared completion-snapshot correctness
+fix, H1 half selection before F32 widening and H3 conservative late LICM. This
+new cumulative profile adds the previously measured cached idle-completion path.
+Both controls retain the same correctness prerequisite. Unimplemented plans,
+global wave overrides and visibility/cache weakening are not enabled.
+The [integration ledger](hardware-integration-ledger.md) preserves earlier scope.
 
-Start with five new independent alternating AB/BA minimal launch pairs, 256
-dispatches per GPU batch, complete matrix/half-encoding references, query/fence,
-copy, timeout, fragmentation and bounded concurrent stress checks. Retain
-per-launch dispatch/fence median and tail results. The new compiler's existing
-host NIR checks remain applicable; rerun actual winsys idle/pending/concurrent/
-wrap and completion-reconstruction host checks on the reused donor source.
+Only `winsys_ps5_radv_ps5_winsys.c.o` changes relative to the first H1/H3 generic
+archive. All 704 member occurrences are compared; the shader/compiler is
+unchanged. The generic composed archive SHA-256 is
+`cc86b71a6eae92c1f2b54a1448d08db81293576f72c3e469b11ce9f510793f41`.
 
-Then compare the unchanged small LLM against a fresh H1/H3 control as a client
-regression, retaining full logits, tokens, placement and memory checks. Preserve
-the known failed 1% small-LLM CPU-reference gate; exact driver-delta equality is
-a separate result. MOSS is an optional compatibility/startup-admission check,
-not the optimization target or a mandatory timed-generation/adoption gate.
-No new MOSS kernel/application optimization is included. Check scratch storage
-capacity separately from GPU memory and archive only verified normally closed
-outputs when necessary.
+The exact control/candidate winsys donor sources pass actual-function host
+idle/pending/concurrent-submit/wrap and completion-reconstruction checks: the
+original reconstruction reproduces 5 false completions in 24 schedules; the
+fixed donor has zero. Seven identical shader modules validate for Vulkan 1.1.
+Client-native platform/allocator members are preserved by archive composition;
+the prepared client-native archive is a host result, not a new MOSS execution.
+See [build records](hardware-cumulative-build-results.json).
 
-Assess Compute, LLM and image generation as separate clients with equal standing.
-An unchanged MOSS time is not a veto if a representative Compute or LLM case
-has a reproducible useful improvement and other tested clients do not regress.
-Use at least a 5% reduction for the declared low-level target mechanism, or a
-3% practical application reduction, with independent repetitions and supported
-timing uncertainty before claiming the corresponding benefit. The first
-application pair is an exploratory screen; an interesting result needs new
-independent application pairs. Do not infer whole-model acceleration from a
-completed-fence hot loop.
+## Primary model-independent tests
 
-The owner's adoption rule is useful standalone driver improvement with no
-established slowdown elsewhere. Qualify general Vulkan compute, copy, dispatch,
-completion/synchronization and resource behavior; model-specific whole-inference
-speed is not a prerequisite for merging a useful shared-driver change. Add no
-model-name or MOSS-setting dispatch rules.
+Use five new independent alternating AB/BA launch pairs, 256 dispatches per
+GPU timing batch, two warmups and five warm batches per matrix shape. Each
+launch also covers completed-fence queries, copy, timeout, fragmentation and
+two-thread concurrent submission. Only one identified native title is active;
+every launch ends through normal OS close. No model or MOSS engine is linked.
 
-Source integration and default runtime activation are separate decisions. Merge
-a numerically qualified useful transform with supported non-regression evidence
-as a selectable driver feature, without claiming full-model acceptance. Record
-which mechanism/client is qualified. Default activation additionally requires the relevant quality,
-capacity, tail and new bounded stability gates, including no unexplained p95
-regression above 5%. Retain the existing CPU-reference failure honestly; exact
-GPU A/B equality does not turn it into a quality pass. An inconclusive or
-regressing candidate remains an isolated experiment. No image-only adoption
-rule is imposed on this shared inference driver.
+All 68,894,800 matrix scalar readbacks and 10,485,760 additional half-encoding outputs pass.
+All 14 captured shader binaries/resources match between arms, including both
+half-encoding waves. The driver change affects CPU completion polling rather
+than generated GPU arithmetic. Completed-fence queries are 10,000-call batches;
+report their per-call equivalent without interpreting it as inference time.
 
-Use one identified native GPU title and one-use owner permits. On uncertain
-completion retain resources until ordinary OS close; never force-kill/reset or
-manually release in-flight storage. Restore the exact original MOSS and validate
-its numerical gates, owners and ready/idle services afterward. No CI or GitHub
-Actions is permitted. Results are pending, not claimed by this preparation.
+| Metric | H1/H3 control | Cumulative candidate | Paired time change | 95% interval |
+| --- | --- | --- | --- | --- |
+| Completed-fence query equivalent, ns | 350.4344 | 31.6172 | -90.9753% | [-91.0295%, -90.9209%] |
+
+All 24 matrix timing intervals support less than a 5% time increase, with
+unchanged ISA/resources. All 42 generic metrics have zero established regression
+above 5% under the declared paired-interval rule; six p95 intervals remain
+inconclusive for non-inferiority. Do not relabel uncertainty as proven universal
+non-regression. Intervals use Student t on five paired log ratios, df=4, without
+multiple-comparison adjustment. Clocks, thermal state and long-term tails are
+not controlled by that calculation. No timestamp falls outside its recorded
+CPU envelope. See the [full matrix](hardware-cumulative-results.json) and
+[generic driver](hardware-cumulative-generic-results.json) records.
+
+The separate H1/H3 matrix gains and original controls remain in the
+[compiler report](hardware-compiler-qualification.md). Their generic records
+are also reviewed independently: [H1](hardware-fma-generic-results.json) and
+[H3](hardware-licm-generic-results.json), 42 metrics each, zero established
+regressions above 5%, with the unresolved tail intervals retained. Independent
+percentages are never added to claim a cumulative speedup.
+
+## LLM client regression
+
+The unchanged tiny 15M Q4_0 model uses 64-token prefill, 32-token decode,
+context 128, two warmups and five warm repeats, with complete logits and actual
+GPU placement. It is a client regression, not the primary adoption gate.
+All 7,392,000 GPU A/B scalars and greedy tokens match exactly.
+
+| One-launch exploratory metric | H1/H3 control | Cumulative candidate |
+| --- | --- | --- |
+| Prefill tokens/s | 13148.879 | 13150.827 |
+| Decode tokens/s | 1513.368 | 1521.590 |
+
+The existing CPU-reference NRMSE remains 1.159915% against the unchanged 1% gate on both arms.
+It stays failed. Exact driver-delta equality is separate from full-model
+quality acceptance. One launch per arm does not qualify production throughput,
+long KV contexts, other quantizations or every future LLM. See the
+[LLM record](hardware-cumulative-llm-results.json).
+
+This follow-on performs zero image-generation POSTs. Earlier H1/H3 MOSS results
+are retained as compatibility context; MOSS application tuning is outside this
+driver task. The original MOSS SELF is restored and admitted to return the
+test console to its owner, rather than to establish an image-speed gate.
+
+## Integrated source and build profiles
+
+The useful shared mechanisms are merged as selectable source. No model-name or
+MOSS-setting rule is added. `build_profile.py` exposes `control`, `mixed-fma`,
+`late-licm`, `combined` and `cumulative-idle`; each is manually host-built.
+Across those profiles, all 441 ELF executable sections match the corresponding tested donor instruction bytes.
+This is an instruction-section comparison, not a whole-archive equivalence
+claim; source-path/data/relocation/build identity remains in each manifest.
+See [host build checks](hardware-profile-host-results.json) and the
+[integration decision](hardware-source-integration-results.json).
+
+Source integration is separate from default activation, universal tail proof,
+full-model quality and production cache identity. Profiles require persistent
+shader/pipeline caches to be disabled before backend initialization. New cache
+identity, larger clients, all float modes, full CTS and new compiler lifetime
+stability remain open. Earlier winsys-only 30-minute soaks are historical
+evidence and do not qualify every combined compiler/client scenario. These
+limits do not turn an unchanged MOSS time into a veto of a useful driver feature.
+
+## Restoration and rollback
+
+The exact original SELF is read back byte-for-byte; original 14 gates,
+Turbo/upload cases, 16 fusion and 20 mask-15 readbacks pass. Native/gateway
+owners match, both services are ready with zero jobs and no fault retention.
+All 52 standalone normal-close receipts across the development series are
+verified. The service is freshly restarted, weights unloaded and initial
+health `gpu_verified=false`. The test console is released; source integration
+does not replace its running application with a candidate. See the
+[final restoration receipt](hardware-cumulative-restoration-results.json).
+
+Keep the `control` profile and original client SELF/configuration for rollback.
+On uncertain completion retain resources for ordinary title close. No force
+termination, GPU reset, manual in-flight free, firmware/registration change,
+proprietary SDK code, raw private prompts/logs/binaries, CI or GitHub Actions
+is part of this integration.

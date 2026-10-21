@@ -8,6 +8,31 @@ LICM, with both experimental defines enabled. It retains F32 accumulation,
 floating-point controls, PS5 instruction restrictions, barriers and queue policy.
 The default driver remains unchanged.
 
+## Composition and earlier work
+
+This is the existing PS5 driver foundation plus the common completion-snapshot
+correctness fix and the new H1/H3 compiler transforms. It includes earlier
+baseline fixes; it does not activate every historical performance experiment.
+
+| Component | Combined candidate |
+| --- | --- |
+| Pinned upstream PS5 Mesa/RADV/ACO port and existing PS5 workarounds | Retained |
+| Shared completion-snapshot correctness prerequisite | Included on both control and candidate |
+| H1 half selection before F32 widening | Enabled on candidate |
+| H3 conservative late loop-invariant addressing | Enabled after H1 on candidate |
+| Earlier idle-completion speed path | Disabled on both arms; remains unadopted |
+| Global Wave32/64 override | Not selected; existing policy retained |
+| H4 cache/visibility weakening or independent-queue changes | No runtime change |
+| Persistent disk-cache acceleration | Deferred; experimental caches disabled |
+| Existing MOSS application kernels, allocator and numerical settings | Preserved baseline, not new driver changes |
+
+The combined artifact is a reusable shared-driver/compiler candidate. Its MOSS
+link preserves original app-specific driver members and replaces only the
+qualified shader member. The model-independent and LLM links use the matched
+common generic driver archive. Each client therefore retains its required
+native platform/allocator contract while receiving the same compiler change.
+
+
 MOSS's lack of an individual whole-image gain does not invalidate a compiler
 pattern for every LLM. Model dimensions, quantization, shader specialization
 and backend versions can exercise different patterns. Keep the individual and
@@ -37,5 +62,7 @@ Persistent caches remain disabled; a cache-enabled release needs a distinct
 verified build/cache identity. Restore the original SELF/settings and verify
 its numerical gates, actual owners and ready/idle services afterward. Production
 adoption requires the remaining client/quality/tail gates. No CI or GitHub
-Actions is allowed. Results will be recorded in the shared qualification report;
-this preparation document claims no combined speedup.
+Actions is allowed. The [qualification report](hardware-compiler-qualification.md) records the
+completed combined kernel/client measurements, retained failures and final
+original-service restoration. These remain opt-in compiler options for future
+client-specific qualification, not a global production rollout.

@@ -1,0 +1,75 @@
+{
+  "schema": "ps5-driver-profile-host-builds-v1",
+  "profiles": 5,
+  "all_instruction_sections_match_tested_donors": true,
+  "comparison_scope": "ELF executable section bytes, not a whole-archive or relocation/data identity claim",
+  "rows": [
+    {
+      "profile": "control",
+      "member": "winsys_ps5_radv_ps5_winsys.c.o",
+      "executable_sections": 22,
+      "all_instruction_bytes_identical": true
+    },
+    {
+      "profile": "mixed-fma",
+      "member": "winsys_ps5_radv_ps5_winsys.c.o",
+      "executable_sections": 22,
+      "all_instruction_bytes_identical": true
+    },
+    {
+      "profile": "mixed-fma",
+      "member": "radv_shader.c.o",
+      "executable_sections": 71,
+      "all_instruction_bytes_identical": true
+    },
+    {
+      "profile": "late-licm",
+      "member": "winsys_ps5_radv_ps5_winsys.c.o",
+      "executable_sections": 22,
+      "all_instruction_bytes_identical": true
+    },
+    {
+      "profile": "late-licm",
+      "member": "radv_shader.c.o",
+      "executable_sections": 70,
+      "all_instruction_bytes_identical": true
+    },
+    {
+      "profile": "combined",
+      "member": "winsys_ps5_radv_ps5_winsys.c.o",
+      "executable_sections": 22,
+      "all_instruction_bytes_identical": true
+    },
+    {
+      "profile": "combined",
+      "member": "radv_shader.c.o",
+      "executable_sections": 72,
+      "all_instruction_bytes_identical": true
+    },
+    {
+      "profile": "combined",
+      "member": "radv_pipeline.c.o",
+      "executable_sections": 23,
+      "all_instruction_bytes_identical": true
+    },
+    {
+      "profile": "cumulative-idle",
+      "member": "winsys_ps5_radv_ps5_winsys.c.o",
+      "executable_sections": 22,
+      "all_instruction_bytes_identical": true
+    },
+    {
+      "profile": "cumulative-idle",
+      "member": "radv_shader.c.o",
+      "executable_sections": 72,
+      "all_instruction_bytes_identical": true
+    },
+    {
+      "profile": "cumulative-idle",
+      "member": "radv_pipeline.c.o",
+      "executable_sections": 23,
+      "all_instruction_bytes_identical": true
+    }
+  ],
+  "CI": false
+}
