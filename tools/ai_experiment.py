@@ -109,14 +109,22 @@ def check_plan(data, experiment):
     plan = read_json(folder / "plan.json")
     require(plan["experiment_id"] == experiment["id"] and plan["branch"] == experiment["branch"], "plan ID mismatch")
     require(plan["base_ref"] == data["base_ref"], "base ref mismatch")
-    require(plan["implementation_status"] == "not_implemented_by_this_task", "unexpected implementation claim")
-    require(plan["console_validation"] == "not_run", "unexpected console claim")
-    require(plan["ci_allowed"] is False and plan["console_allowed"] is False, "restriction changed")
+    require(plan["ci_allowed"] is False, "CI is prohibited")
+    if plan.get("phase") == "authorized_driver_development":
+        require(plan.get("authorization") == "AGENTS.md#authorized-driver-development", "missing owner authorization record")
+        require(plan["console_allowed"] is True, "authorized console phase mismatch")
+        require(plan["implementation_status"] in ("implemented_minimal_vulkan_probe", "implemented_driver_candidate"), "unexpected implementation claim")
+        require(plan["console_validation"] in ("not_run", "passed_minimal_probe_only", "failed_minimal_probe"), "unexpected console claim")
+        require(plan.get("evidence_document") and (ROOT / plan["evidence_document"]).is_file(), "missing scoped evidence document")
+    else:
+        require(plan["implementation_status"] == "not_implemented_by_this_task", "unexpected implementation claim")
+        require(plan["console_validation"] == "not_run", "unexpected console claim")
+        require(plan["console_allowed"] is False, "restriction changed")
     require((folder / "verification.md").is_file(), "missing verification protocol")
     template = read_json(folder / "result.template.json")
     require(template["base_commit"] == plan["base_commit"], "template base mismatch")
     check_record(template, experiment)
-    return {"experiment": experiment["id"], "plan": "valid", "benchmark": "not_run"}
+    return {"experiment": experiment["id"], "plan": "valid", "benchmark": plan["console_validation"]}
 
 
 def main():
