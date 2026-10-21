@@ -1,80 +1,61 @@
-# Standalone Vulkan driver benchmark
+# Minimal model-independent Vulkan fixture
 
-This program links the PS5 RADV archive directly. It does not link MOSS, GGML,
-stable-diffusion.cpp or a model. It uses one compute queue and a 4 MiB storage
-buffer, with six warmups and 31 measured samples for each case:
+This English guide belongs to the unofficial inference-driver derivative of
+[PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan). Its original authorship
+and license chain are recorded in [UPSTREAM.md](../../UPSTREAM.md).
 
-| Case | Words | Dispatches per submit | Purpose |
-| --- | ---: | ---: | --- |
-| 0 | 4096 | 1 | Small dispatch, submit and fence overhead |
-| 1 | 4096 | 32 | Dependent dispatches and compute barriers |
-| 2 | 1048576 | 1 | Larger read/modify/write workload |
+## Matching source revision
 
-Every element is checked against an unsigned integer CPU reference after every
-successful fence, including wraparound. No logging, allocation, timestamp-query
-retrieval or readback is included in the measured submit/wait interval. Host
-upload, shader compilation, buffer allocation and command recording are outside
-that interval. This is not a GEMM, transfer-bandwidth or inference benchmark.
+`main` publishes this documentation and selected evidence. The implementation
+is on `experiment/ai-submit-wait-qualification`; the measured source snapshot is
+[available at its pinned revision](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/b52300a7995c40eed5763409673c8c4a024a204f/benchmarks/vulkan_minimal/main.c). Select that branch before
+using the local commands below. This guide does not merge code into `main`.
 
-GPU timestamps are recorded only when the queue reports support. They cover the
-command span including barriers. Their period and valid bits are recorded, but
-accuracy must be established separately. They must not be described as precise
-kernel-only time. A zero thread CPU duration means unavailable. Logging between
-samples and CPU cache preparation affect pacing; keep these identical in A/B runs.
+## Work and timing
 
-## Manual build
+The fixture links PS5 RADV directly, with no MOSS, GGML, or model. It uses a
+4 MiB storage buffer and unsigned `x = x*3 + 7` arithmetic with exact CPU
+readback after every completed fence.
 
-`build.ps1` requires the local workspace containing the pinned public SDK,
-compiler, shader compiler, packager and clean-room libc, and a new output folder.
-It accepts explicit overrides for those paths and `-RadvArchive` for the control
-or a candidate driver. All inputs and outputs are hashed into local provenance.
-Use the same benchmark source and toolchain for both arms. Only the tested
-driver factor may change; build IDs and unique log/permit paths may differ.
+| Case | Words | Dependent dispatches per submit |
+| --- | ---: | ---: |
+| 0 | 4,096 | 1 |
+| 1 | 4,096 | 32 |
+| 2 | 1,048,576 | 1 |
 
-```powershell
-./benchmarks/vulkan_minimal/build.ps1 `
-  -WorkspaceRoot <local-workspace> -OutDir .local/vulkan-minimal/control `
-  -BuildId control -LogPath /download0/vulkan-control.log `
-  -GoPath /download0/vulkan-control.go
-```
+Each case has six warmups and 31 warm samples: 111 validated submissions total.
+The completed-fence query loop uses 10,000 calls per block, six warmups and 31
+samples, adding no GPU work. It measures idle API overhead rather than an
+inference speedup. Compare the same fixture version across arms.
 
-The script only cross-builds and inspects files. It performs no network access,
-deployment, title registration or CI. Native titles must resolve ordinary
-`libkernel`, not the web/sys/WebKit providers used by payloads. The bundled
-public compatibility source supplies unavailable libc diagnostic helpers; its
-unsupported link/readlink semantics are explicit and are not GPU optimizations.
+Timed submit/wait intervals exclude recording, allocation, logging, query
+retrieval, reference arithmetic, and readback. Timestamp spans include their
+recorded barriers and require availability/period/valid-bit checks. A reported
+unit is not independent accuracy calibration; unavailable thread CPU time must
+not be treated as measured zero cost.
 
-## Console execution contract
+## Build and execution
 
-Use the normal registered-title path. Preserve the original application bytes
-and verify its hash before temporary replacement. Normally stop its services,
-independently establish that no GPU title owns the device, and never overlap
-titles. No model or configuration file needs changing for this probe.
+The pinned-source `build.ps1` accepts workspace/output/build ID, RADV archive,
+log/permit paths, and explicit tool overrides. It hashes inputs/outputs and
+performs a manual local cross-build/static inspection only. It does not deploy,
+register a title, download models, or invoke CI.
 
-The program waits up to 120 seconds without GPU calls for its build-specific
-permit. Publish exactly `pid=<actual-native-PID>\n` only after independent
-verification of the new PID, start time, title, full application ID and parent.
-In a native sandbox `/download0` is a separate writable download mount. Resolve
-its actual sandbox path while that owner is alive; it is not `/app0` or the
-host's title staging directory. Capture its logs before normally closing it.
-Never precreate a permit or reuse one from a previous owner.
+Use one ordinary registered native title. Preserve the original SELF, verify
+exact owner PID/start/AppID/title/current boot and expected bytes, then publish
+a unique one-use ASCII-LF `pid=<actual PID>\n` permit atomically after full
+readback. Never precreate a permit or reuse a previous owner's sandbox files.
+Resolve `/download0` as the live writable sandbox mount, distinct from `/app0`.
 
-Any submit or fence error keeps GPU resources alive. Do not retry that submit or
-manually free uncertain resources. Normal OS title close and independent owner
-absence must precede replacement or restoration. The final `END` record is
-required; launch acceptance alone proves neither GPU execution nor success.
-Restore the original application and its ordinary startup procedure afterwards.
+The runner waits up to 120 seconds before GPU work. A launch acceptance is not
+test completion: require the final success record and full output checks.
+Capture logs before ordinary OS closure removes the sandbox. Submit/wait errors
+retain resources for normal title close; never automatically resubmit, force-kill,
+or manually free uncertain backing. Restore the original application afterward.
 
-Use `summarize.py --log <complete-local-log> --provenance <build-provenance>`
-for offline validation and a shareable summary without paths/PIDs. It requires
-all 111 correct samples and successful termination. An optional `--control`
-compares supplied summaries only; it does not adopt a driver or prove inference
-speedup. Raw provenance and console logs stay private.
+## Interpretation
 
-## Current boundary
-
-This branch establishes the minimal measurement instrument. Driver changes
-belong on their own branches, beginning with `experiment/ai-submit-wait` when
-the control establishes a measurable synchronization bottleneck. A microbench
-improvement does not establish MOSS or LLM acceleration; those are subsequent
-regression and performance gates with their own measured evidence.
+The source's offline summary checks all 111 samples and the complete end state.
+It is not a GEMM/DRAM/inference or full-conformance benchmark. Earlier uncorrected
+completion results are historical; use the shared snapshot fix on both arms of
+the [extended qualification](../vulkan_qualification/README.md).
