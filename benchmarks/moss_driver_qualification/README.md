@@ -62,3 +62,19 @@ timings. The measured candidate has identical images and no practical speedup.
 Restore the original SELF even if a gate fails, rerun original admission, and
 verify actual owners, ready/idle services, and no fault retention. Keep raw
 prompts, images, credentials, logs, and model weights private; run no CI.
+
+## Hardware compiler comparisons
+
+For the follow-on hardware compiler series, preserve the snapshot-fixed native
+control and replace only its matching `radv_shader.c.o`, keeping all original
+application objects and native allocator/physical-device/platform members.
+H1 and H3 have separate source branches and results; `experiment/hw-combined`
+composes them under both guards with a fresh matched control. No model, shader,
+precision, sampler, memory or cache policy is changed in the same comparison.
+
+The [compiler report](../../docs/experiments/hardware-compiler-qualification.md)
+compares the measured client times with the existing 44.839066 s observation,
+checks full images/counters and records final original-service restoration.
+Keep different controls and dispatch-batch series separate. An absent MOSS
+gain does not reject the compiler options for other LLM/generated-code patterns.
+The code stays opt-in pending client/quality/tail qualification. No CI is allowed.

@@ -69,3 +69,36 @@ The 15M fixture's timings are exploratory, one process per arm. Production-size
 models, other quantizations, long KV contexts, and multiple consoles remain
 unqualified. Host processing here is offline comparison, not learned inference.
 See [the measured report](../../docs/experiments/submit-wait-qualification.md).
+
+## Hardware compiler comparisons
+
+The follow-on H1, H3 and owner-requested combined compiler fixtures are on
+`experiment/hw-validation`, `experiment/hw-mixed-fma`, `experiment/hw-q4-loads`
+and `experiment/hw-combined`. Their source disables persistent Mesa shader
+caches before backend initialization and logs that condition. The comparator
+retains whether the condition was recorded; legacy completion records predate
+that addition and remain unchanged. A cache-enabled release needs a distinct
+verified compiler/build/cache identity.
+
+The [compiler report](../../docs/experiments/hardware-compiler-qualification.md)
+separates individual and combined controls, complete GPU logit equality,
+retained CPU-reference failure, tiny-model timing and future-client potential.
+A small model cannot qualify or reject every LLM. Compiler options remain
+available for model/backend-specific qualification; global production rollout
+and a useful inference speedup require their own evidence. CI is prohibited.
+
+## Output storage admission
+
+Budget scratch filesystem space separately from GPU/Direct memory. This fixture
+saves 33,792,000 bytes of full logits per launch plus logs; retained results from
+earlier launches can exhaust the small title scratch mount. Check available
+capacity through a permitted read-only observer before a new series, retain a
+safety margin, and archive only identified, normally closed output files after
+byte-for-byte host verification. Preserve models, settings, active-title files
+and rollback artifacts. Do not treat a failed file write as a GPU correctness
+failure or include a partial vector file in acceptance.
+
+The diagnostic runner reports individual write/flush/fsync results and a
+bounded native filesystem query. A permission-denied metadata query means
+unknown capacity, not zero free space. See the recorded
+[storage failure and recovery](../../docs/experiments/hardware-combined-storage-results.json).

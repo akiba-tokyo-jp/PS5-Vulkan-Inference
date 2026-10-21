@@ -23,7 +23,7 @@ layer of the research specification.
 
 ```mermaid
 flowchart TD
-  A[MOSS Image or LLM application] --> B[GGML Vulkan backend]
+  A[Any Vulkan client] --> B[Vulkan API]
   B --> C[Statically linked PS5 RADV]
   D[SPIR-V] --> E[Mesa NIR and ACO]
   E --> C
@@ -37,7 +37,26 @@ tests. A NAVI21 compatibility name does not turn the console into a PC graphics
 board. Native RADV is linked into each title; this project does not install a
 desktop AMD driver or replace PS5 firmware.
 
-## Current results
+## Integrated shared-driver improvements
+
+The objective is a faster reusable Vulkan/RADV driver for any PS5 client.
+Standalone driver gains and bounded non-regression determine source integration;
+MOSS whole-image speed is not a merge gate. Applications can tune their own
+kernels and graphs against the [shared integration contract](docs/driver_integration_contract.md).
+
+| Mechanism | Model-independent measured effect |
+| --- | --- |
+| H1 + H3 compiler profile | 256x256/local-64 FP16-input/F32-accumulation GPU time reduced 19.28% in Wave32 and 23.08% in Wave64; five independent launch pairs |
+| Cumulative cached completion | Completed-fence hot-query equivalent median 350.4344 ns to 31.6172 ns; paired time reduction 90.975%; five new independent pairs |
+| Generic regression | Exact outputs, copy, timeout, fragmentation and concurrency checks pass; all 24 matrix intervals support less than 5% time increase; some general tail intervals remain inconclusive |
+
+These are qualified mechanisms and bounded test scopes, not a claim that every
+inference is 19% or 91% faster. Keep profile activation explicit, persistent
+caches isolated, full-model quality/tail limitations visible, and original
+client artifacts available. See the [cumulative results](docs/experiments/hardware-cumulative-idle.md).
+The source interface is [build_profile.py](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/main/driver/mesa/build_profile.py).
+
+## Earlier completion qualification
 
 The completion experiment uses Mesa
 `1ba9874f478657ccf6da72ce55f0260164cc0bd0` (26.2.0). A separate correctness fix
@@ -56,7 +75,7 @@ The optional speed path reuses already-observed completion for an idle queue.
 | LLM CPU-reference quality | Failed: NRMSE 1.159915%, exceeding the predeclared 1% limit |
 | Tail latency | Strict non-regression not established |
 
-**The idle speed path remains default off and unadopted.** A faster fence query
+**The earlier series did not qualify production-wide quality or tail behavior.** A faster fence query
 does not establish faster inference. Full Vulkan CTS, production-size LLMs,
 long KV contexts, and lifetime stability are outside these bounded results.
 The original MOSS service was restored after testing.
@@ -65,16 +84,55 @@ Read the [qualification report](docs/experiments/submit-wait-qualification.md)
 for timings, artifact digests, failed gates, and restoration details. Upstream
 graphics/CTS results are historical upstream evidence, not new tests by this fork.
 
+## Hardware compiler experiments
+
+Two separate shared compiler changes now have native evidence: selecting half
+values before F32 widening (H1), and late loop-invariant addressing (H3 compiler
+arm). Five independent launch pairs per candidate passed full matrix readbacks.
+At 256x256, half-input GPU time improved 10.80-14.23% for H1 and 7.65-12.39%
+for H3; synthetic-nibble results are not production GGML Q4_0 performance.
+Each arm also passed 1,048,576 additional half-encoding diagnostic outputs.
+
+Small-LLM GPU A/B logits remain exact, but the same 1.159915% CPU-reference NRMSE
+still exceeds 1%. No practical LLM acceleration is established. Both compiler
+patches are integrated as **selectable shared-driver source**; activation is
+explicit and full-model acceptance remains separate. MOSS driver-only timing,
+unchanged-image/memory checks, source pins, branch decisions and original-service
+restoration are recorded in the [compiler qualification report](docs/experiments/hardware-compiler-qualification.md).
+Fresh MOSS medians are 44.855207 s (control), 44.862632 s (H1), and 44.839622 s
+(H3), against the existing 44.839066 s observation: no practical whole-image
+acceleration is qualified.
+The global wave override is withdrawn after a shape-dependent reversal;
+cache/barrier weakening and persistent-cache rollout are deferred.
+
+See the [integration ledger](docs/experiments/hardware-integration-ledger.md)
+for earlier changes, measured effects, enabled components and retained options.
+The first combined profile is the corrected common driver plus H1/H3. The
+follow-on cumulative profile also includes cached idle completion. Neither
+profile activates unimplemented historical plans or application-specific tuning.
+
+A separately controlled combined H1+H3 driver is also retained for future LLM
+clients. Its longer-batch minimal, fresh MOSS/LLM comparisons and limits are in
+the compiler report. One model's absent gain does not reject the options for
+all inference workloads.
+
 ## Branches and source availability
 
 | Branch | Role |
 | --- | --- |
-| `main` | English documentation, provenance, research plans, and selected evidence |
+| `main` | Integrated selectable shared-driver profiles, manual qualification tools, English specifications and selected evidence |
 | [fix/ps5-completion-snapshot](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/fix/ps5-completion-snapshot) | Separate completion correctness fix |
 | [experiment/ai-submit-wait-qualification](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-submit-wait-qualification) | Opt-in fast path, native runners, and qualification |
+| [experiment/hw-validation](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/hw-validation) | Minimal ISA/resource/numeric fixture and offline compiler comparison |
+| [experiment/hw-mixed-fma](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/hw-mixed-fma) | H1: optional half-selection conversion folding |
+| [experiment/hw-q4-loads](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/hw-q4-loads) | H3 compiler arm: optional conservative late LICM |
+| [experiment/hw-combined](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/hw-combined) | Separate H1+H3 composition, longer-batch minimal tests and fresh client comparisons |
+| [experiment/hw-cumulative-idle](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/hw-cumulative-idle) | H1/H3 plus the prior idle-completion mechanism; generic driver comparison and source profiles |
+| `experiment/hw-wave-resources`, `experiment/hw-coherency-ranges`, `experiment/hw-pipeline-cache` | Independent sweeps/policy decisions; see the compiler report |
 | Other `experiment/ai-*` branches | Independent plans or experiments; existence is not acceptance |
 
-The documentation on `main` describes implementations on the linked branches.
+Main includes the integrated shared-driver implementation. Independent branches
+retain each original factor, control and comparison.
 It does not merge their driver code into the default branch. Follow the
 [experiment guide](docs/experiments/README.md) to select a matching source,
 control, and result series.
