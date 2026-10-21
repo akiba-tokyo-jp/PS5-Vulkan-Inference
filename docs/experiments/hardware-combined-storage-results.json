@@ -1,0 +1,33 @@
+{
+  "schema": "ps5-combined-LLM-scratch-recovery-v1",
+  "initial_native_END": "END status=failed failures=1 inference_uncertain=0",
+  "initial_GPU_rounds_finite_and_repeat_identical": 7,
+  "initial_reference_vector_bytes": 31140864,
+  "required_vector_bytes": 33792000,
+  "initial_write_errno_captured": false,
+  "privileged_read_only_scratch_query": {
+    "rc": 0,
+    "errno": 0,
+    "version": 537068824,
+    "block_bytes": 65536,
+    "total_blocks": 4453,
+    "free_blocks": 356,
+    "available_blocks": 0
+  },
+  "second_launch_initial_log_bytes": 0,
+  "second_launch_GPU_permit_issued": false,
+  "closed_owned_vector_files_archived_and_byte_verified": 5,
+  "bytes_reclaimed": 166308864,
+  "models_settings_original_artifact_unchanged": true,
+  "initial_partial_outputs_excluded_from_acceptance": true,
+  "native_metadata_query_permission_denied": true,
+  "native_metadata_unknown_not_zero_capacity": true,
+  "rerun_same_driver_archive": true,
+  "rerun_native_END": "END status=passed failures=0 inference_uncertain=0",
+  "rerun_GPU_A_B_exact_equal": true,
+  "rerun_compared_GPU_scalars": 7392000,
+  "original_CPU_reference_gate_unchanged": true,
+  "all_titles_normally_OS_closed": true,
+  "automatic_ambiguous_retries": 0,
+  "CI": false
+}

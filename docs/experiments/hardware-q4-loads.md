@@ -31,7 +31,8 @@ established by those results.
 
 The small LLM preserves all 7,392,000 GPU A/B scalars exactly and retains the
 same failed CPU-reference NRMSE gate (1.159915%, limit 1%). It shows no established
-practical LLM speedup. Keep the candidate default off and separate from H1.
+practical LLM speedup. The shared source is integrated as an explicit profile.
+Its independent comparison stays separate; H1/H3 composition has its own controls.
 The [qualification report](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/main/docs/experiments/hardware-compiler-qualification.md)
 records application comparisons, selected evidence, limitations and restoration.
 

@@ -12,11 +12,13 @@ graphics work. This downstream investigates shared RADV/winsys behavior for
 MOSS Image and LLM clients. NIR/ACO instruction generation, GPU kernel math,
 application graph policy, and OS/display integration are separate layers.
 
-Current implementation work is isolated on the correctness and qualification
-branches listed in [README.md](README.md). `main` carries documentation and
-selected evidence; a document describing a patch does not enable it. The
-idle completion fast path remains unadopted because quality and latency
-acceptance are incomplete. See the [measured report](docs/experiments/submit-wait-qualification.md).
+Main integrates selectable, model-independent compiler and completion mechanisms
+that show standalone benefit with bounded non-regression evidence. Independent
+branches preserve original comparisons. Source integration, default activation,
+client quality acceptance and full conformance are separate milestones.
+Unchanged MOSS generation time does not veto a useful shared-driver improvement.
+See the [integration contract](docs/driver_integration_contract.md) and
+[cumulative report](docs/experiments/hardware-cumulative-idle.md).
 
 ## What counts as evidence
 
@@ -44,7 +46,10 @@ fence numbers or pool reservation from a nominal graphics-memory capacity.
 - Restore the saved original application and verify ready/idle state afterward.
 - Keep GitHub Actions disabled. Do not invoke workflows, other CI, or `make ci`.
 
-The current documentation rewrite performs no console work and changes no
-driver, shader, application, firmware, or model. Raw logs, prompts, images,
+Follow-on shared compiler development is isolated on the `experiment/hw-*`
+branches. The [compiler report](docs/experiments/hardware-compiler-qualification.md)
+records bounded native tests, useful synthetic gains, application limitations,
+failed acceptance and rollback. Main includes the integrated selectable implementation and selected evidence.
+Raw logs, prompts, images,
 credentials and their hashes, endpoints, model weights, and runtime binaries
 stay outside published commits.

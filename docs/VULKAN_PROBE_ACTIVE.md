@@ -29,12 +29,41 @@ queued/running jobs and no fault retention. The process was freshly restarted,
 with model weights not loaded and health `gpu_verified=false` in that initial
 state. First generation will reload weights.
 
-## Documentation maintenance
+## Shared compiler development
 
-The current task rewrites maintained documentation in English, attributes the
-upstream foundation, and distinguishes source branches and evidence. It does
-not modify driver code, start console jobs, or repeat benchmarks. GitHub Actions
-and all other CI remain prohibited.
+H1 selects packed-half values before redundant F32 conversions, allowing the
+existing supported mixed FMA. H3's compiler arm revisits late invariant
+addressing using conservative Mesa LICM. Each independent candidate completed
+five alternating native launch pairs with exact matrix results and no observed
+resource growth. Added half-encoding diagnostics also passed. Both require
+explicit profile selection. Their shared source is integrated on main. The small
+LLM's exact driver delta passes, while its unchanged
+CPU-reference NRMSE gate still fails. Full MOSS results and restoration are in
+the [compiler qualification report](experiments/hardware-compiler-qualification.md).
+
+Wave32/64 performance reverses by matrix shape, so no global wave override is
+selected. Required cache/barrier/queue behavior remains intact. Persistent-cache
+acceleration is deferred under the existing MOSS disable policy; experimental
+compiler tests isolate caches before initialization. No CI or GitHub Actions
+was started. Main carries the integrated selectable source and selected
+evidence; the linked `experiment/hw-*` branches retain independent comparisons.
+
+The owner-requested combined H1+H3 driver has its own longer-batch five-pair
+minimal series and fresh MOSS/LLM controls, recorded in the compiler report.
+Individual and combined options are retained for future client qualification;
+a small model or absent MOSS gain cannot characterize every LLM. The final
+original-service restoration includes this additional series.
+
+## Shared-driver integration decision
+
+Standalone driver improvement and non-regression are the merge criteria. The
+cumulative profile combines H1/H3 with cached idle completion; its own generic
+suite measures compute, copy, dispatch, fences, timeouts, fragmentation and
+concurrent submission before the LLM client regression. MOSS application tuning
+belongs to its own development work and is not a driver adoption gate.
+See the [current cumulative report](experiments/hardware-cumulative-idle.md)
+and [client contract](driver_integration_contract.md). Source integration does
+not silently enable every profile or claim all tail/client gates passed.
 
 ## Remaining qualifications
 
