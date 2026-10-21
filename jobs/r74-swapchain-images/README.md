@@ -1,19 +1,29 @@
 # R74: a swapchain has the images it asks for, up to five
 
-A swapchain had three images whatever minImageCount asked for. At 120 Hz,
-RetroArch's emulated swap interval of 2 presents each frame twice and fills the
-two queued flips three images allow, so the second present of every frame waited
-for a vblank on the core's thread; Dolphin's frame-stepped emulation lost 4-12%
-of a GameCube game's speed under ubershaders there. A swapchain now gets its
-minImageCount between three and five, and VideoOut registers five framebuffers.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r74-swapchain-images/README.md).
 
-`queue.txt` is C1's job: `c1-triangle` draws its four frames, then presents a
-five-image replacement five times (images 3, 4, 1, 2, 0), with a capture.
-`c1-flip` is the negative control and fails as it always has.
+## Purpose
 
-Console: PID 702, c1-triangle PASS, `agc_c1_five_images` PASS; the capture is
-golden/c1-triangle. PID 700 re-captured golden/c4-rtt with jobs/c4-rtt, whose
-barrier names the fence the new flip slots moved.
+Swapchain image counts must honor supported requests and actual VideoOut buffer registration.
 
-Host gate: driver/tests/vk_c1_present_test.c (check_replacement) makes the same
-five presents and compares them with that golden, packet by packet.
+## Evidence status
+
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
+
+## Local record files
+
+- [queue.txt](queue.txt): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.

@@ -1,28 +1,31 @@
 # R85: the line width as dynamic state
 
-LRPS2's hardware renderer declares VK_DYNAMIC_STATE_LINE_WIDTH on its
-pipelines, and the driver refused every draw with dynamic state outside its
-list, so the renderer's first submissions failed to record. Without wideLines,
-Valid Usage holds every line width at 1.0 -- the width the driver already
-programs for a line list (PA_SU_LINE_CNTL 8, R8) -- so the state is accepted,
-and a width other than 1.0 set on a line pipeline is refused at the draw by
-name rather than drawn at 1.0.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r85-line-width/README.md).
 
-Host: vk_v0_topology_test.c draws two lines with the width set by the draw to
-1.0 (the same line words as the static frame) and refuses 2.0 by name; loader,
-direct and PS5 link pass.
+## Purpose
 
-PS5 PID 181: v0-lines' new fifth frame, the width set by the draw, is word for
-word the static line frame (its frame hash and 2,460 lit pixels), and the
-culling frames pass. The case's reference comparison still fails as it has
-since its first console run: lines and rectangles alike draw the reference's
-2,460 pixels elsewhere in the frame (docs/M5_PHASE_C.md, R8's open item). That
-is not what this round measures and is unchanged by it.
+Accept supported unit line width and reject unsupported widths rather than silently clamping invalid state.
 
-Reproduce from the driver root:
+## Evidence status
 
-    python3 jobs/r85-line-width/check.py jobs/r85-line-width/readback.txt
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-Console: build the driver and the runner, deploy while idle, then run
-tools/ps5_console.py battery PPSA99988 with this queue.txt. The raw log is the
-ignored Klog_Logs/r85-line-width.log.
+## Local record files
+
+- [check.py](check.py): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+- [readback.txt](readback.txt): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.
