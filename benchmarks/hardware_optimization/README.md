@@ -18,7 +18,17 @@ shader uses synthetic signed nibbles and a fixed scale; it is an extraction
 code-generation fixture, **not GGML Q4_0 or a model quality qualification**.
 Odd matrix dimensions 31/33 check tails; 128/256 exercise bounded batched work.
 Every result is compared with an exact integer-derived reference. The current
-input set does not qualify arbitrary FP16 exceptional values or model accuracy.
+matrix input set does not qualify model accuracy. A separate added diagnostic
+exhausts all binary16 encodings across eight multiplier/addend patterns in both
+wave sizes (1,048,576 outputs per launch). It checks finite values, signed zeros,
+infinities, NaN classification, and half subnormals against an independent host
+reference; NaN payloads are excluded. Device float-control properties are logged.
+The unchanged shader uses default execution modes. A strict IEEE reference
+failure on that baseline is retained as a failed diagnostic, not silently
+reclassified as a candidate pass or a universal Vulkan-conformance failure.
+Older 12-case logs predate this additional gate; the analyzer records that
+absence explicitly. Run `check_numeric_reference.py` with a host compiler and
+fresh output directory to compare its actual reference with host `fmaf`.
 
 Build locally with `build.ps1`, an explicit workspace, fresh output directory,
 build ID, and control/candidate archive. Source snapshots and dependencies are

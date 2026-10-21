@@ -214,6 +214,8 @@ static bool run_llm(void) {
 }
 
 int main(void) {
+    /* Experimental compiler A/B must not reuse another archive's cached ISA. */
+    bool cache_disabled=setenv("MESA_SHADER_CACHE_DISABLE","true",1)==0;
     char log_path[256],go_path[256],vector_path[256];
     snprintf(log_path,sizeof(log_path),"%s-%d.log",BENCH_LOG_PATH,getpid());
     snprintf(go_path,sizeof(go_path),"%s-%d.go",BENCH_GO_PATH,getpid());
@@ -223,6 +225,7 @@ int main(void) {
     if(fd>=0) log_file=fdopen(fd,"w");
     ps5_klog_capture_stderr("[llm-qualification:stderr]");
     report("BEGIN pid=%d code=llm-vulkan-qualification-v1 build=%s native_title=1 GPU_calls=0",getpid(),BENCH_BUILD_ID);
+    report("CACHE persistent_disabled=%u before_backend_initialization=1",cache_disabled);
     bool permit=false; char expected[64]; snprintf(expected,sizeof(expected),"pid=%d\n",getpid());
     for(unsigned i=0;i<120 && healthy;i++) {
         FILE *f=fopen(go_path,"r");
@@ -231,7 +234,7 @@ int main(void) {
     }
     report("native_owner_permit=%u GPU_calls=0",permit);
     bool passed=false;
-    if(permit && healthy) {
+    if(permit && healthy && cache_disabled) {
         int vf=open(vector_path,O_WRONLY|O_CREAT|O_EXCL,0644);
         if(vf>=0) vectors=fdopen(vf,"wb");
         if(vectors) passed=run_llm();
