@@ -91,6 +91,11 @@ control, and result series.
 5. Run console tests only within the owner's authorized scope, with one known
    native GPU owner and a saved original application to restore.
 
+The [GPU hardware and instruction study](docs/ps5_gpu_hardware_optimization.md)
+compares the PS5 profile with desktop RDNA 2 and ranks shared compiler, resource,
+memory, and cache improvements. It separates existing measurements from future
+verification designs and conditional estimates.
+
 GitHub Actions and every other CI system are disabled/prohibited for this
 downstream. Do not dispatch workflows or run `make ci`. Documentation updates
 use offline language, link, provenance, and evidence checks; they do not launch
