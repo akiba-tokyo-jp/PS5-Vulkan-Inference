@@ -46,6 +46,9 @@ verifies normal-close receipts and retains the actual launch order. It reports
 claiming familywise coverage across the three contrasts together.
 `analyze_cache.py` checks same-profile serialized inputs, restart feedback and
 incompatible UUID rejection separately from compiler-profile release identity.
+A rejected cache must serialize byte-for-byte like an independently created
+empty cache; the standard header length alone does not define that blob's size.
+Use `--case-suffix a02` for the corrected fixture's separate cold/restart cases.
 A single cold/restart pair does not qualify a statistical cache speedup.
 `analyze_hardware_blocks.py` reuses the existing bounded ISA decoder on those
 same block logs and compares all 24 matrix timing conditions with 15 paired

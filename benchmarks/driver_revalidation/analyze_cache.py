@@ -25,8 +25,8 @@ def parse(folder, phase):
     feedback, = rows(text, 'CACHE_FEEDBACK')
     pipelines = rows(text, 'CACHE_PIPELINE')
     assert start['phase'] == serialized['phase'] == feedback['phase'] == phase
-    assert serialized['header_matches'] == invalid['rejected_payload'] == '1'
-    assert int(invalid['serialized_bytes']) == int(invalid['empty_header_bytes'])
+    assert serialized['header_matches'] == invalid['rejected_payload'] == invalid['empty_cache_data_exact'] == '1'
+    assert int(invalid['serialized_bytes']) == int(invalid['empty_serialized_bytes']) >= int(invalid['header_bytes']) >= 32
     assert len(pipelines) == int(feedback['calls']) > 0
     assert [int(row['index']) for row in pipelines] == list(range(1, len(pipelines) + 1))
     assert all(row['result'] == '0' for row in pipelines)
@@ -47,11 +47,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--evidence-root', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--case-suffix', default='a01')
     args = parser.parse_args()
     profiles = {}
     for name in ['control', 'cumulative']:
-        cold = parse(args.evidence_root / f'reval-cache-{name}-cold-a01/startup-minimal', 'cold')
-        restart = parse(args.evidence_root / f'reval-cache-{name}-restart-a01/startup-minimal', 'restart')
+        assert re.fullmatch(r'a[0-9]{2}', args.case_suffix)
+        cold = parse(args.evidence_root / f'reval-cache-{name}-cold-{args.case_suffix}/startup-minimal', 'cold')
+        restart = parse(args.evidence_root / f'reval-cache-{name}-restart-{args.case_suffix}/startup-minimal', 'restart')
         assert cold['identity'] == restart['identity']
         assert cold['start']['input_bytes'] == '0'
         assert int(restart['start']['input_bytes']) == cold['pipeline_file_bytes']

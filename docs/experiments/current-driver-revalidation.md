@@ -209,7 +209,7 @@ this is bounded functional/resource regression coverage, not a substitute for
 long-duration stability. Review each terminal result and normal-close receipt
 before another case. Then proceed to isolated cache, float-mode and LLM
 coverage; keep the predeclared independent-launch/sample counts for statistical
-performance comparisons. No shortened case has executed at this update.
+performance comparisons. Subsequent short-case execution is recorded below.
 
 Future lifecycle diagnostics should retain phase boundaries and capture
 non-consuming kernel/power-state observations to the host outside timed
@@ -218,7 +218,7 @@ reusing the previous boot's launch context. Keep the current admission block
 until a newly observed session is bound into the launch helpers; do not merely
 mark the failed ordinary-close receipt successful.
 
-## Fresh runtime admission and short-case readiness
+## Fresh runtime admission and short-case execution
 
 A subsequent read-only discovery took two matching snapshots of the current
 boot and relevant process identities. BigApp was idle and no native title was
@@ -232,15 +232,82 @@ kernel/ShellCore hooks, with reboot as the cleanup boundary. Automatic approval
 review rejected the restoration before creating the host process because the
 general verification authorization did not explicitly cover that global
 runtime modification and its rollback risk. No restoration transfer, kernel
-entry or native title launch occurred. Explicit owner authorization is pending;
-do not bypass the rejection or remove the runtime guard.
+entry or native title launch occurred during that rejected attempt. The owner
+then explicitly authorized the presented restoration. The same unchanged
+runtime was applied once and reported ready; its new resident owner and a
+successful readiness query were independently observed. No firmware or title
+registration was changed. Fresh strict boot/service/session guards were bound
+into the launch and ordinary-close helpers instead of removing those guards.
 
 Unaffected host preparation completed: the new correctness-only control SELF
 was manually built and all 49 provenance input hashes matched. Its 25 fixture
 source files match the prepared cumulative fixture byte-for-byte. The two
 archives remain the pinned control and cumulative archives; only their profile
-and permitted build/log identities differ. The planned 60-second cases have
-not executed and supply no new speed, numerical or stability result.
+and permitted build/log identities differ.
+
+The first control-case preflight refused to launch because the reboot had
+removed the existing title's nullfs mapping. Its terminal controller record
+reports `launch_calls=0` and `GPU_calls=0`; it is a refused preflight, not a
+failed native driver execution. The preserved mapping target was an empty
+project-owned directory. One bounded mount-only helper verified the actual
+boot/services, registered metadata, source hashes, mount link and empty target,
+then restored only that existing title mapping with its original `flags=0`.
+The `system_ex` filesystem stayed read-only; there was no registration update,
+directory creation, unmount or native launch. All mapped file hashes and
+inodes were checked before admitting a newly labeled control case. The original
+mapping itself did not have the read-only flag; do not describe it as a
+read-only nullfs mapping.
+
+| Short lifecycle case | Completed cycles | Actual elapsed seconds | Errors / pending | Driver allocation bytes | Ordinary close |
+| --- | --- | --- | --- | --- | --- |
+| Correctness-only control | 14 | 62.052222925 | 0 / 0 | 6,307,840 throughout | Accepted; native owner absent |
+| Cumulative | 16 | 62.901110841 | 0 / 0 | 6,307,840 throughout | Accepted; native owner absent |
+
+Both requested 60 seconds and finished the current cycle before reporting a
+native pass. These are one-process-per-arm functional/resource observations.
+Cycle counts are not a statistically qualified speedup, and they do not close
+the original 1,800-second lifetime gate. The same exact arithmetic checks and
+allocation-growth threshold were retained. No MOSS inference was run.
+
+All three fixed LLM model files were subsequently read back in full after the
+reboot and matched their previously declared hashes. This verifies input
+identity; it is not inference execution or a model-quality result.
+
+## Empty-cache oracle correction
+
+The first control cold-cache case created 28 pipelines with valid feedback,
+serialized a 252,392-byte application cache, and passed every matrix/numeric
+readback. Its invalid-UUID branch returned a 36-byte empty serialization. The
+fixture incorrectly compared that total size with the 32-byte standard header
+length and reported one failure. Preserve this native failure and its ordinary
+close receipt; do not relabel it as a pass or a proved driver regression.
+
+The replacement oracle creates an independent empty `VkPipelineCache` and
+compares the incompatible-UUID cache's entire serialized contents against it.
+This retains the intended requirement that no incompatible payload survives,
+without assuming driver-private empty-serialization overhead is zero. Both
+profiles are rebuilt with the same correction and new isolated `v2` namespaces;
+the original namespace and failed prefix remain untouched. Replacement cases
+use suffix `a02`; `analyze_cache.py --case-suffix a02` keeps those results
+separate. No driver code or numerical threshold changed.
+
+All four replacement cache cases passed and were ordinarily closed. Both
+profiles had 0/28 application-cache hits cold and 28/28 after restart. Each
+restart imported the exact saved cache; incompatible-UUID serialization matched
+the independently created empty cache in full. However, the two compiler
+profiles returned the **same UUID**. Same-profile reuse therefore passes while
+the compiler-profile cache-release gate **fails**. Production persistent caches
+remain disabled; these one-process-per-phase cases do not qualify a statistical
+cache speedup. A future cache-identity correction needs its own driver change
+and isolated evidence before production activation.
+
+During the functional group, a bounded read-only observer retains complete
+131,072-byte kernel-ring snapshots on the host, using the supported `sysctl`
+query format. An initial unsupported `-b` query returned a diagnostic rather
+than ring data; those two responses are retained as unusable observations.
+The corrected observer verifies contiguous offsets and the full ring length
+before accepting a snapshot. Stop it before the independent latency series;
+functional-group timings are exploratory and include observer activity.
 
 ## Additional read-only observation
 

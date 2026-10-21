@@ -9,8 +9,9 @@ static void run_qualification(VkPhysicalDevice physical,VkDevice device,VkQueue 
     PFN_vkCreatePipelineCache create=(PFN_vkCreatePipelineCache)vkGetDeviceProcAddr(device,"vkCreatePipelineCache");
     PFN_vkGetPipelineCacheData get=(PFN_vkGetPipelineCacheData)vkGetDeviceProcAddr(device,"vkGetPipelineCacheData");
     PFN_vkDestroyPipelineCache destroy=(PFN_vkDestroyPipelineCache)vkGetDeviceProcAddr(device,"vkDestroyPipelineCache");
-    VkPipelineCache rejected=VK_NULL_HANDLE;
+    VkPipelineCache rejected=VK_NULL_HANDLE,empty=VK_NULL_HANDLE;
     unsigned char *data=NULL;
+    unsigned char *empty_data=NULL,*rejected_data=NULL;
     size_t bytes=0;
     if(!create || !get || !destroy) { report("FAIL cache entry points unavailable"); failures++; return; }
     char uuid[33];
@@ -57,15 +58,30 @@ static void run_qualification(VkPhysicalDevice physical,VkDevice device,VkQueue 
     data[16]^=1;
     ci.initialDataSize=bytes; ci.pInitialData=data;
     QCALL(create(device,&ci,NULL,&rejected));
-    size_t rejected_bytes=0;
+    VkPipelineCacheCreateInfo empty_ci={.sType=VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO};
+    QCALL(create(device,&empty_ci,NULL,&empty));
+    size_t rejected_bytes=0,empty_bytes=0;
     QCALL(get(device,rejected,&rejected_bytes,NULL));
-    report("CACHE_INVALID_ID serialized_bytes=%llu empty_header_bytes=%u rejected_payload=%u",(unsigned long long)rejected_bytes,header[0],rejected_bytes==header[0]);
-    if(rejected_bytes!=header[0]) failures++;
+    QCALL(get(device,empty,&empty_bytes,NULL));
+    if(empty_bytes<32 || empty_bytes>33554432 || rejected_bytes!=empty_bytes) {
+        report("FAIL incompatible cache differs from independently created empty cache rejected_bytes=%llu empty_bytes=%llu",(unsigned long long)rejected_bytes,(unsigned long long)empty_bytes);
+        failures++; goto done;
+    }
+    empty_data=malloc(empty_bytes); rejected_data=malloc(rejected_bytes);
+    if(!empty_data || !rejected_data) { failures++; goto done; }
+    QCALL(get(device,empty,&empty_bytes,empty_data));
+    QCALL(get(device,rejected,&rejected_bytes,rejected_data));
+    bool rejected_exact=rejected_bytes==empty_bytes && !memcmp(empty_data,rejected_data,empty_bytes);
+    report("CACHE_INVALID_ID serialized_bytes=%llu empty_serialized_bytes=%llu header_bytes=%u rejected_payload=%u empty_cache_data_exact=%u",(unsigned long long)rejected_bytes,(unsigned long long)empty_bytes,header[0],rejected_exact,rejected_exact);
+    if(!rejected_exact) failures++;
     report("CACHE_FEEDBACK phase=%s calls=%u valid=%u application_hits=%u",warm?"restart":"cold",revalidation_cache_calls,revalidation_cache_valid,revalidation_cache_hits);
 done:
     if(gpu_work_may_be_pending) { report("CACHE cleanup=retained uncertain_completion=1"); return; }
     if(rejected) destroy(device,rejected,NULL);
+    if(empty) destroy(device,empty,NULL);
     if(revalidation_pipeline_cache) destroy(device,revalidation_pipeline_cache,NULL);
     revalidation_pipeline_cache=VK_NULL_HANDLE;
     free(data);
+    free(empty_data);
+    free(rejected_data);
 }

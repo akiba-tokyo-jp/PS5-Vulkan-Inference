@@ -13,19 +13,26 @@ repeated-compiler case remains unqualified after 301 confirmed cycles and an
 owner-reported console power-off of undetermined cause. Pre-reboot allocation,
 resident-memory and temperature records were reviewed without identifying a
 shutdown cause. Fresh read-only checks after the owner's restart confirm a new
-boot, no native title and the expected installed test SELF. No post-reboot GPU
-test has started, and the original application has not yet been restored.
+boot, no native title and the expected installed test SELF at that observation.
+Subsequent short tests are recorded below; the original application has not
+yet been restored.
 Use fresh session/owner admission before bounded functional tests; the former
 launch context and rejected ordinary-close result cannot authorize a retry.
 Another 30-minute lifetime run is deferred separately from short functional
 coverage. No CI has run.
 
 Fresh admission subsequently found the existing compatibility runtime unloaded.
-Its global temporary kernel/ShellCore restoration was rejected by automatic
-approval review before execution and awaits explicit owner authorization.
-The short control fixture builds, its 49 provenance hashes verify and all 25
-fixture source files match the cumulative arm. GPU cases remain unexecuted;
-the runtime guard is preserved.
+After an initial automatic approval rejection, the owner explicitly authorized
+restoration of the same unchanged temporary kernel/ShellCore runtime. It was
+restored once, followed by fresh exact boot/service guards. The reboot-cleared
+mapping for this project's existing title was also restored after a preflight
+refused with zero native launch calls. No registration or firmware was changed.
+The short cases then passed: control completed 14 cycles in 62.052222925 seconds
+and cumulative completed 16 in 62.901110841 seconds, both with zero errors or
+pending work, constant 6,307,840-byte driver allocation and verified ordinary
+close. These are bounded functional results, not statistical speedup or
+30-minute lifetime qualification. Cache, explicit precision and expanded LLM
+cases are the next functional group.
 
 ## Shared completion work
 
