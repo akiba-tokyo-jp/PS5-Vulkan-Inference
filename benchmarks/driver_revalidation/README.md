@@ -41,6 +41,9 @@ distinct non-inferior, regression and inconclusive outcomes.
 verifies normal-close receipts and retains the actual launch order. It reports
 42-metric simultaneous intervals within each profile/control contrast, without
 claiming familywise coverage across the three contrasts together.
+`analyze_cache.py` checks same-profile serialized inputs, restart feedback and
+incompatible UUID rejection separately from compiler-profile release identity.
+A single cold/restart pair does not qualify a statistical cache speedup.
 
 Builders and analyzers never deploy, launch a console, register a title or run
 CI. Native operation uses the existing exact-owner, one-use permit, proven
