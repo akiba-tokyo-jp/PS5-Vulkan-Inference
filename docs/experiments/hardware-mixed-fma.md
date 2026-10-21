@@ -31,7 +31,8 @@ scratch/spill usage was observed. Resource estimates are not physical occupancy.
 
 The small LLM's 7,392,000 GPU A/B scalars match exactly, but both arms retain
 the pre-existing CPU-reference NRMSE failure: 1.159915% versus the 1% limit.
-The patch remains default off and unadopted. Whole-application timing,
+The patch is integrated as selectable shared-driver source. Activation is
+explicit; full-client quality and tail acceptance remain separate. Whole-application timing,
 selected evidence, remaining gates and original-service restoration are
 recorded in the [qualification report](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/main/docs/experiments/hardware-compiler-qualification.md).
 
@@ -49,6 +50,9 @@ Disable persistent caches on both experimental arms. A cache-enabled production
 release needs a distinct verified driver/compiler build/cache identity. Keep
 application-specific allocator/physical-device/platform objects when relinking
 MOSS; replacing the entire generic archive is invalid. Preserve the original
-SELF/configuration and restore it via normal OS closure. Never combine this
-factor with LICM/kernel changes in the same qualification. CI and GitHub
-Actions remain prohibited.
+SELF/configuration and restore it via normal OS closure. Keep this individual
+comparison separate from other factors. The owner-requested composition with
+LICM has its own `experiment/hw-combined` branch and matched controls; its
+results do not replace this individual record. Retain both options for future
+LLM patterns and qualify each client before rollout. CI and GitHub Actions
+remain prohibited.

@@ -1,5 +1,11 @@
 # Minimal GPU instruction and resource fixture
 
+Implementation source and manual build/analyze/compare tools are integrated on
+main and retained on
+[experiment/hw-validation](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/hw-validation/benchmarks/hardware_optimization)
+and the independent compiler branches. Main includes selectable shared-driver profiles.
+See the [measured report](../../docs/experiments/hardware-compiler-qualification.md).
+
 This downstream fixture reuses the native owner permit, ordinary launch/close,
 uncertain-completion retention, and full-copy/concurrent tests from
 `../vulkan_qualification`. It links no image engine, LLM, or model.

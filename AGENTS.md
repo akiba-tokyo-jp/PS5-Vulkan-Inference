@@ -27,14 +27,18 @@ legal notices, and immutable experimental baselines intact.
 
 Credit upstream implementation and measurements explicitly. Distinguish source
 inspection, host checks, native execution, quality acceptance, and estimates.
-The latest qualification has exact GPU A/B outputs but a failed LLM CPU-reference
-NRMSE gate and unresolved tail acceptance. Do not call the fast path adopted.
+Preserve the failed LLM CPU-reference NRMSE gate and unresolved tail intervals.
+Exact GPU A/B equality is a driver-delta result, not broad model-quality proof.
+Selectable source integration does not imply universal default activation.
 
 ## Branches and edits
 
 Use one branch per independent improvement and preserve its common control.
-Documentation can be maintained on `main`; experimental implementation stays on
-its own branch until accepted. Never rewrite published history or baseline tags.
+Main integrates accepted selectable shared-driver source and maintained
+documentation. Keep each unqualified implementation and its control on an
+independent branch. Standalone driver benefit and non-regression determine
+source acceptance; unchanged MOSS generation time is not a veto. Keep source
+integration separate from default activation and full-client quality acceptance. Never rewrite published history or baseline tags.
 Check the existing worktree before editing and retain unrelated user changes.
 
 Keep current results in the active status and qualification report, stable
