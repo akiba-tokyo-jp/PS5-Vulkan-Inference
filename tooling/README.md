@@ -1,24 +1,29 @@
-# Native host tooling
+# Inherited native build tools
 
-All repository-owned format tooling is C or C++. Make and Bash are thin
-orchestrators. No C# or .NET runtime is required.
+This English guide belongs to the unofficial inference-driver derivative of
+[PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan). Its original authorship
+and license chain are recorded in [UPSTREAM.md](../UPSTREAM.md).
 
-The root build performs four native stages:
+The native format tools are C/C++; Make and Bash coordinate their invocation.
+The inherited application build compiles target code and CRT, links a PIE with
+public SDK imports/static archives, converts the accepted PS5 ELF layout, wraps
+a deterministic development SELF, and assembles the selected title/package.
 
-1. `prospero-clang18` compiles application sources and `native/app_crt.cpp`.
-2. LLVM lld resolves objects, static archives, public SDK import stubs,
-   constructors, TLS, and unwind information into an intermediate PIE.
-3. `native/ps5-native-tool` converts that PIE to the PS5 ELF layout and wraps
-   it in a deterministic development FSELF.
-4. The requested folder or optional filesystem image is assembled.
+## Boundaries
 
-`native/libc_builder.cpp` independently reproduces the generated clean-room
-runtime from the two manifests under `native/runtime/`. Run `make libc` to
-prove both hashes.
+Keep constructors, imports, TLS/unwind information, RELRO/segment alignment,
+and loader metadata explicit. A deterministic artifact does not prove that
+every loader or console revision accepts it. Source and runtime compatibility
+tests have their own evidence.
 
-`make deps` fetches the pinned public payload SDK and static zlib archive into
-`.deps/native/`; neither is installed globally. The bootstrappers share the
-same cache layout.
+The runtime generator reads versioned manifests and emits the companion module
+described in [runtime/README.md](../runtime/README.md). Dependency bootstrap uses
+ignored local caches; optional asset or filesystem-image tools retain separate
+licenses. No proprietary SDK/runtime binary is a supplied dependency.
 
-See [`../docs/NATIVE_TOOLING.md`](../docs/NATIVE_TOOLING.md) for the format
-boundary and low-level commands.
+The downstream Windows inference recipes are explicit cross-build/link helpers
+on the qualification branch. They are separate from the inherited Linux
+Make/Bash environment. All checks are manual; no CI or `make ci` is allowed.
+
+See [native tooling](../docs/NATIVE_TOOLING.md), [NOTICES](../NOTICE.md), and
+the [original tooling page](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/tooling/README.md).

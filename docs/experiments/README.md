@@ -1,112 +1,105 @@
-# Independent optimization branches and verification
+# Independent driver experiments
 
-Entry point for branching each improvement from the same fixed baseline and comparing it without other changes.
-The initial phase prepared plans, result templates, and record validators.
-The owner subsequently confirmed PS5-side completion and authorized development/hardware verification, now limited to shared MOSS/LLM
-Vulkan driver acceleration. Application-specific FFN changes are not adopted.
-The minimal probe/control is on `experiment/ai-profile`; the first driver change is on
-`experiment/ai-submit-wait`. Consult branch measurements; other plans are not completed implementations.
-Original specification: [GPU optimization specification](../ps5_ai_gpu_optimization_spec.md).
+This guide organizes experiments in the inference-driver derivative of
+[mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan). Credit upstream
+work separately from downstream measurements; see [UPSTREAM.md](../../UPSTREAM.md).
 
-## Baseline and branches
+## Current source and acceptance
 
-- Shared baseline tag:`ai-gpu-experiments-v1`. Never force-update or delete it.
-- Each `experiment/ai-*` branches directly from the same tagged commit, not another improvement branch.
-- Only the shared minimal-measurement foundation commit may be incorporated into implementation branches. Do not mix other acceleration factors.
-- [catalog.json](catalog.json) defines IDs, branches, targets, test groups, and adoption criteria.
-- Main's `branches.json` records the fixed baseline commit and creation-time tips. Do not overwrite creation records as tips advance.
-- Main manages the baseline/catalog; commit each experiment only to its corresponding branch.
-- Do not claim existing MOSS kernel 15 was newly implemented/remeasured. Compare only the new change's contribution.
+| Source | Purpose | Status |
+| --- | --- | --- |
+| `fix/ps5-completion-snapshot` | Correct stale submitted-sequence reconstruction | Separate correctness patch; deterministic/native evidence in the report |
+| `experiment/ai-submit-wait-qualification` | Same fix plus optional idle completion return | Tests executed; default off and unadopted |
+| `experiment/ai-submit-wait` | Initial completion experiment | Historical uncorrected series; do not adopt or pool its timings |
+| `experiment/ai-profile` | Initial model-independent measurement | Historical preparation/minimal-probe series |
+| Remaining catalog branches | One proposed improvement each | Plans/research unless their own evidence establishes otherwise |
 
-List branches locally with:
+The [current report](submit-wait-qualification.md) retains the failed LLM
+CPU-reference NRMSE gate, unresolved tail acceptance, unchanged practical MOSS
+time, and original-service restoration. Completed tests are not acceptance.
+The default branch publishes documentation and selected evidence; implementation
+files described by runner guides are on the linked qualification source branch.
+
+## Immutable baselines
+
+The original planning baseline is tag `ai-gpu-experiments-v1`, commit
+`3054eb1061a9e81af6e65a8703e17b2c4f8f4b23`. Never force-update it. The original
+specification pin and creation tips in [branches.json](branches.json) are
+historical records, not current implementation status. [catalog.json](catalog.json)
+contains the original 18 proposal IDs, benchmark groups, and admission criteria.
+
+A correctness prerequisite may become the common baseline for a new performance
+series. This happened for the snapshot fix: both new arms contain it; the
+optional fast path is the single changed performance factor. Never pool old
+uncorrected samples or make a candidate appear faster by changing its control.
+
+## Reproduce an experiment
+
+1. Select the exact source branch/revision and inspect its plan and change.
+2. Pin SDK, Mesa, archives, SELF, shaders, models, fixtures, precision, queues,
+   cache axes, budgets, and application objects.
+3. Perform appropriate manual host checks. CI and `make ci` are prohibited.
+4. Start console work only in the authorized scope, with a minimal native
+   fixture, one exact actual owner, idle GPU, and saved original application.
+5. Change one factor, retain required cache/fence/barrier/lifetime contracts,
+   and collect warmups, independent launches, medians, p95, and all tail samples.
+6. Read back complete outputs. A hash alone does not replace finite/reference
+   checks, placement proof, quality gates, or full selected tensor comparisons.
+7. Restore the original SELF/settings and verify numerical admission, owner,
+   ready state, and zero jobs. Disclose a freshly restarted unloaded-model state.
+8. Record each gate as passed, failed, unverified, or inapplicable. Keep
+   unaccepted candidates default off; preserve failed results.
+
+Use the deployed MOSS service's real contract. Do not restore an obsolete
+four-attempt limit. WAI 117.600 s is a historical single observation for a
+different model/20-step workload and is not a MOSS warm control.
+
+## Offline planning tools
+
+On branches carrying a plan, the existing helper can inspect supplied records:
 
 ```powershell
 python tools/ai_experiment.py list
-git branch --list 'experiment/ai-*'
-```
-
-Use any available Python 3 executable. No extra packages required.
-Manual host checks for the shared record validator: `python tests/test_ai_experiment.py`.
-Test data is synthetic, not PS5 performance evidence.
-
-## Checks on each branch
-
-Example: inspect the FFN plan. These commands use neither PS5 nor network.
-
-```powershell
-git switch experiment/ai-ffn-q4-gemm
 python tools/ai_experiment.py check ffn-q4-gemm
-git diff ai-gpu-experiments-v1...HEAD --stat
-```
-
-Each branch contains 3 files in `docs/experiments/<ID>/`:
-
-| File | Purpose |
-| --- | --- |
-| `plan.json` | Baseline commit, changed factor, target layer, prerequisites, tests, adoption, prohibitions |
-| `verification.md` | Improvement-specific control/candidate settings, sequence, recovery |
-| `result.template.json` | Unmeasured result scaffold: empty timing arrays, null decisions; no invented speed values |
-
-A successful `check` establishes plan consistency only, not performance, functionality, or hardware safety.
-Upstream active documents include console work, but it is outside this request and must not be executed.
-
-## Independent comparison procedure
-
-1. Under the owner's resumption authorization, first verify the control using model-independent minimal Vulkan. Do not overlap GPU titles; verify the actual native owner. CI remains prohibited.
-2. Meet branch prerequisites and change only one driver factor. ROCm/CUDA-compatibility research branches require a separate runtime-feasibility decision.
-3. WAI/MOSS/LLM are separate source projects; this repository alone does not execute those models. Fix target source commit/diff hash and binary/model/fixture hashes per experiment.
-4. Build A=added improvement OFF and B=only that improvement ON from the same app source. Hold existing kernels/settings fixed. Do not confuse the baseline-tag probe with deployed WAI/MOSS binaries.
-5. Verify improvement-OFF controls against the same existing artifact every time. Do not enable the added change in the control. Updating main or incorporating another branch starts a new comparison series.
-6. Run the plan's selected B0–B8 tests and separate cache states. Historical WAI 117.600 seconds is n=1 reference data, not a new repeated-comparison control sample.
-7. After future measurement, copy the template to `.local/ai-experiments/<ID>/result.json` or similar and retain original evidence locally. Do not commit personal paths/endpoints/tokens/raw logs/binaries/models.
-8. Supply at least 5 samples per arm in the same cache stratum to `compare`. Insufficient independent launches remain unadopted exploration. Preserve the deployed MOSS version's actual contract; do not reintroduce an old trial's 4-attempt cap into current service.
-9. Human review covers numerics, quality, capacity, stability, and uncertainty. On slowdown/quality failure/ownership anomaly, disable the switch and restore the previous verified artifact normally.
-
-Commands only validating future records and comparing medians:
-
-```powershell
 python tools/ai_experiment.py compare .local/ai-experiments/ffn-q4-gemm/result.json
 ```
 
-`compare` reads records only; it starts no external program and uses no network.
-Unmeasured templates return `not_run`. Measured records reject missing conditions, mismatched fixtures/caches, nonpositive/nonfinite times, unverified gates, or baseline-commit mismatches.
-Only precision-change branches permit declared precision differences; equal quality is still not automatically established.
-Track driver/compiler/shader differences with per-arm artifact hashes/external manifests; do not hide mismatches in common conditions.
+`check` validates plan consistency, not GPU safety or speed. `compare` reads a
+provided record without launching inference; an untouched template returns
+`not_run`. It rejects incompatible fixtures/cache layers, insufficient or
+nonfinite measurements, missing gates, and baseline mismatches. Precision
+differences must be declared and do not automatically establish equal quality.
 
-`settings` records complete workload settings: image width/height/steps/CFG/sampler/sigmas/seed/LoRA/ControlNet; LLM prompt/generated/context tokens, batch/ubatch, offloaded layers, KV type, tokenizer.
-For small matrices record M/N/K/layout/strides; memory tests record sizes/read-write accounting; dispatch tests record repetitions/submission units.
-For model-free microbenchmarks, `model_sha256` is the fixed generator/shape-manifest hash; document this in settings.
-Each record covers a workload/cache stratum/primary metric. Do not mix kernel/whole-image time or prefill/decode.
+Each original plan branch has `plan.json`, `verification.md`, and an unmeasured
+`result.template.json` under its experiment directory. The original templates
+and creation commits remain immutable historical versions. Do not fill empty
+timings with estimates or copy one workload's evidence into another.
 
-## Preserve CI and hardware prohibitions
+## Record boundaries
 
-Keep GitHub Actions disabled in repository settings. Do not dispatch workflows or start any other CI.
-Do not run `make ci`. Only manual local record validation is allowed.
-Current work performs no deployment, launch, shutdown, generation, console-log collection, or GPU-control changes.
-Successful branch creation/host checks do not lift these restrictions.
+Use separate records for full-image time, kernel time, prefill, decode, and
+each cache state. Record image dimensions/steps/CFG/sampler/sigmas/seed/LoRA/
+ControlNet, or LLM prompt/generated/context lengths, batch/ubatch, offload,
+tokenizer, and KV types. Microbenches use a fixed generator/shape manifest
+instead of pretending to have a model hash.
 
-Branches need not reset to the common tag; keep unadopted branches unmerged into main to preserve isolation.
-Measure combined improvements separately on a dedicated integration branch after individual adoption; do not add individual speedup percentages.
+Archive/SELF hashes distinguish driver/compiler variants. Keep source/model/
+fixture identities and declared differences explicit. Raw logs, private paths,
+addresses, prompts, credentials and credential hashes, weights, and binaries
+must remain private. Selected sanitized JSON may be committed after review.
 
-## Branch catalog
+## Proposal map
 
-| Priority | Improvement | Independent branch |
-| --- | --- | --- |
-| P0 | Measurement/shape profiling | [experiment/ai-profile](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-profile) |
-| P1 | FFN Q4 matrix products | [experiment/ai-ffn-q 4-gemm](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-ffn-q4-gemm) |
-| P1 | Attention tile tuning | [experiment/ai-attention-tiles](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-attention-tiles) |
-| P1 | Workspace/fragmentation | [experiment/ai-memory-pool](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-memory-pool) |
-| P2 | Epilogue/copy fusion | [experiment/ai-epilogue-fusion](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-epilogue-fusion) |
-| P2 | FP16 data/FP32 accumulation | [experiment/ai-fp 16-fp 32-acc](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-fp16-fp32-acc) |
-| P2 | Persistent pipeline cache | [experiment/ai-pipeline-cache](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-pipeline-cache) |
-| P2 | LLM Prefill | [experiment/ai-llm-prefill](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-llm-prefill) |
-| P2 | LLM Decode | [experiment/ai-llm-decode](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-llm-decode) |
-| P2 | KV-cache layout/append | [experiment/ai-kv-cache](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-kv-cache) |
-| P3 | Staged CPU-encoder offload | [experiment/ai-cpu-encoder](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-cpu-encoder) |
-| P3 | Local ACO/NIR improvements | [experiment/ai-aco-nir](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-aco-nir) |
-| P3 | Submission/wait policy | [experiment/ai-submit-wait](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-submit-wait) |
-| P4 | Limited AGC Compute comparison | [experiment/ai-agc-compute](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-agc-compute) |
-| P4 | True asynchronous Compute | [experiment/ai-async-compute](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-async-compute) |
-| P4 | Multi-PS5 request distribution | [experiment/ai-multi-ps 5](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-multi-ps5) |
-| Deferred | ROCm/HIP runtime research | [experiment/ai-rocm-hip](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-rocm-hip) |
-| Deferred | CUDA compatibility/HIPIFY research | [experiment/ai-cuda-compat](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/tree/experiment/ai-cuda-compat) |
+| Layer | Original experiment IDs |
+| --- | --- |
+| Measurement | `profile` |
+| GPU/application math | `ffn-q4-gemm`, `attention-tiles`, `epilogue-fusion`, `fp16-fp32-acc` |
+| Memory/caches | `memory-pool`, `pipeline-cache`, `kv-cache` |
+| LLM/application execution | `llm-prefill`, `llm-decode`, `cpu-encoder`, `multi-ps5` |
+| Shared compiler/driver | `aco-nir`, `submit-wait` |
+| Separate platform research | `agc-compute`, `async-compute`, `rocm-hip`, `cuda-compat` |
+
+Unaccepted branches stay separate from default implementation. Combined
+optimizations need a new integration comparison after individual acceptance;
+their percentage savings cannot simply be added. Upstream game roadmaps are
+historical context and do not authorize unrelated console work here.

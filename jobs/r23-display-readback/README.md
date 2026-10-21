@@ -1,23 +1,33 @@
 # R23: swapchain image readback for vkQuake screenshots
 
-Accepted on PS5 PID 229: 238 PASS, zero FAIL. TRANSFER_SRC is now reported
-alongside COLOR_ATTACHMENT. The console probe copies each acquired swapchain
-image into a host-visible buffer, compares every pixel with the independently
-checked tiled render, and presents successfully. Four frames cover both buffers twice; the destination is poisoned
-before each copy. The original c1-triangle path remains a regression.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r23-display-readback/README.md).
 
-The probe records the same present-to-transfer-to-present transitions as
-vkQuake's upstream screenshot implementation. Unsupported TRANSFER_DST remains
-a named refusal. No new tiling/layout or copy implementation is introduced.
+## Purpose
 
-Four copies each match 8,294,400 pixels. Sixteen draw/flip submissions replay
-exactly. The generic replay's initial flip counter and an absent optional
-helper workspace needed harness corrections; replay-notes.txt explains both
-and retains the initial failures. Production commands and comparisons were
-not relaxed. The guard only changes the no-workspace path used on the host.
+Read back acquired swapchain images through a host-visible transfer while retaining the required present transitions.
 
-Explicit driver build, host/cache checks, eleven gates, port five gates/scan
-and template relink pass. After the harness correction, lint/unit/runner checks
-and a console runner build pass again. Archive identity is in gates.txt.
-Two deployed ELF reads and all five load segments match; console idle verified.
-Reproduce: check.py Klog_Logs/<capture>.log, then replay.py from the root.
+## Evidence status
+
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
+
+## Local record files
+
+- [check.py](check.py): retained source record or case helper.
+- [gates.txt](gates.txt): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+- [replay-notes.txt](replay-notes.txt): retained source record or case helper.
+- [replay.py](replay.py): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.
