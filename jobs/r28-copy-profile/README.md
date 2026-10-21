@@ -1,26 +1,32 @@
 # R28: split CPU copies and synchronization out of queue timing
 
-Default-off profiling now adds copy_ms, sync_wait_ms and sync_signal_ms.
-copy_ms includes CPU-side split actions (copies, mip blits, fills, clears,
-queries and events), including their own cache flushes. All three are included
-in queue_ms; they are not independent times to add to that total. Existing
-flush_ms measures target flushing outside the copy loop. No packet, wait or
-copy behavior changes. Normal launches still need no profiling flag.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r28-copy-profile/README.md).
 
-PS5 game PID 261, identity d584176e…, completes two 1,200-frame phases and
-writes two PNGs, then exits normally. Seven steady start intervals average
-24.095 ms copy, 33.222 ms queue, 5.954 ms target flush, 2.754 ms native-submit/
-marker, and 14.415 ms flip. Three steady E1M1 intervals average 0.041 ms copy,
-6.905 ms queue, 3.974 ms target flush, 2.577 ms submit/marker, and 7.431 ms flip.
-Both report 0.021 ms each for wait and signal. First mixed interval omitted
-in each phase. The start map's water mip generation is the next candidate;
-these aggregate counters alone do not identify an individual copy operation.
+## Purpose
 
-Explicit rebuild, full host/cache suite, eleven gates, port five gates/shader
-scan and template relink pass. With PS5VK_PROFILE=1, the five R27 submissions
-still replay exactly. Deployed ELF read twice/all load segments match; final
-trace and both PNGs read twice identically. Native exit, 7,082,496 audio frames,
-zero errors; console idle. Configurations and profiling flag restored absent.
-Port evidence m6-copy-profile holds the application run. To reproduce, use its
-autoexec with a title-local ps5vk-profile.txt, following the deployed proof and
-listener-before-launch procedure. Metrics are recorded in metrics.txt.
+Attribute copy-path time to the actual recording, transfer, cache, and synchronization scopes.
+
+## Evidence status
+
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
+
+## Local record files
+
+- [archive.txt](archive.txt): retained source record or case helper.
+- [deployed-game.txt](deployed-game.txt): retained source record or case helper.
+- [metrics.txt](metrics.txt): retained source record or case helper.
+- [replay.txt](replay.txt): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.

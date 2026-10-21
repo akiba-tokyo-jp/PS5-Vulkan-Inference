@@ -1,34 +1,33 @@
 # R66: uniform buffers bound their loads (OOB_SELECT raw)
 
-R62 made uniform and push-constant descriptors byte ranges and wrote word 3's
-OOB_SELECT as 2, which its comment called raw. Mesa's register header names 2
-DISABLED: the only out-of-range case is NUM_RECORDS == 0, so a load past the
-bound range read whatever memory followed it, past the end of the buffer
-included. The driver reports robustBufferAccess, which forbids that. RAW is 3
-(offset >= NUM_RECORDS is out of range and reads zero), which is what RADV
-writes for GFX10 and later (ac_build_raw_buffer_descriptor). I found it reading
-the descriptor code while looking at storage buffers, which already used 3.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r66-uniform-bounds/README.md).
 
-The probe draws R62's four bands (rows 3, 17, 40, 63 of a 64-row uniform array,
-the row picked by an R8G8B8A8_UINT attribute) with 16 rows bound: row 3 is in
-range, and rows 17, 40 and 63 must read zero, a transparent black pixel. The
-control frame binds all 64 rows.
+## Purpose
 
-Before the fix (PID 511, before-readback.txt): rows 17, 40 and 63 drew their
-real colours (0xffdfba45, 0xff615da2, 0xffe700ff), 2073600 wrong pixels in each
-band. With OOB_SELECT 3, PID 512: both frames PASS with zero mismatches, the
-three bands past the range read 0x0; R62, r15-dynamic-pair, d1-dynamic-ubo,
-v0-push-constant and R63 pass in the same run. The submission replays on the
-host word for word (descriptor contents are not part of the replayed words).
+Uniform descriptor loads need valid byte-range bounds and correct out-of-bounds behavior.
 
-Host gate: driver/tests/ps5vk_test.h's uniform-entry check (the multiset tests)
-asserts OOB_SELECT 3.
+## Evidence status
 
-Reproduce from the driver root:
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-    python3 jobs/r66-uniform-bounds/check.py jobs/r66-uniform-bounds/readback.txt
-    python3 jobs/r66-uniform-bounds/check.py jobs/r66-uniform-bounds/before-readback.txt --before
-    python3 jobs/r66-uniform-bounds/replay.py
+## Local record files
 
-Console: deploy the runner while idle, run tools/ps5_console.py battery
-PPSA99988 with this queue.txt, then restore jobs/regression/queue.txt.
+- [before-readback.txt](before-readback.txt): retained source record or case helper.
+- [check.py](check.py): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+- [readback.txt](readback.txt): retained source record or case helper.
+- [replay.py](replay.py): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.
