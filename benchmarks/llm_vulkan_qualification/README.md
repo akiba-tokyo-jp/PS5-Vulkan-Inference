@@ -23,9 +23,10 @@ The separate model fixture is `stories15M-q4_0.gguf`, 19,077,344 bytes, SHA256
 `66967fbece6dbe97886593fdbb73589584927e29119ec31f08090732d1861739`.
 Its immutable source is
 <https://huggingface.co/ggml-org/models-moved/resolve/499bc8821c6b12b4e53c5bffcb21ec206f212d81/tinyllamas/stories15M-q4_0.gguf>.
-Supply it under the title's `ai-runtime/driver-qualification/` directory after
+Supply it under the title's `driver-qualification/` directory after
 full host digest verification and full remote readback. Model weights, raw
 vectors, device addresses and authorization material must not enter Git.
+Keep the image service's protected `ai-runtime` directory and permissions intact.
 Keep upstream llama.cpp/ggml MIT notices with a distributed binary.
 
 The runner uses the same actual-owner, PID-bound permit protocol as

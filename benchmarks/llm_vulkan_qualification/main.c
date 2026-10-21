@@ -99,7 +99,7 @@ static bool observe_placement(struct ggml_tensor *t,bool ask,void *unused) {
 }
 
 static bool run_llm(void) {
-    const char *model_path="/app0/ai-runtime/driver-qualification/stories15M-q4_0.gguf";
+    const char *model_path="/app0/driver-qualification/stories15M-q4_0.gguf";
     /* Path-based stat may return EPERM in a native sandbox. Descriptor
      * metadata uses the public ABI and never changes file permissions. */
     struct { uint64_t pre; struct stat value; uint64_t post; } st={0};
