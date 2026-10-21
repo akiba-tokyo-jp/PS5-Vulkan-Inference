@@ -5,6 +5,21 @@ This page describes PS5 Vulkan Inference, the derivative of
 upstream active page is [historical context](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/VULKAN_PROBE_ACTIVE.md),
 not this fork's task queue.
 
+## Current revalidation interruption
+
+The [current-profile follow-on](experiments/current-driver-revalidation.md)
+completed two separate 30-minute submission soaks with zero errors. Its
+repeated-compiler case remains unqualified after 301 confirmed cycles and an
+owner-reported console power-off of undetermined cause. Pre-reboot allocation,
+resident-memory and temperature records were reviewed without identifying a
+shutdown cause. Fresh read-only checks after the owner's restart confirm a new
+boot, no native title and the expected installed test SELF. No post-reboot GPU
+test has started, and the original application has not yet been restored.
+Use fresh session/owner admission before bounded functional tests; the former
+launch context and rejected ordinary-close result cannot authorize a retry.
+Another 30-minute lifetime run is deferred separately from short functional
+coverage. No CI has run.
+
 ## Shared completion work
 
 The correctness branch rechecks the submitted sequence around marker sampling.
@@ -21,9 +36,10 @@ The small LLM's complete GPU A/B logits match. Its CPU-reference NRMSE is
 outlier also prevents a strict tail non-regression claim. The idle fast path
 is default off and unadopted. See the [full qualification report](experiments/submit-wait-qualification.md).
 
-## Restored environment
+## Restoration before the current revalidation
 
-The original MOSS SELF was restored and read back byte-for-byte. Its startup
+Before the current follow-on, the original MOSS SELF was restored and read back
+byte-for-byte. Its startup
 numerical admission passed; native and gateway services were ready with zero
 queued/running jobs and no fault retention. The process was freshly restarted,
 with model weights not loaded and health `gpu_verified=false` in that initial

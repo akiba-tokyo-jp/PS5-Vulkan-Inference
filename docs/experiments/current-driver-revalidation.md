@@ -3,6 +3,9 @@
 This follow-on starts from main `4a91aac97b89e93ce93457441856771dc745f9dc`.
 It preserves the compiler/winsys implementation and tests explicit profiles.
 The work does not tune MOSS, change inference precision, or run CI.
+The initial sequence below remains the original declaration. The bounded
+follow-on described under "Revised immediate verification" is a later scope
+change; it does not turn an interrupted 30-minute test into a pass.
 
 ## Predeclared sequence and acceptance
 
@@ -125,11 +128,95 @@ preparation evidence only. Both public LLM fixtures were transferred and fully
 read back before the interruption, without inference.
 
 The original application backup remains on the host. Its restoration and
-service admission require restored control connectivity and a fresh check of
-boot identity, title ownership and ordinary OS cleanup. The last published
-test SELF cannot be treated as a verified current runtime after the outage.
+service admission require a fresh check of boot identity and title ownership.
 Keep the original failed close receipt and incomplete native prefix; do not
 replay an old launch/close script or manufacture a successful close record.
+
+## Owner-reported power-off and review of pre-reboot evidence
+
+The owner subsequently reported that the console had ended operation and
+powered off, rather than remaining frozen, and restarted it. Record this as
+**an interrupted test with an owner-reported power-off**, not a proved driver
+crash, accepted normal close or completed lifetime test. The reason for the
+power-off is still undetermined.
+
+The host retained the original pre-reboot native prefix, 17 identity-verified
+temperature/resident-memory observations for this exact owner, the collection
+traceback and the ordinary-close result. Review of those records found:
+
+| Observation | Result | Limit |
+| --- | --- | --- |
+| Completed compiler/matrix cycles | 301; last completed elapsed time 1,012.473445274 seconds; no `FAIL` line in the retained prefix | The next cycle started; no final native result was captured |
+| Driver allocation after completed cycles | Exactly 6,307,840 bytes throughout | This counter does not cover every OS, service or GPU allocation |
+| Reported available direct-memory extent | Exactly 12,222,201,856 bytes throughout; query return code zero | Not a complete system-wide capacity or fragmentation proof |
+| Native resident memory after the initial sample | 8,003-8,265 pages at 16,384 bytes/page, approximately 125.05-129.14 MiB; last sample 8,264 pages | The initial sample precedes warmup; virtual address-space size is not physical memory consumption |
+| CPU temperature | 44-67 degrees C across 17 observations; last 63 degrees C | Sampled about once per minute; no power-supply or memory-junction sensor coverage |
+| SoC sensor readings | Sensor 0: 41-52 degrees C, last 50; sensor 1: 41-61 degrees C, last 58 | Neither sensor is independently established as the GPU junction |
+| Last 20 completed cycle durations | 3.312678398-3.335611829 seconds; median 3.3204552605 seconds | Describes the completed prefix, not the stalled or interrupted next cycle |
+| Host response to lost log collection | One ordinary application-close call returned `0x80020003`, unaccepted | No console power-off request was issued; an error return does not establish the internal shutdown state |
+
+The first captured failure is a response-read timeout while collecting the
+native log. After that timeout, the close helper still verified the expected
+boot, service identities, native owner and matching BigApp twice before its
+single rejected close call. Therefore the evidence does not support claiming
+that the entire console had already become unresponsive when log collection
+first failed. Complete loss of management connectivity was observed later;
+the exact power-off time is not measured.
+
+The close helper's `getAppStatus` warning `0x80940004` also appears before three
+successful closes in this series. That common warning alone does not identify
+this incident's cause. The earlier Qwen close belongs to a different exact
+native owner and remains evidence for that earlier interruption only.
+
+These records show no growing driver-allocation counter, pre-stop arithmetic
+error or progressive slowdown in the last completed cycles. They do **not**
+exclude a later GPU/OS fault, an unobserved thermal/power event or an external
+shutdown. No incident-time kernel snapshot was obtained before the power-off.
+For context, 27 identity-verified observations during the completed combined
+submission soak showed CPU readings of 65-72 degrees C, SoC sensor 0 at 53-61
+and sensor 1 at 57-65. The interrupted case's sampled peaks are lower, but the
+workloads differ and these sensors cannot rule out every thermal event.
+
+After the owner restarted the console, all three management ports responded.
+A read-only query proved a new boot after the interrupted native owner, found
+zero native `eboot.bin` processes and verified the installed test SELF against
+the last published hash. The former sandbox log returned HTTP 404. A new
+non-consuming kernel-ring snapshot contained no matching previous native owner
+or identified prior shutdown reason; it is post-reboot evidence and cannot
+replace the missing incident-time ring. Historical PID absence and GPU cleanup
+at the failed close remain unverified; the new boot is a separate recovery fact.
+No GPU test, title launch, repeated close or code replacement was performed
+during this review. The original application is still not restored.
+
+Automatic rest-mode entry is a separate setting to check, supported by the
+[official power-saving documentation](https://www.playstation.com/en-us/support/hardware/power-saving/).
+The console's setting and inactivity history have not been collected. Rest
+mode is not a confirmed explanation for the owner's reported power-off.
+
+## Revised immediate verification
+
+The owner questioned the need for another 30-minute run. Do not automatically
+repeat the interrupted lifetime case or make its completion a prerequisite for
+every remaining functional test. Preserve the original 1,800-second gate as
+unqualified. The two completed continuous-submission soaks remain valid in
+their separate scope.
+
+After fresh boot/service/ownership admission, use a separately labeled
+60-second pipeline-lifecycle case for the correctness-only control and the
+cumulative profile, with unchanged numerical checks, proven fences and the
+same allocation-growth threshold. Record the actual cycle count and duration;
+this is bounded functional/resource regression coverage, not a substitute for
+long-duration stability. Review each terminal result and normal-close receipt
+before another case. Then proceed to isolated cache, float-mode and LLM
+coverage; keep the predeclared independent-launch/sample counts for statistical
+performance comparisons. No shortened case has executed at this update.
+
+Future lifecycle diagnostics should retain phase boundaries and capture
+non-consuming kernel/power-state observations to the host outside timed
+latency windows. Missing pre-power-off evidence cannot be reconstructed by
+reusing the previous boot's launch context. Keep the current admission block
+until a newly observed session is bound into the launch helpers; do not merely
+mark the failed ordinary-close receipt successful.
 
 ## Additional read-only observation
 

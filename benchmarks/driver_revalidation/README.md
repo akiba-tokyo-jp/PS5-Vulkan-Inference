@@ -14,6 +14,9 @@ title with an explicitly supplied archive. Modes are:
   half-encoding diagnostics and resource destruction for the permit's bounded
   duration. Query driver allocation bytes and available direct-memory extent
   after completed cycles. Driver budget queries alone do not detect every leak.
+  A separately labeled short-duration case provides only bounded functional
+  and resource coverage. It cannot satisfy an uncompleted 1,800-second gate;
+  retain the requested duration and actual cycle count in every result.
 - `cache`: request disk caching in a dedicated per-profile namespace, serialize
   an application pipeline cache, reload after normal title close/restart and
   check rejection of an incompatible UUID. Never share namespaces across
