@@ -1,26 +1,41 @@
 # R25: depth state must end with the attachment
 
-The vkQuake opaque HUD appears outside the world viewport, while transparent
-HUD elements over the world disappear. The isolated probe renders overlapping
-rectangles with depth, then draws them again into the same colour attachment
-without depth in the same submission. The second draw must follow draw order;
-the detached depth image must retain the first pass's data.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r25-depth-detach/README.md).
 
-Before the fix, PID 243 has 518,400 wrong colour pixels, all in the overlap, and
-zero wrong depth samples. The depth-control register was emitted only when a
-depth attachment was bound, leaving the previous pass's test active afterward.
-CmdEndRendering now explicitly writes DB_DEPTH_CONTROL=0 through the existing
-AGC register helper before leaving a depth/stencil rendering. The next bound
-draw writes its own state. This also closes command-buffer/submission boundaries.
+## Purpose
 
-PID 244: 439 PASS, zero FAIL. Five complete 8,294,400-pixel colour checks,
-four complete depth checks, and four complete swapchain-copy comparisons pass.
-Both D32 and D16 detached overlays are correct; original depth and no-depth
-regressions pass. PID 245 adds passing stencil and depth-bias readbacks; its
-three FAIL-labelled messages belong to the deliberate nonzero-clamp refusal.
-Twenty-four new draw/flip submissions compare exactly on the host. See
-replay-notes.txt for the failed fixture and replay setup, retained separately.
+Depth state must stop affecting draws when the attachment is detached; retain and verify the previous depth contents.
 
-Run check.py after-readback.txt and replay.py from the repository root.
-The before/after/stencil records and source hashes are retained here; command
-captures live in golden/r25-depth-detach{,-before} and golden/r25-depth-stencil.
+## Evidence status
+
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
+
+## Local record files
+
+- [after-deployed-proof.txt](after-deployed-proof.txt): retained source record or case helper.
+- [after-readback.txt](after-readback.txt): retained source record or case helper.
+- [after-summary.txt](after-summary.txt): retained source record or case helper.
+- [before-deployed-proof.txt](before-deployed-proof.txt): retained source record or case helper.
+- [before-readback.txt](before-readback.txt): retained source record or case helper.
+- [before-summary.txt](before-summary.txt): retained source record or case helper.
+- [check.py](check.py): retained source record or case helper.
+- [gates.txt](gates.txt): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+- [replay-notes.txt](replay-notes.txt): retained source record or case helper.
+- [replay.py](replay.py): retained source record or case helper.
+- [stencil-readback.txt](stencil-readback.txt): retained source record or case helper.
+- [stencil-summary.txt](stencil-summary.txt): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.

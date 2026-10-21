@@ -1,33 +1,29 @@
 # R14 single-draw indirect stride
 
-Question: does count=1/stride=0, used by vkQuake's indexed draws, record without
-an assertion and preserve the existing command stream? Vulkan ignores stride
-for a single draw. The shared draw helper now checks stride only for count > 1.
-The host test covers both indirect commands, including refusal when earlier
-recorded writes overlap their parameter buffer; it aborted before the fix.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r14-indirect-stride/README.md).
 
-Explicit build, six indexed/indirect test arms and eleven driver gates PASS.
-Port five gates and shader scan PASS; template relink PASS. Archive 14425458
-bytes, SHA-256 e32ba9c0d7f10063c4c9486248b9572b4e3c093b0b3c2c8d3ec1282f83963796.
+## Purpose
 
-PPSA99988 PID 204: m2-solid and c2-indirect, 121 PASS, zero FAIL. The latter
-uses zero stride and checks its pixels on PS5. Indexed zero stride is covered
-by the host shared-path test; this console case is non-indexed. One submission
-replays exactly. Two deployed ELF reads and every PT_LOAD byte matched.
-Known benign VideoOut unregister-busy warning; title closed afterwards.
-No port launch in this cycle; dynamic-offset and tiled-chain refusals remain.
+Single indirect draws ignore stride; multi-draw stride validation and parameter-buffer hazards remain required.
 
-Reproduce:
+## Evidence status
 
-```sh
-bash tools/build-driver.sh
-bash tools/check-driver.sh c2_indirect c2_indexed
-bash build/gates.sh
-python3 tools/ps5_console.py battery PPSA99988 jobs/r14-indirect-stride/queue.txt --output Klog_Logs/r14-indirect-stride.log --timeout 300
-python3 tools/ps5_console.py kill PPSA99988
-python3 tools/golden.py extract Klog_Logs/r14-indirect-stride.log golden/r14-indirect-stride
-```
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-Replay uses the recipe in golden/r12-pitch/README.md with this golden directory
-and case c2-indirect. readback.txt, deployed-proof.txt and host-replay.txt record
-the measurements. [Vulkan stride rule](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdDrawIndexedIndirect.html).
+## Local record files
+
+- [queue.txt](queue.txt): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.

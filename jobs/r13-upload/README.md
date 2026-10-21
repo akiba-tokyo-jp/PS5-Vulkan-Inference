@@ -1,30 +1,31 @@
 # R13 upload metadata witness
 
-Question: can a row-layout upload be recorded once per region, with the same
-bytes and execution order, instead of once per row? The port's first visible
-boot (PID 197) exhausted host memory in this recording path while map staging.
-That is the observed failure; its full heap census is not measured.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r13-upload/README.md).
 
-The host C4 test's 64x36 upload originally creates 36 records of 272 bytes.
-The candidate reuses the driver's region-copy representation, retaining source
-and destination pitches, offsets and reversed-storage handling. Linear sides
-copy one whole row at execution; tiled sides retain their measured run size.
+## Purpose
 
-Reproduce the metadata witness from the driver root:
+Region-based upload recording preserves source/destination pitches and execution order while reducing per-row metadata.
 
-```sh
-bash tools/build-driver.sh
-bash tools/check-driver.sh c4_texture
-PS5VK_PROBES="$PWD/probes" PS5_HOST_REPLAY="$PWD/build/driver/check/c4-texture.replay" gdb -batch -x jobs/r13-upload/record-count.gdb build/driver/check/c4_texture_direct
-```
+## Evidence status
 
-The GDB witness stops at the actual upload, checks one record for one region,
-then records 63 more valid uploads while the caller's source description is
-still alive. It requires exactly 64 records and capacity below 32 KiB. It
-quits without submitting those extra copies. The normal host C4 and format,
-copy and mip tests independently verify submitted bytes and command streams.
-`host-records.txt` records baseline and candidate measurements. This proves
-metadata reduction, not that every source of the port's heap pressure is gone.
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-Console queue: m2-solid (same-run context defaults), c4-padded, c7-mip-upload,
-c7-copy. Hardware and golden results will be recorded in golden/r13-upload.
+## Local record files
+
+- [host-records.txt](host-records.txt): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+- [record-count.gdb](record-count.gdb): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.
