@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#version 450
+layout(local_size_x_id=0) in;
+layout(set=0,binding=0,std430) buffer Data { uint data[]; } b;
+layout(push_constant) uniform Parameters { uint n; uint unused; } p;
+void main() {
+    uint out_index=gl_GlobalInvocationID.x;
+    if (out_index>=p.n*p.n) return;
+    uint row=out_index/p.n, col=out_index%p.n;
+    float sum=0.0;
+    for (uint k=0;k<p.n;k++) {
+        uint ai=row*p.n+k, bi=k*p.n+col;
+        float a=unpackHalf2x16(b.data[ai/2])[ai%2];
+        float bb=unpackHalf2x16(b.data[p.n*p.n+bi/2])[bi%2];
+        sum=fma(a,bb,sum);
+    }
+    b.data[2*p.n*p.n+out_index]=floatBitsToUint(sum);
+}

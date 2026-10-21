@@ -135,9 +135,17 @@ static void inventory_memory(VkPhysicalDevice physical, VkPhysicalDeviceMemoryPr
     } else report("memory_budget=unavailable (heap size alone is not free memory)");
 }
 
-#include "qualification.inc"
+#ifndef BENCH_QUALIFICATION_BODY
+#define BENCH_QUALIFICATION_BODY "qualification.inc"
+#endif
+#include BENCH_QUALIFICATION_BODY
 
 static void run_probe(void) {
+#ifdef BENCH_DISABLE_SHADER_CACHE
+    if (setenv("MESA_SHADER_CACHE_DISABLE", "true", 1)) {
+        report("FAIL cannot isolate experimental shader cache"); failures++; return;
+    }
+#endif
     enum { WORDS = 1048576, WARMUP = 6, SAMPLES = 31 };
     const VkDeviceSize bytes = WORDS * sizeof(uint32_t);
     VkInstance instance = VK_NULL_HANDLE;
@@ -212,6 +220,9 @@ static void run_probe(void) {
         .queueFamilyIndex = family, .queueCount = queue_count, .pQueuePriorities = priority };
     VkDeviceCreateInfo device_info = { .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
         .pNext = &narrow, .queueCreateInfoCount = 1, .pQueueCreateInfos = &queue_info };
+#ifdef BENCH_DEVICE_SETUP
+    if (!BENCH_DEVICE_SETUP(instance, physical, &device_info, &narrow)) { failures++; goto cleanup; }
+#endif
     REQUIRE(vkCreateDevice(physical, &device_info, NULL, &device));
 #define LOAD_DEVICE(name) do { \
     vk##name = (PFN_vk##name)vkGetDeviceProcAddr(device, "vk" #name); \

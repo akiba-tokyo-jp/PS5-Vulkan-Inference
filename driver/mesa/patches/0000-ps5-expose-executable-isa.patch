@@ -1,0 +1,36 @@
+From: PS5 Vulkan Inference downstream
+Subject: [PATCH] radv: expose executable bytes for offline ISA inspection
+
+The PS5 target does not link LLVM's disassembler. Return a binary internal
+representation through the existing opt-in pipeline executable query so the
+host can disassemble the actual code. This changes no instruction generation,
+submission, synchronization, or application shader. Mesa-derived change: MIT.
+
+--- a/src/amd/vulkan/radv_pipeline.c
++++ b/src/amd/vulkan/radv_pipeline.c
+@@ -1080,6 +1080,25 @@ radv_GetPipelineExecutableInternalRepresentationsKHR(
+       ++p;
+    }
+ 
++   /* Binary code remains inspectable when the native target has no LLVM
++    * disassembler. This query is outside the submission/execution path. */
++   if (p < end) {
++      p->isText = false;
++      VK_COPY_STR(p->name, "AMD machine code");
++      VK_COPY_STR(p->description, "Executable bytes for offline ISA inspection");
++      const size_t required = shader->exec_size;
++      if (!p->pData) {
++         p->dataSize = required;
++      } else {
++         const size_t copied = MIN2(p->dataSize, required);
++         memcpy(p->pData, shader->code, copied);
++         p->dataSize = copied;
++         if (copied < required)
++            result = VK_INCOMPLETE;
++      }
++   }
++   ++p;
++
+    if (!pInternalRepresentations)
+       *pInternalRepresentationCount = p - pInternalRepresentations;
+    else if (p > end) {
