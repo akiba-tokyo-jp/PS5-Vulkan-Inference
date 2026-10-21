@@ -10,6 +10,10 @@
 #undef run_qualification
 #define QCALL(call) do { if (!qcheck((call), #call)) goto done; } while (0)
 #include "numeric.inc"
+#ifndef BENCH_HARDWARE_BATCH
+#define BENCH_HARDWARE_BATCH 16
+#endif
+_Static_assert(BENCH_HARDWARE_BATCH>=16 && BENCH_HARDWARE_BATCH<=256,"Bounded hardware dispatch batch");
 
 static VkPhysicalDevicePipelineExecutablePropertiesFeaturesKHR hw_executable;
 static VkPhysicalDeviceSubgroupSizeControlFeatures hw_subgroup;
@@ -167,7 +171,7 @@ static void run_hardware(VkPhysicalDevice physical,VkDevice device,VkQueue queue
         QCALL(vkCreateComputePipelines(device,VK_NULL_HANDLE,1,&pci,NULL,&pipeline));
         for(unsigned s=0;s<4;s++) {
             if(s<2 && l!=0) continue;
-            uint32_t n=sizes[s], batch=s<2?1:16, rounds=s<2?1:7;
+            uint32_t n=sizes[s], batch=s<2?1:BENCH_HARDWARE_BATCH, rounds=s<2?1:7;
             memset(buffer.map,0,(size_t)buffer.bytes);
             for(uint32_t i=0;i<n*n;i++) {
                 int av=(int)((i/n+i%n)%7)-3, bv=(int)((i/n*3+i%n)%7)-3;
