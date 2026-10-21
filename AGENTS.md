@@ -122,3 +122,17 @@ changes; the main-only commit rule above does not apply to those branches.
 Current work remains preparation only: no driver/shader/application changes,
 console access, or CI. Keep a common pinned control and change one experimental
 factor at a time. See `docs/experiments/README.md` for the branch protocol.
+
+## Authorized driver development
+
+The owner subsequently confirmed PS5-side work complete and explicitly requested
+development and console verification. The current scope is reusable Vulkan/RADV
+driver acceleration for MOSS and LLM inference. Start with a standalone minimal
+Vulkan program; application-specific FFN/kernel changes are outside this phase.
+Use independent improvement branches and a pinned control. Normal registered-title
+launch/close and bounded console tests are authorized. Preserve the existing
+application artifact and restore it after a temporary probe. Require an idle GPU,
+an identified native owner, successful fences before release, and no overlapping
+GPU titles. Uncertain GPU completion retains resources until normal title close.
+GitHub Actions and every other CI remain prohibited. Manual host builds and
+tests are allowed. Do not publish console addresses, tokens or runtime binaries.
