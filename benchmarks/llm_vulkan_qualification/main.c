@@ -16,6 +16,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <sys/mount.h>
 #include <stdatomic.h>
 
 int sceKernelDebugOutText(int,const char *);
@@ -26,6 +27,22 @@ static int persistent_fd=-1;
 static unsigned offloaded,total_layers;
 static bool inference_uncertain;
 static uint64_t proof_gpu_matmuls,proof_cpu_matmuls,proof_unknown_matmuls;
+static void report(const char *fmt,...);
+int _fstatfs(int,struct statfs *);
+
+static void vector_storage(const char *phase) {
+    struct { uint64_t before[2]; union { uint64_t align; unsigned char bytes[4096]; } data; uint64_t after[2]; } guarded;
+    _Static_assert(sizeof(struct statfs)<=4096,"Bounded filesystem metadata buffer");
+    memset(&guarded,0,sizeof(guarded));
+    guarded.before[0]=guarded.before[1]=guarded.after[0]=guarded.after[1]=UINT64_C(0x716465796c706c6d);
+    errno=0;
+    int rc=_fstatfs(fileno(vectors),(struct statfs *)(void *)guarded.data.bytes),saved=errno;
+    bool intact=guarded.before[0]==UINT64_C(0x716465796c706c6d) && guarded.before[1]==guarded.before[0] && guarded.after[0]==guarded.before[0] && guarded.after[1]==guarded.before[0];
+    struct statfs value; memset(&value,0,sizeof(value));
+    if(!rc && intact) memcpy(&value,guarded.data.bytes,sizeof(value));
+    report("VECTOR_STORAGE phase=%s rc=%d errno=%d canaries=%u version=%u block_bytes=%llu free_blocks=%llu available_blocks=%lld",phase,rc,saved,intact,value.f_version,(unsigned long long)value.f_bsize,(unsigned long long)value.f_bfree,(long long)value.f_bavail);
+    if(!intact) healthy=false;
+}
 
 /* Native titles cannot fork or launch a host debugger. Fail closed if an
  * upstream assertion/backtrace path asks for either operation. mmap is also
@@ -202,7 +219,13 @@ static bool run_llm(void) {
         if(round==0) { memcpy(forced,generated,sizeof(forced)); first_hash=vector_hash; }
         bool repeated=cpu || vector_hash==first_hash;
         if(llama_memory_seq_pos_max(llama_get_memory(ctx),0)!=95) { report("FAIL KV_position"); return false; }
-        if(fwrite(saved,1,round_bytes,vectors)!=round_bytes || fflush(vectors) || fsync(fileno(vectors))) { report("FAIL vector_file_write"); return false; }
+        errno=0; size_t written=fwrite(saved,1,round_bytes,vectors); int write_errno=errno;
+        errno=0; int flushed=fflush(vectors),flush_errno=errno;
+        errno=0; int synced=fsync(fileno(vectors)),sync_errno=errno;
+        if(written!=round_bytes || flushed || synced) {
+            report("FAIL vector_file_write round=%u requested_bytes=%llu written_bytes=%llu write_errno=%d fflush_rc=%d fflush_errno=%d fsync_rc=%d fsync_errno=%d",round,(unsigned long long)round_bytes,(unsigned long long)written,write_errno,flushed,flush_errno,synced,sync_errno);
+            vector_storage("write_failure"); return false;
+        }
         report("LLM_SAMPLE phase=%s index=%u prefill_tokens=64 decode_tokens=32 prefill_ns=%llu decode_ns=%llu decode_calls_ns=%llu logits_fnv64=%016llx tokens_fnv64=%016llx finite=1 KV_max=95 repeat_identical=%u CPU_teacher_forced=%u vector_bytes=%llu",cpu?"CPU_reference":round<2?"warmup":"warm",round,(unsigned long long)(b-a),(unsigned long long)decode_wall,(unsigned long long)decode_calls_ns,(unsigned long long)vector_hash,(unsigned long long)token_hash,repeated,cpu,(unsigned long long)round_bytes);
         if(!repeated) { report("FAIL GPU_repeat_numerics"); return false; }
         if(!cpu) memory("GPU_round_complete");
@@ -237,7 +260,7 @@ int main(void) {
     if(permit && healthy && cache_disabled) {
         int vf=open(vector_path,O_WRONLY|O_CREAT|O_EXCL,0644);
         if(vf>=0) vectors=fdopen(vf,"wb");
-        if(vectors) passed=run_llm();
+        if(vectors) { vector_storage("before_inference"); if(healthy) passed=run_llm(); }
         else report("FAIL vector_file_open errno=%d",errno);
     }
     report("END status=%s failures=%u inference_uncertain=%u",passed?"passed":"failed",passed?0:1,inference_uncertain);
