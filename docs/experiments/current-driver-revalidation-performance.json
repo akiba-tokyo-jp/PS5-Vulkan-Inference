@@ -1,0 +1,2521 @@
+{
+  "schema": "ps5-current-driver-fixed-performance-cohorts-v1",
+  "source_main": "4a91aac97b89e93ce93457441856771dc745f9dc",
+  "cumulative_versus_combined": {
+    "schema": "ps5-current-driver-tail-revalidation-v1",
+    "independent_pairs": 15,
+    "orders": [
+      "AB",
+      "BA",
+      "AB",
+      "BA",
+      "AB",
+      "BA",
+      "AB",
+      "BA",
+      "AB",
+      "BA",
+      "AB",
+      "BA",
+      "AB",
+      "BA",
+      "AB"
+    ],
+    "warm_observations_per_condition_per_launch": 101,
+    "noninferiority_margin_percent": 5,
+    "predeclared_followup_metrics": [
+      "copies.16.gpu_ns.p95",
+      "dispatch.0.wall_ns.p95",
+      "dispatch.1.wall_ns.p95",
+      "reference_gemm.0.gpu_ns.p95",
+      "reference_gemm.0.wall_ns.p95",
+      "reference_gemm.2.wall_ns.p95"
+    ],
+    "critical_values": {
+      "ordinary": 2.1447866879178017,
+      "predeclared_family": 3.0687792454760503,
+      "predeclared_family_size": 6,
+      "all_42_metrics": 4.051190544283358
+    },
+    "all_functional_checks_passed": true,
+    "metrics": [
+      {
+        "metric": "fence_poll_per_call_equivalent_ns.median",
+        "control_launch_values": [
+          350.306,
+          350.4424,
+          350.2901,
+          350.5707,
+          350.1938,
+          350.25,
+          350.3862,
+          350.3382,
+          350.3381,
+          350.4023,
+          350.282,
+          350.2981,
+          350.3221,
+          350.2259,
+          350.0736
+        ],
+        "candidate_launch_values": [
+          31.6733,
+          31.569,
+          32.1223,
+          32.2105,
+          31.561,
+          31.585,
+          32.2185,
+          32.2105,
+          31.5931,
+          31.3686,
+          31.577,
+          31.3686,
+          31.3846,
+          31.585,
+          31.3846
+        ],
+        "paired_geometric_change_percent": -90.95311470960374,
+        "ordinary_95_percent_CI": [
+          -91.00338837020742,
+          -90.90256011646073
+        ],
+        "simultaneous_95_percent_CI": [
+          -91.04783978360442,
+          -90.85738732560999
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -91.04783978360442,
+          -90.85738732560999
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "fence_poll_per_call_equivalent_ns.p95",
+        "control_launch_values": [
+          355.4219,
+          355.7507,
+          355.0691,
+          355.0932,
+          353.6097,
+          357.0417,
+          356.4243,
+          354.6922,
+          355.1172,
+          356.5846,
+          356.1516,
+          355.7987,
+          354.0828,
+          354.2031,
+          356.5445
+        ],
+        "candidate_launch_values": [
+          32.8119,
+          32.7317,
+          33.1005,
+          32.9722,
+          32.9241,
+          32.6996,
+          32.9963,
+          33.0845,
+          32.7076,
+          32.8119,
+          32.6675,
+          32.5633,
+          32.2345,
+          32.6916,
+          32.6675
+        ],
+        "paired_geometric_change_percent": -90.7784282314133,
+        "ordinary_95_percent_CI": [
+          -90.8159259686828,
+          -90.74077739429991
+        ],
+        "simultaneous_95_percent_CI": [
+          -90.84912799323158,
+          -90.70718224227183
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -90.84912799323158,
+          -90.70718224227183
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "dispatch.0.wall_ns.median",
+        "control_launch_values": [
+          38088,
+          37125,
+          37126,
+          38088,
+          36725,
+          37126,
+          37847,
+          37366,
+          36965,
+          37366,
+          37045,
+          37046,
+          36965,
+          37046,
+          37206
+        ],
+        "candidate_launch_values": [
+          36324,
+          37366,
+          35763,
+          36966,
+          37045,
+          35522,
+          36805,
+          35843,
+          38088,
+          36805,
+          36645,
+          36805,
+          36164,
+          36965,
+          36886
+        ],
+        "paired_geometric_change_percent": -1.6436224091587495,
+        "ordinary_95_percent_CI": [
+          -2.840659511665162,
+          -0.43183739031639795
+        ],
+        "simultaneous_95_percent_CI": [
+          -3.892416510078018,
+          0.6577905874261217
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -3.892416510078018,
+          0.6577905874261217
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "dispatch.0.wall_ns.p95",
+        "control_launch_values": [
+          43060,
+          42579,
+          42338,
+          41937,
+          40894,
+          40413,
+          42819,
+          40894,
+          41777,
+          43300,
+          39531,
+          40013,
+          41215,
+          58776,
+          41616
+        ],
+        "candidate_launch_values": [
+          41777,
+          45545,
+          39131,
+          40734,
+          41536,
+          39210,
+          40093,
+          42338,
+          41776,
+          47310,
+          40654,
+          44422,
+          40975,
+          42338,
+          40895
+        ],
+        "paired_geometric_change_percent": -1.6317622182154774,
+        "ordinary_95_percent_CI": [
+          -6.9794731266846615,
+          4.023386337854951
+        ],
+        "simultaneous_95_percent_CI": [
+          -9.192766685381871,
+          6.558804305471661
+        ],
+        "simultaneous_family_size": 6,
+        "all_42_simultaneous_95_percent_CI": [
+          -11.488261429162218,
+          9.32233803711299
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": false,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": true,
+        "predeclared_tail": true,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": false,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "dispatch.0.gpu_ns.median",
+        "control_launch_values": [
+          3760,
+          3760,
+          3760,
+          3760,
+          3760,
+          3760,
+          3760,
+          3800,
+          3760,
+          3760,
+          3760,
+          3760,
+          3760,
+          3760,
+          3760
+        ],
+        "candidate_launch_values": [
+          3760,
+          3760,
+          3760,
+          3760,
+          3760,
+          3760,
+          3760,
+          3760,
+          3760,
+          3760,
+          3760,
+          3760,
+          3760,
+          3760,
+          3760
+        ],
+        "paired_geometric_change_percent": -0.07052251671262606,
+        "ordinary_95_percent_CI": [
+          -0.2216105906923717,
+          0.08079434033561815
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.3557141700775764,
+          0.21548538294754951
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.3557141700775764,
+          0.21548538294754951
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "dispatch.0.gpu_ns.p95",
+        "control_launch_values": [
+          3880,
+          3880,
+          3880,
+          3840,
+          3880,
+          3840,
+          3920,
+          3920,
+          3880,
+          3880,
+          3880,
+          3880,
+          3880,
+          3920,
+          3840
+        ],
+        "candidate_launch_values": [
+          3840,
+          3880,
+          3880,
+          3880,
+          3840,
+          3880,
+          3880,
+          3840,
+          3880,
+          3880,
+          3880,
+          3880,
+          3840,
+          3880,
+          3880
+        ],
+        "paired_geometric_change_percent": -0.27383962365033065,
+        "ordinary_95_percent_CI": [
+          -0.7768029730910193,
+          0.2316732518937347
+        ],
+        "simultaneous_95_percent_CI": [
+          -1.2217345138525735,
+          0.6831514449313305
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -1.2217345138525735,
+          0.6831514449313305
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "dispatch.1.wall_ns.median",
+        "control_launch_values": [
+          128697,
+          128697,
+          128056,
+          128217,
+          127896,
+          128216,
+          128457,
+          127815,
+          128617,
+          128217,
+          128938,
+          129018,
+          128377,
+          128938,
+          128056
+        ],
+        "candidate_launch_values": [
+          126853,
+          127815,
+          127414,
+          127735,
+          127976,
+          126693,
+          127254,
+          127656,
+          127896,
+          127415,
+          128216,
+          128858,
+          127575,
+          127655,
+          127976
+        ],
+        "paired_geometric_change_percent": -0.5831184526149457,
+        "ordinary_95_percent_CI": [
+          -0.8196220939605836,
+          -0.34605084918778845
+        ],
+        "simultaneous_95_percent_CI": [
+          -1.0293671429466715,
+          -0.13485767154605705
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -1.0293671429466715,
+          -0.13485767154605705
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "dispatch.1.wall_ns.p95",
+        "control_launch_values": [
+          131102,
+          131424,
+          130783,
+          146980,
+          130302,
+          140084,
+          131344,
+          130542,
+          131023,
+          130702,
+          131664,
+          133268,
+          131103,
+          131424,
+          131263
+        ],
+        "candidate_launch_values": [
+          134150,
+          130862,
+          130542,
+          130382,
+          137357,
+          133829,
+          133750,
+          129820,
+          130461,
+          133990,
+          131745,
+          132066,
+          129579,
+          129740,
+          130943
+        ],
+        "paired_geometric_change_percent": -0.6528433434207026,
+        "ordinary_95_percent_CI": [
+          -2.736944385191608,
+          1.4759147073743908
+        ],
+        "simultaneous_95_percent_CI": [
+          -3.6212643006314242,
+          2.407003620940532
+        ],
+        "simultaneous_family_size": 6,
+        "all_42_simultaneous_95_percent_CI": [
+          -4.552677522184742,
+          3.4063322000567484
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": true,
+        "predeclared_tail": true,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "dispatch.1.gpu_ns.median",
+        "control_launch_values": [
+          94720,
+          94640,
+          94680,
+          94760,
+          94720,
+          94720,
+          94800,
+          94760,
+          94840,
+          94920,
+          94840,
+          94840,
+          94720,
+          94840,
+          94760
+        ],
+        "candidate_launch_values": [
+          94720,
+          94760,
+          94840,
+          94840,
+          94760,
+          94720,
+          94760,
+          94960,
+          94800,
+          94800,
+          94840,
+          94760,
+          94720,
+          94760,
+          94720
+        ],
+        "paired_geometric_change_percent": 0.014075797633285102,
+        "ordinary_95_percent_CI": [
+          -0.03939188226500296,
+          0.06757207672527094
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.08689288855470019,
+          0.11514651923869722
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.08689288855470019,
+          0.11514651923869722
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "dispatch.1.gpu_ns.p95",
+        "control_launch_values": [
+          95080,
+          95360,
+          95000,
+          95200,
+          95000,
+          95040,
+          95560,
+          95120,
+          95280,
+          95400,
+          95400,
+          95280,
+          95080,
+          95280,
+          95160
+        ],
+        "candidate_launch_values": [
+          95200,
+          95400,
+          95280,
+          95240,
+          95120,
+          95040,
+          95120,
+          95480,
+          95200,
+          95360,
+          95320,
+          95160,
+          95160,
+          95040,
+          95000
+        ],
+        "paired_geometric_change_percent": -0.008357764330720432,
+        "ordinary_95_percent_CI": [
+          -0.12362594062836112,
+          0.10704344395363499
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.22597105688953542,
+          0.20973015620092392
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.22597105688953542,
+          0.20973015620092392
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "dispatch.2.wall_ns.median",
+        "control_launch_values": [
+          141847,
+          141768,
+          141928,
+          142008,
+          141608,
+          141046,
+          140405,
+          142008,
+          140083,
+          140966,
+          141367,
+          140886,
+          141768,
+          142169,
+          140726
+        ],
+        "candidate_launch_values": [
+          139603,
+          140805,
+          140886,
+          140004,
+          140084,
+          140404,
+          139041,
+          141126,
+          139763,
+          139843,
+          140084,
+          140004,
+          141287,
+          140805,
+          140324
+        ],
+        "paired_geometric_change_percent": -0.7789567483738598,
+        "ordinary_95_percent_CI": [
+          -0.9946412086596462,
+          -0.5628024166894271
+        ],
+        "simultaneous_95_percent_CI": [
+          -1.1859597558412647,
+          -0.37027734504531823
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -1.1859597558412647,
+          -0.37027734504531823
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "dispatch.2.wall_ns.p95",
+        "control_launch_values": [
+          148022,
+          148824,
+          151871,
+          148824,
+          149626,
+          146579,
+          149706,
+          152193,
+          145456,
+          146098,
+          147541,
+          147220,
+          147060,
+          148584,
+          150187
+        ],
+        "candidate_launch_values": [
+          145456,
+          148584,
+          147862,
+          146018,
+          146339,
+          146498,
+          145697,
+          145937,
+          145857,
+          146178,
+          145216,
+          146900,
+          149545,
+          147782,
+          144254
+        ],
+        "paired_geometric_change_percent": -1.3277245546143892,
+        "ordinary_95_percent_CI": [
+          -2.2353621750172614,
+          -0.41166051267200915
+        ],
+        "simultaneous_95_percent_CI": [
+          -3.0351092329218283,
+          0.40972422644877393
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -3.0351092329218283,
+          0.40972422644877393
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "dispatch.2.gpu_ns.median",
+        "control_launch_values": [
+          96640,
+          96960,
+          96640,
+          97040,
+          96840,
+          96080,
+          95400,
+          96720,
+          95560,
+          96080,
+          96480,
+          96040,
+          96760,
+          97240,
+          95840
+        ],
+        "candidate_launch_values": [
+          96040,
+          96960,
+          97120,
+          96040,
+          95920,
+          96640,
+          95200,
+          96520,
+          95280,
+          96360,
+          96520,
+          95800,
+          97920,
+          96960,
+          96280
+        ],
+        "paired_geometric_change_percent": -0.05353580930136302,
+        "ordinary_95_percent_CI": [
+          -0.3820208871729273,
+          0.2760324309405409
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.6730900199809515,
+          0.569882887045282
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.6730900199809515,
+          0.569882887045282
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "dispatch.2.gpu_ns.p95",
+        "control_launch_values": [
+          102720,
+          102440,
+          103480,
+          102120,
+          102360,
+          101600,
+          101880,
+          105360,
+          100000,
+          100800,
+          101000,
+          101400,
+          101200,
+          102200,
+          100280
+        ],
+        "candidate_launch_values": [
+          102000,
+          103120,
+          103240,
+          101720,
+          102080,
+          101960,
+          99880,
+          102040,
+          101400,
+          101320,
+          100760,
+          102920,
+          102600,
+          102600,
+          100280
+        ],
+        "paired_geometric_change_percent": -0.05676670441979271,
+        "ordinary_95_percent_CI": [
+          -0.7479047645400585,
+          0.6391840683894456
+        ],
+        "simultaneous_95_percent_CI": [
+          -1.3582129535446674,
+          1.2618503846713482
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -1.3582129535446674,
+          1.2618503846713482
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.1.wall_ns.median",
+        "control_launch_values": [
+          404696,
+          405097,
+          404295,
+          404054,
+          402210,
+          404456,
+          404054,
+          403253,
+          402692,
+          403253,
+          404455,
+          403493,
+          403653,
+          399564,
+          403573
+        ],
+        "candidate_launch_values": [
+          403653,
+          402451,
+          402611,
+          402049,
+          402050,
+          399243,
+          399404,
+          399965,
+          403252,
+          403333,
+          403252,
+          401969,
+          402370,
+          401409,
+          403333
+        ],
+        "paired_geometric_change_percent": -0.3710533317811667,
+        "ordinary_95_percent_CI": [
+          -0.6306789074319143,
+          -0.1107494236351291
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.8608803329830436,
+          0.1211938088360317
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.8608803329830436,
+          0.1211938088360317
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.1.wall_ns.p95",
+        "control_launch_values": [
+          418809,
+          414719,
+          415681,
+          415681,
+          418648,
+          417686,
+          417205,
+          435648,
+          416082,
+          419530,
+          416002,
+          422176,
+          413276,
+          417285,
+          417445
+        ],
+        "candidate_launch_values": [
+          417606,
+          415120,
+          414719,
+          424502,
+          412794,
+          412073,
+          410871,
+          415761,
+          417525,
+          420332,
+          415762,
+          415040,
+          413757,
+          418327,
+          416723
+        ],
+        "paired_geometric_change_percent": -0.5530555980013435,
+        "ordinary_95_percent_CI": [
+          -1.370471322797578,
+          0.27113465442475504
+        ],
+        "simultaneous_95_percent_CI": [
+          -2.091393266823325,
+          1.00945239519024
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -2.091393266823325,
+          1.00945239519024
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.1.gpu_ns.median",
+        "control_launch_values": [
+          360560,
+          360160,
+          359480,
+          359720,
+          357440,
+          359720,
+          359880,
+          359400,
+          358840,
+          359000,
+          359840,
+          359200,
+          359240,
+          356000,
+          359160
+        ],
+        "candidate_launch_values": [
+          360320,
+          360040,
+          358760,
+          359520,
+          358880,
+          356000,
+          356920,
+          356520,
+          360000,
+          360080,
+          359640,
+          358280,
+          359160,
+          358480,
+          359280
+        ],
+        "paired_geometric_change_percent": -0.10711032093413093,
+        "ordinary_95_percent_CI": [
+          -0.37103068243750076,
+          0.1575091741414638
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.6050321514203802,
+          0.39330586268327955
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.6050321514203802,
+          0.39330586268327955
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.1.gpu_ns.p95",
+        "control_launch_values": [
+          374920,
+          370800,
+          369400,
+          370240,
+          371560,
+          371280,
+          370400,
+          374520,
+          372000,
+          372040,
+          371200,
+          370160,
+          369160,
+          369680,
+          369800
+        ],
+        "candidate_launch_values": [
+          373840,
+          370400,
+          370480,
+          375560,
+          368680,
+          366840,
+          367840,
+          368320,
+          370400,
+          371840,
+          371880,
+          372200,
+          369480,
+          371280,
+          369760
+        ],
+        "paired_geometric_change_percent": -0.15097442970206934,
+        "ordinary_95_percent_CI": [
+          -0.5657908573599174,
+          0.2655725157538131
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.933055527413653,
+          0.6372807843775325
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.933055527413653,
+          0.6372807843775325
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.16.wall_ns.median",
+        "control_launch_values": [
+          5947754,
+          5943184,
+          5973413,
+          5960744,
+          5971329,
+          5959942,
+          5961546,
+          5960183,
+          5949197,
+          5952806,
+          5971489,
+          5948155,
+          5969084,
+          5933561,
+          5959943
+        ],
+        "candidate_launch_values": [
+          5960744,
+          5966037,
+          5943424,
+          5958178,
+          5943505,
+          5961145,
+          5950400,
+          5951683,
+          5956093,
+          5957777,
+          5945830,
+          5940939,
+          5953127,
+          5966758,
+          5953768
+        ],
+        "paired_geometric_change_percent": -0.059132400175183265,
+        "ordinary_95_percent_CI": [
+          -0.22671526698903166,
+          0.10873194496550082
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.3754361879246817,
+          0.25817563875812366
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.3754361879246817,
+          0.25817563875812366
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.16.wall_ns.p95",
+        "control_launch_values": [
+          5993059,
+          5989611,
+          5991776,
+          5996026,
+          5994823,
+          5992818,
+          5992096,
+          5994582,
+          5991375,
+          5987286,
+          5996667,
+          5996266,
+          5994342,
+          5993780,
+          5994422
+        ],
+        "candidate_launch_values": [
+          5992979,
+          5992498,
+          5987687,
+          5992898,
+          5990413,
+          5993620,
+          5991776,
+          5993700,
+          5992578,
+          5991294,
+          5990172,
+          5990974,
+          5995545,
+          5991375,
+          5991295
+        ],
+        "paired_geometric_change_percent": -0.022382137427549437,
+        "ordinary_95_percent_CI": [
+          -0.05091298315815961,
+          0.006156852541116335
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.0762659263143282,
+          0.0315307082467054
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.0762659263143282,
+          0.0315307082467054
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.16.gpu_ns.median",
+        "control_launch_values": [
+          5333400,
+          5339640,
+          5338240,
+          5336080,
+          5333520,
+          5338440,
+          5338240,
+          5334480,
+          5340280,
+          5337080,
+          5334800,
+          5335520,
+          5338160,
+          5332200,
+          5338320
+        ],
+        "candidate_launch_values": [
+          5331840,
+          5338080,
+          5335440,
+          5334400,
+          5333440,
+          5331760,
+          5332280,
+          5329960,
+          5337320,
+          5334680,
+          5339640,
+          5342120,
+          5335120,
+          5339920,
+          5336440
+        ],
+        "paired_geometric_change_percent": -0.019947381853327308,
+        "ordinary_95_percent_CI": [
+          -0.0640451080300838,
+          0.024169802880222514
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.10322525412138779,
+          0.06339991411762187
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.10322525412138779,
+          0.06339991411762187
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.16.gpu_ns.p95",
+        "control_launch_values": [
+          5789040,
+          5795840,
+          5791080,
+          5809640,
+          5790560,
+          5804040,
+          5806720,
+          5793280,
+          5792160,
+          5796280,
+          5794320,
+          5808080,
+          5795120,
+          5799480,
+          5806440
+        ],
+        "candidate_launch_values": [
+          5787800,
+          5800480,
+          5793160,
+          5790560,
+          5803680,
+          5799680,
+          5791840,
+          5795480,
+          5800720,
+          5804840,
+          5786720,
+          5797040,
+          5803760,
+          5797560,
+          5797440
+        ],
+        "paired_geometric_change_percent": -0.024490627926300523,
+        "ordinary_95_percent_CI": [
+          -0.11516708240893316,
+          0.06626814355239019
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.15420592748085654,
+          0.1053931920861759
+        ],
+        "simultaneous_family_size": 6,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.19569623920935642,
+          0.14700867170716014
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": true,
+        "predeclared_tail": true,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.128.wall_ns.median",
+        "control_launch_values": [
+          44318966,
+          43480227,
+          43604595,
+          43436125,
+          43430672,
+          43544295,
+          43571398,
+          44255139,
+          44291383,
+          44354248,
+          44323938,
+          43498830,
+          43422975,
+          43455209,
+          43459459
+        ],
+        "candidate_launch_values": [
+          43454809,
+          44387044,
+          43406617,
+          44304133,
+          43466195,
+          43395231,
+          44272139,
+          43444064,
+          43502198,
+          43440455,
+          44342862,
+          44186501,
+          44272459,
+          43478623,
+          43413593
+        ],
+        "paired_geometric_change_percent": 0.048043530500124276,
+        "ordinary_95_percent_CI": [
+          -0.7875603953372919,
+          0.890685222202962
+        ],
+        "simultaneous_95_percent_CI": [
+          -1.524430533878945,
+          1.6456271189626823
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -1.524430533878945,
+          1.6456271189626823
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.128.wall_ns.p95",
+        "control_launch_values": [
+          44508685,
+          44493932,
+          44537873,
+          44508445,
+          44507323,
+          44504034,
+          44491605,
+          44481342,
+          44493289,
+          44532982,
+          44481342,
+          44492569,
+          44491766,
+          44500828,
+          44496337
+        ],
+        "candidate_launch_values": [
+          44506440,
+          44480780,
+          44497940,
+          44501228,
+          44488478,
+          44471319,
+          44502431,
+          44490243,
+          44489040,
+          44484790,
+          44485111,
+          44503072,
+          44506360,
+          44482064,
+          44508606
+        ],
+        "paired_geometric_change_percent": -0.018640385449850624,
+        "ordinary_95_percent_CI": [
+          -0.04350761395361378,
+          0.006233029536037881
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.06560577631998203,
+          0.028347077380157255
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.06560577631998203,
+          0.028347077380157255
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.128.gpu_ns.median",
+        "control_launch_values": [
+          43199240,
+          43182560,
+          43186040,
+          43178560,
+          43191040,
+          43176680,
+          43198560,
+          43183960,
+          43178400,
+          43189080,
+          43193120,
+          43187880,
+          43185120,
+          43184440,
+          43200520
+        ],
+        "candidate_launch_values": [
+          43182000,
+          43221440,
+          43187360,
+          43169320,
+          43176680,
+          43177240,
+          43207040,
+          43189480,
+          43181720,
+          43194320,
+          43212920,
+          43193440,
+          43205280,
+          43174560,
+          43178120
+        ],
+        "paired_geometric_change_percent": 0.005509370279782605,
+        "ordinary_95_percent_CI": [
+          -0.015011046672725173,
+          0.026033998739600762
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.03324718226636937,
+          0.044280948525208835
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.03324718226636937,
+          0.044280948525208835
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.128.gpu_ns.p95",
+        "control_launch_values": [
+          43677800,
+          43679720,
+          43672000,
+          43698080,
+          43669880,
+          43662600,
+          43702120,
+          43655360,
+          43664480,
+          43675960,
+          43698720,
+          43678240,
+          43675280,
+          43670720,
+          43725640
+        ],
+        "candidate_launch_values": [
+          43657920,
+          43701240,
+          43655160,
+          43654040,
+          43667360,
+          43648000,
+          43680960,
+          43686360,
+          43653320,
+          43655880,
+          43680560,
+          43661920,
+          43693760,
+          43660960,
+          43677240
+        ],
+        "paired_geometric_change_percent": -0.026237513405926085,
+        "ordinary_95_percent_CI": [
+          -0.05383963413640268,
+          0.0013722301993666242
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.07836751314113172,
+          0.02591968301136688
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.07836751314113172,
+          0.02591968301136688
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.512.wall_ns.median",
+        "control_launch_values": [
+          174237881,
+          174274606,
+          174219600,
+          174191614,
+          174184959,
+          174226896,
+          174164672,
+          174164913,
+          174235235,
+          174250070,
+          174209095,
+          174210057,
+          174254721,
+          174203803,
+          174186643
+        ],
+        "candidate_launch_values": [
+          174218397,
+          174211741,
+          174174055,
+          174220482,
+          174194101,
+          174196987,
+          174207010,
+          174169083,
+          174300266,
+          174196346,
+          174251433,
+          174233471,
+          174220642,
+          174216712,
+          174180388
+        ],
+        "paired_geometric_change_percent": -0.0009050729864867088,
+        "ordinary_95_percent_CI": [
+          -0.013159426765640024,
+          0.011350782682172102
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.02405050682528065,
+          0.022245719252105403
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.02405050682528065,
+          0.022245719252105403
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.512.wall_ns.p95",
+        "control_launch_values": [
+          175335780,
+          175376434,
+          175364086,
+          175374830,
+          175359355,
+          175373869,
+          175336102,
+          175337064,
+          175367454,
+          175358153,
+          175367774,
+          175405622,
+          175446436,
+          175344441,
+          175390548
+        ],
+        "candidate_launch_values": [
+          175292961,
+          175405542,
+          175373708,
+          175321027,
+          175376755,
+          175339389,
+          175385977,
+          175333856,
+          175360397,
+          175339870,
+          175405622,
+          175347247,
+          175352539,
+          175369539,
+          175332653
+        ],
+        "paired_geometric_change_percent": -0.0076361086143740394,
+        "ordinary_95_percent_CI": [
+          -0.020975380332653337,
+          0.005704942838911184
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.03283056166980825,
+          0.017564694130346458
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.03283056166980825,
+          0.017564694130346458
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.512.gpu_ns.median",
+        "control_launch_values": [
+          173409640,
+          173404040,
+          173391920,
+          173412560,
+          173413840,
+          173412320,
+          173413440,
+          173392480,
+          173420880,
+          173421400,
+          173417440,
+          173404080,
+          173443720,
+          173423880,
+          173421280
+        ],
+        "candidate_launch_values": [
+          173413000,
+          173439120,
+          173383920,
+          173380760,
+          173408880,
+          173407400,
+          173421440,
+          173420560,
+          173411080,
+          173400960,
+          173414360,
+          173414800,
+          173420280,
+          173420400,
+          173435640
+        ],
+        "paired_geometric_change_percent": -0.000396872635348042,
+        "ordinary_95_percent_CI": [
+          -0.006196140543318342,
+          0.005402731608544788
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.011350565102446164,
+          0.010558019801740095
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.011350565102446164,
+          0.010558019801740095
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "copies.512.gpu_ns.p95",
+        "control_launch_values": [
+          174086080,
+          174016920,
+          173996080,
+          173999400,
+          173973760,
+          174000080,
+          174027480,
+          173954040,
+          173959480,
+          173985440,
+          174013720,
+          173988440,
+          174068920,
+          173994760,
+          174036840
+        ],
+        "candidate_launch_values": [
+          173990280,
+          174082280,
+          173919640,
+          173931720,
+          173999000,
+          173944200,
+          174006800,
+          174112880,
+          173983520,
+          174084560,
+          174067880,
+          174032040,
+          174073160,
+          174010440,
+          174055360
+        ],
+        "paired_geometric_change_percent": 0.007364902687290677,
+        "ordinary_95_percent_CI": [
+          -0.014594810496292309,
+          0.029329438864811548
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.034109758235435945,
+          0.04885677095438742
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.034109758235435945,
+          0.04885677095438742
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "reference_gemm.0.wall_ns.median",
+        "control_launch_values": [
+          181139,
+          179776,
+          188516,
+          181059,
+          179456,
+          184667,
+          179214,
+          197096,
+          178734,
+          178733,
+          178654,
+          178813,
+          179214,
+          178653,
+          179856
+        ],
+        "candidate_launch_values": [
+          178333,
+          177611,
+          187553,
+          178252,
+          178172,
+          178012,
+          183624,
+          178573,
+          185389,
+          178332,
+          178813,
+          178012,
+          177611,
+          177771,
+          178974
+        ],
+        "paired_geometric_change_percent": -1.0272229774571768,
+        "ordinary_95_percent_CI": [
+          -2.6374814596789244,
+          0.6096672355213434
+        ],
+        "simultaneous_95_percent_CI": [
+          -4.0467615490330315,
+          2.08733701634919
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -4.0467615490330315,
+          2.08733701634919
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "reference_gemm.0.wall_ns.p95",
+        "control_launch_values": [
+          259801,
+          230453,
+          250900,
+          247532,
+          196053,
+          253065,
+          192044,
+          209765,
+          189558,
+          188115,
+          272229,
+          197738,
+          187554,
+          186752,
+          188516
+        ],
+        "candidate_launch_values": [
+          188275,
+          199261,
+          203911,
+          183464,
+          198299,
+          183464,
+          196775,
+          184506,
+          245448,
+          185870,
+          194049,
+          192525,
+          188836,
+          189318,
+          190441
+        ],
+        "paired_geometric_change_percent": -9.376140071539446,
+        "ordinary_95_percent_CI": [
+          -17.620927289394363,
+          -0.30618556263596064
+        ],
+        "simultaneous_95_percent_CI": [
+          -20.93753153573954,
+          3.875886344804875
+        ],
+        "simultaneous_family_size": 6,
+        "all_42_simultaneous_95_percent_CI": [
+          -24.317493536192273,
+          8.514957710348057
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": false,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": true,
+        "predeclared_tail": true,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "reference_gemm.0.gpu_ns.median",
+        "control_launch_values": [
+          152240,
+          150400,
+          159600,
+          151680,
+          150080,
+          155360,
+          149800,
+          167720,
+          149840,
+          149600,
+          149480,
+          149600,
+          150120,
+          149240,
+          150320
+        ],
+        "candidate_launch_values": [
+          149800,
+          149360,
+          159440,
+          149880,
+          149920,
+          149640,
+          155360,
+          150120,
+          157160,
+          149720,
+          150600,
+          149480,
+          149280,
+          149400,
+          150240
+        ],
+        "paired_geometric_change_percent": -0.6574629448303677,
+        "ordinary_95_percent_CI": [
+          -2.566701697586144,
+          1.2891879932720496
+        ],
+        "simultaneous_95_percent_CI": [
+          -4.232913196967593,
+          3.0514762222594567
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -4.232913196967593,
+          3.0514762222594567
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "reference_gemm.0.gpu_ns.p95",
+        "control_launch_values": [
+          230000,
+          200360,
+          218720,
+          216800,
+          166880,
+          223160,
+          161520,
+          177600,
+          158800,
+          157400,
+          236640,
+          159480,
+          155880,
+          157640,
+          159320
+        ],
+        "candidate_launch_values": [
+          158080,
+          170600,
+          172680,
+          155200,
+          167240,
+          154480,
+          169080,
+          155920,
+          215960,
+          155840,
+          164480,
+          160840,
+          160800,
+          160400,
+          162240
+        ],
+        "paired_geometric_change_percent": -9.803425173024346,
+        "ordinary_95_percent_CI": [
+          -19.238462322981768,
+          0.7338684294672668
+        ],
+        "simultaneous_95_percent_CI": [
+          -22.99267680989199,
+          5.644785112635304
+        ],
+        "simultaneous_family_size": 6,
+        "all_42_simultaneous_95_percent_CI": [
+          -26.793023784010924,
+          11.129055330950383
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": false,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": true,
+        "predeclared_tail": true,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": false,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "reference_gemm.1.wall_ns.median",
+        "control_launch_values": [
+          138561,
+          135754,
+          160612,
+          132225,
+          129980,
+          135753,
+          130301,
+          131344,
+          130221,
+          130382,
+          156121,
+          131504,
+          141528,
+          130462,
+          129900
+        ],
+        "candidate_launch_values": [
+          129339,
+          148824,
+          140485,
+          129099,
+          129420,
+          129019,
+          129740,
+          165984,
+          133108,
+          129821,
+          137919,
+          129420,
+          129339,
+          129339,
+          129660
+        ],
+        "paired_geometric_change_percent": -1.2131593990865737,
+        "ordinary_95_percent_CI": [
+          -5.970031952787042,
+          3.784358099646602
+        ],
+        "simultaneous_95_percent_CI": [
+          -10.005568976692448,
+          8.438264067504871
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -10.005568976692448,
+          8.438264067504871
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": false,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": false,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "reference_gemm.1.wall_ns.p95",
+        "control_launch_values": [
+          163739,
+          144895,
+          165503,
+          149466,
+          132707,
+          151470,
+          133108,
+          137678,
+          133108,
+          134070,
+          163658,
+          149626,
+          154037,
+          134871,
+          132707
+        ],
+        "candidate_launch_values": [
+          132065,
+          156121,
+          147863,
+          132867,
+          134551,
+          131986,
+          134792,
+          169111,
+          157565,
+          135193,
+          151229,
+          132386,
+          132787,
+          132146,
+          136315
+        ],
+        "paired_geometric_change_percent": -2.909362496119681,
+        "ordinary_95_percent_CI": [
+          -9.124396616650106,
+          3.7307213372188612
+        ],
+        "simultaneous_95_percent_CI": [
+          -14.313881535674255,
+          10.013057655710309
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -14.313881535674255,
+          10.013057655710309
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": false,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": false,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "reference_gemm.1.gpu_ns.median",
+        "control_launch_values": [
+          110400,
+          107120,
+          131440,
+          103320,
+          101120,
+          107080,
+          101280,
+          102200,
+          101400,
+          101440,
+          127720,
+          102200,
+          112080,
+          101400,
+          101240
+        ],
+        "candidate_launch_values": [
+          101280,
+          120680,
+          112600,
+          101200,
+          101280,
+          101080,
+          101640,
+          138000,
+          104320,
+          101800,
+          109920,
+          101120,
+          101080,
+          101320,
+          101560
+        ],
+        "paired_geometric_change_percent": -0.8258698897315873,
+        "ordinary_95_percent_CI": [
+          -6.741032386402596,
+          5.464475265051129
+        ],
+        "simultaneous_95_percent_CI": [
+          -11.701921750557345,
+          11.389831784821776
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -11.701921750557345,
+          11.389831784821776
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": false,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": false,
+        "simultaneous_noninferior_within_5_percent": false,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "reference_gemm.1.gpu_ns.p95",
+        "control_launch_values": [
+          134280,
+          116280,
+          135560,
+          119160,
+          103480,
+          122600,
+          104000,
+          108640,
+          103560,
+          103880,
+          134400,
+          120560,
+          123200,
+          103720,
+          102720
+        ],
+        "candidate_launch_values": [
+          103280,
+          127400,
+          118440,
+          104280,
+          105200,
+          103120,
+          105720,
+          140360,
+          128440,
+          106280,
+          123160,
+          103560,
+          103480,
+          103800,
+          106480
+        ],
+        "paired_geometric_change_percent": -3.0357222592561106,
+        "ordinary_95_percent_CI": [
+          -10.639397577437009,
+          5.214948231035615
+        ],
+        "simultaneous_95_percent_CI": [
+          -16.895938308196577,
+          13.136120742837889
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -16.895938308196577,
+          13.136120742837889
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": false,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": false,
+        "simultaneous_noninferior_within_5_percent": false,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "reference_gemm.2.wall_ns.median",
+        "control_launch_values": [
+          107930,
+          107448,
+          107208,
+          107608,
+          107689,
+          107929,
+          107048,
+          107448,
+          107128,
+          107288,
+          108090,
+          107529,
+          108490,
+          107448,
+          107369
+        ],
+        "candidate_launch_values": [
+          106567,
+          106646,
+          106727,
+          106487,
+          106726,
+          106647,
+          106647,
+          106567,
+          106566,
+          106166,
+          106647,
+          107128,
+          106647,
+          106727,
+          106967
+        ],
+        "paired_geometric_change_percent": -0.8540283033442773,
+        "ordinary_95_percent_CI": [
+          -1.0787962536395574,
+          -0.6287496371502146
+        ],
+        "simultaneous_95_percent_CI": [
+          -1.2781545271616224,
+          -0.4280799594797631
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -1.2781545271616224,
+          -0.4280799594797631
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "reference_gemm.2.wall_ns.p95",
+        "control_launch_values": [
+          111778,
+          109774,
+          108731,
+          108652,
+          109614,
+          110977,
+          108732,
+          108972,
+          111056,
+          109293,
+          110335,
+          109133,
+          110015,
+          109934,
+          109373
+        ],
+        "candidate_launch_values": [
+          108330,
+          109132,
+          107929,
+          108731,
+          108571,
+          108651,
+          108731,
+          107930,
+          108090,
+          108651,
+          108651,
+          109052,
+          108090,
+          109293,
+          108170
+        ],
+        "paired_geometric_change_percent": -1.1129585099981725,
+        "ordinary_95_percent_CI": [
+          -1.6387912006904486,
+          -0.5843147515895077
+        ],
+        "simultaneous_95_percent_CI": [
+          -1.8644618058788063,
+          -0.3557003447387995
+        ],
+        "simultaneous_family_size": 6,
+        "all_42_simultaneous_95_percent_CI": [
+          -2.1038324002564313,
+          -0.11205530919111036
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": true,
+        "predeclared_tail": true,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "reference_gemm.2.gpu_ns.median",
+        "control_launch_values": [
+          78880,
+          78440,
+          78400,
+          78880,
+          78840,
+          78840,
+          78200,
+          78720,
+          78360,
+          78480,
+          78920,
+          78720,
+          79280,
+          78720,
+          78760
+        ],
+        "candidate_launch_values": [
+          78320,
+          78800,
+          78720,
+          78840,
+          78680,
+          78680,
+          78920,
+          78760,
+          78840,
+          78240,
+          78880,
+          79120,
+          78600,
+          78880,
+          78800
+        ],
+        "paired_geometric_change_percent": 0.054414875450624844,
+        "ordinary_95_percent_CI": [
+          -0.21335974990979925,
+          0.32290806644074854
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.450770848661903,
+          0.5621642820549488
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.450770848661903,
+          0.5621642820549488
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      },
+      {
+        "metric": "reference_gemm.2.gpu_ns.p95",
+        "control_launch_values": [
+          80000,
+          79840,
+          79280,
+          79680,
+          79600,
+          79760,
+          79360,
+          79640,
+          79800,
+          79600,
+          80040,
+          79800,
+          80680,
+          79680,
+          79960
+        ],
+        "candidate_launch_values": [
+          79680,
+          79760,
+          79600,
+          80080,
+          79880,
+          79520,
+          79920,
+          79640,
+          79680,
+          79520,
+          80120,
+          80240,
+          79640,
+          80160,
+          79400
+        ],
+        "paired_geometric_change_percent": 0.010304450588083191,
+        "ordinary_95_percent_CI": [
+          -0.2916390400362456,
+          0.3131623065740792
+        ],
+        "simultaneous_95_percent_CI": [
+          -0.5592576085788049,
+          0.5831287635499552
+        ],
+        "simultaneous_family_size": 42,
+        "all_42_simultaneous_95_percent_CI": [
+          -0.5592576085788049,
+          0.5831287635499552
+        ],
+        "all_42_simultaneous_noninferior_within_5_percent": true,
+        "all_42_simultaneous_regression_above_5_percent": false,
+        "predeclared_followup_metric": false,
+        "predeclared_tail": false,
+        "ordinary_noninferior_within_5_percent": true,
+        "simultaneous_noninferior_within_5_percent": true,
+        "simultaneous_regression_above_5_percent": false
+      }
+    ],
+    "input_log_sha256": [
+      "22615b6ef0b51c6c19e3c5140fa6502f14a8a0e2cf55ceffb26e53b79201d635",
+      "e0da5409570cedf7d237612cb9c5f3979a28c53b6ea203cb63bf889cae01c4de",
+      "eb3793717bccec20f00a35224a91839f279fe73cd185ee5458db0f10b8859260",
+      "1bc24557b0e7e85622f62e1bf65733791c2489bfe3f3df6833098df9940bb445",
+      "709ba2299019e1980e28f1bcc2b1b45d2e2883d8d34f0d60a6f70fac2dd33fb1",
+      "5ed6d05d198f2b1d5066b356f3fcb40cf2f5fcebede5ab66519cde3283e3c689",
+      "4a2179acded0f9b76fd5fbdb5211aedb0dfe49a36157ec4bf1784fded8b0e429",
+      "7288dddd4b14af04745483422b873afc03890977f76e0e8391e16ba4c8dd9bb7",
+      "d5db4a8a8a0f1f9c5987bb6a952291c986e28ccc5f0e6f61b51416a1f0eda7d3",
+      "62f96602d2db5a71854b203a65c2edec9ab0b0549956bb222f88624d736fca37",
+      "5b4aada20679301b42ea29a61f6d195ede1e0f9027f82b356de52bc1f32ce944",
+      "091a34ed8ba16d09fa078f9fe5011a1690530722c0b00aa25ef8927cd16a8330",
+      "92badcee5a8adde35dcaf829494e17f0dc87bc584ed73e62764d2aa9a32dad35",
+      "796e382d00195b55e1a41bd4aee1cac385338beca277ce84621312d57f171fba",
+      "290fde0f6c0b3bcddcec2b12a3454ccf1594d0640d3f089a49c177e0e9e70df5",
+      "17aa1900a26a9bc94d9308f3c32eb6505d257e5578bb8cae501491c9d5e141a0",
+      "4c6230cb1c82a713c747645464d34ed79d167ae69fa00caae05c7a31bc55e8ec",
+      "d41bf88779579dd24c832db5ebd692669e0da3af09119e4958db8b4dc50abbda",
+      "f794c7f112bc80ed78354131a860584e483daf24d9cb913878ddffc9843a5f6f",
+      "e94ff50385efc722b1f8873f7aa937bfca0e5ceb2d49576cf0311a0188340e34",
+      "a10d81bfd65fb7e8e5723693ba9cb10f1d47bdf24e01b88c45ade3d3d9d3d723",
+      "cd996bb646e8426d243546109cba064f8cfc16f4759b0e5e6c6e9035860368a2",
+      "8ce49931aeaa6dd7ae6d61d5714ae0b9eeb6046f9d9017e9389e11efeaac1dc5",
+      "f35aee1297c0fd380f2c5a777f0b442e848842c1d52e9dfaaed590d69aa290d8",
+      "a14709c973820bf7cdf24d68a19e89f2bfe123e5503372ae1fc74f2ff79af702",
+      "b0b9649143473b44a66e5c38746c1e3d9f573a1f00460cd17f5c59a7bb8910f6",
+      "72efc8b3863bcf55cf8e577f24dcf2d2c8e1e0cb5b7b68cee914178188902ea4",
+      "15f764eb94f491c04705b4e724f0ecd558086d8e4035420ebb5f1d0f2e85f285",
+      "03dd6e2c75c820381bcb56308573868be5b008d8cdab83f5c2b98124d9dc02d1",
+      "0e2fe3435824ac2649c06bb00572810d63b188887c8cc31bccfeaca7b82a221e"
+    ],
+    "CI": false,
+    "followup_profile": "cumulative",
+    "focus_record_sha256": "fa1cf45e63c3b167681cfa54652b4530780de0957a349d351cb311a53f5cff7a"
+  },
+  "individual_profile_blocks": "in_progress",
+  "original_five_pair_samples_pooled": false,
+  "optional_stopping": false,
+  "observer_active_during_timed_cohorts": false,
+  "default_activation_changed": false,
+  "CI": false
+}

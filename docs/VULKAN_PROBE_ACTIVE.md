@@ -36,7 +36,12 @@ compiler profiles share the same cache UUID, so persistent-cache activation
 remains blocked. All six expanded LLM pairs completed: 46,656,000 GPU values
 match exactly between profiles. The short Q8 CPU-reference case passes, while
 the other five cases fail their reference gate identically on both profiles.
-The functional observer is stopped and the fixed latency cohorts are in progress.
+The functional observer stopped before all 30 cumulative-versus-combined
+latency cases passed. Completed-fence query equivalent medians are 350.306 ns
+and 31.585 ns, a paired 90.953% time reduction. Of 42 simultaneous generic
+metrics, 35 qualify within the 5% boundary and seven remain inconclusive; no
+regression above 5% is established. Four of six prior focused tails qualify.
+The independent four-profile blocks are now in progress.
 
 ## Shared completion work
 

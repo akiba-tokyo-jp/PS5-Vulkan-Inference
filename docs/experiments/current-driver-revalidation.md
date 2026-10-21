@@ -301,6 +301,26 @@ remain disabled; these one-process-per-phase cases do not qualify a statistical
 cache speedup. A future cache-identity correction needs its own driver change
 and isolated evidence before production activation.
 
+Host source inspection provides a consistent explanation for this release-gate
+failure. At the pinned Mesa source, `radv_device_get_cache_uuid` hashes
+`RADV_BUILD_ID_OVERRIDE` when that definition exists. Both build manifests retain
+the same Mesa commit as that override, and the profile builder replaces shader
+and winsys objects without rebuilding the physical-device object that produces
+the UUID. This is not proof that an incompatible shader was actually reused:
+the native cases imported only their own profile's cache. It is a reason to
+retain the stricter profile-isolation gate.
+
+A separate follow-up should derive a reproducible release identity from the
+Mesa pin, downstream code/patch identity, explicit compiler profile, and relevant
+build/ABI options, then rebuild the object that emits the identity. Do not use
+a build timestamp or a model name. Verify stable identities for repeated equal
+builds and distinct identities for compiler-different builds, including the
+reported pipeline-cache and shader-binary identities. Retest actual cross-profile
+cache imports and corrupt/truncated inputs in new isolated namespaces, with
+exact arithmetic readbacks and cold/restart feedback. Keep production caches
+disabled until those checks pass. This specification does not change the
+archives used by the current fixed performance cohorts.
+
 During the functional group, a bounded read-only observer retains complete
 131,072-byte kernel-ring snapshots on the host, using the supported `sysctl`
 query format. An initial unsupported `-b` query returned a diagnostic rather
@@ -360,6 +380,53 @@ claim a statistically qualified speedup or regression from these values.
 Native case artifacts, exact vector/log hashes and reference metrics are
 selected in the accompanying JSON; raw logits, models and owner details remain
 private. No MOSS generation was requested.
+
+## Full CTS availability
+
+A read-only authenticated GitHub metadata request for the previously referenced
+`mihawk-99/PS5_VK-GL-CTS` returned HTTP 404 again on 2026-10-21. This establishes
+that the repository is not accessible to this account, not that the project
+does not exist or that CTS is unsupported by the hardware. No new native CTS
+run was made. These bounded compute fixtures do not substitute for full Vulkan
+conformance, and historical upstream results do not qualify these archives.
+
+## Completed cumulative-versus-combined follow-up
+
+All 15 alternating launch pairs completed exact arithmetic, copies, timeouts,
+fragmentation, concurrent submission and ordinary OS close. Each condition
+retains 101 warm observations. The functional kernel observer had stopped;
+there was no model transfer or inference during the timed cohort. Compare
+cumulative H1/H3 plus idle completion against the combined H1/H3 control.
+
+The completed-fence hot-query equivalent median across launch medians changed
+from 350.306 ns to
+31.585 ns. The paired geometric
+time change is -90.953115%, with the
+all-42-metric simultaneous 95% interval
+[-91.047840%,
+-90.857387%]. This measures a repeated
+completed-fence query, not whole inference speed.
+
+Across the 42-metric simultaneous family, 35 metrics establish no more than
+5% time increase, seven remain inconclusive, and none establishes a regression
+above 5%. In the separately declared six-metric follow-up family, four qualify
+and two remain inconclusive. Keep those two open rather than treating absence
+of a proved regression as universal non-regression.
+
+| Predeclared metric | Paired time change | Six-metric simultaneous 95% interval | Within 5% gate |
+| --- | --- | --- | --- |
+| `dispatch.0.wall_ns.p95` | -1.632% | [-9.193%, +6.559%] | Inconclusive |
+| `dispatch.1.wall_ns.p95` | -0.653% | [-3.621%, +2.407%] | Noninferior |
+| `copies.16.gpu_ns.p95` | -0.024% | [-0.154%, +0.105%] | Noninferior |
+| `reference_gemm.0.wall_ns.p95` | -9.376% | [-20.938%, +3.876%] | Noninferior |
+| `reference_gemm.0.gpu_ns.p95` | -9.803% | [-22.993%, +5.645%] | Inconclusive |
+| `reference_gemm.2.wall_ns.p95` | -1.113% | [-1.864%, -0.356%] | Noninferior |
+
+Full paired values, orders, intervals and input-log digests are in
+[the performance record](current-driver-revalidation-performance.json).
+The independent H1/H3/cumulative block cohort follows with its original fixed
+sample count. Default activation, the failed CPU-reference gates and the failed
+compiler-profile cache-release gate remain unchanged.
 
 ## Additional read-only observation
 

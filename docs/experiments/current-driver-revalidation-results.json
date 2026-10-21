@@ -116,7 +116,7 @@
     "new_GPU_cases_stopped": true,
     "automatic_retry_performed": false
   },
-  "expanded_tails": "predeclared 15 pairs pending after functional group",
+  "expanded_tails": "15 cumulative-versus-combined pairs completed; 15 independent four-profile blocks in progress",
   "cache_release_identity": "failed: compiler profiles share the same UUID; production cache remains disabled",
   "expanded_float_modes": "passed within 8 explicit modes and both actual wave sizes",
   "expanded_LLM": {
@@ -798,7 +798,7 @@
     "console_operations": 0,
     "CI": false
   },
-  "current_console_state": "functional cohort completed and normally closed; read-only observer stopped; fixed latency cohorts in progress; original application not restored",
+  "current_console_state": "30 fixed latency cases passed and normally closed; independent profile blocks in progress; original application not restored",
   "original_application_backup_preserved_on_host": true,
   "all_local_GPU_test_supervisors_stopped": false,
   "pre_reboot_incident_review": {
@@ -1082,6 +1082,31 @@
     "CPU_reference_case_failures": 5,
     "kernel_full_ring_snapshots": 137,
     "observer_stopped_before_latency_series": true,
+    "CI": false
+  },
+  "full_CTS_access_recheck": {
+    "repository": "mihawk-99/PS5_VK-GL-CTS",
+    "observed_at": "2026-10-21T14:47:26.718245+00:00",
+    "read_only": true,
+    "native_CTS_runs": 0,
+    "CI": false,
+    "accessible": false,
+    "HTTP_status": 404,
+    "interpretation": "Repository not accessible to this authenticated account; nonexistence is not established"
+  },
+  "performance_record": "current-driver-revalidation-performance.json",
+  "cumulative_tail_review": {
+    "all_functional_checks_passed": true,
+    "scope": "30 standalone native cases; does not relabel failed CPU-reference quality or cache release gates",
+    "all42_noninferior_metrics": 35,
+    "all42_regressions": 0,
+    "focused_unresolved": [
+      "dispatch.0.wall_ns.p95",
+      "reference_gemm.0.gpu_ns.p95"
+    ],
+    "continue_to_independent_profile_blocks": true,
+    "reason": "No established regression; independent H1/H3/cumulative attribution remains necessary. Preserve unresolved tails and fixed block count.",
+    "default_activation_changed": false,
     "CI": false
   }
 }
