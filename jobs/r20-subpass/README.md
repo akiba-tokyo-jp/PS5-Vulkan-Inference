@@ -1,25 +1,30 @@
 # R20: measure both subpass attachments correctly
 
-The former v0-subpass check indexed tiled memory as linear rows. It never
-mapped the writer attachment, substituting expected values when absent. Its
-reported 16/16 writer result and quarter-width interpretation were invalid.
-PID 218 preserves that old check in golden/r20-subpass-before.
+This page documents inherited jobs material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/jobs/r20-subpass/README.md).
 
-The corrected probe maps the writer and requires both mappings. It decodes
-both attachments using the already measured RGBA8 tile layout, checking all
-8,294,400 pixels against the positional band pattern in each of two frames.
-It changes no production driver code or shader. Missing mappings fail.
+## Purpose
 
-Run the queue through the normal verified runner deployment procedure, then:
+Map both real attachments and decode their tiled storage; substituted expected writer values invalidate a readback claim.
 
-```sh
-python3 jobs/r20-subpass/check.py Klog_Logs/r20-subpass.log
-```
+## Evidence status
 
-A successful check establishes the two-subpass copy's pixel correctness; it
-does not establish all vkQuake rendering or human visual acceptance.
+Historical upstream regression material; no new run is claimed by this rewrite.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
 
-Accepted: PS5 PID 219, 128 PASS and zero FAIL. Both frames pass all pixels
-for both attachments. First frame's two captured submissions replay exactly.
-The old PID 218 check is retained and rejected by check.py. All eleven gates,
-three v0_subpass host/link arms and final lint pass; console closed and idle.
+## Local record files
+
+- [check.py](check.py): retained source record or case helper.
+- [queue.txt](queue.txt): retained source record or case helper.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.

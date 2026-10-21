@@ -1,20 +1,38 @@
-# Shader cache cold probe — PID 200
+# Shader cache cold probe
 
-PPSA99988, jobs/shader-cache/queue.txt: m2-solid, c4-padded, c4-texture,
-d2-compute all PASS. 241 PASS records, zero FAIL. Known benign VideoOut
-unregister-busy warning before closure. Both direct and indirect compute
-read back 0xa5a5a5a5; texture pixels passed both sampler checks.
+This page documents inherited golden material in PS5 Vulkan Inference, an
+unofficial derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan).
+See [upstream provenance](../../UPSTREAM.md) and the
+[complete original case record](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/golden/shader-cache-cold/README.md).
 
-The unchanged binary was used for PID 200 then PID 201. All six captured
-submissions replay exactly with same-run m2-solid defaults (host-replay.txt).
-Two deployed ELF reads matched every PT_LOAD byte (deployed-proof.txt).
-The probe's stdout does not expose cache-hit counts to its structured kernel
-log; the vkQuake cold/warm trace is the separate cache-hit/timing witness.
-No older golden was regenerated.
+## Purpose
 
-Archive: 14,425,130 bytes, SHA-256
-e089e0608def7d4f2b100e0b5ee1713b1d2b6c2ed8cd7a59f261f8686efeb44f.
-Reproduce: python3 tools/ps5_console.py battery PPSA99988 jobs/shader-cache/queue.txt
---output Klog_Logs/cache-probe-cold.log --timeout 300, then kill PPSA99988.
-Extract with tools/golden.py extract and replay the three driver cases with
-the ../r12-pitch/README.md recipe using this directory.
+Persistent compiler-output caching needs source/options identity, corruption recovery, and exact packages across process lifetimes.
+
+## Evidence status
+
+Historical upstream golden/reference captures. Their scope is the recorded artifact and cases, not a new downstream run.
+The original record retains detailed conditions, candidate history, commands,
+artifact identities, and acceptance limits. Failed, corrected, host-only, and
+console-tested records must remain distinguishable.
+
+## Local record files
+
+- [deployed-proof.txt](deployed-proof.txt): retained source record or case helper.
+- [host-replay.txt](host-replay.txt): retained source record or case helper.
+- [readback.txt](readback.txt): retained source record or case helper.
+
+Additional captured files in this directory remain unchanged. Their original
+meaning and artifact context are defined by the pinned source record.
+
+## Use in a downstream change
+
+Select relevant cases only after inspecting their source and fault/refusal
+status. Keep exact inputs, resource lifetime, completion, and output checks.
+Do not automatically launch an inherited queue or run CI. The current shared
+driver results and limits are in [the qualification report](../../docs/experiments/submit-wait-qualification.md); this
+graphics record does not prove MOSS/LLM quality or a driver-wide speedup.
+
+
+<!-- Stable historical section links; full original sections are in the cited source. -->
+<a id="shader-cache-cold-probe--pid-200"></a>
