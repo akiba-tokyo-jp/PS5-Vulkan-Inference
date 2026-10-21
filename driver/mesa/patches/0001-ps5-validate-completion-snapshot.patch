@@ -1,0 +1,28 @@
+From: PS5 Vulkan Inference downstream
+Subject: [FIX] ps5: reject a completion marker sampled across a new submission
+
+Base: PS5_Mesa 1ba9874f478657ccf6da72ce55f0260164cc0bd0
+License: MIT (same as the modified PS5 winsys)
+
+A CPU fence poll can read submitted=N, then another submit publishes N+1 and
+the GPU writes marker=N+1 before the first poll reads it. Reconstructing that
+marker against N wraps the low-32-bit subtraction and falsely reports a huge
+64-bit completed sequence. Recheck the submitted snapshot after the marker.
+If it changed, return only the cached completion, leaving progress for a later
+bounded poll. This changes neither marker packets nor GPU resource lifetimes.
+
+diff --git a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
+@@ -65,6 +65,11 @@ radv_ps5_queue_poll(struct radv_ps5_queue *queue)
+     * read, as ps5vk's marker poll does. */
+    radv_ps5_cpu_flush((const void *)queue->marker, sizeof(*queue->marker));
+    const uint32_t marker = *queue->marker;
++   /* A new submission may have completed after the submitted snapshot. Never
++    * reconstruct its marker against an older sequence: that wraps by 2^32.
++    * Returning cached completion defers progress without inventing a signal. */
++   if (p_atomic_read(&queue->submitted_seq) != submitted)
++      return p_atomic_read(&queue->completed_seq);
+    /* The GPU never lags the CPU by 2^32 submissions, so the newest sequence
+     * with these low bits that is not past the submitted one is the one. */
+    const uint64_t completed = submitted - (uint32_t)((uint32_t)submitted - marker);

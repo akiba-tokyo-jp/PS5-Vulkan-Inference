@@ -1,0 +1,101 @@
+From: PS5 Vulkan Inference downstream
+Subject: [PATCH] radv: compose guarded half-select folding and late invariant addressing
+
+Explicit combined experiment, separate from each individual candidate.
+Run half-select folding before conservative late LICM. Both native compute-only
+passes retain their original guards, float controls and capability restrictions.
+Enable only with both experimental defines. Mesa-derived change: MIT.
+Persistent caches remain disabled pending a distinct release/cache identity.
+
+--- a/src/amd/vulkan/radv_shader.c
++++ b/src/amd/vulkan/radv_shader.c
+@@ -279,6 +279,69 @@
+    }
+ }
+ 
++#if defined(__PROSPERO__) && defined(RADV_PS5_EXPERIMENT_FP16_SELECT)
++/* A bitwise half select followed by one conversion has exactly the same
++ * selected value as selecting two identically controlled conversions. It can
++ * remove duplicate unpack/conversion work without changing F32 accumulation. */
++static bool
++radv_nir_select_half_before_f32(nir_builder *b, nir_instr *instr, void *data)
++{
++   (void)data;
++   if (instr->type != nir_instr_type_alu)
++      return false;
++   nir_alu_instr *select = nir_instr_as_alu(instr);
++   if (select->op != nir_op_bcsel || select->def.bit_size != 32 || select->def.num_components != 1)
++      return false;
++
++   nir_alu_instr *convert[2];
++   for (unsigned i = 0; i < 2; i++) {
++      nir_def *value = select->src[i + 1].src.ssa;
++      if (nir_def_instr(value)->type != nir_instr_type_alu || value->num_components != 1 ||
++          !list_is_singular(&value->uses))
++         return false;
++      convert[i] = nir_def_as_alu(value);
++      if (convert[i]->op != nir_op_f2f32 || convert[i]->src[0].src.ssa->bit_size != 16)
++         return false;
++   }
++   if (convert[0]->fp_math_ctrl != convert[1]->fp_math_ctrl)
++      return false;
++
++   b->cursor = nir_before_instr(instr);
++   nir_def *condition = nir_channel(b, select->src[0].src.ssa, select->src[0].swizzle[0]);
++   nir_def *a = nir_channel(b, convert[0]->src[0].src.ssa, convert[0]->src[0].swizzle[0]);
++   nir_def *c = nir_channel(b, convert[1]->src[0].src.ssa, convert[1]->src[0].swizzle[0]);
++   nir_def *half = nir_bcsel(b, condition, a, c);
++   unsigned saved_controls = b->fp_math_ctrl;
++   b->fp_math_ctrl = convert[0]->fp_math_ctrl;
++   nir_def *result = nir_f2f32(b, half);
++   b->fp_math_ctrl = saved_controls;
++   nir_def_replace(&select->def, result);
++   return true;
++}
++#endif
++
++#if defined(__PROSPERO__) && defined(RADV_PS5_EXPERIMENT_LATE_LICM)
++/* Descriptor lowering adds address arithmetic after the ordinary LICM pass.
++ * Speculate pure ALU. Memory operations require dominance or Mesa's explicit
++ * CAN_SPECULATE permission, plus existing reordering/read-only requirements. */
++static bool
++radv_nir_late_licm_filter(nir_instr *instr, nir_loop *loop, bool dominates_exit)
++{
++   (void)loop;
++   if (instr->type == nir_instr_type_alu)
++      return true;
++   if (instr->type != nir_instr_type_intrinsic)
++      return false;
++   nir_intrinsic_instr *intrin = nir_instr_as_intrinsic(instr);
++   if (!nir_intrinsic_has_access(intrin))
++      return false;
++   const unsigned required = ACCESS_NON_WRITEABLE | ACCESS_SMEM_AMD;
++   const unsigned access = nir_intrinsic_access(intrin);
++   return (access & required) == required &&
++          (dominates_exit || (access & ACCESS_CAN_SPECULATE));
++}
++#endif
++
+ void
+ radv_optimize_nir_algebraic_late(nir_shader *nir)
+ {
+@@ -301,6 +364,19 @@
+       NIR_LOOP_PASS(_, skip, nir, nir_opt_cse);
+    }
+    _mesa_set_destroy(skip, NULL);
++#if defined(__PROSPERO__) && defined(RADV_PS5_EXPERIMENT_FP16_SELECT)
++   if (nir->info.stage == MESA_SHADER_COMPUTE && nir->options->support_16bit_alu) {
++      NIR_PASS(_, nir, nir_shader_instructions_pass, radv_nir_select_half_before_f32,
++               nir_metadata_control_flow, NULL);
++      NIR_PASS(_, nir, nir_opt_dce);
++   }
++#endif
++#if defined(__PROSPERO__) && defined(RADV_PS5_EXPERIMENT_LATE_LICM)
++   if (nir->info.stage == MESA_SHADER_COMPUTE) {
++      NIR_PASS(_, nir, nir_opt_licm, radv_nir_late_licm_filter);
++      NIR_PASS(_, nir, nir_opt_dce);
++   }
++#endif
+ }
+ 
+ void

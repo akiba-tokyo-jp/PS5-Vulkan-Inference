@@ -1,0 +1,39 @@
+From: PS5 Vulkan Inference downstream
+Subject: [EXPERIMENT] ps5: avoid marker cache maintenance after known completion
+
+Base: PS5_Mesa 1ba9874f478657ccf6da72ce55f0260164cc0bd0
+License: MIT (same as the modified PS5 winsys)
+
+The cached completed sequence only advances after observing GPU completion.
+When it equals the submitted snapshot, no unobserved GPU work belongs to that
+snapshot. Return it without touching the GPU marker cache line. A concurrent
+new submit may still be pending; it is not reported completed by this return.
+Outstanding work continues through the existing flush/read/CAS path.
+
+No marker protocol, barrier, timeout, spin interval or ring lifetime changes.
+This is an experimental optimization, not a claim of inference speedup.
+
+diff --git a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
+@@ -59,6 +59,12 @@ uint64_t
+ radv_ps5_queue_poll(struct radv_ps5_queue *queue)
+ {
+    const uint64_t submitted = p_atomic_read(&queue->submitted_seq);
++   uint64_t known = p_atomic_read(&queue->completed_seq);
++   /* Completion has already been observed for this submitted snapshot. A new
++    * concurrent submission is not included in the value returned here. */
++   if (known == submitted)
++      return known;
++
+    /* The marker holds the low 32 bits of the newest sequence the GPU has run.
+     * Its CPU cache line may hold an older value, so it is evicted before the
+     * read, as ps5vk's marker poll does. */
+@@ -69,7 +75,6 @@ radv_ps5_queue_poll(struct radv_ps5_queue *queue)
+    /* The GPU never lags the CPU by 2^32 submissions, so the newest sequence
+     * with these low bits that is not past the submitted one is the one. */
+    const uint64_t completed = submitted - (uint32_t)((uint32_t)submitted - marker);
+-   uint64_t known = p_atomic_read(&queue->completed_seq);
+    while (completed > known) {
+       const uint64_t seen = p_atomic_cmpxchg(&queue->completed_seq, known, completed);
+       if (seen == known) {
