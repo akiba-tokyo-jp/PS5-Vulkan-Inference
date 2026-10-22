@@ -83,6 +83,4 @@ from accepted optimizations.
 ## Work organization
 
 Complete the authorized task and report concrete results and limitations.
-Batch documentation edits and run checks appropriate to the change. Do not
-spawn sub-agents or delegate work unless the owner or applicable instructions
-explicitly authorize that organization.
+Batch documentation edits and run checks appropriate to the change.
