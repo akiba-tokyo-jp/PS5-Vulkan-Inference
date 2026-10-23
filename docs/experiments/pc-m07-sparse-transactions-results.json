@@ -1,0 +1,45 @@
+{
+  "schema": "ps5-pc-next-m07-sparse-transactions-v1",
+  "common_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "inputs": {
+    "queue": "7ced4965529634d9fe8139905c8db3b199439a565287d1bbc1bc047ce893930d",
+    "candidate": "ed77026bb84fb8978f475a7d8b3d45b696f16441df14ec5b63d87a0027e46963",
+    "model": "bd65d39ec903051df1214ee6b349db409d7dd2e686342652fb7c1ab3305965d7"
+  },
+  "fixture_sha256": "c15a3ea90996663a57d8b20499a8cd71b7cbcd2d079149073e7711ee9b6f5031",
+  "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+  "runs": {
+    "optimized": {
+      "actual_map_comparison_cohorts": 10000,
+      "actual_opaque_failure_prefix_cases": 16,
+      "comparisons": 10016,
+      "opaque_service_calls": 160000,
+      "candidate_service_calls": 51721
+    },
+    "undefined": {
+      "actual_map_comparison_cohorts": 10000,
+      "actual_opaque_failure_prefix_cases": 16,
+      "comparisons": 10016,
+      "opaque_service_calls": 160000,
+      "candidate_service_calls": 51721
+    }
+  },
+  "runtime_patch": false,
+  "console_execution": false,
+  "application_relinked": false,
+  "driver_library_loaded": false,
+  "network": false,
+  "CI": false,
+  "persistent_caches_enabled": false,
+  "transaction_model_normal_and_optimized": {
+    "successful_map_comparisons": 4000,
+    "partial_failure_rollbacks": 48000,
+    "rollback_failure_retention_cases": 3120,
+    "adjacent_opaque_calls_before": 16,
+    "adjacent_opaque_calls_candidate": 1,
+    "invalid_plan_atomic_rejections": 3,
+    "production_journal_available": false
+  },
+  "candidate_activation": "Offline prototype only; absent production prior-map journal"
+}

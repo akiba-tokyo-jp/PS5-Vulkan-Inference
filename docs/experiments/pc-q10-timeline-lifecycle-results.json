@@ -1,0 +1,36 @@
+{
+  "schema": "ps5-pc-next-q10-timeline-lifecycle-v1",
+  "common_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "inputs": {
+    "timeline": "f0c5e3897af2d86d48ea96aedf60e3c4ec194d67c7a9b23fa837513e72a76208",
+    "prefix": "02c331b1c83f1aa2cd689841afac9b99c11643dd738e5eee7bb97ff0051cb73f",
+    "tests": "7695c5032ae1466a004920a7619f4beb23f50aafd5b7694ae497cf8276a6030c"
+  },
+  "fixture_sha256": "119be43faa1303d93ffcbc3dc74b64aed0e1c51e297a0952f796342d7ecb70ed",
+  "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+  "runs": {
+    "optimized": {
+      "lifecycle_failure_cases": 18,
+      "warm_pending_gc_cycles": 10000,
+      "lock_drop_interleavings": 2,
+      "leaked_objects": 0
+    },
+    "undefined": {
+      "lifecycle_failure_cases": 18,
+      "warm_pending_gc_cycles": 10000,
+      "lock_drop_interleavings": 2,
+      "leaked_objects": 0
+    }
+  },
+  "runtime_patch": false,
+  "console_execution": false,
+  "application_relinked": false,
+  "driver_library_loaded": false,
+  "network": false,
+  "CI": false,
+  "persistent_caches_enabled": false,
+  "actual_gc_install_wait_destruction": true,
+  "interleavings": "Deterministic lock-drop service hooks; not OS/GPU scheduling",
+  "original_intel_notice_preserved": true
+}

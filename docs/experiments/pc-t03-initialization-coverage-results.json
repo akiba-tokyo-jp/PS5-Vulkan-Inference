@@ -1,0 +1,44 @@
+{
+  "schema": "ps5-pc-next-t03-initialization-v1",
+  "common_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "inputs": {
+    "bo": "66b6fe09ba2790246feba9e0c821a22df8e46485e33abec1e1f184ba72258cc1",
+    "cs": "169adbd8e2b4b832083e93afa279af431e6bd3298930475a21a62d6e7e75d996",
+    "model": "a25ed89818452578a804459009de45b703014ae3ccdd54c5e9fab3b4018c9848"
+  },
+  "fixture_sha256": "7e0248ae42443ffe463ba4ed7e0730c3005d7cd0a33bc17cf0a05ddb26d61cf3",
+  "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+  "runs": {
+    "optimized": {
+      "actual_BO_zero_class_cases": 432,
+      "actual_BO_failure_cases": 4,
+      "actual_stream_overwrite_cycles": 10000,
+      "copied_words_checked": 420000,
+      "required_clear_removed": false
+    },
+    "undefined": {
+      "actual_BO_zero_class_cases": 432,
+      "actual_BO_failure_cases": 4,
+      "actual_stream_overwrite_cycles": 10000,
+      "copied_words_checked": 420000,
+      "required_clear_removed": false
+    }
+  },
+  "runtime_patch": false,
+  "console_execution": false,
+  "application_relinked": false,
+  "driver_library_loaded": false,
+  "network": false,
+  "CI": false,
+  "persistent_caches_enabled": false,
+  "clean_state_model_normal_and_optimized": {
+    "full_overwrite_cycles": 10000,
+    "byte_comparisons": 1290142,
+    "rejected_classes_or_states": 11,
+    "partial_initialization_failure_cases": 17,
+    "newly_eliminable_production_BO_clears": 0,
+    "existing_private_command_policy_retained": true
+  },
+  "admission": "Existing private command writes already avoid BO zeroing; no newly redundant required clear proved"
+}

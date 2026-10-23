@@ -1,0 +1,47 @@
+{
+  "schema": "ps5-pc-next-m03-last-use-v1",
+  "common_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "inputs": {
+    "consumer": "59c6c3913c187d8544417d876dfbec180ccb15110d11656d0af7d31329ca2971",
+    "bo": "66b6fe09ba2790246feba9e0c821a22df8e46485e33abec1e1f184ba72258cc1",
+    "cs": "169adbd8e2b4b832083e93afa279af431e6bd3298930475a21a62d6e7e75d996",
+    "model": "3b2a4e9b694106f3ed042d752a2ff1e9790bc2b921d5971b0deab783dec9c248"
+  },
+  "fixture_sha256": "1868ab571d5d9f9f42b37076175039cd6efdb342573a29d98ed4730f54356713",
+  "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+  "runs": {
+    "optimized": {
+      "actual_consumer_cases": 5,
+      "first_offset_waits": 2,
+      "global_wait_target": 100,
+      "cs_add_buffer_records": 0
+    },
+    "undefined": {
+      "actual_consumer_cases": 5,
+      "first_offset_waits": 2,
+      "global_wait_target": 100,
+      "cs_add_buffer_records": 0
+    }
+  },
+  "runtime_patch": false,
+  "console_execution": false,
+  "application_relinked": false,
+  "driver_library_loaded": false,
+  "network": false,
+  "CI": false,
+  "persistent_caches_enabled": false,
+  "attribution_model_normal_and_optimized": {
+    "programs": 10000,
+    "accepted_submissions": 80000,
+    "attribution_operations": 320000,
+    "alias_release_comparisons": 2560000,
+    "unknown_address_fallbacks": 4704,
+    "negative_cases": 7,
+    "diagnostic_consumer_bound": 1,
+    "global_consumer_bound": 100,
+    "production_BDA_coverage": false,
+    "runtime_tracking_justified": false
+  },
+  "remaining": "Production lacks complete descriptor/BDA/secondary use capture; keep global fallback and runtime unchanged"
+}

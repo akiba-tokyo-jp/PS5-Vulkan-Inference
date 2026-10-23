@@ -1,0 +1,49 @@
+{
+  "schema": "ps5-pc-next-t01-transfer-routes-v1",
+  "common_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "inputs": {
+    "meta": "4ad837c976c2eafc47eef43b7f76ac1415dd355a30c6a6fedaad9b0a1e5cd9c0",
+    "cp_dma": "4768dfa188cc8d5d1b93c688465c680ce1680a1650772af447fdf1e1739b6dd0",
+    "constants": "e64a0dbee00ebb7019e7e6221bcf4e2e3d5c544daa5455eb3cddd515d88dbd4b",
+    "prefix": "fdcbc6e8590705513c35d238e64f19c9f55bc955cdac217f742f60ef18517d3f",
+    "physical": "7d45b34eea70a679450a62eb5ca1e97d8e6a20ea1c97dd0e4886b060b4b6b8d3",
+    "amdgfxregs.h": "d70914a3245e9a1812475801c82475455833d1da1871e391b4a5bf87762e5ab6",
+    "amd_cp_packets_gfx11.h": "d46491fd9ea597e593ea0907ecaaf3994bd1ceb9bc786257876b45704fb762d9",
+    "amd_cp_packets_gfx12.h": "975a2cf8cda3f681a5a8640ef7b9f9d15dcd3061361f01a8fd271505035ebb46",
+    "sid.h": "4767d87cb941f98ca3d4b75a7b47078dde84aee48e74f8d1ea7fed24d6e1f6b7",
+    "amd_family.h": "c1cc165369a2ace21bddcdc1a6c3369608baa8d92451521759d3c0d9fbd8c136",
+    "tests": "37241c0bc895ffb2a2fc4693a6e2b9765f45aaeb68bcbbfc87d745df08d2491a"
+  },
+  "fixture_sha256": "4b41522bace4e2d351d4ab14fe79a5308e426fa2d20de5a0b9d12f2a8f8dba1a",
+  "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+  "runs": {
+    "optimized": {
+      "copy_route_cases": 33792,
+      "fill_route_cases": 1920,
+      "update_route_cases": 1920,
+      "decoded_DMA_packets": 14430,
+      "idle_sync_cases": 2,
+      "transfer_family_gate_cases": 32
+    },
+    "undefined": {
+      "copy_route_cases": 33792,
+      "fill_route_cases": 1920,
+      "update_route_cases": 1920,
+      "decoded_DMA_packets": 14430,
+      "idle_sync_cases": 2,
+      "transfer_family_gate_cases": 32
+    }
+  },
+  "runtime_patch": false,
+  "console_execution": false,
+  "application_relinked": false,
+  "driver_library_loaded": false,
+  "network": false,
+  "CI": false,
+  "persistent_caches_enabled": false,
+  "actual_functions": 16,
+  "packet_fields": "Original AMD generated headers; packet words decoded independently",
+  "thresholds_changed": false,
+  "SDMA_profile_exposed": false
+}
