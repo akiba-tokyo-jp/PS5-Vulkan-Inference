@@ -1,0 +1,1150 @@
+{
+  "schema": "ps5-complete-local-ABI3-artifact-link-proof-v2",
+  "date": "2026-10-23",
+  "branch": "pc-next/v03-complete-link-proof",
+  "control_commit": "0d52e6842047439df5348883c809e2579a07f441",
+  "actual_link_control": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+  "completed_artifact_links": 8,
+  "total_profiles": 4,
+  "artifacts_rehashed": true,
+  "actual_postvalidation_session_exit_code": 0,
+  "upstream_mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "pristine_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+  "counts": {
+    "artifact_pairs": 8,
+    "profiles": 4,
+    "unique_artifact_bodies_rehashed": 232,
+    "stage_files_rehashed": 152,
+    "wrapper_generated_entries_relocated_and_rehashed": 96,
+    "raw_PIE_bounded_checks": 8,
+    "upstream_ELF_SELF_checks": 16,
+    "host_SELF_integrity_checks": 16,
+    "ABI_NM_inspections": 4,
+    "total_static_processes": 36,
+    "exact_profile_bindings_recomputed": 4,
+    "pristine_first_final_ordered_layout_comparisons": 8,
+    "archive_members_each": 704
+  },
+  "private_postvalidation_result": ".local/v03-all-eight-postvalidation-002/result.private.json",
+  "private_postvalidation_result_sha256": "529888fad150f65a9e8a0e22f80e7736562d86bc505d05e5adc344250d747c16",
+  "reviewed_private_sources_sha256": {
+    ".local/postvalidate_all_eight_002.py": "247c7d2ba79118b6aaf23a86ea142fba5ba0819afd127d6a37575842a6c0a84b",
+    ".local/v03_per_use_guard_002.py": "635e22bb0fd8034bd3b4d899670c29a2c9d5ee90e7fca3fe6bf5223862beb1f3",
+    ".local/test_v03_per_use_guard_002.py": "dc8721256b48f12ced17fbc594b26b379c25703a6ceca35766b1396523f44cfe"
+  },
+  "rows": [
+    {
+      "profile": "offline-integrated-control",
+      "fixture": "minimal",
+      "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+      "private_manifest": ".local/v03-link-control-minimal-001/manifest.private.json",
+      "private_manifest_sha256": "16a5f75c7eafd1bc0ac2bbe982a46099fc21ece44a35783363e3e1277d5aa8e6",
+      "session_exit_code": 0,
+      "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+      "profile_manifest_sha256": "c6614ff8a02c19ca763b1496a6d764302c138b9967af5045b2bebc5ef7cd61ec",
+      "driver_archive_sha256": "2cc8e1e8959905c1c0af4ca54582dba3a5f3b89c55353562d87640b0c49bbc18",
+      "cache_identity_sha256": "56c18e49cbf33d81a87364a727fa3d5cb71ebc087c6447e6bc5200fdde13c1b3",
+      "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+      "generic_ABI": 3,
+      "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+      "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+      "link_validator_revision": "162df635c21c3459279e62a3410047e5e11ffe6d",
+      "named_source_sha256": {
+        "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+        "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+        "benchmarks/vulkan_minimal/main.c": "6e6f805c51f7685b9e5a7864930e3b4b85accb63cd752c7964215860bf166d0b"
+      },
+      "artifact_sha256": {
+        "llvm-pie.elf": "452778ef94f8442b5d605c6290a18ed84aa7b658c3b6310eacabb8e469cc9efe",
+        "eboot.elf": "a76ef8c46fe932b2c23b1250bc6f8f7d6cd40acbe04e1b33de4f847476a05038",
+        "inspect.txt": "60cff3e587a5a2fbfff3b93a053184d7a2cc832cb928f193d9eefc07e1d21b7c",
+        "stage-manifest.json": "a2963d0165059e51d53671847775724994f4ba9b8584669fae36b2cb0b9b0fcf",
+        "title/PPSA99190/eboot.bin": "f6257694f2769372e799e9c2d8d1aa1d79fde0920a619bb481e6f1e7449608b1",
+        "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+      },
+      "free_C_bytes_before_resumed_start": null,
+      "postvalidation": {
+        "profile": "offline-integrated-control",
+        "fixture": "minimal",
+        "private_manifest": ".local/v03-link-control-minimal-001/manifest.private.json",
+        "private_manifest_sha256": "16a5f75c7eafd1bc0ac2bbe982a46099fc21ece44a35783363e3e1277d5aa8e6",
+        "unique_artifact_bodies_rehashed": 30,
+        "generated_manifest_entries_relocated_and_rehashed": 13,
+        "stage_files_rehashed": 19,
+        "raw_PIE": {
+          "program_headers": 5,
+          "LOAD_segments": 4
+        },
+        "upstream_converted_ELF_and_app_SELF_checks": 2,
+        "host_app_and_runtime_SELF_integrity_checks": 2,
+        "exact_profile_archive_cache_ABI_SDK_binding": true,
+        "pristine_first_final_member_order_verified": true,
+        "artifact_sha256": {
+          "llvm-pie.elf": "452778ef94f8442b5d605c6290a18ed84aa7b658c3b6310eacabb8e469cc9efe",
+          "eboot.elf": "a76ef8c46fe932b2c23b1250bc6f8f7d6cd40acbe04e1b33de4f847476a05038",
+          "inspect.txt": "60cff3e587a5a2fbfff3b93a053184d7a2cc832cb928f193d9eefc07e1d21b7c",
+          "stage-manifest.json": "a2963d0165059e51d53671847775724994f4ba9b8584669fae36b2cb0b9b0fcf",
+          "title/PPSA99190/eboot.bin": "f6257694f2769372e799e9c2d8d1aa1d79fde0920a619bb481e6f1e7449608b1",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "link_validator_revision": "162df635c21c3459279e62a3410047e5e11ffe6d",
+        "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+        "historical_current_source_differences": []
+      }
+    },
+    {
+      "profile": "offline-integrated-control",
+      "fixture": "corpus",
+      "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+      "private_manifest": ".local/v03-link-control-corpus-002/manifest.private.json",
+      "private_manifest_sha256": "257d7e7c3cd66ce0f6500c738d4588d5c88c44e0acfde1328739a097eb1552f1",
+      "session_exit_code": 0,
+      "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+      "profile_manifest_sha256": "c6614ff8a02c19ca763b1496a6d764302c138b9967af5045b2bebc5ef7cd61ec",
+      "driver_archive_sha256": "2cc8e1e8959905c1c0af4ca54582dba3a5f3b89c55353562d87640b0c49bbc18",
+      "cache_identity_sha256": "56c18e49cbf33d81a87364a727fa3d5cb71ebc087c6447e6bc5200fdde13c1b3",
+      "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+      "generic_ABI": 3,
+      "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+      "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+      "link_validator_revision": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+      "named_source_sha256": {
+        "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+        "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+        "driver/mesa/corpus/corpus_runner.c": "d5a46914820baea0bb2eb67dea242350435428a18d31aba626dd8d6bcb82554d",
+        "driver/mesa/standalone_corpus_native.c": "4b7697a9e942a3d7153c49e4dcf9fced948aab2e9108ed69c24cf42be9970027"
+      },
+      "artifact_sha256": {
+        "llvm-pie.elf": "0be2ebe793264d610ef3a63fdced1982ff8f642be5383a188d2dbd6181ff9718",
+        "eboot.elf": "6e003138d3783f56fb347bb346afaadf2c8596902d3b589b4298c2c25d33e5ec",
+        "inspect.txt": "46bf08614878785aa1205a44a0a8987d13940a315d8969ce3f688999e59f36c7",
+        "stage-manifest.json": "ce0b1f6e7e7c77b802455a60e1e3e3611ec50233afb5753e8add8c2aed038a2b",
+        "title/PPSA99190/eboot.bin": "f3d144e2a38d72ea8cff415fcb73373bf139d385268299d2a8a1ab0930fe7e2d",
+        "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+      },
+      "free_C_bytes_before_resumed_start": 7628288000,
+      "postvalidation": {
+        "profile": "offline-integrated-control",
+        "fixture": "corpus",
+        "private_manifest": ".local/v03-link-control-corpus-002/manifest.private.json",
+        "private_manifest_sha256": "257d7e7c3cd66ce0f6500c738d4588d5c88c44e0acfde1328739a097eb1552f1",
+        "unique_artifact_bodies_rehashed": 28,
+        "generated_manifest_entries_relocated_and_rehashed": 11,
+        "stage_files_rehashed": 19,
+        "raw_PIE": {
+          "program_headers": 5,
+          "LOAD_segments": 4
+        },
+        "upstream_converted_ELF_and_app_SELF_checks": 2,
+        "host_app_and_runtime_SELF_integrity_checks": 2,
+        "exact_profile_archive_cache_ABI_SDK_binding": true,
+        "pristine_first_final_member_order_verified": true,
+        "artifact_sha256": {
+          "llvm-pie.elf": "0be2ebe793264d610ef3a63fdced1982ff8f642be5383a188d2dbd6181ff9718",
+          "eboot.elf": "6e003138d3783f56fb347bb346afaadf2c8596902d3b589b4298c2c25d33e5ec",
+          "inspect.txt": "46bf08614878785aa1205a44a0a8987d13940a315d8969ce3f688999e59f36c7",
+          "stage-manifest.json": "ce0b1f6e7e7c77b802455a60e1e3e3611ec50233afb5753e8add8c2aed038a2b",
+          "title/PPSA99190/eboot.bin": "f3d144e2a38d72ea8cff415fcb73373bf139d385268299d2a8a1ab0930fe7e2d",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "link_validator_revision": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+        "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+        "historical_current_source_differences": []
+      }
+    },
+    {
+      "profile": "offline-integrated-vector-h3",
+      "fixture": "minimal",
+      "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+      "private_manifest": ".local/v03-link-vector-h3-minimal-002/manifest.private.json",
+      "private_manifest_sha256": "468ad32b6fd40eba746f1fcce02e9cd6f9351e229ed491645c28dbc1a0923c97",
+      "session_exit_code": 0,
+      "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+      "profile_manifest_sha256": "39e401a70ce4e86cd9e001f221a7f347aa38d35d18b9ef68ee51bafbf8b8d295",
+      "driver_archive_sha256": "427a915f26d89cf3a6b9346c2888dd759fb517f94efcbf5a3babf011253812c8",
+      "cache_identity_sha256": "200b637ba45b330f260eb6e40f4a677bb6f128bfc3a5a6227643315e393e6db9",
+      "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+      "generic_ABI": 3,
+      "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+      "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+      "link_validator_revision": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+      "named_source_sha256": {
+        "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+        "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+        "benchmarks/vulkan_minimal/main.c": "6e6f805c51f7685b9e5a7864930e3b4b85accb63cd752c7964215860bf166d0b"
+      },
+      "artifact_sha256": {
+        "llvm-pie.elf": "98b99e856a4e16da8c2d581aec4f7097e6b8a7d6ff21615e77c48628309350a2",
+        "eboot.elf": "ddb7802a1983a9763833f6302a1a61c5b0fb1f55c2f361030f8c05e86a9cc730",
+        "inspect.txt": "11ed0106cd2b2d6bede24f9d8e8c6c665eb7dec3b9777d90624f618e8ce46005",
+        "stage-manifest.json": "d363d1988732027504b43a5bf08610415a1114826c6f032a51968db98a99379d",
+        "title/PPSA99190/eboot.bin": "320c5d236a660cf102fd0429aaa67435f6f8ff16cf3e518d1979234e213910ae",
+        "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+      },
+      "free_C_bytes_before_resumed_start": 7627538432,
+      "postvalidation": {
+        "profile": "offline-integrated-vector-h3",
+        "fixture": "minimal",
+        "private_manifest": ".local/v03-link-vector-h3-minimal-002/manifest.private.json",
+        "private_manifest_sha256": "468ad32b6fd40eba746f1fcce02e9cd6f9351e229ed491645c28dbc1a0923c97",
+        "unique_artifact_bodies_rehashed": 30,
+        "generated_manifest_entries_relocated_and_rehashed": 13,
+        "stage_files_rehashed": 19,
+        "raw_PIE": {
+          "program_headers": 5,
+          "LOAD_segments": 4
+        },
+        "upstream_converted_ELF_and_app_SELF_checks": 2,
+        "host_app_and_runtime_SELF_integrity_checks": 2,
+        "exact_profile_archive_cache_ABI_SDK_binding": true,
+        "pristine_first_final_member_order_verified": true,
+        "artifact_sha256": {
+          "llvm-pie.elf": "98b99e856a4e16da8c2d581aec4f7097e6b8a7d6ff21615e77c48628309350a2",
+          "eboot.elf": "ddb7802a1983a9763833f6302a1a61c5b0fb1f55c2f361030f8c05e86a9cc730",
+          "inspect.txt": "11ed0106cd2b2d6bede24f9d8e8c6c665eb7dec3b9777d90624f618e8ce46005",
+          "stage-manifest.json": "d363d1988732027504b43a5bf08610415a1114826c6f032a51968db98a99379d",
+          "title/PPSA99190/eboot.bin": "320c5d236a660cf102fd0429aaa67435f6f8ff16cf3e518d1979234e213910ae",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "link_validator_revision": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+        "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+        "historical_current_source_differences": []
+      }
+    },
+    {
+      "profile": "offline-integrated-vector-h3",
+      "fixture": "corpus",
+      "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+      "private_manifest": ".local/v03-link-vector-h3-corpus-001/manifest.private.json",
+      "private_manifest_sha256": "11a5c708180594882d00c8ae04fcd68fd3f93e0d491a2926eeaea0d6bf5ffdb2",
+      "session_exit_code": 0,
+      "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+      "profile_manifest_sha256": "39e401a70ce4e86cd9e001f221a7f347aa38d35d18b9ef68ee51bafbf8b8d295",
+      "driver_archive_sha256": "427a915f26d89cf3a6b9346c2888dd759fb517f94efcbf5a3babf011253812c8",
+      "cache_identity_sha256": "200b637ba45b330f260eb6e40f4a677bb6f128bfc3a5a6227643315e393e6db9",
+      "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+      "generic_ABI": 3,
+      "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+      "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+      "link_validator_revision": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+      "named_source_sha256": {
+        "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+        "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+        "driver/mesa/corpus/corpus_runner.c": "d5a46914820baea0bb2eb67dea242350435428a18d31aba626dd8d6bcb82554d",
+        "driver/mesa/standalone_corpus_native.c": "4b7697a9e942a3d7153c49e4dcf9fced948aab2e9108ed69c24cf42be9970027"
+      },
+      "artifact_sha256": {
+        "llvm-pie.elf": "a1d0f36715055e26ec8c6d896d75f4afc0f8b3e5207de6ae18bef0c8a8ba225e",
+        "eboot.elf": "4eae7d043cac5d833a4d0d7c9a32441178971a41e8bc195396e7b2b67c93e9bd",
+        "inspect.txt": "f12255e05c255dbb149785c92b50f78a2b7277cf1a5eb18fa5c88606de837b96",
+        "stage-manifest.json": "58957857832dc7d7974dc5fe8c4edc305477ebcb0032fdde9fff7ba2423fffbc",
+        "title/PPSA99190/eboot.bin": "acc8be3dabc88d9263bde3e0c8ef392de05d866db797d35b32c019cf7de4f8a0",
+        "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+      },
+      "free_C_bytes_before_resumed_start": 7315693568,
+      "postvalidation": {
+        "profile": "offline-integrated-vector-h3",
+        "fixture": "corpus",
+        "private_manifest": ".local/v03-link-vector-h3-corpus-001/manifest.private.json",
+        "private_manifest_sha256": "11a5c708180594882d00c8ae04fcd68fd3f93e0d491a2926eeaea0d6bf5ffdb2",
+        "unique_artifact_bodies_rehashed": 28,
+        "generated_manifest_entries_relocated_and_rehashed": 11,
+        "stage_files_rehashed": 19,
+        "raw_PIE": {
+          "program_headers": 5,
+          "LOAD_segments": 4
+        },
+        "upstream_converted_ELF_and_app_SELF_checks": 2,
+        "host_app_and_runtime_SELF_integrity_checks": 2,
+        "exact_profile_archive_cache_ABI_SDK_binding": true,
+        "pristine_first_final_member_order_verified": true,
+        "artifact_sha256": {
+          "llvm-pie.elf": "a1d0f36715055e26ec8c6d896d75f4afc0f8b3e5207de6ae18bef0c8a8ba225e",
+          "eboot.elf": "4eae7d043cac5d833a4d0d7c9a32441178971a41e8bc195396e7b2b67c93e9bd",
+          "inspect.txt": "f12255e05c255dbb149785c92b50f78a2b7277cf1a5eb18fa5c88606de837b96",
+          "stage-manifest.json": "58957857832dc7d7974dc5fe8c4edc305477ebcb0032fdde9fff7ba2423fffbc",
+          "title/PPSA99190/eboot.bin": "acc8be3dabc88d9263bde3e0c8ef392de05d866db797d35b32c019cf7de4f8a0",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "link_validator_revision": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+        "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+        "historical_current_source_differences": []
+      }
+    },
+    {
+      "profile": "offline-integrated-vector-bounded",
+      "fixture": "minimal",
+      "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+      "private_manifest": ".local/v03-link-bounded-minimal-001/manifest.private.json",
+      "private_manifest_sha256": "2765856875d2aba227b544f149334b595f49b1dede3d728502e062cd09cd5090",
+      "session_exit_code": 0,
+      "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+      "profile_manifest_sha256": "7cef2aa0ed61b982a9a8b31ed6bfb597891ffb97f07bbb22e14fd7f1f7786470",
+      "driver_archive_sha256": "0659668538b439c55622091d3025c829b4cb05a34e9f8ec92343ea880d079366",
+      "cache_identity_sha256": "9818e5b85f8b3c2acf5bc0405636ee78c73026873142b0945a5a6037273332ac",
+      "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+      "generic_ABI": 3,
+      "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+      "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+      "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+      "named_source_sha256": {
+        "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+        "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+        "benchmarks/vulkan_minimal/main.c": "6e6f805c51f7685b9e5a7864930e3b4b85accb63cd752c7964215860bf166d0b"
+      },
+      "artifact_sha256": {
+        "llvm-pie.elf": "c5b9c61b19d6331b136fdab638412f14fe94b061f92b9ea07d389af3368dc93b",
+        "eboot.elf": "5978b1ea4af6b62cfe2a139c5062056c703fe3734c8f6c6cfdc0ba8aef0d9734",
+        "inspect.txt": "41af80b043655b9582dd9c41265eeb8a6358cde9316f727892c30ba59d7dc662",
+        "stage-manifest.json": "63016a22046d184984a04047f90d2ec540b327fb5942d015157fb0e6fb09385e",
+        "title/PPSA99190/eboot.bin": "138bd9196db3ad4f2b07e6e1dfc0d896092c7d3dcf69661f4d8acc2c96099323",
+        "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+      },
+      "free_C_bytes_before_resumed_start": 5907144704,
+      "postvalidation": {
+        "profile": "offline-integrated-vector-bounded",
+        "fixture": "minimal",
+        "private_manifest": ".local/v03-link-bounded-minimal-001/manifest.private.json",
+        "private_manifest_sha256": "2765856875d2aba227b544f149334b595f49b1dede3d728502e062cd09cd5090",
+        "unique_artifact_bodies_rehashed": 30,
+        "generated_manifest_entries_relocated_and_rehashed": 13,
+        "stage_files_rehashed": 19,
+        "raw_PIE": {
+          "program_headers": 5,
+          "LOAD_segments": 4
+        },
+        "upstream_converted_ELF_and_app_SELF_checks": 2,
+        "host_app_and_runtime_SELF_integrity_checks": 2,
+        "exact_profile_archive_cache_ABI_SDK_binding": true,
+        "pristine_first_final_member_order_verified": true,
+        "artifact_sha256": {
+          "llvm-pie.elf": "c5b9c61b19d6331b136fdab638412f14fe94b061f92b9ea07d389af3368dc93b",
+          "eboot.elf": "5978b1ea4af6b62cfe2a139c5062056c703fe3734c8f6c6cfdc0ba8aef0d9734",
+          "inspect.txt": "41af80b043655b9582dd9c41265eeb8a6358cde9316f727892c30ba59d7dc662",
+          "stage-manifest.json": "63016a22046d184984a04047f90d2ec540b327fb5942d015157fb0e6fb09385e",
+          "title/PPSA99190/eboot.bin": "138bd9196db3ad4f2b07e6e1dfc0d896092c7d3dcf69661f4d8acc2c96099323",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+        "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+        "historical_current_source_differences": []
+      }
+    },
+    {
+      "profile": "offline-integrated-vector-bounded",
+      "fixture": "corpus",
+      "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+      "private_manifest": ".local/v03-link-bounded-corpus-001/manifest.private.json",
+      "private_manifest_sha256": "4579e3d2737ee9825801a4e0d215bc363c5bcaa5cf31147ca12b5d789b85e310",
+      "session_exit_code": 0,
+      "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+      "profile_manifest_sha256": "7cef2aa0ed61b982a9a8b31ed6bfb597891ffb97f07bbb22e14fd7f1f7786470",
+      "driver_archive_sha256": "0659668538b439c55622091d3025c829b4cb05a34e9f8ec92343ea880d079366",
+      "cache_identity_sha256": "9818e5b85f8b3c2acf5bc0405636ee78c73026873142b0945a5a6037273332ac",
+      "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+      "generic_ABI": 3,
+      "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+      "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+      "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+      "named_source_sha256": {
+        "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+        "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+        "driver/mesa/corpus/corpus_runner.c": "d5a46914820baea0bb2eb67dea242350435428a18d31aba626dd8d6bcb82554d",
+        "driver/mesa/standalone_corpus_native.c": "4b7697a9e942a3d7153c49e4dcf9fced948aab2e9108ed69c24cf42be9970027"
+      },
+      "artifact_sha256": {
+        "llvm-pie.elf": "2883e4dcbeb08de262ae7e3cdeb830da34ed58205012d2c01ea577dc1c60f078",
+        "eboot.elf": "322d6f2051ce4625bf2790f8e17f615f24ae506efcff5fbe5d07f68463fdea8d",
+        "inspect.txt": "4e88100a8c5cf511e3573a24568481a33c9152291af161dad1de7116f2416983",
+        "stage-manifest.json": "94aa2b96809065a72b41b6ca12826678be36c9090a66d95b4458b57b9e3c1720",
+        "title/PPSA99190/eboot.bin": "82243b73829e67ee614b309592d24ba62bb8f97d1d0a89b3b350e305d432b1cd",
+        "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+      },
+      "free_C_bytes_before_resumed_start": 5906972672,
+      "postvalidation": {
+        "profile": "offline-integrated-vector-bounded",
+        "fixture": "corpus",
+        "private_manifest": ".local/v03-link-bounded-corpus-001/manifest.private.json",
+        "private_manifest_sha256": "4579e3d2737ee9825801a4e0d215bc363c5bcaa5cf31147ca12b5d789b85e310",
+        "unique_artifact_bodies_rehashed": 28,
+        "generated_manifest_entries_relocated_and_rehashed": 11,
+        "stage_files_rehashed": 19,
+        "raw_PIE": {
+          "program_headers": 5,
+          "LOAD_segments": 4
+        },
+        "upstream_converted_ELF_and_app_SELF_checks": 2,
+        "host_app_and_runtime_SELF_integrity_checks": 2,
+        "exact_profile_archive_cache_ABI_SDK_binding": true,
+        "pristine_first_final_member_order_verified": true,
+        "artifact_sha256": {
+          "llvm-pie.elf": "2883e4dcbeb08de262ae7e3cdeb830da34ed58205012d2c01ea577dc1c60f078",
+          "eboot.elf": "322d6f2051ce4625bf2790f8e17f615f24ae506efcff5fbe5d07f68463fdea8d",
+          "inspect.txt": "4e88100a8c5cf511e3573a24568481a33c9152291af161dad1de7116f2416983",
+          "stage-manifest.json": "94aa2b96809065a72b41b6ca12826678be36c9090a66d95b4458b57b9e3c1720",
+          "title/PPSA99190/eboot.bin": "82243b73829e67ee614b309592d24ba62bb8f97d1d0a89b3b350e305d432b1cd",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+        "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+        "historical_current_source_differences": []
+      }
+    },
+    {
+      "profile": "offline-integrated-vector-h3-recompute",
+      "fixture": "minimal",
+      "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+      "private_manifest": ".local/v03-link-recompute-minimal-001/manifest.private.json",
+      "private_manifest_sha256": "5e60fb112ae384bb4b44e54d86daaf0cbd9c54c9f2bcc08e834278ef74e185bb",
+      "session_exit_code": 0,
+      "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+      "profile_manifest_sha256": "249452dd7d4900df23328a0b339e077ccc7be9c5a403d5b07d1be76a627202ed",
+      "driver_archive_sha256": "29a1258365d57b7199a94b6e30c3e7e66963f90cdbab086d2d691812cd2483f2",
+      "cache_identity_sha256": "eab826ba7df958655f62cc00b4256fa7e3375e47552a0fd64d071507c11c94f7",
+      "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+      "generic_ABI": 3,
+      "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+      "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+      "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+      "named_source_sha256": {
+        "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+        "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+        "benchmarks/vulkan_minimal/main.c": "6e6f805c51f7685b9e5a7864930e3b4b85accb63cd752c7964215860bf166d0b"
+      },
+      "artifact_sha256": {
+        "llvm-pie.elf": "9ecb896a75c5315f46f877925bf72291c24ef25fcb0a96e7961c2876b412d7fe",
+        "eboot.elf": "97e6a3f6e9ebe69905f19cb5d34bbd29cedb97e637a61e7638c3528889c50de9",
+        "inspect.txt": "1d62aafa7572acb848eee3ba0849029c2d5ff6b4a7fa5128c814513dc2c016ef",
+        "stage-manifest.json": "bf7f8439ce9e2ae798899d32a5eb2fe6adbcd552d85542dde7ce79c55aedc99a",
+        "title/PPSA99190/eboot.bin": "8d3862abf69e350d98631a615b88f12d37d582fadcc43985cea5973d4aed7f4f",
+        "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+      },
+      "free_C_bytes_before_resumed_start": 5506244608,
+      "postvalidation": {
+        "profile": "offline-integrated-vector-h3-recompute",
+        "fixture": "minimal",
+        "private_manifest": ".local/v03-link-recompute-minimal-001/manifest.private.json",
+        "private_manifest_sha256": "5e60fb112ae384bb4b44e54d86daaf0cbd9c54c9f2bcc08e834278ef74e185bb",
+        "unique_artifact_bodies_rehashed": 30,
+        "generated_manifest_entries_relocated_and_rehashed": 13,
+        "stage_files_rehashed": 19,
+        "raw_PIE": {
+          "program_headers": 5,
+          "LOAD_segments": 4
+        },
+        "upstream_converted_ELF_and_app_SELF_checks": 2,
+        "host_app_and_runtime_SELF_integrity_checks": 2,
+        "exact_profile_archive_cache_ABI_SDK_binding": true,
+        "pristine_first_final_member_order_verified": true,
+        "artifact_sha256": {
+          "llvm-pie.elf": "9ecb896a75c5315f46f877925bf72291c24ef25fcb0a96e7961c2876b412d7fe",
+          "eboot.elf": "97e6a3f6e9ebe69905f19cb5d34bbd29cedb97e637a61e7638c3528889c50de9",
+          "inspect.txt": "1d62aafa7572acb848eee3ba0849029c2d5ff6b4a7fa5128c814513dc2c016ef",
+          "stage-manifest.json": "bf7f8439ce9e2ae798899d32a5eb2fe6adbcd552d85542dde7ce79c55aedc99a",
+          "title/PPSA99190/eboot.bin": "8d3862abf69e350d98631a615b88f12d37d582fadcc43985cea5973d4aed7f4f",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+        "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+        "historical_current_source_differences": []
+      }
+    },
+    {
+      "profile": "offline-integrated-vector-h3-recompute",
+      "fixture": "corpus",
+      "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+      "private_manifest": ".local/v03-link-recompute-corpus-001/manifest.private.json",
+      "private_manifest_sha256": "3d0ef01d391dcb09c5ea2bf321735243c9c7f4be07b6e971d16245b1fcf8cfc3",
+      "session_exit_code": 0,
+      "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+      "profile_manifest_sha256": "249452dd7d4900df23328a0b339e077ccc7be9c5a403d5b07d1be76a627202ed",
+      "driver_archive_sha256": "29a1258365d57b7199a94b6e30c3e7e66963f90cdbab086d2d691812cd2483f2",
+      "cache_identity_sha256": "eab826ba7df958655f62cc00b4256fa7e3375e47552a0fd64d071507c11c94f7",
+      "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+      "generic_ABI": 3,
+      "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+      "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+      "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+      "named_source_sha256": {
+        "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+        "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+        "driver/mesa/corpus/corpus_runner.c": "d5a46914820baea0bb2eb67dea242350435428a18d31aba626dd8d6bcb82554d",
+        "driver/mesa/standalone_corpus_native.c": "4b7697a9e942a3d7153c49e4dcf9fced948aab2e9108ed69c24cf42be9970027"
+      },
+      "artifact_sha256": {
+        "llvm-pie.elf": "8f3fbe9de2ebdcc90644e450fe6ae7d6fe6537b5ccf776e603a00de7f58b0923",
+        "eboot.elf": "5add69e1024127978440facae4a043164893c1b800d871dbba3445ccef3d0a5b",
+        "inspect.txt": "995c337c1ea45f3c24f7d115a91a972f39847d67df42b38468c6eaf9011f6abb",
+        "stage-manifest.json": "b632344dc83167a7afb88a91a79ffb9c99005e6ea2485a618d6a982984fddf2f",
+        "title/PPSA99190/eboot.bin": "7513f5b53a7132c91df507c1fbd5c50b8acc5f025c9e42105e5ecc48a76b3e2d",
+        "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+      },
+      "free_C_bytes_before_resumed_start": 5506240512,
+      "postvalidation": {
+        "profile": "offline-integrated-vector-h3-recompute",
+        "fixture": "corpus",
+        "private_manifest": ".local/v03-link-recompute-corpus-001/manifest.private.json",
+        "private_manifest_sha256": "3d0ef01d391dcb09c5ea2bf321735243c9c7f4be07b6e971d16245b1fcf8cfc3",
+        "unique_artifact_bodies_rehashed": 28,
+        "generated_manifest_entries_relocated_and_rehashed": 11,
+        "stage_files_rehashed": 19,
+        "raw_PIE": {
+          "program_headers": 5,
+          "LOAD_segments": 4
+        },
+        "upstream_converted_ELF_and_app_SELF_checks": 2,
+        "host_app_and_runtime_SELF_integrity_checks": 2,
+        "exact_profile_archive_cache_ABI_SDK_binding": true,
+        "pristine_first_final_member_order_verified": true,
+        "artifact_sha256": {
+          "llvm-pie.elf": "8f3fbe9de2ebdcc90644e450fe6ae7d6fe6537b5ccf776e603a00de7f58b0923",
+          "eboot.elf": "5add69e1024127978440facae4a043164893c1b800d871dbba3445ccef3d0a5b",
+          "inspect.txt": "995c337c1ea45f3c24f7d115a91a972f39847d67df42b38468c6eaf9011f6abb",
+          "stage-manifest.json": "b632344dc83167a7afb88a91a79ffb9c99005e6ea2485a618d6a982984fddf2f",
+          "title/PPSA99190/eboot.bin": "7513f5b53a7132c91df507c1fbd5c50b8acc5f025c9e42105e5ecc48a76b3e2d",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+        "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+        "historical_current_source_differences": []
+      }
+    }
+  ],
+  "static_process_logs": [
+    {
+      "label": "ABI-control-NM",
+      "exit_code": 0,
+      "stdout_sha256": "65f3706f7448b79520715a03b877cdfa18af9d0be684191e1ed2eccaf5586f11",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "224a0a61cdbff2433a3da77dfa34737cb8e3bf2c4d205ec9d8731a8e1342a098",
+      "consumed_files": 13,
+      "local_DLL_inventory_counts": [
+        11
+      ]
+    },
+    {
+      "label": "ABI-bounded-NM",
+      "exit_code": 0,
+      "stdout_sha256": "65f3706f7448b79520715a03b877cdfa18af9d0be684191e1ed2eccaf5586f11",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "17b867ed1e3b8dbe2b8699dcad42724f5ca4f11a199be7958a61fa159009dd06",
+      "consumed_files": 13,
+      "local_DLL_inventory_counts": [
+        11
+      ]
+    },
+    {
+      "label": "ABI-vector-h3-NM",
+      "exit_code": 0,
+      "stdout_sha256": "65f3706f7448b79520715a03b877cdfa18af9d0be684191e1ed2eccaf5586f11",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "bda77f119e0971e16e8356197678cc40c0245245232682738824e359214ead6f",
+      "consumed_files": 13,
+      "local_DLL_inventory_counts": [
+        11
+      ]
+    },
+    {
+      "label": "ABI-recompute-NM",
+      "exit_code": 0,
+      "stdout_sha256": "aabd5da960e2e3fa259698c50fc5e72984753b308d038b7790b4d90e3dc31a87",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "47949712015ce7b16831cfaee2ac0e8d2811b6e1e9a170f4fc39b4b711faba23",
+      "consumed_files": 13,
+      "local_DLL_inventory_counts": [
+        11
+      ]
+    },
+    {
+      "label": "0-upstream-converted-ELF",
+      "exit_code": 0,
+      "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "e0a8365675bcd5e5c3ccd4765ced7b4eba63226450c0866c1e38cda380230bd0",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "0-upstream-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "76c14cacb0d5a6d5fde7c66a712fd222e236a76c406f7aa32b77fbc2f0232c06",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "0-host-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "60cff3e587a5a2fbfff3b93a053184d7a2cc832cb928f193d9eefc07e1d21b7c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "8e7a2e9d26e9dd10bb8377221ad8894793324affcc5322132d031a10253e7af9",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    },
+    {
+      "label": "0-host-runtime-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "4fa074085e8005fd169cb7dba61669a6221a1679eb6947d22f6fda6da83fb5aa",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    },
+    {
+      "label": "1-upstream-converted-ELF",
+      "exit_code": 0,
+      "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "08cfe63f5d4a5bb66394b506de8223a44907804559de9b8125fd5641008dcd20",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "1-upstream-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "f5e97f911309426457408d0aef586f96a12e11e50e707a160d686d366f8fd192",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "1-host-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "46bf08614878785aa1205a44a0a8987d13940a315d8969ce3f688999e59f36c7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "d7a63671362c6fae3af7e343d74646e608daf784d32fdfa854fc88d64cb10fa5",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    },
+    {
+      "label": "1-host-runtime-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "75cc470242329b2405641b949a1714f588f7539bbe3d95a6cf022c21c39adf0c",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    },
+    {
+      "label": "2-upstream-converted-ELF",
+      "exit_code": 0,
+      "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "f39b7b6e7596e0e376fd6d6e39d4b08ed1e7d668e4bd9478c3f001df31818b72",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "2-upstream-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "de9d4a0d0f92a73fb4b59c0c53e452e38cfc3bb4ecce4f8fb5bcf6bee2e41db2",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "2-host-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "11ed0106cd2b2d6bede24f9d8e8c6c665eb7dec3b9777d90624f618e8ce46005",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "b9b18c6496dbf23d8d84e1d91833d46317dda5291fd035cc27834e78e4602aee",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    },
+    {
+      "label": "2-host-runtime-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "0bf3b222546c4b01933a575ef2a84fa30a05cf414f50b6b66881149a53b657ee",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    },
+    {
+      "label": "3-upstream-converted-ELF",
+      "exit_code": 0,
+      "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "f697503b0bcbb8e11e248a06661e3e2651916fc6e5487ad1778f89e16b64452c",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "3-upstream-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "7cabc707e7890cbecd462a07155a5b3ac68acf2307336fcbe11f2694866271be",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "3-host-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "f12255e05c255dbb149785c92b50f78a2b7277cf1a5eb18fa5c88606de837b96",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "7c59adc1a8dab13815f0b815a0ca03fda44c8303e9be83a62a119ea7409d8f42",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    },
+    {
+      "label": "3-host-runtime-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "d4df884ff431b96593d363df3783d55caee4b51018d7e9463301a1da745ab94f",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    },
+    {
+      "label": "4-upstream-converted-ELF",
+      "exit_code": 0,
+      "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "338c833e7463ff37a6b12f760ae00212df34ee65b64cc66b8f8f566a4207a378",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "4-upstream-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "f3147e0271dbf0d275ea151f0dd2702bf74977c99ffc814607b2de895a2e6f6f",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "4-host-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "41af80b043655b9582dd9c41265eeb8a6358cde9316f727892c30ba59d7dc662",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "217164e27c566f69c98d9fc021e5d851ec61d424d112589b415901a6ccf90af4",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    },
+    {
+      "label": "4-host-runtime-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "68d0ce344786f6c1dfce891fde6ab1d49f876c2ca7b124fc9caf3654b7a33c64",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    },
+    {
+      "label": "5-upstream-converted-ELF",
+      "exit_code": 0,
+      "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "0202f0994daa726febf30e9a26fbb56cdaa5757faaeec45a45504d65430745b2",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "5-upstream-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "3ee7faad2bd6fc046fb808131ab7df4c71697a63c9f3b35514d5c08a971335bc",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "5-host-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "4e88100a8c5cf511e3573a24568481a33c9152291af161dad1de7116f2416983",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "1b29f2b05c8e8d5c1f7e6b186404439fdfcbdc68ca496215037f2e733b710f6d",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    },
+    {
+      "label": "5-host-runtime-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "37bc370372bbc382ab499913d982f0666408139a74f758766568c76ec137cb77",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    },
+    {
+      "label": "6-upstream-converted-ELF",
+      "exit_code": 0,
+      "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "18d2facb3910c944b9db96aae4d13210aa16420c96b24016048c6dab79f61ffe",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "6-upstream-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "e2ab814260f8549e89155bbfeda613cd4b12fc6ec0ba83f3f222883ab459b460",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "6-host-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "1d62aafa7572acb848eee3ba0849029c2d5ff6b4a7fa5128c814513dc2c016ef",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "eabb87157f72f4a6d4296bea7e53edf372ad8557b6c452b3c7d1f4779cdbd19b",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    },
+    {
+      "label": "6-host-runtime-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "fd252eac3b324627ec56ac6565d85a817fa9b64850b341b45922fffa15504fd5",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    },
+    {
+      "label": "7-upstream-converted-ELF",
+      "exit_code": 0,
+      "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "9c382e8bb08fb987a19031fc28a4b468434a29787f58bd529988f23dff7d2015",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "7-upstream-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "22755778194b7d0f51f1c65b34c0b2935206882cef591cf9b957bf7a93839deb",
+      "consumed_files": 7,
+      "local_DLL_inventory_counts": [
+        4,
+        0
+      ]
+    },
+    {
+      "label": "7-host-app-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "995c337c1ea45f3c24f7d115a91a972f39847d67df42b38468c6eaf9011f6abb",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "3b4f644f5b7ac367cd9df5443808c31dd22dbf249c7c6e799b0f64a68ef78dd4",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    },
+    {
+      "label": "7-host-runtime-SELF",
+      "exit_code": 0,
+      "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "per_use_input_proof_sha256": "8b7fc9584dcd6c6a05219ec1025239be1b73405cec6828594b5ffdfade665ca3",
+      "consumed_files": 26,
+      "local_DLL_inventory_counts": [
+        0,
+        24
+      ]
+    }
+  ],
+  "original_NM_package_pin_scopes": [
+    {
+      "profile": "offline-integrated-control",
+      "fixture": "minimal",
+      "retained_original_package_DLLs": [
+        "libLLVM-23.dll",
+        "libc++.dll",
+        "libclang-cpp.dll",
+        "libunwind.dll"
+      ],
+      "additional_current_directory_DLLs": [
+        "libclang_rt.asan_dynamic-x86_64.dll",
+        "libffi-8.dll",
+        "liblldb.dll",
+        "libomp.dll",
+        "libpython3.14.dll",
+        "libpython3.dll",
+        "libwinpthread-1.dll"
+      ]
+    },
+    {
+      "profile": "offline-integrated-control",
+      "fixture": "corpus",
+      "retained_original_package_DLLs": [
+        "libLLVM-23.dll",
+        "libc++.dll",
+        "libclang-cpp.dll",
+        "libunwind.dll"
+      ],
+      "additional_current_directory_DLLs": [
+        "libclang_rt.asan_dynamic-x86_64.dll",
+        "libffi-8.dll",
+        "liblldb.dll",
+        "libomp.dll",
+        "libpython3.14.dll",
+        "libpython3.dll",
+        "libwinpthread-1.dll"
+      ]
+    },
+    {
+      "profile": "offline-integrated-vector-h3",
+      "fixture": "minimal",
+      "retained_original_package_DLLs": [
+        "libLLVM-23.dll",
+        "libc++.dll",
+        "libclang-cpp.dll",
+        "libunwind.dll"
+      ],
+      "additional_current_directory_DLLs": [
+        "libclang_rt.asan_dynamic-x86_64.dll",
+        "libffi-8.dll",
+        "liblldb.dll",
+        "libomp.dll",
+        "libpython3.14.dll",
+        "libpython3.dll",
+        "libwinpthread-1.dll"
+      ]
+    },
+    {
+      "profile": "offline-integrated-vector-h3",
+      "fixture": "corpus",
+      "retained_original_package_DLLs": [
+        "libLLVM-23.dll",
+        "libc++.dll",
+        "libclang-cpp.dll",
+        "libunwind.dll"
+      ],
+      "additional_current_directory_DLLs": [
+        "libclang_rt.asan_dynamic-x86_64.dll",
+        "libffi-8.dll",
+        "liblldb.dll",
+        "libomp.dll",
+        "libpython3.14.dll",
+        "libpython3.dll",
+        "libwinpthread-1.dll"
+      ]
+    },
+    {
+      "profile": "offline-integrated-vector-bounded",
+      "fixture": "minimal",
+      "retained_original_package_DLLs": [
+        "libLLVM-23.dll",
+        "libc++.dll",
+        "libclang-cpp.dll",
+        "libunwind.dll"
+      ],
+      "additional_current_directory_DLLs": [
+        "libclang_rt.asan_dynamic-x86_64.dll",
+        "libffi-8.dll",
+        "liblldb.dll",
+        "libomp.dll",
+        "libpython3.14.dll",
+        "libpython3.dll",
+        "libwinpthread-1.dll"
+      ]
+    },
+    {
+      "profile": "offline-integrated-vector-bounded",
+      "fixture": "corpus",
+      "retained_original_package_DLLs": [
+        "libLLVM-23.dll",
+        "libc++.dll",
+        "libclang-cpp.dll",
+        "libunwind.dll"
+      ],
+      "additional_current_directory_DLLs": [
+        "libclang_rt.asan_dynamic-x86_64.dll",
+        "libffi-8.dll",
+        "liblldb.dll",
+        "libomp.dll",
+        "libpython3.14.dll",
+        "libpython3.dll",
+        "libwinpthread-1.dll"
+      ]
+    },
+    {
+      "profile": "offline-integrated-vector-h3-recompute",
+      "fixture": "minimal",
+      "retained_original_package_DLLs": [
+        "libLLVM-23.dll",
+        "libc++.dll",
+        "libclang-cpp.dll",
+        "libunwind.dll"
+      ],
+      "additional_current_directory_DLLs": [
+        "libclang_rt.asan_dynamic-x86_64.dll",
+        "libffi-8.dll",
+        "liblldb.dll",
+        "libomp.dll",
+        "libpython3.14.dll",
+        "libpython3.dll",
+        "libwinpthread-1.dll"
+      ]
+    },
+    {
+      "profile": "offline-integrated-vector-h3-recompute",
+      "fixture": "corpus",
+      "retained_original_package_DLLs": [
+        "libLLVM-23.dll",
+        "libc++.dll",
+        "libclang-cpp.dll",
+        "libunwind.dll"
+      ],
+      "additional_current_directory_DLLs": [
+        "libclang_rt.asan_dynamic-x86_64.dll",
+        "libffi-8.dll",
+        "liblldb.dll",
+        "libomp.dll",
+        "libpython3.14.dll",
+        "libpython3.dll",
+        "libwinpthread-1.dll"
+      ]
+    }
+  ],
+  "accepted_current_LLVM_directory_DLLs": {
+    "libLLVM-23.dll": "7913a4fecb6172756dbb35d08ac487fb0b0f0642e7adee166305984f3fa96511",
+    "libc++.dll": "81fb50f0866840d7e5a1d35d48cf31adc02f623a61d8b77daf62881e1e59401b",
+    "libclang-cpp.dll": "de0e788d706e25df582ffba132c50ed57568cb669d09acd78cba84b0b5a04d48",
+    "libclang_rt.asan_dynamic-x86_64.dll": "23f93e1d3f4b13a5a8447f78c2bcd08ab1c98fd891ea785b8fa395030d17c05d",
+    "libffi-8.dll": "ea32ce9aad2fd63ca7064b23a3b3ac68e98ea73b8fe171d2cfc9e9a10ce7fc85",
+    "liblldb.dll": "e9d268f9156fac6b7bd4cf299a0f3881d4e5de07b99652cbb5632ad6048e71cb",
+    "libomp.dll": "2bbae398a027e33936be6882daa010533934c4daa40013e3077a31cbb5876b79",
+    "libpython3.14.dll": "37f48732aaa305ad257f8d09ab26f03c03573fb0aea02273048014c0d3e06fd1",
+    "libpython3.dll": "6368eeb3c56200a7aa9033cc49a71b8bae3545dccb903f2b70056d464b052865",
+    "libunwind.dll": "b0636a4281610124704adb2be2edf5642e830d86c68b7f27dbc9c8154705a780",
+    "libwinpthread-1.dll": "7658f9e5e89213af287d342c554b8abcb5b2700b4a44d02184b56004b104ceec"
+  },
+  "DLL_scope_explanation": "All eight original manifests retain the same four compiler-package DLL pins. The corrected checker compares those pins and separately fixes eleven current LLVM-directory DLLs by name/hash, including seven additional directory files. Original pins are not missing.",
+  "policies": {
+    "full_snapshot": "Complete build/profile/SDK/source entry and final snapshots; not rehashed around every static subprocess",
+    "per_use": "Entry-bound content hashes of exact inspected file, tool/validator and local packager DLL inventory before and after every static process",
+    "runtime_limits": "Windows system DLLs and Python standard-library/extension files outside executable-adjacent local DLL inventories are not cryptographically inventoried; hermetic execution and adversarial race elimination are not claimed",
+    "historical_before_use_limit": "Original artifact builders and first-four postchecker did not establish the complete NM/SELF adjacent-DLL/CWD before-use closure; their manifests remain historical, and this corrected all-eight run revalidates the artifacts without relinking"
+  },
+  "guard_evidence": "pc-next-v03-postvalidation-guard-proof-20261023.json",
+  "guard_evidence_commit": "0d52e6842047439df5348883c809e2579a07f441",
+  "preserved_prior_failed_links": [
+    {
+      "private_directory": ".local/.v03-link-control-corpus-001.partial-5c4342b08bde45d08f911274f892c54a",
+      "status": "incomplete_not_published",
+      "cause": "Pinned public SDK isfinite qualified _Generic associations rejected by strict C11 Clang",
+      "resolution": "Native-entry-only compatibility fix 17c07c9; exact old/fixed target and IEEE-bit CPU regressions recorded separately",
+      "counted_as_pass": false
+    },
+    {
+      "private_directory": ".local/.v03-link-vector-h3-minimal-001.partial-93c0a98325264a1faf19bbcd12937edc",
+      "status": "incomplete_not_published",
+      "cause": "C: capacity exhaustion during ld.lld output",
+      "resolution": "Explicitly authorized closed generated aggregate cleanup, then fresh output002 with capacity guard",
+      "counted_as_pass": false
+    }
+  ],
+  "earlier_first_four_evidence": "pc-next-v03-first-profiles-link-proof-20261023.json",
+  "original_artifacts_relinked_for_this_postvalidation": false,
+  "production_driver_or_application_modified": false,
+  "SDK_toolchain_modified": false,
+  "persistent_caches_enabled": false,
+  "target_native_executions": 0,
+  "GPU_executions": 0,
+  "PS5_connections": 0,
+  "console_health_queries": 0,
+  "deployment": false,
+  "network": false,
+  "CI": false,
+  "native_runtime_qualified": false,
+  "achieved_GPU_speedup": null,
+  "qualification": "PC compilation/link/package, actual source/ABI/cache/artifact binding and corrected static inspection only; no target/native correctness, speed, stability or client-adapter compatibility qualification"
+}
