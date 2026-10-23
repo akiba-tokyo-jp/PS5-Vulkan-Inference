@@ -1,0 +1,126 @@
+{
+  "schema": "ps5-PC-archive-writer-alignment-followup-v1",
+  "date": "2026-10-23",
+  "id": "A01",
+  "branch": "pc-next/a01-archive-body-alignment",
+  "control": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+  "implementation_revision": "Commit containing this report; exact normalized Git and checked working-tree source hashes below bind the implementation.",
+  "report": "docs/experiments/pc-a01-archive-body-alignment.md",
+  "status": "actual_host_index_and_symbol_checks_passed_full_704_recovery_separate",
+  "runtime_source_delta": false,
+  "source_sha256": {
+    "driver/mesa/build_members.py": "c6d63e8ea758de81045b6ea647daf86d9b2b758feafb69f64647f2b5e488b637",
+    "driver/mesa/check_archive_alignment.py": "56cb6285f4510244aebc69a4b5f93801ff42bf34c5d1c9cf1357b1b8f1e597c8",
+    "driver/mesa/test_archive_alignment.py": "0ffd1e5d19b138d59fc2d96d8b88da890e26c4c230158e58fe04f9523f159580"
+  },
+  "checked_worktree_sha256": {
+    "driver/mesa/build_members.py": "c6d63e8ea758de81045b6ea647daf86d9b2b758feafb69f64647f2b5e488b637",
+    "driver/mesa/check_archive_alignment.py": "56cb6285f4510244aebc69a4b5f93801ff42bf34c5d1c9cf1357b1b8f1e597c8",
+    "driver/mesa/test_archive_alignment.py": "0ffd1e5d19b138d59fc2d96d8b88da890e26c4c230158e58fe04f9523f159580"
+  },
+  "parser_unchanged": true,
+  "actual_runs": [
+    {
+      "mode": "normal",
+      "receipt": ".local/a01-alignment-real-002/manifest.private.json",
+      "receipt_sha256": "bdd52c4ad58816e8445266e59c996b4c248c7e4b7830bbe4afbb7f61bbf84c73",
+      "legacy_alignment_failures": 4,
+      "corrected_GNU_indexing_and_NM_passes": 8,
+      "member_occurrences_verified": 16,
+      "ELF_objects_compiled": 3,
+      "actual_host_tool_calls": 35,
+      "all_GNU_long_name_tables_verified": true,
+      "all_raw_ELF_body_offsets_8_aligned": true,
+      "all_order_content_duplicate_and_symbol_checks_passed": true,
+      "compiler_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455"
+    },
+    {
+      "mode": "optimized",
+      "receipt": ".local/a01-alignment-real-003-O/manifest.private.json",
+      "receipt_sha256": "547b4a97519c4d0bf90a9d3b8234f588e37dc39bece20b60440ae09680ff824a",
+      "legacy_alignment_failures": 4,
+      "corrected_GNU_indexing_and_NM_passes": 8,
+      "member_occurrences_verified": 16,
+      "ELF_objects_compiled": 3,
+      "actual_host_tool_calls": 35,
+      "all_GNU_long_name_tables_verified": true,
+      "all_raw_ELF_body_offsets_8_aligned": true,
+      "all_order_content_duplicate_and_symbol_checks_passed": true,
+      "compiler_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455"
+    }
+  ],
+  "focused_unittest": [
+    {
+      "mode": "normal",
+      "tests": 61,
+      "passed": 61,
+      "skipped": 0,
+      "modules": [
+        "test_archive_alignment",
+        "test_build_plan",
+        "test_archive_layout",
+        "test_complete_archive",
+        "test_object_shards"
+      ]
+    },
+    {
+      "mode": "optimized",
+      "tests": 61,
+      "passed": 61,
+      "skipped": 0,
+      "modules": [
+        "test_archive_alignment",
+        "test_build_plan",
+        "test_archive_layout",
+        "test_complete_archive",
+        "test_object_shards"
+      ]
+    }
+  ],
+  "new_unit_fixtures": {
+    "count": 4,
+    "name_body_residue_combinations": 64,
+    "duplicate_occurrences": true,
+    "UTF8_encoded_name_bytes": true,
+    "empty_archive": true,
+    "original_archive_unchanged": true
+  },
+  "required_composition": [
+    "NUL-pad stored BSD extended names using actual archive offset plus 60-byte header plus encoded-name length to align the following ELF body to8.",
+    "Before any index exists, invoke llvm-ar --format=gnu s on that freshly written archive."
+  ],
+  "historical_findings": [
+    {
+      "kind": "legacy_unpadded_writer",
+      "result": "Actual LLVM indexer rejected all four odd name-length residues with Insufficient alignment; four even residues indexed on these inert ELF fixtures."
+    },
+    {
+      "kind": "padding_without_explicit_GNU_index",
+      "result": "Indexing succeeded but default BSD __.SYMDEF index was rejected by the unchanged parser.",
+      "private_failure_receipt": ".local/.a01-alignment-real-001.partial-bff7827503414d389861fe37d61c3658/FAILED.private.json",
+      "receipt_sha256": "12b0814bcbb5b22337460ac7e07409ee0852b21046ee7ee3db09c3fc0cda1327",
+      "superseded": true
+    },
+    {
+      "kind": "already_indexed_BSD_conversion_probe",
+      "result": "GNU format requested only after a BSD index exists did not convert the archive. The maintained path selects GNU format at its first index."
+    }
+  ],
+  "limits": [
+    "Small inert ELF fixture evidence does not establish successful full704 recovery.",
+    "Original compiled704 shard objects and root worktree were not modified or reused by these fixtures.",
+    "Windows system DLLs and arbitrary runtime-loaded plugins remain unqualified.",
+    "Checks were performed on precommit source bytes bound by the retained input hashes; no code changed after actual runs."
+  ],
+  "forbidden_operations": {
+    "target_ELF_execution": false,
+    "native_driver_or_GPU_execution": false,
+    "PS5_access": false,
+    "CI": false,
+    "network": false,
+    "publication": false,
+    "deployment": false,
+    "SDK_or_toolchain_writes": false,
+    "application_code_changes": false
+  }
+}

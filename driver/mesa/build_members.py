@@ -47,6 +47,9 @@ def replace_occurrences(base,output,replacements,llvm_ar):
             if key in replacements:
                 body=replacements[key].read_bytes()
             encoded=key[0].encode('utf-8')
+            # BSD extended names include NUL padding in their stored length.
+            # Align the ELF body itself, including the current header offset.
+            encoded+=b'\0'*(-(archive.tell()+60+len(encoded))%8)
             body=encoded+body
             header=('%-16s%-12s%-6s%-6s%-8s%-10s`\n' %
                     ('#1/'+str(len(encoded)),'0','0','0','100644',len(body))).encode('ascii')
@@ -55,7 +58,8 @@ def replace_occurrences(base,output,replacements,llvm_ar):
             archive.write(body)
             if len(body)%2:
                 archive.write(b'\n')
-    run([llvm_ar,'s',output])
+    # Keep the completed archive in the GNU format understood by members().
+    run([llvm_ar,'--format=gnu','s',output])
 
 
 def select_object_shard(selected,args):
