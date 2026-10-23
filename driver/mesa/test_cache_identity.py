@@ -6,6 +6,7 @@ import unittest
 from build_checks import BuildInputError
 from build_idle_marker import PIN
 from cache_identity import derive, source_patch
+from verify_cache_identity_build import validate as validate_build
 
 
 class CacheIdentityTests(unittest.TestCase):
@@ -45,6 +46,20 @@ class CacheIdentityTests(unittest.TestCase):
         self.assertIn(self.identity(), patch)
         self.assertIn('__PROSPERO__', patch)
         self.assertNotIn('disk_cache_create', patch)
+
+    def test_second_stage_rejects_new_driver_changes(self):
+        identity, inputs = derive(self.build, 'control', self.caps, 'd' * 64)
+        patch = dict(name='runtime.patch', sha256='f' * 64)
+        generated = dict(name='0010-ps5-profile-cache-identity.patch', sha256='e' * 64)
+        preparation = dict(schema='ps5-cache-identity-preparation-v1', cache_identity_sha256=identity,
+                           inputs=inputs, selected_patches=[patch], generated_patch_sha256='e' * 64,
+                           experimental_defines=[], compiler_sha256='2' * 64)
+        build = dict(base_archive_sha256=self.build['base_archive_sha256'], patches=[patch, generated],
+                     experimental_defines=[], provenance=dict(compiler_sha256='2' * 64))
+        self.assertTrue(validate_build(preparation, build)['cache_identity_inputs_verified'])
+        changed = dict(build, patches=[patch, generated, dict(name='new.patch', sha256='3' * 64)])
+        with self.assertRaises(BuildInputError):
+            validate_build(preparation, changed)
 
 
 if __name__ == '__main__':

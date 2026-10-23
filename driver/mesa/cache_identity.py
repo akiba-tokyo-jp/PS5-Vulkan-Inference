@@ -74,6 +74,9 @@ def main(args):
     value = dict(schema='ps5-cache-identity-preparation-v1', cache_identity_sha256=identity,
                  inputs=payload, first_stage_manifest_sha256=hashlib.sha256(args.build_manifest.read_bytes()).hexdigest(),
                  selected_patches=manifest['patches'],
+                 experimental_defines=manifest['experimental_defines'],
+                 compiler_sha256=manifest['provenance']['compiler_sha256'],
+                 generated_patch_sha256=hashlib.sha256((args.out / '0010-ps5-profile-cache-identity.patch').read_bytes()).hexdigest(),
                  persistent_caches_must_remain_disabled=True,
                  native_cache_compatibility_qualified=False, console_execution=False, CI=False)
     (args.out / 'manifest.private.json').write_text(json.dumps(value, indent=2) + '\n')
