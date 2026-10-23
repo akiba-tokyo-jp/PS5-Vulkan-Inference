@@ -1,0 +1,312 @@
+{
+  "schema": "ps5-compiler-pc-next-result-v1",
+  "production_flags": {
+    "no_strict_alias_flag": false,
+    "has_lto": false,
+    "optimization": [
+      "-O2"
+    ]
+  },
+  "records": [
+    {
+      "compiler_sha256": "899959cb78dd256027f7b9ddc94055575800a35556e5b1ca159b3fa75a2c57ff",
+      "compiler_version": "clang version 23.1.3 (https://github.com/msys2/MINGW-packages 067886dba977a6b4c97dfedfb25286b5eda55620)",
+      "split_translation_units": false,
+      "optimization": "O2",
+      "strict_aliasing": true,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    },
+    {
+      "compiler_sha256": "899959cb78dd256027f7b9ddc94055575800a35556e5b1ca159b3fa75a2c57ff",
+      "compiler_version": "clang version 23.1.3 (https://github.com/msys2/MINGW-packages 067886dba977a6b4c97dfedfb25286b5eda55620)",
+      "split_translation_units": false,
+      "optimization": "O2",
+      "strict_aliasing": false,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    },
+    {
+      "compiler_sha256": "899959cb78dd256027f7b9ddc94055575800a35556e5b1ca159b3fa75a2c57ff",
+      "compiler_version": "clang version 23.1.3 (https://github.com/msys2/MINGW-packages 067886dba977a6b4c97dfedfb25286b5eda55620)",
+      "split_translation_units": true,
+      "optimization": "O2",
+      "strict_aliasing": true,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    },
+    {
+      "compiler_sha256": "899959cb78dd256027f7b9ddc94055575800a35556e5b1ca159b3fa75a2c57ff",
+      "compiler_version": "clang version 23.1.3 (https://github.com/msys2/MINGW-packages 067886dba977a6b4c97dfedfb25286b5eda55620)",
+      "split_translation_units": true,
+      "optimization": "O2",
+      "strict_aliasing": false,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    },
+    {
+      "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+      "compiler_version": "clang version 23.1.3 (https://github.com/llvm/llvm-project.git 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+      "split_translation_units": false,
+      "optimization": "O2",
+      "strict_aliasing": true,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    },
+    {
+      "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+      "compiler_version": "clang version 23.1.3 (https://github.com/llvm/llvm-project.git 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+      "split_translation_units": false,
+      "optimization": "O2",
+      "strict_aliasing": false,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    },
+    {
+      "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+      "compiler_version": "clang version 23.1.3 (https://github.com/llvm/llvm-project.git 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+      "split_translation_units": true,
+      "optimization": "O2",
+      "strict_aliasing": true,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    },
+    {
+      "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+      "compiler_version": "clang version 23.1.3 (https://github.com/llvm/llvm-project.git 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+      "split_translation_units": true,
+      "optimization": "O2",
+      "strict_aliasing": false,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    },
+    {
+      "compiler_sha256": "899959cb78dd256027f7b9ddc94055575800a35556e5b1ca159b3fa75a2c57ff",
+      "compiler_version": "clang version 23.1.3 (https://github.com/msys2/MINGW-packages 067886dba977a6b4c97dfedfb25286b5eda55620)",
+      "split_translation_units": false,
+      "optimization": "O3",
+      "strict_aliasing": true,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    },
+    {
+      "compiler_sha256": "899959cb78dd256027f7b9ddc94055575800a35556e5b1ca159b3fa75a2c57ff",
+      "compiler_version": "clang version 23.1.3 (https://github.com/msys2/MINGW-packages 067886dba977a6b4c97dfedfb25286b5eda55620)",
+      "split_translation_units": false,
+      "optimization": "O3",
+      "strict_aliasing": false,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    },
+    {
+      "compiler_sha256": "899959cb78dd256027f7b9ddc94055575800a35556e5b1ca159b3fa75a2c57ff",
+      "compiler_version": "clang version 23.1.3 (https://github.com/msys2/MINGW-packages 067886dba977a6b4c97dfedfb25286b5eda55620)",
+      "split_translation_units": true,
+      "optimization": "O3",
+      "strict_aliasing": true,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    },
+    {
+      "compiler_sha256": "899959cb78dd256027f7b9ddc94055575800a35556e5b1ca159b3fa75a2c57ff",
+      "compiler_version": "clang version 23.1.3 (https://github.com/msys2/MINGW-packages 067886dba977a6b4c97dfedfb25286b5eda55620)",
+      "split_translation_units": true,
+      "optimization": "O3",
+      "strict_aliasing": false,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    },
+    {
+      "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+      "compiler_version": "clang version 23.1.3 (https://github.com/llvm/llvm-project.git 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+      "split_translation_units": false,
+      "optimization": "O3",
+      "strict_aliasing": true,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    },
+    {
+      "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+      "compiler_version": "clang version 23.1.3 (https://github.com/llvm/llvm-project.git 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+      "split_translation_units": false,
+      "optimization": "O3",
+      "strict_aliasing": false,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    },
+    {
+      "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+      "compiler_version": "clang version 23.1.3 (https://github.com/llvm/llvm-project.git 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+      "split_translation_units": true,
+      "optimization": "O3",
+      "strict_aliasing": true,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    },
+    {
+      "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+      "compiler_version": "clang version 23.1.3 (https://github.com/llvm/llvm-project.git 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+      "split_translation_units": true,
+      "optimization": "O3",
+      "strict_aliasing": false,
+      "lto": false,
+      "passed": true,
+      "checks": {
+        "full_actual_chooser_cases": 2496,
+        "compute_cases": 2432,
+        "other_stage_cases": 64,
+        "real_radv_records": true,
+        "real_nir_gather": true,
+        "native_execution": false
+      }
+    }
+  ],
+  "native_execution": false,
+  "PS5_access": false,
+  "CI": false,
+  "candidate": "C04",
+  "branch": "pc-next/c04-aliasing-boundary",
+  "control": "4456b0f",
+  "base": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "status": "controlled_alias_boundary_all_pass_no_production_defect_established",
+  "checks": {
+    "matrix_arms": 16,
+    "matrix_chooser_executions": 39936,
+    "default_flag_chooser_executions": 2496
+  },
+  "production_scope": "Verbatim complete chooser/vk policy with real RADV records and linked NIR; native command flags inspected, no native binary execution",
+  "artifact": [
+    ".local/pc-c04-alias-boundary-1",
+    ".local/pc-c04-alias-boundary-O3",
+    ".local/pc-c04-default-final"
+  ],
+  "runtime_source_delta": false,
+  "patches": [],
+  "required_no_strict_aliasing_flag": false,
+  "remaining": [
+    "Earlier evolving fixture failure remains retained and has no established production cause",
+    "No hardware qualification or universal compiler-optimization guarantee"
+  ],
+  "persistent_caches_enabled": false
+}

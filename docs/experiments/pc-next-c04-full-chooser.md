@@ -19,11 +19,13 @@ variable is metadata plumbing, not an executable ray-query program. Both actual
 wave sizes and reported API subgroup sizes are checked separately. Geometry's
 intentionally different minimum size is preserved.
 
-The host translation unit explicitly uses `-fno-strict-aliasing` for Vulkan
-pNext base-structure traversal. With the configured host Clang's default alias
-optimization, the required-32 case reported API size 64; that failed attempt is
-retained in `.local/pc-c04-full-5`. This is a host translation-unit condition,
-not a proved PS5 compiler/runtime defect. Other retained attempts record missing
+The original accepted host run explicitly used `-fno-strict-aliasing`. An earlier
+evolving fixture reported API size 64 for required-32; that failed attempt is
+retained in `.local/pc-c04-full-5`. The subsequent controlled
+[translation-unit matrix](pc-next-c04-aliasing-boundary.md) did not reproduce a
+strict-aliasing failure and removes that flag from the maintained checker.
+The earlier attribution is not established: no required flag or production
+defect is claimed. Other retained attempts record missing
 generated-header/prototype/validator dependencies and an incorrect fixture
 assumption that setting `ray_queries` survives the real gatherer. The corrected
 fixture creates the variable metadata that gatherer actually counts. The host
