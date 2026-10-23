@@ -31,7 +31,7 @@ class Buffer:
 class Work:
     ticket:Ticket
     dependencies:set
-    inputs:list
+    inputs:tuple
     output:Buffer
     operation:object
     visibility:bool
@@ -53,6 +53,9 @@ class QueueModel:
         self.completion_order=[]
 
     def submit(self,queue,inputs,output,operation,dependencies=(),visibility=True,accept=True):
+        # The submission owns this immutable resource inventory independently
+        # of any list the caller may subsequently mutate.
+        inputs=tuple(inputs)
         if self.failed or queue not in self.queues:
             raise AdmissionError('Queue is unavailable')
         if len(self.known)>=self.max_work:
@@ -62,7 +65,7 @@ class QueueModel:
             raise AdmissionError('Dependency ticket is unknown')
         if output in inputs:
             raise AdmissionError('In-place aliasing needs a separate hazard contract')
-        resources=set(inputs+[output])
+        resources=set((*inputs,output))
         if any(item.released or item.retained for item in resources) or output.users:
             raise AdmissionError('Resource ownership is unavailable')
         previous=self.queues[queue][-1] if self.queues[queue] else None
@@ -109,7 +112,7 @@ class QueueModel:
             work.output.values=result
             self.completed.add(ticket)
             self.completion_order.append(ticket)
-            for item in set(work.inputs+[work.output]):
+            for item in set((*work.inputs,work.output)):
                 item.users.discard(ticket)
             return True
         return False
@@ -130,13 +133,13 @@ class QueueModel:
         self.failed=True
         for ticket,work in self.known.items():
             if ticket not in self.completed:
-                for item in set(work.inputs+[work.output]):
+                for item in set((*work.inputs,work.output)):
                     item.retained=True
 
     def ordinary_close(self):
         # CPU-model lifecycle only. This does not invoke any OS/native close API.
         for work in self.known.values():
-            for item in set(work.inputs+[work.output]):
+            for item in set((*work.inputs,work.output)):
                 item.users.clear()
                 item.retained=False
                 item.released=True
