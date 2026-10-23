@@ -1,0 +1,47 @@
+{
+  "schema": "ps5-compiler-pc-next-result-v1",
+  "candidate": "C05",
+  "branch": "pc-next/c05-strict-tail-boundaries",
+  "control": "0d8473c",
+  "base": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "status": "declared_backing_and_strict_page_end_oracles_passed",
+  "checks": {
+    "actual_nir_shapes": 2835,
+    "access_and_value_checks": 22680,
+    "merged_shapes": 422,
+    "retained_shapes": 2413,
+    "callback_permitted_padded_read_shapes": 1,
+    "strict_page_end_no_padding_shapes": 945,
+    "native_execution": false
+  },
+  "production_scope": "Actual NIR vectorizer/AMD callback and CPU NIR graph evaluation, with explicit fixture backing capacities; not hardware/page-table or Vulkan conformance",
+  "artifact": ".local/pc-c05-strict-tail-1",
+  "padded_case": {
+    "mode": "global load",
+    "alignment": 1,
+    "dynamic": false,
+    "bits": 16,
+    "components": 3,
+    "condition": "normal readonly",
+    "declared_backing_bytes": 256,
+    "start_byte": 1,
+    "callback_permitted": true,
+    "all_post_vectorization_accesses_in_declared_backing": true
+  },
+  "strict_contract": {
+    "declared_backing_bytes": 4096,
+    "last_requested_byte": 4095,
+    "extra_NIR_access_bytes_allowed": false
+  },
+  "runtime_source_delta": false,
+  "patches": [],
+  "remaining": [
+    "Physical transactions and actual robust lowering at native allocation boundaries remain unqualified",
+    "No concrete missing legal vector rule established"
+  ],
+  "PS5_access": false,
+  "native_execution": false,
+  "CI": false,
+  "persistent_caches_enabled": false
+}

@@ -9,6 +9,8 @@
 #include "callbacks.h"
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "check failed %d: %s\n", __LINE__, #x); exit(1); } } while (0)
 
+static unsigned backing_size = 256;
+
 static nir_const_value eval(nir_def *d, unsigned c, unsigned index)
 {
    nir_instr *i = nir_def_instr(d);
@@ -52,9 +54,9 @@ static bool selected(nir_intrinsic_op op, unsigned mode)
    return op == ops[mode];
 }
 
-static unsigned snapshot(nir_shader *shader, unsigned mode, unsigned index, unsigned char bytes[256], unsigned char values[256])
+static unsigned snapshot(nir_shader *shader, unsigned mode, unsigned index, unsigned char bytes[4096], unsigned char values[4096])
 {
-   memset(bytes, 0, 256); memset(values, 0, 256);
+   memset(bytes, 0, 4096); memset(values, 0, 4096);
    unsigned count = 0;
    nir_foreach_function_impl(impl, shader) nir_foreach_block(block, impl) nir_foreach_instr(instr, block) {
       if (instr->type != nir_instr_type_intrinsic) continue;
@@ -70,9 +72,9 @@ static unsigned snapshot(nir_shader *shader, unsigned mode, unsigned index, unsi
       unsigned components = store ? m->num_components : m->def.num_components;
       for (unsigned c = 0; c < components; c++) {
          if (store && !(nir_intrinsic_write_mask(m) & BITFIELD_BIT(c))) continue;
-         if (address + (c + 1) * bits / 8 > 256)
+         if (address + (c + 1) * bits / 8 > backing_size)
             fprintf(stderr, "mode=%u index=%u src=%u address=%llu bits=%u components=%u opcode=%s\n", mode, index, src, (unsigned long long)address, bits, components, nir_intrinsic_infos[m->intrinsic].name);
-         CHECK(address + (c + 1) * bits / 8 <= 256);
+         CHECK(address + (c + 1) * bits / 8 <= backing_size);
          uint64_t value = store ? eval(m->src[0].ssa, c, index).u64 : 0;
          for (unsigned j = 0; j < bits / 8; j++) {
             bytes[address + c * bits / 8 + j] = 1;
@@ -84,7 +86,7 @@ static unsigned snapshot(nir_shader *shader, unsigned mode, unsigned index, unsi
    return count;
 }
 
-static unsigned cases, merged, retained, byte_checks, overfetch_shapes;
+static unsigned cases, merged, retained, byte_checks, overfetch_shapes, strict_tail_cases;
 static void load_values(nir_shader *shader, unsigned index, uint32_t values[4])
 {
    nir_foreach_function_impl(impl, shader) nir_foreach_block(block, impl) nir_foreach_instr(instr, block) {
@@ -94,28 +96,30 @@ static void load_values(nir_shader *shader, unsigned index, uint32_t values[4])
       for (unsigned c = 0; c < m->num_components; c++) values[c] = eval(m->src[0].ssa, c, index).u32;
    }
 }
-static void shape(unsigned mode, unsigned align, bool dynamic, unsigned bits, unsigned count, unsigned condition)
+static void shape(unsigned mode, unsigned align, bool dynamic, unsigned bits, unsigned count, unsigned condition, bool strict_tail)
 {
    nir_shader_compiler_options opts = {0};
    nir_builder b = nir_builder_init_simple_shader(MESA_SHADER_COMPUTE, &opts, "memory modes");
    bool store = mode >= 4;
+   backing_size = strict_tail ? 4096 : 256;
    unsigned access = store || condition == 2 ? 0 : ACCESS_NON_WRITEABLE | ACCESS_CAN_REORDER;
    if (condition == 1) access |= ACCESS_VOLATILE;
-   nir_def *base = dynamic ? nir_ishl_imm(&b, nir_load_local_invocation_index(&b), 4) : nir_imm_int(&b, 0);
+   unsigned tail_base = strict_tail ? backing_size - count * bits / 8 : 0;
+   nir_def *base = dynamic ? nir_ishl_imm(&b, nir_load_local_invocation_index(&b), 4) : nir_imm_int(&b, tail_base);
    nir_def *loads[4] = {0};
-   unsigned misalign = align == 1 ? 1 : 0;
+   unsigned misalign = !strict_tail && align == 1 ? 1 : 0;
    for (unsigned i = 0; i < count; i++) {
       unsigned off = i * bits / 8 + misalign;
       nir_def *offset = nir_iadd_imm(&b, base, off);
       nir_def *global = nir_iadd_imm(&b, nir_u2u64(&b, offset), 0x10000);
       nir_def *value = nir_imm_intN_t(&b, 0x12340000 + i * 0x123 + 17, bits);
-      if (mode == 0) loads[i] = nir_load_ssbo(&b, 1, bits, nir_imm_int(&b, 0), offset, .access=access, .align_mul=align, .align_offset=off % align);
-      if (mode == 1) loads[i] = nir_load_global(&b, 1, bits, global, .access=access, .align_mul=align, .align_offset=off % align);
-      if (mode == 2) loads[i] = nir_load_shared(&b, 1, bits, offset, .access=access, .align_mul=align, .align_offset=off % align);
-      if (mode == 3) loads[i] = nir_load_ubo(&b, 1, bits, nir_imm_int(&b, 0), offset, .access=access, .align_mul=align, .align_offset=off % align, .range=256);
-      if (mode == 4) nir_store_ssbo(&b, value, nir_imm_int(&b, 0), offset, .access=access, .align_mul=align, .align_offset=off % align, .write_mask=1);
-      if (mode == 5) nir_store_global(&b, value, global, .access=access, .align_mul=align, .align_offset=off % align, .write_mask=1);
-      if (mode == 6) nir_store_shared(&b, value, offset, .access=access, .align_mul=align, .align_offset=off % align, .write_mask=1);
+      if (mode == 0) loads[i] = nir_load_ssbo(&b, 1, bits, nir_imm_int(&b, 0), offset, .access=access, .align_mul=align, .align_offset=(tail_base + off) % align);
+      if (mode == 1) loads[i] = nir_load_global(&b, 1, bits, global, .access=access, .align_mul=align, .align_offset=(tail_base + off) % align);
+      if (mode == 2) loads[i] = nir_load_shared(&b, 1, bits, offset, .access=access, .align_mul=align, .align_offset=(tail_base + off) % align);
+      if (mode == 3) loads[i] = nir_load_ubo(&b, 1, bits, nir_imm_int(&b, 0), offset, .access=access, .align_mul=align, .align_offset=(tail_base + off) % align, .range=backing_size);
+      if (mode == 4) nir_store_ssbo(&b, value, nir_imm_int(&b, 0), offset, .access=access, .align_mul=align, .align_offset=(tail_base + off) % align, .write_mask=1);
+      if (mode == 5) nir_store_global(&b, value, global, .access=access, .align_mul=align, .align_offset=(tail_base + off) % align, .write_mask=1);
+      if (mode == 6) nir_store_shared(&b, value, offset, .access=access, .align_mul=align, .align_offset=(tail_base + off) % align, .write_mask=1);
       if (condition == 2 && i + 1 < count)
          nir_barrier(&b, .execution_scope=SCOPE_NONE, .memory_scope=SCOPE_DEVICE,
             .memory_semantics=NIR_MEMORY_ACQ_REL, .memory_modes=nir_var_mem_ssbo | nir_var_mem_global | nir_var_mem_shared);
@@ -124,7 +128,7 @@ static void shape(unsigned mode, unsigned align, bool dynamic, unsigned bits, un
    nir_opt_constant_folding(b.shader);
    nir_opt_algebraic(b.shader);
    nir_opt_constant_folding(b.shader);
-   unsigned char before[8][256], before_values[8][256]; uint32_t before_loads[8][4] = {0};
+   unsigned char before[8][4096], before_values[8][4096]; uint32_t before_loads[8][4] = {0};
    for (unsigned i = 0; i < 8; i++) {
       CHECK(snapshot(b.shader, mode, i, before[i], before_values[i]) == count);
       if (!store) load_values(b.shader, i, before_loads[i]);
@@ -138,13 +142,14 @@ static void shape(unsigned mode, unsigned align, bool dynamic, unsigned bits, un
    unsigned left = count;
    bool extra = false;
    for (unsigned i = 0; i < 8; i++) {
-      unsigned char after[256], after_values[256];
+      unsigned char after[4096], after_values[4096];
       left = snapshot(b.shader, mode, i, after, after_values);
       if (store) {
-         CHECK(memcmp(before[i], after, 256) == 0);
-         CHECK(memcmp(before_values[i], after_values, 256) == 0);
+         CHECK(memcmp(before[i], after, backing_size) == 0);
+         CHECK(memcmp(before_values[i], after_values, backing_size) == 0);
       } else {
-         for (unsigned j = 0; j < 256; j++) { CHECK(!before[i][j] || after[j]); extra |= !before[i][j] && after[j]; }
+         for (unsigned j = 0; j < backing_size; j++) { CHECK(!before[i][j] || after[j]); extra |= !before[i][j] && after[j]; }
+         if (strict_tail) CHECK(memcmp(before[i], after, backing_size) == 0);
          uint32_t after_loads[4] = {0}; load_values(b.shader, i, after_loads);
          CHECK(memcmp(before_loads[i], after_loads, sizeof(after_loads)) == 0);
       }
@@ -152,7 +157,8 @@ static void shape(unsigned mode, unsigned align, bool dynamic, unsigned bits, un
    }
    if (condition == 1 || (condition == 2 && mode != 3)) CHECK(left == count);
    CHECK(left <= count);
-   merged += left < count; retained += left == count; overfetch_shapes += extra; cases++;
+   if (extra) fprintf(stderr, "padded-read mode=%u alignment=%u dynamic=%u bits=%u count=%u condition=%u backing_bytes=256\n", mode, align, dynamic, bits, count, condition);
+   merged += left < count; retained += left == count; overfetch_shapes += extra; strict_tail_cases += strict_tail; cases++;
    ralloc_free(b.shader);
 }
 
@@ -164,6 +170,12 @@ int main(void)
             for (unsigned bits = 8; bits <= 32; bits *= 2)
                for (unsigned count = 2; count <= 4; count++)
                   for (unsigned condition = 0; condition < 3; condition++)
-                     shape(mode, align, dynamic, bits, count, condition);
-   printf("{\"actual_nir_shapes\":%u,\"access_and_value_checks\":%u,\"merged_shapes\":%u,\"retained_shapes\":%u,\"legal_padded_read_shapes\":%u,\"native_execution\":false}\n", cases, byte_checks, merged, retained, overfetch_shapes);
+                     shape(mode, align, dynamic, bits, count, condition, false);
+   for (unsigned mode = 0; mode < 7; mode++)
+      for (unsigned align = 1; align <= 16; align *= 2)
+         for (unsigned bits = 8; bits <= 32; bits *= 2)
+            for (unsigned count = 2; count <= 4; count++)
+               for (unsigned condition = 0; condition < 3; condition++)
+                  shape(mode, align, false, bits, count, condition, true);
+   printf("{\"actual_nir_shapes\":%u,\"access_and_value_checks\":%u,\"merged_shapes\":%u,\"retained_shapes\":%u,\"callback_permitted_padded_read_shapes\":%u,\"strict_page_end_no_padding_shapes\":%u,\"native_execution\":false}\n", cases, byte_checks, merged, retained, overfetch_shapes, strict_tail_cases);
 }
