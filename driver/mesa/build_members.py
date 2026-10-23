@@ -11,7 +11,7 @@ import subprocess
 
 from build_checks import require,atomic_directory_output
 from build_idle_marker import ARCHIVE_SHA,PIN,ROOT,members,run,sha,windows_argv
-from build_plan import changed_paths,dependency_report,make_dependencies,overlay_command,select_closure,source_entries
+from build_plan import changed_paths,dependency_report,full_dependency_command,make_dependencies,overlay_command,select_closure,source_entries
 from build_provenance import ControlInputSnapshot,capture,prefix_maps
 
 
@@ -148,10 +148,7 @@ def build(args):
         obj.parent.mkdir(parents=True,exist_ok=True)
         command[command.index('-o')+1]=str(obj)
         depfile=obj.with_suffix(obj.suffix+'.d')
-        if '-MF' in command:
-            command[command.index('-MF')+1]=str(depfile)
-        else:
-            command+=['-MD','-MF',str(depfile)]
+        command=full_dependency_command(command,depfile)
         implementation=item['source']
         compiled=work/implementation.relative_to(source) if implementation.is_relative_to(source) else implementation
         if not compiled.exists():
