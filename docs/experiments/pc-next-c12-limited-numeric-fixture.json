@@ -1,0 +1,590 @@
+{
+  "schema": "ps5-cpu-instruction-references-v1",
+  "half_conversion_crosschecks": 65536,
+  "packed_dot_cpu_crosschecks": 524288,
+  "sequential_half_dot_references_prepared": 4096,
+  "half_dot_reference_contract": "F16 widening, two separately rounded F32 products, F32 add; GPU dot equivalence unqualified",
+  "hardware_execution": false,
+  "capability_changes": 0,
+  "limited_future_cases": [
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "0055aaff",
+      "b_le_hex": "ffaa5500",
+      "accumulator": 0,
+      "expected_u32": 28900,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "0055aaff",
+      "b_le_hex": "ffaa5500",
+      "accumulator": 0,
+      "expected_u32": 4294952676,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "0055aaff",
+      "b_le_hex": "80d52a7f",
+      "accumulator": 0,
+      "expected_u32": 57630,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "0055aaff",
+      "b_le_hex": "80d52a7f",
+      "accumulator": 0,
+      "expected_u32": 4294959902,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "0055aaff",
+      "b_le_hex": "7f2ad580",
+      "accumulator": 0,
+      "expected_u32": 72420,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "0055aaff",
+      "b_le_hex": "7f2ad580",
+      "accumulator": 0,
+      "expected_u32": 7396,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "0055aaff",
+      "b_le_hex": "0055aaff",
+      "accumulator": 0,
+      "expected_u32": 101150,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "0055aaff",
+      "b_le_hex": "0055aaff",
+      "accumulator": 0,
+      "expected_u32": 14622,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "7f2ad580",
+      "b_le_hex": "ffaa5500",
+      "accumulator": 0,
+      "expected_u32": 57630,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "7f2ad580",
+      "b_le_hex": "ffaa5500",
+      "accumulator": 0,
+      "expected_u32": 4294959902,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "7f2ad580",
+      "b_le_hex": "80d52a7f",
+      "accumulator": 0,
+      "expected_u32": 50404,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "7f2ad580",
+      "b_le_hex": "80d52a7f",
+      "accumulator": 0,
+      "expected_u32": 4294931172,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "7f2ad580",
+      "b_le_hex": "7f2ad580",
+      "accumulator": 0,
+      "expected_u32": 79646,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "7f2ad580",
+      "b_le_hex": "7f2ad580",
+      "accumulator": 0,
+      "expected_u32": 36126,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "7f2ad580",
+      "b_le_hex": "0055aaff",
+      "accumulator": 0,
+      "expected_u32": 72420,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "7f2ad580",
+      "b_le_hex": "0055aaff",
+      "accumulator": 0,
+      "expected_u32": 7396,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "80d52a7f",
+      "b_le_hex": "ffaa5500",
+      "accumulator": 0,
+      "expected_u32": 72420,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "80d52a7f",
+      "b_le_hex": "ffaa5500",
+      "accumulator": 0,
+      "expected_u32": 7396,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "80d52a7f",
+      "b_le_hex": "80d52a7f",
+      "accumulator": 0,
+      "expected_u32": 79646,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "80d52a7f",
+      "b_le_hex": "80d52a7f",
+      "accumulator": 0,
+      "expected_u32": 36126,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "80d52a7f",
+      "b_le_hex": "7f2ad580",
+      "accumulator": 0,
+      "expected_u32": 50404,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "80d52a7f",
+      "b_le_hex": "7f2ad580",
+      "accumulator": 0,
+      "expected_u32": 4294931172,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "80d52a7f",
+      "b_le_hex": "0055aaff",
+      "accumulator": 0,
+      "expected_u32": 57630,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "80d52a7f",
+      "b_le_hex": "0055aaff",
+      "accumulator": 0,
+      "expected_u32": 4294959902,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "ffaa5500",
+      "b_le_hex": "ffaa5500",
+      "accumulator": 0,
+      "expected_u32": 101150,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "ffaa5500",
+      "b_le_hex": "ffaa5500",
+      "accumulator": 0,
+      "expected_u32": 14622,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "ffaa5500",
+      "b_le_hex": "80d52a7f",
+      "accumulator": 0,
+      "expected_u32": 72420,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "ffaa5500",
+      "b_le_hex": "80d52a7f",
+      "accumulator": 0,
+      "expected_u32": 7396,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "ffaa5500",
+      "b_le_hex": "7f2ad580",
+      "accumulator": 0,
+      "expected_u32": 57630,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "ffaa5500",
+      "b_le_hex": "7f2ad580",
+      "accumulator": 0,
+      "expected_u32": 4294959902,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "unsigned-dot4",
+      "a_le_hex": "ffaa5500",
+      "b_le_hex": "0055aaff",
+      "accumulator": 0,
+      "expected_u32": 28900,
+      "console_support_qualified": false
+    },
+    {
+      "reference": "signed-dot4",
+      "a_le_hex": "ffaa5500",
+      "b_le_hex": "0055aaff",
+      "accumulator": 0,
+      "expected_u32": 4294952676,
+      "console_support_qualified": false
+    },
+    {
+      "input_half_bits": [
+        0,
+        32768,
+        1,
+        32769
+      ],
+      "expected_f32_bits": "000080a7",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        32768,
+        1,
+        32769,
+        15360
+      ],
+      "expected_f32_bits": "000080b3",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        1,
+        32769,
+        15360,
+        48128
+      ],
+      "expected_f32_bits": "000080bf",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        32769,
+        15360,
+        48128,
+        31743
+      ],
+      "expected_f32_bits": "00e07fc7",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        15360,
+        48128,
+        31743,
+        64511
+      ],
+      "expected_f32_bits": "04c07fcf",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        48128,
+        31743,
+        64511,
+        31744
+      ],
+      "expected_f32_bits": "000080ff",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        31743,
+        64511,
+        31744,
+        64512
+      ],
+      "expected_f32_bits": "000080ff",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        64511,
+        31744,
+        64512,
+        32256
+      ],
+      "expected_f32_bits": null,
+      "expected_nan": true
+    },
+    {
+      "input_half_bits": [
+        31744,
+        64512,
+        32256,
+        0
+      ],
+      "expected_f32_bits": null,
+      "expected_nan": true
+    },
+    {
+      "input_half_bits": [
+        64512,
+        32256,
+        0,
+        32768
+      ],
+      "expected_f32_bits": null,
+      "expected_nan": true
+    },
+    {
+      "input_half_bits": [
+        32256,
+        0,
+        32768,
+        1
+      ],
+      "expected_f32_bits": null,
+      "expected_nan": true
+    },
+    {
+      "input_half_bits": [
+        0,
+        32768,
+        1,
+        32769
+      ],
+      "expected_f32_bits": "000080a7",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        32768,
+        1,
+        32769,
+        15360
+      ],
+      "expected_f32_bits": "000080b3",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        1,
+        32769,
+        15360,
+        48128
+      ],
+      "expected_f32_bits": "000080bf",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        32769,
+        15360,
+        48128,
+        31743
+      ],
+      "expected_f32_bits": "00e07fc7",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        15360,
+        48128,
+        31743,
+        64511
+      ],
+      "expected_f32_bits": "04c07fcf",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        48128,
+        31743,
+        64511,
+        31744
+      ],
+      "expected_f32_bits": "000080ff",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        31743,
+        64511,
+        31744,
+        64512
+      ],
+      "expected_f32_bits": "000080ff",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        64511,
+        31744,
+        64512,
+        32256
+      ],
+      "expected_f32_bits": null,
+      "expected_nan": true
+    },
+    {
+      "input_half_bits": [
+        31744,
+        64512,
+        32256,
+        0
+      ],
+      "expected_f32_bits": null,
+      "expected_nan": true
+    },
+    {
+      "input_half_bits": [
+        64512,
+        32256,
+        0,
+        32768
+      ],
+      "expected_f32_bits": null,
+      "expected_nan": true
+    },
+    {
+      "input_half_bits": [
+        32256,
+        0,
+        32768,
+        1
+      ],
+      "expected_f32_bits": null,
+      "expected_nan": true
+    },
+    {
+      "input_half_bits": [
+        0,
+        32768,
+        1,
+        32769
+      ],
+      "expected_f32_bits": "000080a7",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        32768,
+        1,
+        32769,
+        15360
+      ],
+      "expected_f32_bits": "000080b3",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        1,
+        32769,
+        15360,
+        48128
+      ],
+      "expected_f32_bits": "000080bf",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        32769,
+        15360,
+        48128,
+        31743
+      ],
+      "expected_f32_bits": "00e07fc7",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        15360,
+        48128,
+        31743,
+        64511
+      ],
+      "expected_f32_bits": "04c07fcf",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        48128,
+        31743,
+        64511,
+        31744
+      ],
+      "expected_f32_bits": "000080ff",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        31743,
+        64511,
+        31744,
+        64512
+      ],
+      "expected_f32_bits": "000080ff",
+      "expected_nan": false
+    },
+    {
+      "input_half_bits": [
+        64511,
+        31744,
+        64512,
+        32256
+      ],
+      "expected_f32_bits": null,
+      "expected_nan": true
+    },
+    {
+      "input_half_bits": [
+        31744,
+        64512,
+        32256,
+        0
+      ],
+      "expected_f32_bits": null,
+      "expected_nan": true
+    },
+    {
+      "input_half_bits": [
+        64512,
+        32256,
+        0,
+        32768
+      ],
+      "expected_f32_bits": null,
+      "expected_nan": true
+    }
+  ],
+  "future_execution_requires_fresh_owner_authorization": true,
+  "upstream_unsigned_dot_negative_retained": true,
+  "unsupported_ISA_remains_disabled": true
+}
