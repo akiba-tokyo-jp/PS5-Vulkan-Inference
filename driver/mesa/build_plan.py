@@ -54,6 +54,51 @@ def dependency_report(text,build_directory):
     return result
 
 
+def make_dependencies(text,directory):
+    """Read one Clang Make dependency rule, including escaped Windows paths."""
+    text=re.sub(r'\\\r?\n',' ',text)
+    delimiter=None
+    escaped=False
+    for index,char in enumerate(text):
+        if escaped:
+            escaped=False
+        elif char=='\\':
+            escaped=True
+        elif char==':' and (index+1==len(text) or text[index+1].isspace()):
+            delimiter=index
+            break
+    require(delimiter is not None,'Compiler dependency file has no target rule')
+    words,word=[],[]
+    value=text[delimiter+1:]
+    index=0
+    while index<len(value):
+        char=value[index]
+        if char=='\\' and index+1<len(value) and value[index+1] in ' \\#:$\t':
+            word.append(value[index+1])
+            index+=2
+            continue
+        if char=='$' and index+1<len(value) and value[index+1]=='$':
+            word.append('$')
+            index+=2
+            continue
+        require(char!='#','Unescaped comment in compiler dependency file')
+        require(not (char==':' and (index+1==len(value) or value[index+1].isspace())),
+                'Multiple compiler dependency rules require a reviewed parser')
+        if char.isspace():
+            if word:
+                words.append(''.join(word))
+                word=[]
+        else:
+            word.append(char)
+        index+=1
+    if word:
+        words.append(''.join(word))
+    require(words,'Compiler dependency rule is empty')
+    result={absolute(path,directory) for path in words}
+    require(all(path.is_file() for path in result),'Compiler dependency is unavailable')
+    return result
+
+
 def source_entries(entries,archive_members,argv):
     mapped={}
     for entry in entries:
