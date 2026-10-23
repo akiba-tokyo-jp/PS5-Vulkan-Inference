@@ -24,20 +24,24 @@ def translate(source):
     except SyntaxError as error: raise AdmissionError('Invalid scalar expression') from error
     instructions=[]
     def visit(node):
-        if isinstance(node,ast.Name) and node.id=='a': return 'pc.a'
+        if isinstance(node,ast.Name) and node.id=='a': return 'pc.a',True
         if isinstance(node,ast.Subscript) and isinstance(node.value,ast.Name) and node.value.id in ('x','y') and isinstance(node.slice,ast.Name) and node.slice.id=='i':
-            return node.value.id+'.values[i]'
-        if isinstance(node,ast.Constant) and type(node.value) in (int,float) and abs(node.value)<=65504:
-            return repr(float(node.value))
+            return node.value.id+'.values[i]',True
+        # Unsuffixed C floating literals promote operands to double. Reject
+        # that source semantic rather than silently lower it to GLSL FP32.
+        if isinstance(node,ast.Constant) and type(node.value)==int and 0<=node.value<=65504:
+            return repr(float(node.value)),False
         if isinstance(node,ast.BinOp) and type(node.op) in (ast.Add,ast.Sub,ast.Mult):
-            left,right=visit(node.left),visit(node.right)
+            (left,left_float),(right,right_float)=visit(node.left),visit(node.right)
+            if not (left_float or right_float):
+                raise AdmissionError('Integer-only source arithmetic needs separate overflow semantics')
             operator={ast.Add:'+',ast.Sub:'-',ast.Mult:'*'}[type(node.op)]
             name='t'+str(len(instructions))
             instructions.append('precise float '+name+'='+left+operator+right+';')
             if len(instructions)>16: raise AdmissionError('Too many arithmetic operations')
-            return name
+            return name,True
         raise AdmissionError('Unsupported kernel expression operation')
-    result=visit(tree)
+    result,_=visit(tree)
     glsl='''#version 450
 layout(local_size_x=64) in;
 layout(set=0,binding=0,std430) readonly buffer X {float values[];} x;

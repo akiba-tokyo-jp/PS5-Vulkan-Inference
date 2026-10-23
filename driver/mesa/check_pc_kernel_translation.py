@@ -15,7 +15,7 @@ from pc_models.kernel_translation import TEMPLATE,translate,reference
 def check(args):
     args.out.mkdir(parents=True)
     report=[]
-    expressions=['a*x[i]+y[i]','(x[i]-y[i])*a','((x[i]+y[i])*(x[i]-y[i]))*a']
+    expressions=['a*x[i]+y[i]','(x[i]-y[i])*a','((x[i]+y[i])*(x[i]-y[i]))*a','a*x[i]+(y[i]+2)']
     for number,expression in enumerate(expressions):
         source=TEMPLATE.replace('EXPR',expression)
         result=translate(source)
