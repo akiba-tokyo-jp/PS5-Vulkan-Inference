@@ -5,6 +5,7 @@
 Manual local archive preparation only. No deployment, application launch or CI.
 """
 import argparse
+from build_checks import require, atomic_directory_output, atomic_file_output
 import json
 from pathlib import Path
 import shutil
@@ -20,30 +21,35 @@ def main():
     p.add_argument('--llvm-ar', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
     a = p.parse_args()
-    assert not a.out.exists() and a.out.parent.is_dir()
-    assert sha(a.original_reference) == ARCHIVE_SHA
+    prepare(a)
+
+
+@atomic_file_output
+def prepare(a):
+    require(not a.out.exists() and a.out.parent.is_dir(), 'Invalid driver input or output: replace_native_winsys.py:23')
+    require(sha(a.original_reference) == ARCHIVE_SHA, 'Invalid driver input or output: replace_native_winsys.py:24')
     reference = members(a.original_reference)
     before = members(a.native_archive)
-    assert len(reference) == len(before) == 704
-    assert before[(MEMBER, 0)] == reference[(MEMBER, 0)] and (MEMBER, 1) not in before
+    require(len(reference) == len(before) == 704, 'Invalid driver input or output: replace_native_winsys.py:27')
+    require(before[MEMBER, 0] == reference[MEMBER, 0] and (MEMBER, 1) not in before, 'Invalid driver input or output: replace_native_winsys.py:28')
     manifest = json.loads((a.driver_build/'manifest.private.json').read_text(encoding='utf-8'))
-    assert manifest['mesa_commit'] == PIN and manifest['source_checkout_modified'] is False
-    assert manifest['changed_members'] == [[MEMBER, 0]]
+    require(manifest['mesa_commit'] == PIN and manifest['source_checkout_modified'] is False, 'Invalid driver input or output: replace_native_winsys.py:30')
+    require(manifest['changed_members'] == [[MEMBER, 0]], 'Invalid driver input or output: replace_native_winsys.py:31')
     archive = a.driver_build/'libvulkan_radeon.idle-marker.a'
-    assert sha(archive) == manifest['candidate_archive_sha256']
+    require(sha(archive) == manifest['candidate_archive_sha256'], 'Invalid driver input or output: replace_native_winsys.py:33')
     changed = members(archive)
-    assert changed.keys() == reference.keys()
-    assert [k for k in reference if reference[k] != changed[k]] == [(MEMBER, 0)]
+    require(changed.keys() == reference.keys(), 'Invalid driver input or output: replace_native_winsys.py:35')
+    require([k for k in reference if reference[k] != changed[k]] == [(MEMBER, 0)], 'Invalid driver input or output: replace_native_winsys.py:36')
     obj = a.driver_build/MEMBER
-    assert sha(obj) == changed[(MEMBER, 0)]
-    assert any(x['name'] == '0001-ps5-validate-completion-snapshot.patch' for x in manifest['patches'])
+    require(sha(obj) == changed[MEMBER, 0], 'Invalid driver input or output: replace_native_winsys.py:38')
+    require(any((x['name'] == '0001-ps5-validate-completion-snapshot.patch' for x in manifest['patches'])), 'Invalid driver input or output: replace_native_winsys.py:39')
     original_digest = sha(a.native_archive)
     shutil.copyfile(a.native_archive, a.out)
     run([a.llvm_ar, 'r', a.out, obj])
     after = members(a.out)
-    assert before.keys() == after.keys()
-    assert [k for k in before if before[k] != after[k]] == [(MEMBER, 0)]
-    assert sha(a.native_archive) == original_digest
+    require(before.keys() == after.keys(), 'Invalid driver input or output: replace_native_winsys.py:44')
+    require([k for k in before if before[k] != after[k]] == [(MEMBER, 0)], 'Invalid driver input or output: replace_native_winsys.py:45')
+    require(sha(a.native_archive) == original_digest, 'Invalid driver input or output: replace_native_winsys.py:46')
     print(json.dumps(dict(schema='ps5-native-winsys-replacement-v1', mesa_commit=PIN,
                           original_native_archive_sha256=original_digest,
                           new_native_archive_sha256=sha(a.out),

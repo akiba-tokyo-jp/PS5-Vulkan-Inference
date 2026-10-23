@@ -6,6 +6,7 @@ Reuses the exact pinned Mesa compile command, without editing its source/build.
 The output folder must be a fresh directory below this repository.
 """
 import argparse
+from build_checks import require, atomic_directory_output, atomic_file_output
 import ctypes
 import hashlib
 import json
@@ -31,15 +32,15 @@ def sha(path):
 
 def members(path):
     data = Path(path).read_bytes()
-    assert data[:8] == b'!<arch>\n', 'ordinary archive required'
+    require(data[:8] == b'!<arch>\n', 'ordinary archive required')
     at, names, out, occurrences = 8, b'', {}, {}
     while at < len(data):
         header = data[at:at+60]
-        assert len(header) == 60 and header[58:] == b'`\n'
+        require(len(header) == 60 and header[58:] == b'`\n', 'Invalid driver input or output: build_idle_marker.py:38')
         name = header[:16].decode('ascii').strip()
         size = int(header[48:58])
         body = data[at+60:at+60+size]
-        assert len(body) == size
+        require(len(body) == size, 'Invalid driver input or output: build_idle_marker.py:42')
         at += 60 + size + size % 2
         if name == '//':
             names = body
@@ -52,11 +53,11 @@ def members(path):
             name = names[int(name[1:]):].split(b'/\n', 1)[0].decode()
         else:
             name = name.rstrip('/')
-        assert body[:4] == b'\x7fELF', 'non-ELF member: '+repr(name)
+        require(body[:4] == b'\x7fELF', 'non-ELF member: ' + repr(name))
         occurrence = occurrences.get(name, 0)
         occurrences[name] = occurrence + 1
         out[(name, occurrence)] = hashlib.sha256(body).hexdigest()
-    assert at == len(data)
+    require(at == len(data), 'Invalid driver input or output: build_idle_marker.py:59')
     return out
 
 
@@ -66,7 +67,7 @@ def windows_argv(command):
     api.restype = ctypes.POINTER(ctypes.c_wchar_p)
     count = ctypes.c_int()
     ptr = api(command, ctypes.byref(count))
-    assert ptr
+    require(ptr, 'Invalid driver input or output: build_idle_marker.py:69')
     try:
         return [ptr[i] for i in range(count.value)]
     finally:
@@ -80,12 +81,17 @@ def main():
         parser.add_argument('--'+name, type=Path, required=True)
     parser.add_argument('--patch', type=Path, action='append', required=True)
     args = parser.parse_args()
+    prepare(args)
+
+
+@atomic_directory_output
+def prepare(args):
     source, out = args.mesa_source.resolve(), args.out.resolve()
-    assert out.is_relative_to(ROOT) and out != ROOT and not out.exists()
-    assert run(['git', '-C', source, 'rev-parse', 'HEAD']).decode().strip() == PIN
+    require(out.is_relative_to(ROOT) and out != ROOT and (not out.exists()), 'Invalid driver input or output: build_idle_marker.py:84')
+    require(run(['git', '-C', source, 'rev-parse', 'HEAD']).decode().strip() == PIN, 'Invalid driver input or output: build_idle_marker.py:85')
     original = run(['git', '-C', source, 'show', PIN+':'+REL])
-    assert (source / REL).read_bytes().replace(b'\r\n', b'\n') == original.replace(b'\r\n', b'\n')
-    assert sha(args.archive) == ARCHIVE_SHA
+    require((source / REL).read_bytes().replace(b'\r\n', b'\n') == original.replace(b'\r\n', b'\n'), 'Invalid driver input or output: build_idle_marker.py:87')
+    require(sha(args.archive) == ARCHIVE_SHA, 'Invalid driver input or output: build_idle_marker.py:88')
     out.mkdir(parents=True)
     work = out/'source'; target = work/REL; target.parent.mkdir(parents=True)
     target.write_bytes(original)
@@ -96,7 +102,7 @@ def main():
     entries = json.loads(args.compile_commands.read_text(encoding='utf-8'))
     entry, = [e for e in entries if e['file'].replace('\\', '/').endswith(REL)]
     command = windows_argv(entry['command'])
-    assert '--target=x86_64-sie-ps5' in command and '-DNDEBUG' in command
+    require('--target=x86_64-sie-ps5' in command and '-DNDEBUG' in command, 'Invalid driver input or output: build_idle_marker.py:99')
     obj = out/MEMBER
     command[command.index('-o')+1] = str(obj)
     command[command.index('-MF')+1] = str(out/'candidate.d')
@@ -104,16 +110,16 @@ def main():
     command += ['-I'+str((source/REL).parent)]
     result = subprocess.run(command, cwd=entry['directory'], capture_output=True)
     (out/'compile.private.log').write_bytes(result.stdout+result.stderr)
-    assert result.returncode == 0, result.stderr.decode('utf-8', 'replace')[-4000:]
+    require(result.returncode == 0, result.stderr.decode('utf-8', 'replace')[-4000:])
     archive = out/'libvulkan_radeon.idle-marker.a'
     before = members(args.archive)
-    assert len(before) == 704 and (MEMBER, 0) in before and (MEMBER, 1) not in before
+    require(len(before) == 704 and (MEMBER, 0) in before and ((MEMBER, 1) not in before), 'Invalid driver input or output: build_idle_marker.py:110')
     shutil.copyfile(args.archive, archive)
     run([args.llvm_ar, 'r', archive, obj])
     after = members(archive)
-    assert before.keys() == after.keys()
+    require(before.keys() == after.keys(), 'Invalid driver input or output: build_idle_marker.py:114')
     changed = [name for name in before if before[name] != after[name]]
-    assert changed == [(MEMBER, 0)], 'more than one experimental factor changed'
+    require(changed == [(MEMBER, 0)], 'more than one experimental factor changed')
     manifest = dict(schema='ps5-idle-marker-driver-build-v1', mesa_commit=PIN,
                     base_archive_sha256=ARCHIVE_SHA, candidate_archive_sha256=sha(archive),
                     patches=[dict(name=p.name, sha256=sha(p)) for p in args.patch],

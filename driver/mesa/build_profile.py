@@ -6,6 +6,7 @@ The profile selects driver/compiler mechanisms, never a model or application.
 No deployment, console access, GPU execution or CI is performed.
 """
 import argparse
+from build_checks import require, atomic_directory_output, atomic_file_output
 import json
 from pathlib import Path
 
@@ -36,15 +37,20 @@ def main():
     parser.add_argument('--profile', choices=PROFILES, required=True)
     parser.add_argument('--capture-isa', action='store_true')
     args = parser.parse_args()
-    assert sha(args.archive) == args.expected_base_sha256
-    assert sha(args.original_reference) == ARCHIVE_SHA
+    prepare(args)
+
+
+@atomic_directory_output
+def prepare(args):
+    require(sha(args.archive) == args.expected_base_sha256, 'Invalid driver input or output: build_profile.py:39')
+    require(sha(args.original_reference) == ARCHIVE_SHA, 'Invalid driver input or output: build_profile.py:40')
     original, before = members(args.original_reference), members(args.archive)
-    assert len(before) == len(original) == 704
+    require(len(before) == len(original) == 704, 'Invalid driver input or output: build_profile.py:42')
     changed_sources = [MEMBER]
     if args.profile != 'control': changed_sources.append('radv_shader.c.o')
     if args.capture_isa: changed_sources.append('radv_pipeline.c.o')
     for name in changed_sources:
-        assert (name, 1) not in before and before[(name, 0)] == original[(name, 0)]
+        require((name, 1) not in before and before[name, 0] == original[name, 0], 'Invalid driver input or output: build_profile.py:47')
     patches, defines = PROFILES[args.profile]
     args.patch = [HERE / 'patches' / name for name in patches]
     if args.capture_isa: args.patch.append(HERE / 'patches/0000-ps5-expose-executable-isa.patch')
@@ -52,10 +58,10 @@ def main():
     build(args)
     manifest_path = args.out / 'manifest.private.json'
     manifest = json.loads(manifest_path.read_text())
-    assert set(map(tuple, manifest['changed_members'])) == {(name, 0) for name in changed_sources}
+    require(set(map(tuple, manifest['changed_members'])) == {(name, 0) for name in changed_sources}, 'Invalid driver input or output: build_profile.py:55')
     after = members(args.out / 'libvulkan_radeon.experimental.a')
-    assert before.keys() == after.keys()
-    assert all(before[key] == after[key] for key in before if key[0] not in changed_sources)
+    require(before.keys() == after.keys(), 'Invalid driver input or output: build_profile.py:57')
+    require(all((before[key] == after[key] for key in before if key[0] not in changed_sources)), 'Invalid driver input or output: build_profile.py:58')
     manifest.update(profile=args.profile, model_or_application_specific_rules=False,
                     client_platform_allocator_members_preserved=True,
                     persistent_shader_and_pipeline_caches_must_be_disabled=True,
