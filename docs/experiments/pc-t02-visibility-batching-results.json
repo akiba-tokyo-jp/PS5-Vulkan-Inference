@@ -1,0 +1,52 @@
+{
+  "schema": "ps5-pc-next-t02-visibility-v1",
+  "common_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "inputs": {
+    "platform": "aea1adc156c894b05a719b9c0e39dffd33872bb04da8bdc9c0067be0034dce23",
+    "model": "869d242eeee951b329f2f558a71fa10774a7fa34783e292d7a23e0c0438435a0",
+    "candidate": "bb539d3f04d105df9417173049920bc8ab4e3372be9e0ae612f00f0e0caf0fd7"
+  },
+  "fixture_sha256": "5cc22df6c68d28db558299f001d06d6652e1a646af9c39e7f9455bb51b0e1c8b",
+  "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+  "runs": {
+    "optimized": {
+      "actual_flush_range_cases": 65664,
+      "actual_source_candidate_cohorts": 10000,
+      "original_line_operations": 118828,
+      "candidate_line_operations": 59016,
+      "preserved_fences_per_cohort": 16,
+      "cache_instruction_calls_executed": 0,
+      "fences_instrumented": true
+    },
+    "undefined": {
+      "actual_flush_range_cases": 65664,
+      "actual_source_candidate_cohorts": 10000,
+      "original_line_operations": 118828,
+      "candidate_line_operations": 59016,
+      "preserved_fences_per_cohort": 16,
+      "cache_instruction_calls_executed": 0,
+      "fences_instrumented": true
+    }
+  },
+  "runtime_patch": false,
+  "console_execution": false,
+  "application_relinked": false,
+  "driver_library_loaded": false,
+  "network": false,
+  "CI": false,
+  "persistent_caches_enabled": false,
+  "proof_model_normal_and_optimized": {
+    "publication_cohorts": 10000,
+    "byte_visibility_comparisons": 5120000,
+    "original_line_operations": 117309,
+    "batched_line_operations": 58336,
+    "retained_fences": 160000,
+    "rejected_classes_or_ranges": 9,
+    "cross_poll_dedup_counterexamples": 1,
+    "actual_callsite_has_multiple_frozen_requests": false
+  },
+  "instrumentation": "Only CLFLUSHOPT and MFENCE operations replaced by recorders; actual range loop unchanged",
+  "batching_candidate": "Frozen same-generation private command publication; all original fences retained",
+  "admission": "No production callsite supplies multiple frozen same-publication requests; no runtime patch"
+}
