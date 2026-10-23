@@ -36,7 +36,9 @@ static std::vector<uint32_t> evaluate(Program *p, uint32_t input)
          uint32_t av = read(i->operands[0]), bv = read(i->operands[1]), cv;
          float a, b, c; memcpy(&a, &av, 4); memcpy(&b, &bv, 4); c = a + b; memcpy(&cv, &c, 4);
          values[i->definitions[0].tempId()] = cv;
-      } else if (i->opcode == aco_opcode::p_unit_test) sink.push_back(read(i->operands[0]));
+      } else if (i->opcode == aco_opcode::p_unit_test) {
+         for (auto &o : i->operands) sink.push_back(read(o));
+      }
       else CHECK(i->opcode == aco_opcode::p_logical_start || i->opcode == aco_opcode::p_logical_end ||
                  i->opcode == aco_opcode::p_branch || i->opcode == aco_opcode::s_endpgm ||
                  i->opcode == aco_opcode::s_mov_b32 || i->opcode == aco_opcode::s_mov_b64);
@@ -115,6 +117,10 @@ static void resource_case(unsigned wave, unsigned pressure, unsigned shape, unsi
       bld.pseudo(aco_opcode::p_logical_start);
    }
    bld.pseudo(aco_opcode::p_unit_test, sum);
+   /* Real ACO allocation tests use p_unit_test consumers for fixed/precolored
+    * registers and contiguous vector operands. Retain these through RA. */
+   if (shape == 9 || shape == 10) bld.pseudo(aco_opcode::p_unit_test, loaded[0]);
+   if (shape == 11) bld.pseudo(aco_opcode::p_unit_test, loaded[0], address);
    if (shape != 4) bld.pseudo(aco_opcode::p_unit_test, address);
    bld.pseudo(aco_opcode::p_logical_end);
    bld.sopp(aco_opcode::s_endpgm);
@@ -124,6 +130,16 @@ static void resource_case(unsigned wave, unsigned pressure, unsigned shape, unsi
    optimize(program.get());
    setup_reduce_temp(program.get());
    insert_exec_mask(program.get());
+   Instruction *constrained = nullptr;
+   if (shape >= 9) {
+      for (auto &bb : program->blocks) for (auto &i : bb.instructions)
+         if (i->opcode == aco_opcode::p_unit_test && i->operands[0].isTemp() &&
+             i->operands[0].tempId() == loaded[0].id()) constrained = i.get();
+      CHECK(constrained);
+      if (shape == 9) constrained->operands[0].setFixed(PhysReg(256 + 1));
+      if (shape == 10) constrained->operands[0].setPrecolored(PhysReg(256 + 1));
+      if (shape == 11) constrained->operands[0].setVectorAligned(true);
+   }
    CHECK(validate_ir(program.get()));
    live_var_analysis(program.get());
    unsigned before_vgpr = program->max_reg_demand.vgpr;
@@ -133,6 +149,15 @@ static void resource_case(unsigned wave, unsigned pressure, unsigned shape, unsi
    CHECK(ps5_bounded_recompute(program.get(), true, 65) == 0);
    unsigned changed = variant ? ps5_bounded_recompute(program.get(), variant == 2) : 0;
    if (shape >= 2 || pressure <= 192 || (shape == 1 && variant == 1)) CHECK(changed == 0);
+   unsigned constrained_rewrites = 0;
+   if (constrained) {
+      const Operand &o = constrained->operands[0];
+      CHECK(shape != 9 || (o.isFixed() && !o.isPrecolored() && o.physReg() == PhysReg(256 + 1)));
+      CHECK(shape != 10 || (o.isFixed() && o.isPrecolored() && o.physReg() == PhysReg(256 + 1)));
+      CHECK(shape != 11 || o.isVectorAligned());
+      constrained_rewrites = o.tempId() != loaded[0].id();
+      CHECK(constrained_rewrites == 0);
+   }
    for (unsigned seed = 0; seed < 256; seed++) CHECK(reference[seed] == evaluate(program.get(), seed * 0x01010101u));
    CHECK(validate_ir(program.get()));
    live_var_analysis(program.get());
@@ -168,10 +193,10 @@ static void resource_case(unsigned wave, unsigned pressure, unsigned shape, unsi
    unsigned bytes = emit_program(program.get(), code);
    CHECK(bytes > 0 && code.size() > 0);
 
-   printf("{\"shape\":%u,\"variant\":%u,\"changed_values\":%u,\"after_vgpr_demand\":%u,\"wave\":%u,\"pressure\":%u,\"input_vgpr_demand\":%u,\"vgprs\":%u,\"sgprs\":%u,\"spilled_vgprs\":%u,\"scratch_bytes_per_wave\":%u,\"waves\":%u,\"code_bytes\":%u,\"buffer_ops\":%u,\"waitcnt\":%u}\n",
+   printf("{\"shape\":%u,\"variant\":%u,\"changed_values\":%u,\"after_vgpr_demand\":%u,\"wave\":%u,\"pressure\":%u,\"input_vgpr_demand\":%u,\"vgprs\":%u,\"sgprs\":%u,\"spilled_vgprs\":%u,\"scratch_bytes_per_wave\":%u,\"waves\":%u,\"code_bytes\":%u,\"buffer_ops\":%u,\"waitcnt\":%u,\"constrained_rewrites\":%u}\n",
           shape, variant, changed, after_vgpr, wave, pressure, before_vgpr, config.num_vgprs,
           config.num_sgprs, config.spilled_vgprs, config.scratch_bytes_per_wave,
-          program->num_waves, bytes, buffer_ops, waitcnt);
+          program->num_waves, bytes, buffer_ops, waitcnt, constrained_rewrites);
    fflush(stdout);
 }
 
@@ -180,7 +205,7 @@ int main()
    init();
    for (unsigned wave : {32u, 64u})
       for (unsigned pressure : {8u, 64u, 192u, 320u})
-         for (unsigned shape = 0; shape < 9; shape++)
+         for (unsigned shape = 0; shape < 12; shape++)
             for (unsigned variant = 0; variant < 3; variant++) resource_case(wave, pressure, shape, variant);
    return 0;
 }

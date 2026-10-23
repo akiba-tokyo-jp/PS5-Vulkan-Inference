@@ -455,7 +455,7 @@
       "control": "pinned ACO allocator with the explicit profile define absent",
       "offline_status": "passed",
       "native_status": "prohibited-pending",
-      "sha256": "04fbeec582c237f66dc2947e19b813b30ade0f44d018a444d158c54b6af01330"
+      "sha256": "0c37d38250421aca783d35df662340258aeb12dd78364e87af40b71d9ec571a8"
     }
   }
 }
