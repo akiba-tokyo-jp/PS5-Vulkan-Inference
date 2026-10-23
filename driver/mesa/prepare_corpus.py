@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 import struct
 import subprocess
-from build_checks import require
+from build_checks import require,atomic_directory_output
 
 
 def pack(kind, values):
@@ -17,6 +17,7 @@ def pack(kind, values):
 
 
 def reference(case):
+    validate_case(case)
     kind = case['kind']
     if kind.startswith('gemm-'):
         m, n, k = (case[name] for name in ['m', 'n', 'k'])
@@ -46,6 +47,29 @@ def reference(case):
     return pack('I', values), pack('I', [0]), pack('I', output), (count+63)//64
 
 
+def validate_case(case):
+    kind=case.get('kind')
+    require(isinstance(kind,str) and kind in {'gemm-fp32','gemm-fp16-fp32','synthetic-q4-matvec','reduce-u32','strided-u32'},
+            'Unsupported corpus operation')
+    def size(name,maximum):
+        value=case.get(name)
+        require(type(value)==int and 0<value<=maximum,'Invalid bounded corpus dimension: '+name)
+        return value
+    if kind.startswith('gemm-'):
+        m,n,k=(size(name,512) for name in ['m','n','k'])
+        require(m*n*k<=64*1024*1024,'Corpus arithmetic budget exceeded')
+    elif kind=='synthetic-q4-matvec':
+        m,k=size('m',4096),size('k',65536)
+        require(size('n',1)==1 and m*k<=4*1024*1024,'Unsupported quantized matvec extent')
+    elif kind=='reduce-u32':
+        size('count',1024*1024)
+    else:
+        size('count',1024*1024)
+        size('n',1024*1024)
+        size('k',0xffffffff)
+
+
+@atomic_directory_output
 def main(args):
     require(not args.out.exists(), 'Use a fresh corpus output directory')
     corpus = json.loads(args.corpus.read_text())

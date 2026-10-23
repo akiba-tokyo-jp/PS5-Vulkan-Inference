@@ -5,6 +5,7 @@
 #include <vulkan/vulkan.h>
 #include <errno.h>
 #include <inttypes.h>
+#include <math.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -110,10 +111,13 @@ int main(int argc, char **argv)
    VkApplicationInfo app={.sType=VK_STRUCTURE_TYPE_APPLICATION_INFO,.pApplicationName="Independent PS5 driver corpus",.apiVersion=VK_API_VERSION_1_2};
    VkInstanceCreateInfo instance_info={.sType=VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,.pApplicationInfo=&app};
    VK_CHECK(vkCreateInstance(&instance_info,NULL,&instance));
-   uint32_t physical_count=1;
-   VkPhysicalDevice physical=VK_NULL_HANDLE;
-   VK_CHECK(vkEnumeratePhysicalDevices(instance,&physical_count,&physical));
-   if (!physical_count) goto cleanup;
+   uint32_t physical_count=0;
+   VK_CHECK(vkEnumeratePhysicalDevices(instance,&physical_count,NULL));
+   if (!physical_count || physical_count>64) goto cleanup;
+   VkPhysicalDevice physical_devices[64];
+   VK_CHECK(vkEnumeratePhysicalDevices(instance,&physical_count,physical_devices));
+   if (!physical_count || physical_count>64) goto cleanup;
+   VkPhysicalDevice physical=physical_devices[0];
    uint32_t family_count=0;
    vkGetPhysicalDeviceQueueFamilyProperties(physical,&family_count,NULL);
    VkQueueFamilyProperties *families=calloc(family_count,sizeof(*families));
@@ -126,7 +130,8 @@ int main(int argc, char **argv)
    free(families);
    VkPhysicalDeviceProperties properties;
    vkGetPhysicalDeviceProperties(physical,&properties);
-   if(groups>properties.limits.maxComputeWorkGroupCount[0] || valid_bits>64) goto cleanup;
+   if(groups>properties.limits.maxComputeWorkGroupCount[0] || valid_bits>64 ||
+      !isfinite(properties.limits.timestampPeriod) || properties.limits.timestampPeriod<=0) goto cleanup;
    VkPhysicalDeviceMemoryProperties memory;
    vkGetPhysicalDeviceMemoryProperties(physical,&memory);
    VkPhysicalDevice16BitStorageFeatures storage={.sType=VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_16BIT_STORAGE_FEATURES};
