@@ -1,0 +1,58 @@
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
+@@ -798,7 +798,12 @@
+ 
+    const unsigned unit_count = util_dynarray_num_elements(&plan.units, struct radv_ps5_unit);
+    const uint32_t count = plan.words;
+-   const uint64_t seq = queue->submitted_seq + 1;
++   uint64_t seq;
++   if (!radv_ps5_queue_next_sequence(queue, &seq)) {
++      simple_mtx_unlock(&queue->submit_lock);
++      radv_ps5_submit_plan_fini(&plan);
++      return VK_ERROR_DEVICE_LOST;
++   }
+    const uint64_t claim_start = os_time_get_nano();
+    uint32_t *const words = radv_ps5_queue_claim(queue, count, seq);
+    const uint64_t copy_start = os_time_get_nano();
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.h
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.h
+@@ -94,6 +94,23 @@
+ {
+    if (p_atomic_cmpxchg(&queue->fault_reason, RADV_PS5_FAULT_NONE, reason) == RADV_PS5_FAULT_NONE)
+       u_cnd_monotonic_broadcast(&queue->sync_cond);
++}
++
++
++/* Called under submit_lock. Keep the low-marker reconstruction unambiguous
++ * and never wrap a published 64-bit sequence back to the host-ready value 0. */
++static inline bool
++radv_ps5_queue_next_sequence(struct radv_ps5_queue *queue, uint64_t *sequence)
++{
++   const uint64_t submitted = p_atomic_read(&queue->submitted_seq);
++   const uint64_t completed = p_atomic_read(&queue->completed_seq);
++   if (radv_ps5_queue_is_lost(queue) || submitted == UINT64_MAX || completed > submitted ||
++       submitted - completed >= UINT32_MAX) {
++      radv_ps5_queue_fail(queue, RADV_PS5_FAULT_SUBMIT);
++      return false;
++   }
++   *sequence = submitted + 1;
++   return true;
+ }
+ 
+ /* The process's queue, created by the first winsys; NULL if it cannot be. */
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
+@@ -102,7 +102,12 @@
+       return p_atomic_read(&queue->completed_seq);
+    /* The GPU never lags the CPU by 2^32 submissions, so the newest sequence
+     * with these low bits that is not past the submitted one is the one. */
+-   const uint64_t completed = submitted - (uint32_t)((uint32_t)submitted - marker);
++   const uint32_t distance = (uint32_t)submitted - marker;
++   /* Before the first 32-bit wrap, a stale or invalid future marker must not
++    * underflow the reconstruction into a completion near UINT64_MAX. */
++   if ((uint64_t)distance > submitted)
++      return p_atomic_read(&queue->completed_seq);
++   const uint64_t completed = submitted - distance;
+    uint64_t known = p_atomic_read(&queue->completed_seq);
+    while (completed > known) {
+       const uint64_t seen = p_atomic_cmpxchg(&queue->completed_seq, known, completed);
