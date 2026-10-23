@@ -7,7 +7,8 @@ import json
 from pathlib import Path
 import subprocess
 from build_checks import require,atomic_directory_output
-from build_provenance import canonical_command,canonical_path,digest,prefix_maps
+from build_provenance import (UNSUPPORTED_COMPILER_ENV,canonical_command,canonical_path,
+                              digest,prefix_maps,verify_compiler_environment)
 from build_plan import make_dependencies
 
 SOURCE=r'''#include <stdio.h>
@@ -32,8 +33,18 @@ def oracle(scale):
     return str(value)+' /ps5-driver-source/kernel.c'
 
 
+def guarded_run(command):
+    # Apply the production environment policy to direct checker invocations too.
+    # Recheck on return before consuming or publishing the process output.
+    verify_compiler_environment()
+    result=subprocess.run(command,capture_output=True)
+    verify_compiler_environment()
+    return result
+
+
 @atomic_directory_output
 def check(args):
+    verify_compiler_environment()
     args.out.mkdir(parents=True)
     results=[]
     cases=[('baseline',1,[],'-O2'),('space and 日本語',1,[],'-O2'),
@@ -51,12 +62,12 @@ def check(args):
                  '-Wall','-Wextra','-Werror',
                  '-I'+str(source),'-MD','-MF',str(dependency),'-c',str(source/'kernel.c'),'-o',str(obj),*defines]
         command+=prefix_maps(source,case/'overlay',case/'build')
-        compiled=subprocess.run(command,capture_output=True)
+        compiled=guarded_run(command)
         require(compiled.returncode==0,compiled.stderr.decode(errors='replace'))
         executable=case/'kernel.exe'
-        linked=subprocess.run([str(args.clang),str(obj),'-o',str(executable)],capture_output=True)
+        linked=guarded_run([str(args.clang),str(obj),'-o',str(executable)])
         require(linked.returncode==0,linked.stderr.decode(errors='replace'))
-        run=subprocess.run([str(executable)],capture_output=True)
+        run=guarded_run([str(executable)])
         expected=oracle(2 if defines else default)
         normalized=run.stdout.decode().strip().replace('\\','/')
         require(run.returncode==0 and normalized==expected,'PC CPU reference mismatch')
@@ -71,10 +82,15 @@ def check(args):
             'Equivalent relocated source is not reproducible')
     require(all(base['identity']!=item['identity'] for item in [flags,define,header]),'Semantic identity collision')
     require(base['object_sha256']!=flags['object_sha256'],'Optimization control did not change the actual object')
+    verify_compiler_environment()
     result=dict(schema='ps5-pc-identity-matrix-v1',actual_PC_cases=results,relocation_byte_reproducible=True,
-                environment_policy='forbidden compiler overrides rejected by ControlInputSnapshot',
+                environment_policy=dict(verifier='build_provenance.verify_compiler_environment',
+                    boundaries=['entry','before-and-after-each-subprocess','before-result-publication'],
+                    unsupported_overrides_must_be_empty=list(UNSUPPORTED_COMPILER_ENV),
+                    unrelated_environment_read=False,override_values_recorded=False),
                 other_operating_systems_checked=False,GPU_execution=False,console_execution=False,CI=False)
     (args.out/'result.private.json').write_text(json.dumps(result,indent=2)+'\n')
+    verify_compiler_environment()
     print(json.dumps(dict(actual_PC_cases=len(results),byte_reproducible_relocation=True,
                          flag_define_header_identity_separated=True,GPU_execution=False,console_execution=False,CI=False)))
 
