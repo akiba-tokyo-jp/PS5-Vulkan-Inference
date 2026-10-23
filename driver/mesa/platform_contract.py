@@ -9,17 +9,18 @@ import subprocess
 from build_checks import require
 from build_idle_marker import members
 
-SCHEMA = 'ps5-platform-adapter-v2'
-ABI = 2
+SCHEMA = 'ps5-platform-adapter-v3'
+ABI = 3
 REQUIRED = {'shared_virtual_address', 'explicit_cpu_visibility',
-            'submission_error_callback', 'checked_worker_initialization'}
+            'submission_error_callback', 'checked_worker_initialization', 'checked_cleanup'}
 REQUIRED_SYMBOLS = {'radv_ps5_platform_get_contract',
-                    'radv_ps5_platform_set_error_callback'}
+                    'radv_ps5_platform_set_error_callback', 'radv_ps5_memory_free_checked',
+                    'radv_ps5_vrange_release_checked', 'radv_ps5_memory_unmap_at_checked'}
 
 
 def validate(value, body, symbols, source_root):
     require(value.get('schema') == SCHEMA and value.get('abi') == ABI,
-            'A version 2 platform adapter manifest is required')
+            'A version 3 platform adapter manifest is required')
     require(REQUIRED <= set(value.get('capabilities', [])),
             'The adapter is missing a required capability')
     require(REQUIRED_SYMBOLS <= set(symbols),

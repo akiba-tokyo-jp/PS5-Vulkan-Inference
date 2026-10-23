@@ -12,9 +12,18 @@ BODY = r'''
 #include <stdio.h>
 #include "radv_ps5_adapter.h"
 #define CHECK(x) do { if (!(x)) return __LINE__; } while (0)
+#ifdef RADV_PS5_ADAPTER_CHECKED_CLEANUP
+static bool free_checked(struct radv_ps5_memory *memory) { (void)memory;return true; }
+static bool unmap_checked(void *address, uint64_t bytes, bool reserve) { (void)address;(void)bytes;(void)reserve;return true; }
+#endif
 int main(void) {
  struct radv_ps5_adapter_contract good = {
-  RADV_PS5_ADAPTER_ABI, sizeof(good), RADV_PS5_ADAPTER_REQUIRED, 2, 16384, 47
+  .abi=RADV_PS5_ADAPTER_ABI, .size=sizeof(good), .capabilities=RADV_PS5_ADAPTER_REQUIRED,
+  .address32_hi=2, .page_bytes=16384, .gpu_address_bits=47,
+#ifdef RADV_PS5_ADAPTER_CHECKED_CLEANUP
+  .memory_free_checked=free_checked, .vrange_release_checked=free_checked,
+  .memory_unmap_at_checked=unmap_checked,
+#endif
  };
  CHECK(radv_ps5_adapter_compatible(&good));
  CHECK(!radv_ps5_adapter_compatible(NULL));
@@ -28,7 +37,15 @@ int main(void) {
   old = good; old.capabilities &= ~(UINT64_C(1) << i);
   CHECK(!radv_ps5_adapter_compatible(&old));
  }
+#ifdef RADV_PS5_ADAPTER_CHECKED_CLEANUP
+ old=good;old.capabilities &= ~RADV_PS5_ADAPTER_CHECKED_CLEANUP;CHECK(!radv_ps5_adapter_compatible(&old));
+ old=good;old.memory_free_checked=NULL;CHECK(!radv_ps5_adapter_compatible(&old));
+ old=good;old.vrange_release_checked=NULL;CHECK(!radv_ps5_adapter_compatible(&old));
+ old=good;old.memory_unmap_at_checked=NULL;CHECK(!radv_ps5_adapter_compatible(&old));
+ puts("{\"actual_adapter_cases\":15,\"GPU_calls\":0}");
+#else
  puts("{\"actual_adapter_cases\":11,\"GPU_calls\":0}");
+#endif
  return 0;
 }
 '''
