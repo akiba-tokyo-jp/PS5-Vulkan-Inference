@@ -1,0 +1,101 @@
+{
+  "schema": "ps5-memory-conditional-source-audit-v1",
+  "mesa_revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "source_scope": "Normal src/amd/vulkan .c/.h callback dispatches; definitions/registrations are not calls",
+  "bo_idle_dispatch_count": 1,
+  "bo_idle_dispatch_outside_utrace_count": 0,
+  "bo_idle_dispatches": [
+    {
+      "path": "src/amd/vulkan/layers/radv_utrace_layer.c",
+      "line": 122,
+      "source": "if (offset_B == 0 && !device->ws->bo_wait_for_idle(device->ws, bo->bo))"
+    }
+  ],
+  "bo_idle_all_symbol_occurrences": [
+    {
+      "path": "src/amd/vulkan/layers/radv_utrace_layer.c",
+      "line": 122,
+      "source": "if (offset_B == 0 && !device->ws->bo_wait_for_idle(device->ws, bo->bo))"
+    },
+    {
+      "path": "src/amd/vulkan/layers/radv_utrace_layer.c",
+      "line": 123,
+      "source": "fprintf(stderr, \"radv: bo_wait_for_idle failed\\n\");"
+    },
+    {
+      "path": "src/amd/vulkan/radv_radeon_winsys.h",
+      "line": 325,
+      "source": "bool (*bo_wait_for_idle)(struct radeon_winsys *ws, struct radeon_winsys_bo *bo);"
+    },
+    {
+      "path": "src/amd/vulkan/winsys/amdgpu/radv_amdgpu_bo.c",
+      "line": 1298,
+      "source": "radv_amdgpu_bo_wait_for_idle(struct radeon_winsys *_ws, struct radeon_winsys_bo *_bo)"
+    },
+    {
+      "path": "src/amd/vulkan/winsys/amdgpu/radv_amdgpu_bo.c",
+      "line": 1304,
+      "source": "int r = ac_drm_bo_wait_for_idle(ws->dev, bo->bo, OS_TIMEOUT_INFINITE, &buffer_busy);"
+    },
+    {
+      "path": "src/amd/vulkan/winsys/amdgpu/radv_amdgpu_bo.c",
+      "line": 1306,
+      "source": "fprintf(stderr, \"radv/amdgpu: amdgpu_bo_wait_for_idle failed: %d\\n\", r);"
+    },
+    {
+      "path": "src/amd/vulkan/winsys/amdgpu/radv_amdgpu_bo.c",
+      "line": 1328,
+      "source": "ws->base.bo_wait_for_idle = radv_amdgpu_bo_wait_for_idle;"
+    },
+    {
+      "path": "src/amd/vulkan/winsys/ps5/radv_ps5_bo.c",
+      "line": 268,
+      "source": "radv_ps5_bo_wait_for_idle(struct radeon_winsys *rws, struct radeon_winsys_bo *bo)"
+    },
+    {
+      "path": "src/amd/vulkan/winsys/ps5/radv_ps5_bo.c",
+      "line": 304,
+      "source": "ws->base.bo_wait_for_idle = radv_ps5_bo_wait_for_idle;"
+    }
+  ],
+  "pinned_source_sha256": {
+    "src/amd/vulkan/winsys/ps5/radv_ps5_bo.c": "cf45ee2bd6631970ba0104e4030e3b5e13aa95c6479739bde800046a2be08752",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_cs.c": "9b5d04c42335f34b673a3b3f27267bee17f527479f50b05ea96905623ce54c43",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_platform.c": "f591876b122a0de0609831afa35d1188155737cbce9197c42418673707e0447f",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c": "17b5e1a97a0d6f3f2b184a605421aa0e581a9600ebed006fd9992c8bc61fe17a",
+    "src/amd/vulkan/radv_queue.c": "7ced4965529634d9fe8139905c8db3b199439a565287d1bbc1bc047ce893930d",
+    "src/amd/vulkan/radv_device_memory.c": "e725e998aeb0386169801a07f85cb3239cf9df16a42bd1fd900f39b9ae1c6d4d",
+    "src/amd/vulkan/radv_physical_device.c": "7d45b34eea70a679450a62eb5ca1e97d8e6a20ea1c97dd0e4886b060b4b6b8d3",
+    "src/amd/vulkan/radv_cp_dma.c": "4768dfa188cc8d5d1b93c688465c680ce1680a1650772af447fdf1e1739b6dd0",
+    "src/amd/vulkan/radv_cmd_buffer.c": "b87e432b8f2bea77752a8760d03cfe5be9e0151b44270ec1541092c44cfa41fe",
+    "src/amd/vulkan/meta/radv_meta_buffer.c": "4ad837c976c2eafc47eef43b7f76ac1415dd355a30c6a6fedaad9b0a1e5cd9c0",
+    "src/amd/vulkan/radv_constants.h": "e64a0dbee00ebb7019e7e6221bcf4e2e3d5c544daa5455eb3cddd515d88dbd4b",
+    "src/amd/common/ac_gpu_info.c": "5b623cabc75067f0eae0d4c8aef816df533f09aab017bbe941f57cbb295e98d5",
+    "src/amd/vulkan/radv_shader.c": "ee5e8630b49ae61ca966aad58c10bc8de3dfc6defab2a8f5a86d8dff4eeb363b",
+    "src/amd/vulkan/radv_descriptor_set.c": "2b0abc05348af9234259a808d3bd13ba369fb1e26fe6123c85618cb16ba9e72b"
+  },
+  "canonical_q09_source_sha256": {
+    "src/amd/vulkan/winsys/ps5/radv_ps5_bo.c": "a18c8488d10422ea2659f962fd6f1f242e73b119ece98e259053bdffcc383a59",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_cs.c": "87522196844060b6bae7764092367ccde1a009786de182d2e122f98ca67f7d87",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_platform.c": "38aeb6418bebf2ede048c3d11eb5c7d835b0cc926b21fe7cbb317df6ad916aed",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c": "842466c6c9350d05d8e97453cc8e43b3f0a6170903cfa83ae6373e6785bdc31a"
+  },
+  "patch_sha256": {
+    "0010-ps5-transactional-memory-cleanup.patch": "46766e91ba2d561e04ae3a6add5fc21054e7dd9b61c8c74c94e574ac3c806bef",
+    "m08-ps5-imported-placed-ownership.patch": "3bce79902de832666d3cb751d5af2b40fe8b51dedccafa0be65b37934fe4fea6"
+  },
+  "dispositions": {
+    "M02": "Q06 addresses a narrow internal reuse class only after its ownership, completion and cap checks; broader pooling remains conditional",
+    "M03": "Audit complete; retain global wait because one tracing consumer does not justify universal tracking",
+    "M07": "Not safely actionable now; generic buffer coalescing exists, real sparse client and prior-map rollback absent",
+    "T01": "Route audit complete; unchanged thresholds, inactive desktop PCIe branch, generic SDMA branch unreachable in inspected profile",
+    "T02": "Visibility matrix complete; preserve explicit flushes and coherent-memory contract, no batching proof",
+    "T03": "Required-zero audit complete; retain logical-size GTT/ZERO_VRAM memset and flush",
+    "T04": "Source ownership audit complete; no barrier/cache action proven redundant"
+  },
+  "source_only": true,
+  "console_execution": false,
+  "network": false,
+  "crossbuild": false,
+  "CI": false
+}
