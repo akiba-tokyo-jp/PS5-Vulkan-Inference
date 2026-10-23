@@ -1,0 +1,16 @@
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
+@@ -86,9 +86,12 @@
+ static bool
+ radv_ps5_cs_alloc(struct radv_ps5_cs *cs, uint32_t max_dw)
+ {
++   const uint64_t used = (uint64_t)cs->words_in_chunks + cs->base.cdw;
++   if (used > UINT32_MAX || max_dw > UINT32_MAX - used)
++      return false;
+    unsigned best = cs->reusable_count;
+    for (unsigned i = 0; i < cs->reusable_count; i++) {
+-      if (cs->reusable_chunks[i].max_dw >= max_dw &&
++      if (cs->reusable_chunks[i].max_dw >= max_dw && cs->reusable_chunks[i].max_dw <= UINT32_MAX - used &&
+           (best == cs->reusable_count || cs->reusable_chunks[i].max_dw < cs->reusable_chunks[best].max_dw))
+          best = i;
+    }

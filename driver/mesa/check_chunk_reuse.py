@@ -59,7 +59,13 @@ int main(void){
  struct radv_ps5_cs_chunk huge={.words=malloc((RADV_PS5_CS_REUSE_MAX_BYTES+4)),.max_dw=RADV_PS5_CS_REUSE_MAX_BYTES/4+1};
  unsigned old_count=cs->reusable_count;radv_ps5_cs_recycle(cs,&huge);CHECK(cs->reusable_count==old_count);
  radv_ps5_cs_destroy(&cs->base);CHECK(!live);
- puts("{\"actual_record_reset_cycles\":10000,\"warm_chunk_heap_allocations\":0,\"max_retained_bytes_per_stream\":2097152,\"extra_lifecycle_cases\":22,\"GPU_calls\":0}");
+ cs=create();cs->words_in_chunks=UINT32_MAX-32;
+ struct radv_ps5_cs_chunk cached={.words=malloc(81920*4),.max_dw=81920};radv_ps5_cs_recycle(cs,&cached);
+ original=cs->base.buf;CHECK(radv_ps5_cs_alloc(cs,32)&&cs->base.max_dw==32&&cs->reusable_count==1);free(original);
+ original=cs->base.buf;before=allocations;CHECK(!radv_ps5_cs_alloc(cs,33)&&cs->base.buf==original&&allocations==before);
+ cs->words_in_chunks=UINT32_MAX;cs->base.cdw=1;CHECK(!radv_ps5_cs_alloc(cs,1)&&cs->base.buf==original);
+ radv_ps5_cs_destroy(&cs->base);CHECK(!live);
+ puts("{\"actual_record_reset_cycles\":10000,\"warm_chunk_heap_allocations\":0,\"max_retained_bytes_per_stream\":2097152,\"extra_lifecycle_cases\":25,\"GPU_calls\":0}");
 }
 '''
 
