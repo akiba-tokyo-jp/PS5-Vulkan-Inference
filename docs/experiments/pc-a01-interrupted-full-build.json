@@ -1,0 +1,23 @@
+{
+  "schema": "ps5-A01-interrupted-complete-build-v1",
+  "date": "2026-10-23",
+  "branch": "pc-next/a01-full-archive-rebuild",
+  "source_revision": "fb523df4b7e1addd745cee789b6be606d9743ce8",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "expected_base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+  "attempt": "a1f3",
+  "status": "failed_disk_exhaustion_not_complete",
+  "completed_archive": false,
+  "retained_object_files_observed_after_failure": 562,
+  "object_count_scope": "Filesystem observation only; not a completed 704-member proof",
+  "failed_translation_unit": "spirv_to_nir.c",
+  "compiler_diagnostic": "fatal error: error in backend: IO failure on output stream: No space left on device",
+  "failed_compiler_log_sha256": "c2f39fe54226f3c80b93805beac2a7a837874fb2b8a390307741e49d952acf2c",
+  "failure_artifacts": "Original incomplete private staging, source, objects, dependency files and logs retained",
+  "next_gate": "Fresh complete 704-member compilation with capacity preflight and independent object shards; no reuse of failed-run objects",
+  "PS5_connections": 0,
+  "native_execution": false,
+  "application_changed": false,
+  "CI": false,
+  "persistent_caches_enabled": false
+}
