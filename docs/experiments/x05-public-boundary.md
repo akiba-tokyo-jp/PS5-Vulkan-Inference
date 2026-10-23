@@ -33,4 +33,4 @@ Vulkan backend remains the current route.
 - [hardware](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/872cc1264ad8ba5d6b888b092968fa5858a38c58/docs/ps5_gpu_hardware_optimization.md)
 
 See the [original candidate inventory](driver-architecture-review-20261022.json)
-and [complete development coverage](driver-development-offline-coverage-20261023.md).
+and [complete development coverage](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/review-next/combined-offline-driver/docs/experiments/driver-development-offline-coverage-20261023.md).
