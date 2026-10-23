@@ -1,0 +1,78 @@
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.h
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.h
+@@ -12,6 +12,7 @@
+ 
+ #include "c11/threads.h"
+ #include "util/simple_mtx.h"
++#include "util/cnd_monotonic.h"
+ #include "util/u_dynarray.h"
+ 
+ /* The console exposes one graphics queue to a title, and submissions to it run
+@@ -65,7 +66,7 @@
+ 
+    /* Waiters for a sync object to be submitted for signalling. */
+    mtx_t sync_lock;
+-   cnd_t sync_cond;
++   struct u_cnd_monotonic sync_cond;
+ };
+ 
+ /* The process's queue, created by the first winsys; NULL if it cannot be. */
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
+@@ -45,7 +45,13 @@
+    radv_ps5_cpu_flush((const void *)queue->marker, sizeof(*queue->marker));
+    simple_mtx_init(&queue->submit_lock, mtx_plain);
+    mtx_init(&queue->sync_lock, mtx_plain);
+-   cnd_init(&queue->sync_cond);
++   if (u_cnd_monotonic_init(&queue->sync_cond) != thrd_success) {
++      mtx_destroy(&queue->sync_lock);
++      simple_mtx_destroy(&queue->submit_lock);
++      radv_ps5_memory_free(&queue->marker_memory);
++      radv_ps5_memory_free(&queue->ring);
++      return;
++   }
+    radv_ps5_queue_instance = queue;
+ }
+ 
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_sync.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_sync.c
+@@ -62,7 +62,7 @@
+    sync->pending = pending;
+    sync->seq = seq;
+    if (pending)
+-      cnd_broadcast(&queue->sync_cond);
++      u_cnd_monotonic_broadcast(&queue->sync_cond);
+    mtx_unlock(&queue->sync_lock);
+ }
+ 
+@@ -95,7 +95,7 @@
+    s->pending = false;
+    s->seq = 0;
+    if (d->pending)
+-      cnd_broadcast(&queue->sync_cond);
++      u_cnd_monotonic_broadcast(&queue->sync_cond);
+    mtx_unlock(&queue->sync_lock);
+    return VK_SUCCESS;
+ }
+@@ -162,7 +162,11 @@
+       const uint64_t wake = MIN2(abs_timeout_ns, now + 1000000);
+       until.tv_sec = wake / 1000000000;
+       until.tv_nsec = wake % 1000000000;
+-      cnd_timedwait(&queue->sync_cond, &queue->sync_lock, &until);
++      const int waited = u_cnd_monotonic_timedwait(&queue->sync_cond, &queue->sync_lock, &until);
++      if (waited != thrd_success && waited != thrd_timedout) {
++         mtx_unlock(&queue->sync_lock);
++         return VK_ERROR_DEVICE_LOST;
++      }
+    }
+ }
+ 
+@@ -208,7 +212,7 @@
+       sync->pending = true;
+       sync->seq = seq;
+    }
+-   cnd_broadcast(&queue->sync_cond);
++   u_cnd_monotonic_broadcast(&queue->sync_cond);
+    mtx_unlock(&queue->sync_lock);
+ }
+ 
