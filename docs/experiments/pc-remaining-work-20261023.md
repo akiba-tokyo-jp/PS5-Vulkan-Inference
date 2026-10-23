@@ -80,6 +80,18 @@ and the remaining native/contract gate:
 - [A01 full SDK-header correction](pc-a01-system-header-dependencies.md) adds five
   normal/optimized checks and real Clang evidence that `-MMD` omits a synthetic
   SDK header while normalized `-MD` includes it and detects its changed contents.
+- [Compiler follow-up ledger](pc-next-compiler-followup-20261023.md) /
+  [JSON](pc-next-compiler-followup-20261023.json) records all eight compiler
+  candidates, the mandatory C09 constraint correction, and the actual public
+  NIR-to-ACO entry-point check.
+- [Archive layout guard](pc-a01-archive-member-order.md) and
+  [objects-only shards](pc-a01-object-shards.md) preserve ordered duplicate
+  occurrences and verify every compiled replacement body.
+- [Standalone artifact preparation](pc-next-v03-abi3-standalone-link.md) binds
+  the explicitly selected profile and ABI 3 adapter before local linking and
+  packaging. Its [public SDK finite correction](pc-next-v03-corpus-sdk-finite.md)
+  preserves strict warnings and the original corpus, with 603,648 independently
+  checked values in each CPU mode. These tools never execute the target ELF/SELF.
 
 Selected completed counts include 10,000 timeline cycles with zero fixture
 leaks; 2,560,000 alias/release comparisons in the attribution model; 48,000
@@ -101,6 +113,25 @@ shaders. Its real runner executes twenty process cases per Python mode against
 explicit CPU Vulkan stubs. Those stubs copy a deliberately labeled single word;
 they do not execute the prepared shaders. CPU arithmetic, encoding, target-object
 cross-compilation and PS5 execution remain separate evidence classes.
+
+C09's mandatory corrected candidate preserves operand constraints and excludes
+fixed, precolored and vector-aligned consumers. Its 288 synthetic ACO arms per
+CPU mode include 72 constrained arms that remain unchanged. Six pressure cases
+reduce spills and encoded size with no growth in that finite cohort. Separately,
+52 public NIR inputs across three variants invoke the actual ACO public entry
+156 times: all 52 code/resource pairs remain identical, with zero spills or
+scratch. Their pressure stays below the transform threshold, so this check
+establishes integration and non-regression for those inputs, not an optimization
+gain. The superseded initial C09 patch is not admissible by itself.
+
+The initial sequential complete-archive attempt and two later profile attempts
+were interrupted by host filesystem exhaustion. The
+[interruption record](pc-a01-interrupted-full-build.md) preserves the observed
+562 object files and raw failing-log identity; it is not a completed rebuild.
+Only identified closed, reconstructible generated aggregates were removed to
+recover capacity. Compiled objects, source inputs, logs and rollback artifacts
+were retained. A complete result requires a new compile of all 704 occurrences,
+rather than reuse of that interrupted attempt.
 
 ## Corrections found during independent review
 
