@@ -37,6 +37,8 @@ def validate(registry, directory, names):
         require(relative.name == name and relative.suffix == '.patch', 'Invalid patch registry path')
         require(set(item['requires']) <= selected, 'A prerequisite is absent or appears after its dependent')
         require(not (set(item.get('conflicts', [])) & set(names)), 'Conflicting patch mechanisms selected')
+        require(set(item.get('required_followups', [])) <= set(names),
+                'A required correctness follow-up is absent from this patch selection')
         require(item['offline_status'] in ['passed', 'pending'] and
                 item['native_status'] in ['historical-bounded', 'prohibited-pending'],
                 'Each patch needs separate offline and native status')

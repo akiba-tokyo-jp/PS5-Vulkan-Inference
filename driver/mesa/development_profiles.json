@@ -1,0 +1,49 @@
+{
+  "schema": "ps5-offline-development-profiles-v1",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "native_status": "prohibited-pending",
+  "persistent_caches": "disabled",
+  "runtime_patches": [
+    "0001-ps5-validate-completion-snapshot.patch",
+    "0002-ps5-monotonic-sync.patch",
+    "0003-ps5-batch-completion-scan.patch",
+    "0004-ps5-deadline-backoff.patch",
+    "0005-ps5-platform-init-errors.patch",
+    "0006-ps5-shared-queue-faults.patch",
+    "0007-ps5-transactional-shared-state.patch",
+    "0008-ps5-checked-memory-and-command-sizes.patch",
+    "0009-ps5-immutable-submission-plans.patch",
+    "0011-ps5-bounded-command-chunk-reuse.patch",
+    "0010-ps5-transactional-memory-cleanup.patch",
+    "0012-ps5-bounded-submission-memory-reuse.patch",
+    "0013-ps5-bounded-sequence-reconstruction.patch",
+    "0008-ps5-versioned-adapter-contract.patch",
+    "0009-ps5-explicit-capability-profile.patch",
+    "0009-ps5-granule-word-search.patch",
+    "m08-ps5-imported-placed-ownership.patch",
+    "m06-ps5-single-pool-budget.patch",
+    "0014-ps5-checked-cleanup-adapter-contract.patch",
+    "0011-ps5-keep-persistent-caches-disabled.patch",
+    "0013-ps5-clock-helper-lifetime-and-errors.patch",
+    "0016-ps5-limit-reused-command-capacity.patch",
+    "0017-ps5-integrated-idle-marker-poll.patch",
+    "0015-ps5-integrated-submit-telemetry.patch"
+  ],
+  "profiles": {
+    "offline-integrated-control": {
+      "compiler_patches": ["0001-ps5-combine-half-select-late-licm.patch"],
+      "defines": ["RADV_PS5_EXPERIMENT_FP16_SELECT=1", "RADV_PS5_EXPERIMENT_LATE_LICM=1"],
+      "description": "New runtime candidates with the historical scalar H1 and general H3 compiler control."
+    },
+    "offline-integrated-vector-h3": {
+      "compiler_patches": ["0013-ps5-vector-half-existing-licm.patch"],
+      "defines": ["RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1", "RADV_PS5_EXPERIMENT_LATE_LICM=1"],
+      "description": "Vector half-select candidate with the historical H3 policy retained."
+    },
+    "offline-integrated-vector-bounded": {
+      "compiler_patches": ["0012-ps5-vector-half-bounded-licm.patch"],
+      "defines": ["RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1", "RADV_PS5_EXPERIMENT_BOUNDED_LICM=1"],
+      "description": "Vector half-select with independently bounded LICM instead of general H3."
+    }
+  }
+}
