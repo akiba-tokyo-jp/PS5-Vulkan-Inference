@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: MIT
+#version 450
+layout(local_size_x = 64) in;
+layout(set=0,binding=0,std430) readonly buffer Packed { uint packed[]; };
+layout(set=0,binding=1,std430) readonly buffer Vector { float vector[]; };
+layout(set=0,binding=2,std430) writeonly buffer Output { float result[]; };
+layout(push_constant) uniform Dimensions { uint m; uint n; uint k; uint count; } p;
+void main() {
+    uint row=gl_GlobalInvocationID.x;
+    if(row>=p.m) return;
+    precise float sum=0.0;
+    for(uint col=0;col<p.k;col++) {
+        uint i=row*p.k+col;
+        int q=int((packed[i/8]>>((i%8)*4))&15u)-8;
+        sum=fma(float(q),vector[col],sum);
+    }
+    result[row]=sum;
+}

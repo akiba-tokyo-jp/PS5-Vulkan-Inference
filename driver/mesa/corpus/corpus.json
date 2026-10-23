@@ -1,0 +1,35 @@
+{
+  "schema": "ps5-independent-driver-corpus-v1",
+  "precision_policy": "Preserve SPIR-V controls; compare CPU reference independently of exact GPU A/B equality.",
+  "synthetic_quantization_is_ggml_q4_0": false,
+  "pipeline_persistence": "disabled",
+  "cases": [
+    {"id":"fp32-odd","shader":"gemm.comp","kind":"gemm-fp32","m":7,"n":11,"k":9},
+    {"id":"fp32-small","shader":"gemm.comp","kind":"gemm-fp32","m":16,"n":16,"k":16},
+    {"id":"fp32-medium","shader":"gemm.comp","kind":"gemm-fp32","m":64,"n":64,"k":64},
+    {"id":"fp32-large","shader":"gemm.comp","kind":"gemm-fp32","m":256,"n":256,"k":256},
+    {"id":"mixed-half-odd","shader":"mixed_half.comp","kind":"gemm-fp16-fp32","m":7,"n":11,"k":9},
+    {"id":"mixed-half-medium","shader":"mixed_half.comp","kind":"gemm-fp16-fp32","m":64,"n":64,"k":64},
+    {"id":"mixed-half-large","shader":"mixed_half.comp","kind":"gemm-fp16-fp32","m":256,"n":256,"k":256},
+    {"id":"q4-decode","shader":"q4_unpack.comp","kind":"synthetic-q4-matvec","m":128,"n":1,"k":4096},
+    {"id":"q4-prefill-small","shader":"q4_unpack.comp","kind":"synthetic-q4-matvec","m":1024,"n":1,"k":256},
+    {"id":"lds-reduce-tail","shader":"reduce.comp","kind":"reduce-u32","count":1027},
+    {"id":"lds-reduce-large","shader":"reduce.comp","kind":"reduce-u32","count":65536},
+    {"id":"copy-contiguous","shader":"strided_read.comp","kind":"strided-u32","count":65536,"n":65536,"k":1},
+    {"id":"decode-strided","shader":"strided_read.comp","kind":"strided-u32","count":65536,"n":262144,"k":1025}
+  ],
+  "required_native_companions": ["empty-submit-and-dispatch","finite-timeout","completion-hot-query","allocation-fragmentation","copy-compute-dependency","concurrent-host-waits","resource-lifetime"],
+  "future_native_protocol": {
+    "permission_required": true,
+    "independent_launch_pairs": 15,
+    "alternation": "AB/BA balanced; immutable artifacts and one title at a time",
+    "minimum_measured_batch_seconds": 1.0,
+    "maximum_case_seconds": 120,
+    "cold_and_warm_separate": true,
+    "quality": "Full output versus CPU oracle; integer exact; floating reference tolerance predeclared per case, max_abs <= 0.0001 and NRMSE <= 0.00001 for this bounded corpus",
+    "non_regression": "Paired intervals for all predeclared metrics; time increase boundary 5%; unresolved intervals stay inconclusive",
+    "timestamps": "In-stream timestamp queries, valid bits and modular subtraction checked; calibration observer disabled in timing cohorts",
+    "unsupported_gpu_utilization": null,
+    "historical_failed_llm_quality_gates_overridden": false
+  }
+}

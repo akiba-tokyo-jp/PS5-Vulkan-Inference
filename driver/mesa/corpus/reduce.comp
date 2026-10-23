@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: MIT
+#version 450
+layout(local_size_x = 64) in;
+layout(set=0,binding=0,std430) readonly buffer Input { uint input_data[]; };
+layout(set=0,binding=1,std430) readonly buffer Unused { uint unused_data[]; };
+layout(set=0,binding=2,std430) writeonly buffer Output { uint result[]; };
+layout(push_constant) uniform Dimensions { uint m; uint n; uint k; uint count; } p;
+shared uint partial[64];
+void main() {
+    uint i=gl_GlobalInvocationID.x, lane=gl_LocalInvocationID.x;
+    partial[lane]=i<p.count?input_data[i]:0u;
+    barrier();
+    for(uint distance=32;distance>0;distance/=2) {
+        if(lane<distance) partial[lane]+=partial[lane+distance];
+        barrier();
+    }
+    if(lane==0) result[gl_WorkGroupID.x]=partial[0];
+}
