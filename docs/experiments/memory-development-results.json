@@ -1,0 +1,306 @@
+{
+  "schema": "ps5-memory-transfer-offline-development-v1",
+  "date": "2026-10-23",
+  "candidate_ids": [
+    "M01",
+    "M02",
+    "M03",
+    "M04",
+    "M05",
+    "M06",
+    "M07",
+    "M08",
+    "T01",
+    "T02",
+    "T03",
+    "T04"
+  ],
+  "candidate_count": 12,
+  "mesa_revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "common_runtime_control": "Q09 / runtime patches 0001 through 0007 / downstream 87aa9c6",
+  "build_prerequisite": {
+    "commit": "94d101d",
+    "local_cherry_pick": "e327eaf",
+    "mechanism": "fresh actual compiler dependency closure"
+  },
+  "policy": {
+    "console_access": false,
+    "native_execution": false,
+    "driver_library_loaded": false,
+    "application_relinked": false,
+    "deployment": false,
+    "CI": false,
+    "persistent_caches_enabled": false,
+    "vendor_checkout_modified": false
+  },
+  "final_memory_composition": {
+    "private_artifact": ".local/memory-final-full-compile-001/manifest.private.json",
+    "rebuilt_units": 6,
+    "changed_archive_occurrences": 6,
+    "fresh_compiler_dependencies": true,
+    "pristine_archive_unchanged": true,
+    "archive_sha256": "72ef32ddfce3bd29ac2b4479a4febe2046feed82e70788e306cfdef5e9cde9ea",
+    "includes": [
+      "M01",
+      "M04",
+      "M05",
+      "M06",
+      "M08"
+    ],
+    "excludes_root_followons": [
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q12",
+      "A04"
+    ],
+    "integration_requirement": "Root must rebuild/test the composed closure with its Q04/Q05/Q06/Q12/A04 changes; this lane does not claim those combined artifacts."
+  },
+  "actual_checks_artifacts": [
+    ".local/m01-granule-host-002",
+    ".local/m01-granule-ubsan-001",
+    ".local/m04-construction-cpu-001",
+    ".local/memory-final-sizes-001",
+    ".local/memory-final-mapping-001",
+    ".local/memory-final-budget-001"
+  ],
+  "patch_sha256": {
+    "0008-ps5-checked-memory-and-command-sizes.patch": "f2cbbe5765d89d04b9124309a048cab26386ff62926c0e09bbd2b13ade03a278",
+    "0009-ps5-granule-word-search.patch": "39675f481770bc19bfe0d5c4b19b30c776790cd25f7c641335899c1674b097f0",
+    "0010-ps5-transactional-memory-cleanup.patch": "46766e91ba2d561e04ae3a6add5fc21054e7dd9b61c8c74c94e574ac3c806bef",
+    "m06-ps5-single-pool-budget.patch": "8ccf7db3e121fd4b29a2534d42133e974903011dbbb076376cfd4f834fb4f161",
+    "m08-ps5-imported-placed-ownership.patch": "3bce79902de832666d3cb751d5af2b40fe8b51dedccafa0be65b37934fe4fea6"
+  },
+  "source_inventory": "docs/experiments/memory-conditional-source-audit.json",
+  "candidates": [
+    {
+      "id": "M01",
+      "status": "implemented_pc_checked",
+      "branch": "review-next/m01-faster-virtual-range-allocator",
+      "implementation_or_audit_commit": "84854f4e62403afdbe4008366d66f514a43d402c",
+      "patches": [
+        "0009-ps5-granule-word-search.patch"
+      ],
+      "actual_checks": {
+        "actual_function_oracle_operations": 512357,
+        "exhaustive_maps": 1022,
+        "boundary_cases": 44688,
+        "random_steps": 240000,
+        "categories_not_additive": true,
+        "ordinary_and_ubsan_pass": true,
+        "largest_observed_candidate_bitmap_accesses": 4096
+      },
+      "remaining_gate_or_boundary": "Native allocation/map behavior, real fragmentation, retained-memory accounting and end-to-end non-regression remain pending.",
+      "report": "docs/experiments/m01-granule-word-search.md",
+      "native_execution": "prohibited_not_run",
+      "achieved_native_speedup": null
+    },
+    {
+      "id": "M02",
+      "status": "implemented_narrow_internal_class_broader_pooling_conditional",
+      "branch": "review-next/q06-submission-memory-reuse",
+      "implementation_or_audit_commit": "1c78b4f",
+      "patches": [
+        "0012-ps5-bounded-submission-memory-reuse.patch"
+      ],
+      "actual_checks": {
+        "evidence_executor": "root Q06; report inspected, not rerun by memory lane",
+        "actual_claim_ownership_cases": 50000,
+        "actual_warm_dedicated_reuse_cycles": 10000,
+        "additional_warm_direct_allocations": 0,
+        "overlap_waits_control": 3,
+        "overlap_waits_candidate": 1,
+        "cleanup_failure_retained_allocations": 2,
+        "release_crosscompiled_units": 5
+      },
+      "remaining_gate_or_boundary": "One completed internal Direct block <=16 MiB per process only; external/imported/sparse/placed/replay BO caching and general small arenas remain excluded. Report retention outside BO counters; native pressure, benefit and non-regression pending.",
+      "report": "docs/experiments/m02-internal-direct-reuse.md",
+      "native_execution": "prohibited_not_run",
+      "achieved_native_speedup": null,
+      "audit_branch": "review-next/m02-internal-direct-reuse-contract",
+      "audit_commit": "dbacdf60059f58041a9228c3e8bb059d099abe39"
+    },
+    {
+      "id": "M03",
+      "status": "source_audit_retain_existing_global_wait",
+      "branch": "review-next/m03-per-bo-completion-disposition",
+      "implementation_or_audit_commit": "4c8fadb4d889df70177f4819dcd5178c14fc727c",
+      "patches": [],
+      "actual_checks": {
+        "normal_tree_bo_idle_callback_dispatches": 1,
+        "dispatches_outside_utrace": 0,
+        "source_revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0"
+      },
+      "remaining_gate_or_boundary": "No real hot consumer justifies universal last-use tracking; require complete primary/secondary/BDA lifetime accounting and a measured consumer before reopening.",
+      "report": "docs/experiments/m03-bo-wait-disposition.md",
+      "native_execution": "prohibited_not_run",
+      "achieved_native_speedup": null
+    },
+    {
+      "id": "M04",
+      "status": "implemented_pc_checked",
+      "branch": "review-next/m04-transactional-unmap-free-and-quarantine",
+      "implementation_or_audit_commit": "3069a2a44386d0f5c93f16e7c832cd658db88d14",
+      "patches": [
+        "0010-ps5-transactional-memory-cleanup.patch"
+      ],
+      "actual_checks": {
+        "actual_cleanup_scenarios": 32,
+        "allocation_rollback_scenarios_included_in_total": 6,
+        "retained_cleanup_retry_checks": 4,
+        "failed_cleanup_retains_accounting": true,
+        "final_composition_release_crosscompiled_units": 6
+      },
+      "remaining_gate_or_boundary": "Native cleanup/alias/Direct-release semantics remain unqualified. Old adapters need checked cleanup symbols and capability; failed ownership stays until ordinary OS close.",
+      "report": "docs/experiments/m04-transactional-cleanup.md",
+      "native_execution": "prohibited_not_run",
+      "achieved_native_speedup": null,
+      "additional_verification_commit": "a96fee887e1fbc20fdc6390c73eb0c66ef4381d7"
+    },
+    {
+      "id": "M05",
+      "status": "implemented_pc_checked",
+      "branch": "review-next/m05-checked-sizes-alignments-and-submission-count",
+      "implementation_or_audit_commit": "ff3f524dae79e301fc227c139899b7f3ac68a0c7",
+      "patches": [
+        "0008-ps5-checked-memory-and-command-sizes.patch"
+      ],
+      "actual_checks": {
+        "actual_alignment_property_cases": 200000,
+        "boundary_cases": 21,
+        "invalid_growth_allocations": 0,
+        "preamble_and_unit_totals_widened": true,
+        "final_composition_release_crosscompiled_units": 6
+      },
+      "remaining_gate_or_boundary": "Compose widened counts and growth guards into Q04/Q05 without dropping them; native valid-boundary behavior remains pending.",
+      "report": "docs/experiments/m05-checked-sizes.md",
+      "native_execution": "prohibited_not_run",
+      "achieved_native_speedup": null
+    },
+    {
+      "id": "M06",
+      "status": "implemented_pc_checked",
+      "branch": "review-next/m06-unified-pool-heap-budget-accounting",
+      "implementation_or_audit_commit": "2f413fc260453c98694cd6d2e2a188a145085947",
+      "patches": [
+        "m06-ps5-single-pool-budget.patch"
+      ],
+      "actual_checks": {
+        "actual_apu_budget_layout_cases": 20000,
+        "control_double_count_reproduced": true,
+        "physical_driver_counted_once": true,
+        "advertised_heap_layout_unchanged": true,
+        "final_composition_release_crosscompiled_units": 6
+      },
+      "remaining_gate_or_boundary": "First fix preserves the existing visible logical-class assignment and both heap policies; native budget/client pressure compatibility and broader per-class attribution remain pending.",
+      "report": "docs/experiments/m06-single-pool-budget.md",
+      "native_execution": "prohibited_not_run",
+      "achieved_native_speedup": null
+    },
+    {
+      "id": "M07",
+      "status": "existing_buffer_coalescing_credited_additional_coalescing_conditional",
+      "branch": "review-next/m07-sparse-coalescing-disposition",
+      "implementation_or_audit_commit": "f771110acbff303ff9943d0467b49e617cbdbe21",
+      "patches": [],
+      "actual_checks": {
+        "source_audit": true,
+        "existing_adjacent_buffer_bind_and_unbind_coalescing": true,
+        "opaque_image_binds_remain_per_bind": true,
+        "prior_binding_rollback_ledger": false
+      },
+      "remaining_gate_or_boundary": "Need an identified remaining sparse client/opportunity and transactional prior-map journal before adding coalescing; keep wait-before-bind and non-PRT shared-block semantics.",
+      "report": "docs/experiments/m07-sparse-binding-disposition.md",
+      "native_execution": "prohibited_not_run",
+      "achieved_native_speedup": null
+    },
+    {
+      "id": "M08",
+      "status": "implemented_pc_checked",
+      "branch": "review-next/m08-imported-and-placed-mapping-ownership",
+      "implementation_or_audit_commit": "345ed8fdd26faefd6e9b0ca7f9514700a8cfe2d4",
+      "patches": [
+        "m08-ps5-imported-placed-ownership.patch"
+      ],
+      "actual_checks": {
+        "actual_mapping_scenarios": 19,
+        "metadata_failure_precedes_permission_change": true,
+        "imported_ownership_preserved": true,
+        "placed_gpu_va_unchanged": true,
+        "final_composition_release_crosscompiled_units": 6
+      },
+      "remaining_gate_or_boundary": "Native permission and alias behavior remain pending; lifetime checks do not qualify cache visibility. Imports do not transfer physical ownership or promise permission restoration.",
+      "report": "docs/experiments/m08-mapping-ownership.md",
+      "native_execution": "prohibited_not_run",
+      "achieved_native_speedup": null
+    },
+    {
+      "id": "T01",
+      "status": "source_route_audit_thresholds_unchanged",
+      "branch": "review-next/t01-copy-fill-routing-audit",
+      "implementation_or_audit_commit": "772d68b330f966ece48b0766ccd39bae85a1774a",
+      "patches": [],
+      "actual_checks": {
+        "compute_buffer_threshold_bytes": 4096,
+        "inline_update_threshold_bytes": 1024,
+        "inactive_ps5_dgpu_pcie_override": true,
+        "exposed_ps5_sdma_transfer_route": false
+      },
+      "remaining_gate_or_boundary": "Need authorized size/alignment/flag crossover measurements including pipeline-first-use and upload cost; do not tune inactive desktop branches.",
+      "report": "docs/experiments/t01-copy-routing-audit.md",
+      "native_execution": "prohibited_not_run",
+      "achieved_native_speedup": null
+    },
+    {
+      "id": "T02",
+      "status": "source_visibility_matrix_conservative_actions_retained",
+      "branch": "review-next/t02-visibility-contract-audit",
+      "implementation_or_audit_commit": "bdd0d47b5efa55163dfdc4ea08a3bd403c5a0815",
+      "patches": [],
+      "actual_checks": {
+        "producer_consumer_matrix": true,
+        "command_marker_clock_zero_paths_mapped": true,
+        "mapped_range_api_noops_recorded": true,
+        "new_flush_removal_or_batching": false
+      },
+      "remaining_gate_or_boundary": "No redundant-range proof or target visibility corpus; preserve explicit flushes, coherent-memory contract, required completion actions and alias/import distinctions.",
+      "report": "docs/experiments/t02-visibility-contract-audit.md",
+      "native_execution": "prohibited_not_run",
+      "achieved_native_speedup": null
+    },
+    {
+      "id": "T03",
+      "status": "source_required_zero_audit_control_retained",
+      "branch": "review-next/t03-required-zero-initialization-audit",
+      "implementation_or_audit_commit": "f7f4b602909de7ab276b612b9156ac75b71e13b1",
+      "patches": [],
+      "actual_checks": {
+        "gtt_or_zero_vram_clear_and_flush_retained": true,
+        "shared_sparse_zero_block_distinguished": true,
+        "new_clean_state_cache": false
+      },
+      "remaining_gate_or_boundary": "Completion is not cleanliness. Keep required BO clearing; any internal command reuse must overwrite every submitted dword. Need byte/dirty coverage, failure, first-access and native readback before broader zero avoidance.",
+      "report": "docs/experiments/t03-zero-initialization-audit.md",
+      "native_execution": "prohibited_not_run",
+      "achieved_native_speedup": null
+    },
+    {
+      "id": "T04",
+      "status": "source_barrier_attribution_no_action_removed",
+      "branch": "review-next/t04-barrier-semantic-attribution-audit",
+      "implementation_or_audit_commit": "129d9ad577f4b7ba9d9046b67a87896a1cd31aa2",
+      "patches": [],
+      "actual_checks": {
+        "resource_dma_meta_submission_completion_boundaries_mapped": true,
+        "existing_flush_bitmask_merging_credited": true,
+        "barrier_or_cache_elimination": false
+      },
+      "remaining_gate_or_boundary": "No complete dependency/packet implication proof; preserve RAW/WAR/WAW, host, image, alias and multi-part ordering until justified and later natively qualified.",
+      "report": "docs/experiments/t04-barrier-semantics-audit.md",
+      "native_execution": "prohibited_not_run",
+      "achieved_native_speedup": null
+    }
+  ],
+  "performance_interpretation": "CPU metadata operation counts, actual stub flow and compile-only evidence; no achieved native or whole-inference speedup.",
+  "historical_quality_boundary": "Existing failed CPU-reference quality gates and unresolved native tail/lifetime intervals are unchanged."
+}
