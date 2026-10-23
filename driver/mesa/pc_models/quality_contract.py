@@ -4,6 +4,7 @@ import math
 import re
 from pathlib import PurePosixPath
 from pc_models.queue_contract import AdmissionError
+from pc_models.corpus_paths import safe_component
 
 
 KINDS={'gemm-fp32','gemm-fp16-fp32','synthetic-q4-matvec','reduce-u32','strided-u32'}
@@ -58,11 +59,11 @@ def validate_corpus(corpus):
     require(corpus.get('synthetic_quantization_is_ggml_q4_0') is False,'Synthetic quantization must not claim GGML format compatibility')
     cases=corpus.get('cases',[])
     identifiers=[item.get('id') for item in cases]
-    require(0<len(cases)<=1024 and all(isinstance(x,str) and x for x in identifiers) and len(set(identifiers))==len(cases),'Invalid corpus identity inventory')
+    require(0<len(cases)<=1024 and all(safe_component(x) for x in identifiers) and len(set(identifiers))==len(cases),'Invalid corpus identity inventory')
     require({item.get('kind') for item in cases}==KINDS,'Independent arithmetic/memory/precision coverage is incomplete')
     for item in cases:
         shader=PurePosixPath(item.get('shader',''))
-        require(len(shader.parts)==1 and shader.suffix=='.comp','Corpus source escapes the shared shader inventory')
+        require(safe_component(item.get('shader')) and len(shader.parts)==1 and shader.suffix=='.comp','Corpus source escapes the shared shader inventory')
     require(corpus.get('future_native_protocol',{}).get('historical_failed_llm_quality_gates_overridden') is False,
             'Historical quality failure must remain visible')
     return dict(cases=len(cases),kinds=sorted(KINDS),application_specific_selection=False)
