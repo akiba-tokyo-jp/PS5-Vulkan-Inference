@@ -5,7 +5,7 @@
   "control": "a6c323a55ca22df44891aecb6945713dc9ba10ad",
   "base": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
   "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
-  "status": "bounded_opt_in_runtime_candidate_implemented_and_pc_verified",
+  "status": "historical_superseded_do_not_admit_alone",
   "checks": {
     "actual_aco_arms": 216,
     "pre_post_cpu_graph_comparisons": 55296,
@@ -3923,5 +3923,9 @@
   "PS5_access": false,
   "native_execution": false,
   "CI": false,
-  "persistent_caches_enabled": false
+  "persistent_caches_enabled": false,
+  "historical_status": "bounded_opt_in_runtime_candidate_implemented_and_pc_verified",
+  "mandatory_followup_report": "docs/experiments/pc-next-c09-operand-constraints.json",
+  "superseded_patch_admissible": false,
+  "aggregate_archive_cleanup": "The closed superseded aggregate archive was explicitly removed after disk exhaustion; original target object/source/manifest/logs remain with archive-removal.private.json for reconstruction."
 }
