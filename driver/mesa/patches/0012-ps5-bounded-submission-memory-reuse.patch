@@ -1,0 +1,88 @@
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
+@@ -463,7 +463,18 @@
+       struct radv_ps5_in_flight *const oldest = &queue->in_flight[queue->in_flight_first];
+       if (oldest->seq > completed)
+          break;
+-      radv_ps5_memory_free(&oldest->dedicated);
++      if (oldest->dedicated.cpu && oldest->dedicated.bytes <= RADV_PS5_RING_BYTES &&
++          (!queue->reusable_submission.cpu || oldest->dedicated.bytes > queue->reusable_submission.bytes)) {
++         if (queue->reusable_submission.cpu && !radv_ps5_memory_free_checked(&queue->reusable_submission)) {
++            radv_ps5_queue_fail(queue, RADV_PS5_FAULT_PLATFORM);
++            return;
++         }
++         queue->reusable_submission = oldest->dedicated;
++         oldest->dedicated = (struct radv_ps5_memory){.physical = -1};
++      } else if (oldest->dedicated.cpu && !radv_ps5_memory_free_checked(&oldest->dedicated)) {
++         radv_ps5_queue_fail(queue, RADV_PS5_FAULT_PLATFORM);
++         return;
++      }
+       queue->in_flight_first = (queue->in_flight_first + 1) % RADV_PS5_MAX_IN_FLIGHT;
+       queue->in_flight_count--;
+    }
+@@ -476,19 +487,27 @@
+ radv_ps5_queue_claim(struct radv_ps5_queue *queue, uint32_t count, uint64_t seq)
+ {
+    radv_ps5_queue_retire(queue);
++   if (radv_ps5_queue_is_lost(queue))
++      return NULL;
+    while (queue->in_flight_count == RADV_PS5_MAX_IN_FLIGHT) {
+       const uint64_t oldest = queue->in_flight[queue->in_flight_first].seq;
+       if (!radv_ps5_queue_wait_seq(queue, oldest, OS_TIMEOUT_INFINITE))
+          return NULL;
+       radv_ps5_queue_retire(queue);
++      if (radv_ps5_queue_is_lost(queue))
++         return NULL;
+    }
+    struct radv_ps5_in_flight *const claim =
+       &queue->in_flight[(queue->in_flight_first + queue->in_flight_count) % RADV_PS5_MAX_IN_FLIGHT];
+    *claim = (struct radv_ps5_in_flight){.seq = seq, .dedicated = {.physical = -1}};
+ 
+    if (count > RADV_PS5_RING_WORDS / 2) {
+-      if (!radv_ps5_memory_alloc((uint64_t)count * 4, RADV_PS5_LARGE_BYTES, true, &claim->dedicated))
++      if (queue->reusable_submission.cpu && queue->reusable_submission.bytes >= (uint64_t)count * 4) {
++         claim->dedicated = queue->reusable_submission;
++         queue->reusable_submission = (struct radv_ps5_memory){.physical = -1};
++      } else if (!radv_ps5_memory_alloc((uint64_t)count * 4, RADV_PS5_LARGE_BYTES, true, &claim->dedicated)) {
+          return NULL;
++      }
+       queue->in_flight_count++;
+       return (uint32_t *)claim->dedicated.cpu;
+    }
+@@ -498,16 +517,21 @@
+    if (start + count > RADV_PS5_RING_WORDS)
+       start = 0;
+    const uint32_t end = start + count;
+-   /* Wait for every earlier stream still in the range to be run. */
++   /* Ordered execution lets one wait for the newest overlap cover all older
++    * overlaps. The bounded scan and ring placement remain unchanged. */
++   uint64_t overlap_seq = 0;
+    for (uint32_t i = 0; i < queue->in_flight_count; i++) {
+       const struct radv_ps5_in_flight *const record =
+          &queue->in_flight[(queue->in_flight_first + i) % RADV_PS5_MAX_IN_FLIGHT];
+       if (record->dedicated.cpu || record->end <= start || end <= record->start)
+          continue;
+-      if (!radv_ps5_queue_wait_seq(queue, record->seq, OS_TIMEOUT_INFINITE))
+-         return NULL;
+-   }
++      overlap_seq = record->seq;
++   }
++   if (overlap_seq && !radv_ps5_queue_wait_seq(queue, overlap_seq, OS_TIMEOUT_INFINITE))
++      return NULL;
+    radv_ps5_queue_retire(queue);
++   if (radv_ps5_queue_is_lost(queue))
++      return NULL;
+    claim->start = start;
+    claim->end = end;
+    /* The claim is recorded after the retire, which may have moved the first
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.h
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.h
+@@ -51,6 +51,8 @@
+    struct radv_ps5_in_flight in_flight[RADV_PS5_MAX_IN_FLIGHT];
+    uint32_t in_flight_first;
+    uint32_t in_flight_count;
++   /* At most one completed dedicated command allocation, capped at ring size. */
++   struct radv_ps5_memory reusable_submission;
+ 
+    /* The marker the completion packets write, in its own buffer. */
+    struct radv_ps5_memory marker_memory;
