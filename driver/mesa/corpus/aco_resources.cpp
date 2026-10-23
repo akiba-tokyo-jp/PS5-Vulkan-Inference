@@ -43,13 +43,14 @@ static void resource_case(unsigned wave, unsigned pressure, bool scheduled)
    Block *block = program->create_and_insert_block();
    block->kind = block_kind_top_level | block_kind_uniform;
    Builder bld(program.get(), block);
-   Temp address = bld.tmp(v1), resource = bld.tmp(s4), scratch = bld.tmp(s1);
-   aco_ptr<Instruction> start{create_instruction(aco_opcode::p_startpgm, Format::PSEUDO, 0, 3)};
+   Temp address = bld.tmp(v1), resource = bld.tmp(s4), scratch = bld.tmp(s1), scratch_base = bld.tmp(s2);
+   aco_ptr<Instruction> start{create_instruction(aco_opcode::p_startpgm, Format::PSEUDO, 0, 4)};
    start->definitions[0] = Definition(address, PhysReg(256));
    start->definitions[1] = Definition(resource, PhysReg(0));
    start->definitions[2] = Definition(scratch, PhysReg(4));
+   start->definitions[3] = Definition(scratch_base, PhysReg(6));
    bld.insert(std::move(start));
-   program->private_segment_buffers.push_back(resource);
+   program->private_segment_buffers.push_back(scratch_base);
    program->scratch_offsets.push_back(scratch);
    bld.pseudo(aco_opcode::p_logical_start);
    std::vector<Temp> loaded;
@@ -97,6 +98,8 @@ static void resource_case(unsigned wave, unsigned pressure, bool scheduled)
    std::vector<uint32_t> code;
    unsigned bytes = emit_program(program.get(), code);
    CHECK(bytes > 0 && code.size() > 0);
+   CHECK((config.spilled_vgprs > 0) == (pressure > 256));
+   CHECK((config.scratch_bytes_per_wave > 0) == (pressure > 256));
    printf("{\"wave\":%u,\"pressure\":%u,\"scheduled\":%s,\"input_vgpr_demand\":%u,\"vgprs\":%u,\"sgprs\":%u,\"spilled_vgprs\":%u,\"scratch_bytes_per_wave\":%u,\"waves\":%u,\"code_bytes\":%u,\"buffer_ops\":%u,\"waitcnt\":%u}\n",
           wave, pressure, scheduled ? "true" : "false", before_vgpr, config.num_vgprs,
           config.num_sgprs, config.spilled_vgprs, config.scratch_bytes_per_wave,
@@ -108,7 +111,7 @@ int main()
 {
    init();
    for (unsigned wave : {32u, 64u})
-      for (unsigned pressure : {8u, 64u, 192u})
+      for (unsigned pressure : {8u, 64u, 192u, 320u})
          for (bool scheduled : {false, true}) resource_case(wave, pressure, scheduled);
    return 0;
 }
