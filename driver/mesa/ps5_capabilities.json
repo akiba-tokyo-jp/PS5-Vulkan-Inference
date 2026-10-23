@@ -1,0 +1,29 @@
+{
+  "schema": "ps5-hardware-profile-v1",
+  "profile": "original-ps5-compat-v1",
+  "automatic_hardware_revision_detection": false,
+  "profile_revision": 1,
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "traits": {
+    "compiler_target": {"value": "GFX10.3/NAVI21 compatibility", "evidence": "upstream-console-observation"},
+    "fixed_function_model": {"value": "GC10.1.3", "evidence": "upstream-derived-model"},
+    "active_compute_units": {"value": 36, "evidence": "public-specification"},
+    "shader_engines": {"value": 2, "evidence": "provisional-model"},
+    "timestamp_frequency_khz": {"value": 100000, "evidence": "upstream-console-observation"},
+    "page_bytes": {"value": 16384, "evidence": "upstream-native-abi"},
+    "address32_hi": {"value": 2, "evidence": "upstream-console-observation"},
+    "gpu_address_bits": {"value": 47, "evidence": "upstream-console-observation"},
+    "wave32": {"value": true, "evidence": "upstream-console-observation"},
+    "wave64": {"value": true, "evidence": "historical-downstream-bounded-observation"},
+    "fp16_mixed_fma": {"value": true, "evidence": "historical-downstream-bounded-observation"},
+    "int8_storage_and_integer_arithmetic": {"value": true, "evidence": "source-implementation"},
+    "accelerated_dot_product": {"value": false, "evidence": "upstream-negative-observation"},
+    "flat_scratch": {"value": false, "evidence": "upstream-negative-observation"},
+    "bf16_matrix": {"value": false, "evidence": "not-exposed-no-positive-qualification"},
+    "mfma_wmma": {"value": false, "evidence": "not-exposed-no-positive-qualification"},
+    "independent_async_compute": {"value": false, "evidence": "not-implemented"},
+    "hardware_busy_and_bandwidth_counters": {"value": null, "evidence": "unavailable"}
+  },
+  "excluded_future_revisions": ["PS5 Pro", "unidentified hardware revision"],
+  "qualification": {"new_console_execution": false, "new_speedup_claim": false, "CI": false}
+}

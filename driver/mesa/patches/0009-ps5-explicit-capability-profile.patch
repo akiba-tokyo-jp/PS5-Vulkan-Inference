@@ -1,0 +1,77 @@
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include "radv_ps5_winsys.h"
++#include "radv_ps5_capabilities.h"
+ 
+ #include <assert.h>
+ #include <stdio.h>
+@@ -193,11 +194,11 @@
+  * compute-unit counts (the public PS5 figures: two shader engines, 36 active
+  * compute units of 40) and the render-backend layout. Probe S3 measures them;
+  * until then they only size scratch and a few hardware limits. */
+-#define RADV_PS5_EXTERNAL_REV 0x28 /* the NAVI21 range: GFX10.3 */
++#define RADV_PS5_EXTERNAL_REV RADV_PS5_PROFILE_EXTERNAL_REV /* the NAVI21 range: GFX10.3 */
+ /* The revision of the GC 10.1.3 model (radv_ps5_take_gc_10_1_3_traits): the
+  * start of GFX1013's range. */
+-#define RADV_PS5_GFX1013_REV 0x82
+-#define RADV_PS5_GB_ADDR_CONFIG 0x00100044
++#define RADV_PS5_GFX1013_REV RADV_PS5_PROFILE_GFX1013_REV
++#define RADV_PS5_GB_ADDR_CONFIG RADV_PS5_PROFILE_GB_ADDR_CONFIG
+ 
+ /* A GFX10 GPU with the console's units, clocks and memory, as the amdgpu
+  * kernel would report it and ac_gpu_info completes it; the IP version and the
+@@ -220,9 +221,9 @@
+       .external_rev = external_rev,
+       .family = FAMILY_NV,
+       /* Provisional until S3. */
+-      .num_shader_engines = 2,
++      .num_shader_engines = RADV_PS5_PROFILE_SHADER_ENGINES,
+       .num_shader_arrays_per_engine = 2,
+-      .cu_active_number = 36,
++      .cu_active_number = RADV_PS5_PROFILE_ACTIVE_CU,
+       .cu_ao_mask = 0x1ff,
+       .cu_bitmap = {{0x1ff, 0x1ff}, {0x1ff, 0x1ff}},
+       .cu_ao_bitmap = {{0x1ff, 0x1ff}, {0x1ff, 0x1ff}},
+@@ -231,7 +232,7 @@
+       .num_rb_pipes = 16,
+       .num_tcc_blocks = 16,
+       /* The 100 MHz timestamp clock, in kHz. */
+-      .gpu_counter_freq = 100000,
++      .gpu_counter_freq = RADV_PS5_PROFILE_CLOCK_KHZ,
+       .max_engine_clock = UINT64_C(2230000),
+       .min_engine_clock = UINT64_C(500000),
+       .max_memory_clock = UINT64_C(1750000),
+@@ -448,6 +449,9 @@
+    info->max_scratch_waves =
+       MAX2(32 * info->max_good_cu_per_sa * info->max_sa_per_se * info->num_se, max_waves_per_tg);
+    info->has_scratch_base_registers = false;
++   /* Keep established negative PS5 observations independent of PC family defaults. */
++   info->compiler_info.has_accelerated_dot_product = false;
++   info->compiler_info.has_flat_scratch = false;
+    info->max_gflops = 128 * info->num_cu * info->max_gpu_freq_mhz / 1000;
+    info->memory_bandwidth_gbps =
+       DIV_ROUND_UP(info->memory_freq_mhz_effective * info->memory_bus_width / 8, 1000);
+--- /dev/null
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_capabilities.h
+@@ -0,0 +1,18 @@
++/* SPDX-License-Identifier: MIT */
++#ifndef RADV_PS5_CAPABILITIES_H
++#define RADV_PS5_CAPABILITIES_H
++#define RADV_PS5_CAPABILITY_PROFILE_REVISION 1
++#if defined(RADV_PS5_SELECTED_HARDWARE_REVISION) && RADV_PS5_SELECTED_HARDWARE_REVISION != 1
++#error "The selected PS5 hardware revision has no qualified compatibility profile"
++#endif
++/* Public topology values are provisional scheduling inputs, not new measurements. */
++#define RADV_PS5_PROFILE_ACTIVE_CU 36
++#define RADV_PS5_PROFILE_SHADER_ENGINES 2
++#define RADV_PS5_PROFILE_CLOCK_KHZ 100000
++#define RADV_PS5_PROFILE_EXTERNAL_REV 0x28
++#define RADV_PS5_PROFILE_GFX1013_REV 0x82
++#define RADV_PS5_PROFILE_GB_ADDR_CONFIG 0x00100044
++_Static_assert(RADV_PS5_PAGE_BYTES == 16384, "PS5 page contract changed");
++_Static_assert(RADV_PS5_ADDRESS32_HI == 2, "PS5 shader address window changed");
++_Static_assert(RADV_PS5_GPU_ADDRESS_LIMIT == (UINT64_C(1) << 47), "PS5 GPU address contract changed");
++#endif
