@@ -35,6 +35,16 @@ def function(text, name):
     return extract_function(text, match.group())
 
 
+def composed(root, relative):
+    """Admit only the already recorded immutable vector/H3 composition."""
+    record = json.loads((ROOT / 'docs/experiments/combined-source-cpu-checks-20261023.json').read_text())
+    expected = record['selected_source_sha256'].get(relative)
+    path = root / relative
+    require(expected and digest(path) == expected, 'Composed source hash mismatch: ' + relative)
+    text = path.read_text(encoding='utf-8')
+    return text, text[:text.index('*/') + 2]
+
+
 def run(args, name, fixture_text, inputs, extra=None):
     out = args.out.resolve()
     require(out.is_relative_to(ROOT / '.local') and not out.exists(), 'Use a fresh private .local output')
