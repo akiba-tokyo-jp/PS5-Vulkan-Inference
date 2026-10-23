@@ -11,7 +11,7 @@ import subprocess
 
 from build_checks import require,atomic_directory_output
 from build_idle_marker import ARCHIVE_SHA,PIN,ROOT,members,run,sha,windows_argv
-from build_plan import changed_paths,dependency_report,make_dependencies,overlay_command,select_closure,source_entries
+from build_plan import changed_paths,dependency_report,make_dependencies,overlay_command,patch_commands,select_closure,source_entries
 from build_provenance import ControlInputSnapshot,capture,capture_compilers,prefix_maps
 
 
@@ -127,9 +127,9 @@ def build(args):
         controls.verify()
         captured=patch_copies/str(index)/patch.name
         require(sha(captured)==controls.sha256(patch),'Captured patch bytes changed')
-        cmd=['git','apply','--directory',work.relative_to(ROOT).as_posix(),captured]
-        run(cmd[:2]+['--check']+cmd[2:],ROOT)
-        run(cmd,ROOT)
+        check,apply=patch_commands(work.relative_to(ROOT).as_posix(),captured)
+        run(check,ROOT)
+        run(apply,ROOT)
     objects,commands,rebuilt=[],[],[]
     dependency_paths=set().union(*(item['dependencies'] | {item['source']} for item in selected.values()))
     dependency_paths.update(path for path in work.rglob('*') if path.is_file())

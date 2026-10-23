@@ -8,6 +8,13 @@ import re
 from build_checks import require
 
 
+def patch_commands(directory, patch):
+    """Use process-local long-path support for both patch admission and apply."""
+    prefix=['git','-c','core.longpaths=true','apply']
+    options=['--directory',str(directory),str(patch)]
+    return prefix+['--check']+options,prefix+options
+
+
 def changed_paths(text):
     paths=set()
     for old,new in re.findall(r'^--- (\S+)\n\+\+\+ (\S+)\n',text,re.M):

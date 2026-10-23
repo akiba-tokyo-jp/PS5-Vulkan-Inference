@@ -7,6 +7,7 @@ The output folder must be a fresh directory below this repository.
 """
 import argparse
 from build_checks import require, atomic_directory_output, atomic_file_output
+from build_plan import patch_commands
 import ctypes
 import hashlib
 import json
@@ -96,9 +97,9 @@ def prepare(args):
     work = out/'source'; target = work/REL; target.parent.mkdir(parents=True)
     target.write_bytes(original)
     for patch in args.patch:
-        patch_cmd = ['git', 'apply', '--directory', str(work.relative_to(ROOT)).replace('\\', '/'), str(patch.resolve())]
-        run(patch_cmd[:2]+['--check']+patch_cmd[2:], ROOT)
-        run(patch_cmd, ROOT)
+        check,apply=patch_commands(work.relative_to(ROOT).as_posix(),patch.resolve())
+        run(check,ROOT)
+        run(apply,ROOT)
     entries = json.loads(args.compile_commands.read_text(encoding='utf-8'))
     entry, = [e for e in entries if e['file'].replace('\\', '/').endswith(REL)]
     command = windows_argv(entry['command'])

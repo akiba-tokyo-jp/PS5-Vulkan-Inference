@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 from build_checks import require
+from build_plan import patch_commands
 from build_idle_marker import PIN, ROOT, windows_argv
 from make_compiler_patch import REL, original
 
@@ -23,9 +24,9 @@ def main():
     source.parent.mkdir(parents=True)
     source.write_text(original(args.mesa_source), encoding='utf-8', newline='\n')
     for patch in args.patch:
-        command = ['git', 'apply', '--directory', (out / 'source').relative_to(ROOT).as_posix(), str(patch.resolve())]
-        subprocess.run(command[:2] + ['--check'] + command[2:], cwd=ROOT, check=True, capture_output=True)
-        subprocess.run(command, cwd=ROOT, check=True, capture_output=True)
+        check,apply=patch_commands((out / 'source').relative_to(ROOT).as_posix(),patch.resolve())
+        subprocess.run(check,cwd=ROOT,check=True,capture_output=True)
+        subprocess.run(apply,cwd=ROOT,check=True,capture_output=True)
     entries = json.loads(args.compile_commands.read_text(encoding='utf-8'))
     matching = [e for e in entries if e['file'].replace('\\', '/').endswith('/' + REL)]
     require(len(matching) == 1, 'Expected one configured shader TU')

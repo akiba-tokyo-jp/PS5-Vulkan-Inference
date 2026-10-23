@@ -15,6 +15,7 @@ import re
 import subprocess
 
 from build_checks import require
+from build_plan import patch_commands
 
 ROOT = Path(__file__).resolve().parents[2]
 REL = 'src/amd/vulkan/winsys/ps5/radv_ps5_platform.c'
@@ -290,8 +291,7 @@ def main(args):
         candidate_path.parent.mkdir(parents=True)
         candidate_path.write_text(original, encoding='utf-8', newline='\n')
         patch = args.patch.resolve()
-        apply = ['git', 'apply', '--directory', (out / 'source').relative_to(ROOT).as_posix(), str(patch)]
-        for command in [apply[:2] + ['--check'] + apply[2:], apply]:
+        for command in patch_commands((out / 'source').relative_to(ROOT).as_posix(),patch):
             result = subprocess.run(command, cwd=ROOT, capture_output=True)
             require(result.returncode == 0, result.stderr.decode(errors='replace')[-3500:])
         candidate_sha256 = sha(candidate_path)
