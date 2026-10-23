@@ -1,0 +1,133 @@
+From: PS5 Vulkan Inference downstream
+Subject: [PATCH] radv: compose optional vector half folding with explicit LICM control
+
+Reproducible composition of reviewed mechanisms over the exact Mesa pin.
+The selected LICM is either existing H3 or the independent bounded alternative;
+never run both and claim the bounded alternative limits H3. Vector folding
+retains the scalar H1 contract. No default or capability change. MIT.
+Persistent caches remain disabled; runtime qualification is separate.
+
+--- a/src/amd/vulkan/radv_shader.c
++++ b/src/amd/vulkan/radv_shader.c
+@@ -279,6 +279,101 @@
+    }
+ }
+ 
++#if defined(__PROSPERO__) && defined(RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT)
++/* SPDX-License-Identifier: MIT
++ * Downstream PS5 experiment; derived from Mesa's NIR builder conventions.
++ * This file is the reviewable source of the corresponding optional patch.
++ */
++static bool
++radv_nir_select_half_vector_before_f32(nir_builder *b, nir_instr *instr, void *data)
++{
++   (void)data;
++   if (instr->type != nir_instr_type_alu)
++      return false;
++   nir_alu_instr *select = nir_instr_as_alu(instr);
++   if (select->op != nir_op_bcsel || select->def.bit_size != 32)
++      return false;
++
++   nir_alu_instr *convert[2];
++   for (unsigned i = 0; i < 2; i++) {
++      nir_def *value = select->src[i + 1].src.ssa;
++      if (nir_def_instr(value)->type != nir_instr_type_alu ||
++          !list_is_singular(&value->uses))
++         return false;
++      convert[i] = nir_def_as_alu(value);
++      if (convert[i]->op != nir_op_f2f32 || convert[i]->src[0].src.ssa->bit_size != 16)
++         return false;
++   }
++   if (convert[0]->fp_math_ctrl != convert[1]->fp_math_ctrl)
++      return false;
++
++   b->cursor = nir_before_instr(instr);
++   nir_def *condition = nir_ssa_for_alu_src(b, select, 0);
++   nir_def *half_source[2];
++   for (unsigned i = 0; i < 2; i++) {
++      nir_def *channels[NIR_MAX_VEC_COMPONENTS];
++      for (unsigned c = 0; c < select->def.num_components; c++) {
++         unsigned selected = select->src[i + 1].swizzle[c];
++         channels[c] = nir_channel(b, convert[i]->src[0].src.ssa,
++                                   convert[i]->src[0].swizzle[selected]);
++      }
++      half_source[i] = nir_vec(b, channels, select->def.num_components);
++   }
++   nir_def *half = nir_bcsel(b, condition, half_source[0], half_source[1]);
++   unsigned saved_controls = b->fp_math_ctrl;
++   b->fp_math_ctrl = convert[0]->fp_math_ctrl;
++   nir_def *result = nir_f2f32(b, half);
++   b->fp_math_ctrl = saved_controls;
++   nir_def_replace(&select->def, result);
++   return true;
++}
++#endif
++
++#if defined(__PROSPERO__) && defined(RADV_PS5_EXPERIMENT_BOUNDED_LICM)
++/* SPDX-License-Identifier: MIT
++ * Conservative optional alternative to H3's general pure-ALU speculation.
++ */
++static bool
++radv_nir_bounded_licm_filter(nir_instr *instr, nir_loop *loop, bool dominates_exit)
++{
++   (void)loop;
++   if (instr->type == nir_instr_type_alu) {
++      nir_alu_instr *alu = nir_instr_as_alu(instr);
++      if (alu->def.num_components != 1 ||
++          (alu->def.bit_size != 32 && alu->def.bit_size != 64))
++         return false;
++      /* Bound speculation to cheap scalar integer addressing operations.
++       * In particular do not extend vector/FP/division live ranges merely
++       * because their inputs happen to be invariant. */
++      switch (alu->op) {
++      case nir_op_iadd:
++      case nir_op_imul:
++      case nir_op_iand:
++      case nir_op_ior:
++      case nir_op_ixor:
++      case nir_op_ishl:
++      case nir_op_ishr:
++      case nir_op_ushr:
++      case nir_op_u2u64:
++      case nir_op_i2i64:
++         return true;
++      default:
++         return false;
++      }
++   }
++   if (instr->type != nir_instr_type_intrinsic)
++      return false;
++   nir_intrinsic_instr *intrin = nir_instr_as_intrinsic(instr);
++   if (!nir_intrinsic_has_access(intrin) || intrin->def.num_components != 1 ||
++       intrin->def.bit_size > 64)
++      return false;
++   const unsigned required = ACCESS_NON_WRITEABLE | ACCESS_SMEM_AMD;
++   const unsigned access = nir_intrinsic_access(intrin);
++   return (access & required) == required &&
++          (dominates_exit || (access & ACCESS_CAN_SPECULATE));
++}
++#endif
++
+ void
+ radv_optimize_nir_algebraic_late(nir_shader *nir)
+ {
+@@ -301,6 +396,19 @@
+       NIR_LOOP_PASS(_, skip, nir, nir_opt_cse);
+    }
+    _mesa_set_destroy(skip, NULL);
++#if defined(__PROSPERO__) && defined(RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT)
++   if (nir->info.stage == MESA_SHADER_COMPUTE && nir->options->support_16bit_alu) {
++      NIR_PASS(_, nir, nir_shader_instructions_pass, radv_nir_select_half_vector_before_f32,
++               nir_metadata_control_flow, NULL);
++      NIR_PASS(_, nir, nir_opt_dce);
++   }
++#endif
++#if defined(__PROSPERO__) && defined(RADV_PS5_EXPERIMENT_BOUNDED_LICM)
++   if (nir->info.stage == MESA_SHADER_COMPUTE) {
++      NIR_PASS(_, nir, nir_opt_licm, radv_nir_bounded_licm_filter);
++      NIR_PASS(_, nir, nir_opt_dce);
++   }
++#endif
+ }
+ 
+ void

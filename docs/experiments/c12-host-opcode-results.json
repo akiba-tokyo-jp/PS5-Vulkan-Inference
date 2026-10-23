@@ -1,0 +1,265 @@
+{
+  "schema": "ps5-host-opcode-matrix-v1",
+  "llvm_mc_sha256": "fdf306fd9000200be78de4226e593a23ca84b5a32a243d1f068ddcf301604c84",
+  "host_encoding_is_not_console_support": true,
+  "persistent_caches_enabled": false,
+  "native_execution": false,
+  "CI": false,
+  "records": [
+    {
+      "target": "gfx1013",
+      "instruction": "fp32-add",
+      "assembly": "v_add_f32 v0, v1, v2",
+      "console_disposition": "existing_supported_path",
+      "host_assembly_accepted": true,
+      "hardware_execution": false,
+      "capability_enabled": false,
+      "host_disassembly_accepted": true,
+      "encoding": "0x01,0x05,0x00,0x06",
+      "disassembly": "v_add_f32_e32 v0, v1, v2"
+    },
+    {
+      "target": "gfx1013",
+      "instruction": "fp32-fma",
+      "assembly": "v_fma_f32 v0, v1, v2, v3",
+      "console_disposition": "existing_supported_path",
+      "host_assembly_accepted": true,
+      "hardware_execution": false,
+      "capability_enabled": false,
+      "host_disassembly_accepted": true,
+      "encoding": "0x00,0x00,0x4b,0xd5,0x01,0x05,0x0e,0x04",
+      "disassembly": "v_fma_f32 v0, v1, v2, v3"
+    },
+    {
+      "target": "gfx1013",
+      "instruction": "half-widen",
+      "assembly": "v_cvt_f32_f16 v0, v1",
+      "console_disposition": "existing_supported_path",
+      "host_assembly_accepted": true,
+      "hardware_execution": false,
+      "capability_enabled": false,
+      "host_disassembly_accepted": true,
+      "encoding": "0x01,0x17,0x00,0x7e",
+      "disassembly": "v_cvt_f32_f16_e32 v0, v1"
+    },
+    {
+      "target": "gfx1013",
+      "instruction": "mixed-fma",
+      "assembly": "v_fma_mix_f32 v0, v1, v2, v3 op_sel_hi:[1,0,0]",
+      "console_disposition": "prior_bounded_positive_evidence",
+      "host_assembly_accepted": true,
+      "hardware_execution": false,
+      "capability_enabled": false,
+      "host_disassembly_accepted": true,
+      "encoding": "0x00,0x00,0x20,0xcc,0x01,0x05,0x0e,0x0c",
+      "disassembly": "v_fma_mix_f32 v0, v1, v2, v3 op_sel_hi:[1,0,0]"
+    },
+    {
+      "target": "gfx1013",
+      "instruction": "packed-half-fma",
+      "assembly": "v_pk_fma_f16 v0, v1, v2, v3",
+      "console_disposition": "distinct_precision_contract_unqualified",
+      "host_assembly_accepted": true,
+      "hardware_execution": false,
+      "capability_enabled": false,
+      "host_disassembly_accepted": true,
+      "encoding": "0x00,0x40,0x0e,0xcc,0x01,0x05,0x0e,0x1c",
+      "disassembly": "v_pk_fma_f16 v0, v1, v2, v3"
+    },
+    {
+      "target": "gfx1013",
+      "instruction": "unsigned-dot4",
+      "assembly": "v_dot4_u32_u8 v0, v1, v2, v3",
+      "console_disposition": "upstream_negative_keep_excluded",
+      "host_assembly_accepted": false,
+      "hardware_execution": false,
+      "capability_enabled": false
+    },
+    {
+      "target": "gfx1013",
+      "instruction": "signed-dot4",
+      "assembly": "v_dot4_i32_i8 v0, v1, v2, v3",
+      "console_disposition": "console_unknown_keep_excluded",
+      "host_assembly_accepted": false,
+      "hardware_execution": false,
+      "capability_enabled": false
+    },
+    {
+      "target": "gfx1013",
+      "instruction": "half-dot2",
+      "assembly": "v_dot2_f32_f16 v0, v1, v2, v3",
+      "console_disposition": "console_unknown_keep_excluded",
+      "host_assembly_accepted": false,
+      "hardware_execution": false,
+      "capability_enabled": false
+    },
+    {
+      "target": "gfx1013",
+      "instruction": "bf16-convert",
+      "assembly": "v_cvt_f32_bf16 v0, v1",
+      "console_disposition": "not_exposed_keep_excluded",
+      "host_assembly_accepted": false,
+      "hardware_execution": false,
+      "capability_enabled": false
+    },
+    {
+      "target": "gfx1013",
+      "instruction": "bf16-dot2",
+      "assembly": "v_dot2_f32_bf16 v0, v1, v2, v3",
+      "console_disposition": "not_exposed_keep_excluded",
+      "host_assembly_accepted": false,
+      "hardware_execution": false,
+      "capability_enabled": false
+    },
+    {
+      "target": "gfx1013",
+      "instruction": "mfma",
+      "assembly": "v_mfma_f32_16x16x4f32 a[0:3], v0, v1, a[0:3]",
+      "console_disposition": "not_exposed_keep_excluded",
+      "host_assembly_accepted": false,
+      "hardware_execution": false,
+      "capability_enabled": false
+    },
+    {
+      "target": "gfx1013",
+      "instruction": "wmma",
+      "assembly": "v_wmma_f32_16x16x16_f16 v[0:7], v[8:15], v[16:23], v[0:7]",
+      "console_disposition": "not_exposed_keep_excluded",
+      "host_assembly_accepted": false,
+      "hardware_execution": false,
+      "capability_enabled": false
+    },
+    {
+      "target": "gfx1030",
+      "instruction": "fp32-add",
+      "assembly": "v_add_f32 v0, v1, v2",
+      "console_disposition": "existing_supported_path",
+      "host_assembly_accepted": true,
+      "hardware_execution": false,
+      "capability_enabled": false,
+      "host_disassembly_accepted": true,
+      "encoding": "0x01,0x05,0x00,0x06",
+      "disassembly": "v_add_f32_e32 v0, v1, v2"
+    },
+    {
+      "target": "gfx1030",
+      "instruction": "fp32-fma",
+      "assembly": "v_fma_f32 v0, v1, v2, v3",
+      "console_disposition": "existing_supported_path",
+      "host_assembly_accepted": true,
+      "hardware_execution": false,
+      "capability_enabled": false,
+      "host_disassembly_accepted": true,
+      "encoding": "0x00,0x00,0x4b,0xd5,0x01,0x05,0x0e,0x04",
+      "disassembly": "v_fma_f32 v0, v1, v2, v3"
+    },
+    {
+      "target": "gfx1030",
+      "instruction": "half-widen",
+      "assembly": "v_cvt_f32_f16 v0, v1",
+      "console_disposition": "existing_supported_path",
+      "host_assembly_accepted": true,
+      "hardware_execution": false,
+      "capability_enabled": false,
+      "host_disassembly_accepted": true,
+      "encoding": "0x01,0x17,0x00,0x7e",
+      "disassembly": "v_cvt_f32_f16_e32 v0, v1"
+    },
+    {
+      "target": "gfx1030",
+      "instruction": "mixed-fma",
+      "assembly": "v_fma_mix_f32 v0, v1, v2, v3 op_sel_hi:[1,0,0]",
+      "console_disposition": "prior_bounded_positive_evidence",
+      "host_assembly_accepted": true,
+      "hardware_execution": false,
+      "capability_enabled": false,
+      "host_disassembly_accepted": true,
+      "encoding": "0x00,0x00,0x20,0xcc,0x01,0x05,0x0e,0x0c",
+      "disassembly": "v_fma_mix_f32 v0, v1, v2, v3 op_sel_hi:[1,0,0]"
+    },
+    {
+      "target": "gfx1030",
+      "instruction": "packed-half-fma",
+      "assembly": "v_pk_fma_f16 v0, v1, v2, v3",
+      "console_disposition": "distinct_precision_contract_unqualified",
+      "host_assembly_accepted": true,
+      "hardware_execution": false,
+      "capability_enabled": false,
+      "host_disassembly_accepted": true,
+      "encoding": "0x00,0x40,0x0e,0xcc,0x01,0x05,0x0e,0x1c",
+      "disassembly": "v_pk_fma_f16 v0, v1, v2, v3"
+    },
+    {
+      "target": "gfx1030",
+      "instruction": "unsigned-dot4",
+      "assembly": "v_dot4_u32_u8 v0, v1, v2, v3",
+      "console_disposition": "upstream_negative_keep_excluded",
+      "host_assembly_accepted": true,
+      "hardware_execution": false,
+      "capability_enabled": false,
+      "host_disassembly_accepted": true,
+      "encoding": "0x00,0x40,0x17,0xcc,0x01,0x05,0x0e,0x1c",
+      "disassembly": "v_dot4_u32_u8 v0, v1, v2, v3"
+    },
+    {
+      "target": "gfx1030",
+      "instruction": "signed-dot4",
+      "assembly": "v_dot4_i32_i8 v0, v1, v2, v3",
+      "console_disposition": "console_unknown_keep_excluded",
+      "host_assembly_accepted": true,
+      "hardware_execution": false,
+      "capability_enabled": false,
+      "host_disassembly_accepted": true,
+      "encoding": "0x00,0x40,0x16,0xcc,0x01,0x05,0x0e,0x1c",
+      "disassembly": "v_dot4_i32_i8 v0, v1, v2, v3"
+    },
+    {
+      "target": "gfx1030",
+      "instruction": "half-dot2",
+      "assembly": "v_dot2_f32_f16 v0, v1, v2, v3",
+      "console_disposition": "console_unknown_keep_excluded",
+      "host_assembly_accepted": true,
+      "hardware_execution": false,
+      "capability_enabled": false,
+      "host_disassembly_accepted": true,
+      "encoding": "0x00,0x40,0x13,0xcc,0x01,0x05,0x0e,0x1c",
+      "disassembly": "v_dot2_f32_f16 v0, v1, v2, v3"
+    },
+    {
+      "target": "gfx1030",
+      "instruction": "bf16-convert",
+      "assembly": "v_cvt_f32_bf16 v0, v1",
+      "console_disposition": "not_exposed_keep_excluded",
+      "host_assembly_accepted": false,
+      "hardware_execution": false,
+      "capability_enabled": false
+    },
+    {
+      "target": "gfx1030",
+      "instruction": "bf16-dot2",
+      "assembly": "v_dot2_f32_bf16 v0, v1, v2, v3",
+      "console_disposition": "not_exposed_keep_excluded",
+      "host_assembly_accepted": false,
+      "hardware_execution": false,
+      "capability_enabled": false
+    },
+    {
+      "target": "gfx1030",
+      "instruction": "mfma",
+      "assembly": "v_mfma_f32_16x16x4f32 a[0:3], v0, v1, a[0:3]",
+      "console_disposition": "not_exposed_keep_excluded",
+      "host_assembly_accepted": false,
+      "hardware_execution": false,
+      "capability_enabled": false
+    },
+    {
+      "target": "gfx1030",
+      "instruction": "wmma",
+      "assembly": "v_wmma_f32_16x16x16_f16 v[0:7], v[8:15], v[16:23], v[0:7]",
+      "console_disposition": "not_exposed_keep_excluded",
+      "host_assembly_accepted": false,
+      "hardware_execution": false,
+      "capability_enabled": false
+    }
+  ]
+}

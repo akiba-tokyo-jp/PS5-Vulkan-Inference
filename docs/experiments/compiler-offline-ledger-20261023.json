@@ -1,0 +1,121 @@
+{
+  "schema": "ps5-compiler-candidate-ledger-v1",
+  "date": "2026-10-23",
+  "common_control": "87aa9c6",
+  "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "final_integration_ref": "experiment/compiler-offline-integration",
+  "boundary": {
+    "console_connection": false,
+    "native_execution": false,
+    "application_relink_or_deployment": false,
+    "CI": false,
+    "persistent_caches_enabled": false,
+    "runtime_performance_claim": null,
+    "hardware_feature_expansion": false,
+    "historical_failed_quality_and_negative_opcode_results_preserved": true
+  },
+  "candidates": [
+    {
+      "id": "C01", "status": "implemented_selectable_runtime_unqualified",
+      "branch": "experiment/c01-vector-half-select", "commit": "9af4763",
+      "control": "mixed-fma scalar H1; control profile",
+      "patches": ["0010-ps5-vector-half-select.patch"],
+      "defines": ["RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1"],
+      "checks": ["36 actual NIR structural cases", "408 actual replacement-graph channel values", "131072 host half encoding/condition cases", "PS5 shader TU crosscompile"],
+      "artifacts": [".local/c01-vector-condition-final", ".local/c01-cross"],
+      "report": "c01-vector-half-select.md",
+      "remaining": ["Full-pipeline ISA/register/compile-cost comparison", "Authorized native numeric and performance qualification"]
+    },
+    {
+      "id": "C02", "status": "implemented_selectable_cost_alternative_runtime_unqualified",
+      "branch": "experiment/c02-bounded-late-licm", "commit": "de11a60",
+      "control": "Existing late-licm H3; bounded filter is an alternative",
+      "patches": ["0011-ps5-bounded-late-licm.patch"],
+      "defines": ["RADV_PS5_EXPERIMENT_BOUNDED_LICM=1"],
+      "checks": ["20 paired actual NIR LICM shape/idempotence cases", "PS5 shader TU crosscompile"],
+      "artifacts": [".local/c02-bounded-nir", ".local/c02-cross"],
+      "report": "c02-bounded-late-licm.md",
+      "remaining": ["Full-pipeline invocation/cost/resource comparison", "Authorized native numeric and performance qualification"]
+    },
+    {
+      "id": "C03", "status": "existing_occupancy_aware_scheduler_retained_no_override_justified",
+      "branch": "experiment/c03-aco-resource-corpus", "commit": "cacbcc0",
+      "control": "Pinned ACO scheduler enabled/disabled in a CPU fixture",
+      "patches": [], "defines": [],
+      "checks": ["Actual ACO IR/live-variable/allocated-register validation", "12 wave/pressure/scheduler arms encoded", "No resource/code difference in the initial zero-spill corpus"],
+      "artifacts": [".local/host-aco", ".local/c03-aco-corpus-5"],
+      "report": "c03-aco-resource-corpus.md",
+      "remaining": ["A specific demonstrated scheduling problem is required before a cost-policy change"]
+    },
+    {
+      "id": "C04", "status": "existing_per_shader_policy_retained_no_override_justified",
+      "branch": "experiment/c04-per-shader-policy-checks", "commit": "f67a0a0",
+      "control": "Existing subgroup metadata and WGP exclusions",
+      "patches": [], "defines": [],
+      "checks": ["24 actual subgroup metadata cases", "6 extracted WGP control-flow decisions with explicit LDS test adapter", "Both-wave actual ACO resource corpus"],
+      "artifacts": [".local/c04-policy-final"],
+      "report": "c04-per-shader-policy.md",
+      "remaining": ["No full chooser test is claimed; a reduced exploratory chooser fixture failed", "No topology or universal wave winner established"]
+    },
+    {
+      "id": "C05", "status": "existing_vectorization_retained_no_missing_rule_demonstrated",
+      "branch": "experiment/c05-vector-memory-corpus", "commit": "0bc576c",
+      "control": "Actual NIR vectorizer with pinned AMD legality callback",
+      "patches": [], "defines": [],
+      "checks": ["5 aligned/misaligned/volatile/barrier/robust-tail shapes", "Identical NIR access byte sets", "Existing legal combinations observed"],
+      "artifacts": [".local/c05-memory-final2"],
+      "report": "c05-vector-memory-corpus.md",
+      "remaining": ["A specific missed legal memory pattern is required before a new vectorization rule"]
+    },
+    {
+      "id": "C06", "status": "existing_unpack_lowering_retained_no_new_rule_justified",
+      "branch": "experiment/c06-quantized-unpack-corpus", "commit": "3d7b1c5",
+      "control": "Existing NIR integer unpack, conversion and floating scale",
+      "patches": [], "defines": [],
+      "checks": ["2 existing dynamic byte-extract combines", "10752 actual NIR numeric cases", "Signed/unsigned Q4/Q8 domains; normal/NaN/inf/signed-zero/denormal scales"],
+      "artifacts": [".local/c06-unpack"],
+      "report": "c06-quantized-unpack-corpus.md",
+      "remaining": ["Whole quantization block formats and GPU floating behavior are unqualified", "Accelerated dots remain excluded"]
+    },
+    {
+      "id": "C07", "status": "existing_uniformity_and_memory_proof_retained",
+      "branch": "experiment/c07-uniform-memory-corpus", "commit": "95c3ae2",
+      "control": "Actual NIR divergence with pinned AMD SMEM flagging",
+      "patches": [], "defines": [],
+      "checks": ["7 uniform/divergent/mutable/volatile/coherent/atomic/LLVM cases", "Uniform mutable loads correctly remain off SMEM"],
+      "artifacts": [".local/c07-uniform-final"],
+      "report": "c07-uniform-memory-corpus.md",
+      "remaining": ["No specific scalar-selection defect demonstrated; physical cache ordering is unqualified"]
+    },
+    {
+      "id": "C08", "status": "existing_subgroup_lowering_retained_no_lds_rewrite_justified",
+      "branch": "experiment/c08-subgroup-lane-corpus", "commit": "80396ca",
+      "control": "Actual NIR relative-shuffle lowering",
+      "patches": [], "defines": [],
+      "checks": ["10 Wave32/64 shuffle shapes", "648 defined active-lane values", "0 shared-memory/barrier operations in the lowered fixture"],
+      "artifacts": [".local/c08-lanes"],
+      "report": "c08-subgroup-lane-corpus.md",
+      "remaining": ["Inactive-source values are undefined and excluded", "No physical LDS bank characterization or floating reduction reassociation"]
+    },
+    {
+      "id": "C09", "status": "spill_resource_instrumentation_implemented_allocator_retained",
+      "branch": "experiment/c09-scratch-pressure-corpus", "commit": "2bed5b7",
+      "control": "Pinned allocator, buffer-scratch ABI and scheduler",
+      "patches": [], "defines": [],
+      "checks": ["16 actual ACO arms pass IR/live-variable/RA/host encoding", "Zero-spill controls and 65-spill forced-pressure cases", "0 flat-scratch instructions"],
+      "artifacts": [".local/c09-scratch-final2", "c09-aco-resource-results.json"],
+      "report": "c09-scratch-pressure-corpus.md",
+      "remaining": ["No better recomputation/allocation heuristic demonstrated", "Native scratch behavior and runtime performance remain unqualified"]
+    },
+    {
+      "id": "C12", "status": "host_research_implemented_capabilities_unchanged",
+      "branch": "experiment/c12-host-opcode-matrix", "commit": "d4f66c6",
+      "control": "Existing PS5 capability exclusions and retained unsigned-dot negative result",
+      "patches": [], "defines": [],
+      "checks": ["24 explicit gfx1013/gfx1030 assembly forms", "13 host encoding/disassembly round trips", "No hardware execution or feature enablement"],
+      "artifacts": [".local/c12-encoding", "c12-host-opcode-results.json"],
+      "report": "c12-host-opcode-matrix.md",
+      "remaining": ["Host encoding does not prove PS5 support", "Fresh owner authorization and bounded hardware qualification would be required to change exclusions"]
+    }
+  ]
+}

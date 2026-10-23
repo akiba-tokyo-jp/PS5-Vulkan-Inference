@@ -23,9 +23,19 @@ DEFINES = ['RADV_PS5_EXPERIMENT_FP16_SELECT=1', 'RADV_PS5_EXPERIMENT_LATE_LICM=1
 PROFILES = {
     'control': ([SNAPSHOT], []),
     'mixed-fma': ([SNAPSHOT, HALF], DEFINES[:1]),
+    'vector-fma': ([SNAPSHOT, '0010-ps5-vector-half-select.patch'],
+                   ['RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1']),
     'late-licm': ([SNAPSHOT, LICM], DEFINES[1:]),
+    'bounded-late-licm': ([SNAPSHOT, '0011-ps5-bounded-late-licm.patch'],
+                          ['RADV_PS5_EXPERIMENT_BOUNDED_LICM=1']),
     'combined': ([SNAPSHOT, COMBINED], DEFINES),
     'cumulative-idle': ([SNAPSHOT, IDLE, COMBINED], DEFINES),
+    'vector-bounded': ([SNAPSHOT, '0012-ps5-vector-half-bounded-licm.patch'],
+                       ['RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1', 'RADV_PS5_EXPERIMENT_BOUNDED_LICM=1']),
+    'cumulative-vector-bounded-idle': ([SNAPSHOT, IDLE, '0012-ps5-vector-half-bounded-licm.patch'],
+                       ['RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1', 'RADV_PS5_EXPERIMENT_BOUNDED_LICM=1']),
+    'cumulative-vector-licm-idle': ([SNAPSHOT, IDLE, '0013-ps5-vector-half-existing-licm.patch'],
+                       ['RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1', 'RADV_PS5_EXPERIMENT_LATE_LICM=1']),
 }
 
 
