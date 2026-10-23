@@ -1,0 +1,125 @@
+{
+  "schema": "ps5-platform-development-disposition-v1",
+  "source_control": "872cc1264ad8ba5d6b888b092968fa5858a38c58",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "console_access": false,
+  "CI": false,
+  "persistent_caches": "disabled",
+  "items": [
+    {
+      "id": "A04",
+      "status": "implemented-offline-checked-native-adapter-qualification-pending",
+      "branches": ["experiment/a04-platform-contract", "experiment/a04-checked-cleanup-contract"],
+      "commits": ["405f388", "9e3ea4a"],
+      "patches": ["0008-ps5-versioned-adapter-contract.patch", "0014-ps5-checked-cleanup-adapter-contract.patch"],
+      "checks": {"ABI2_actual_CPU_cases": 11, "ABI3_actual_CPU_cases": 15, "manifest_test_methods_normal_and_optimized": 4, "ABI2_actual_PS5_crosscompile_on_PC": "passed", "ABI3_complete_cumulative_crosscompile": "integration-pending"},
+      "remaining": "Every preserved native adapter must implement ABI 3 and all checked cleanup symbols, then pass source/object provenance and client relink gates; no client was switched."
+    },
+    {
+      "id": "A05",
+      "status": "implemented-offline-checked-native-pending",
+      "branches": ["experiment/a05-explicit-capabilities"],
+      "commits": ["207412c"],
+      "patches": ["0009-ps5-explicit-capability-profile.patch"],
+      "checks": {"test_methods_normal_and_optimized": 3, "actual_PS5_crosscompile_on_PC": "passed"},
+      "remaining": "Original PS5 compatibility profile only; automatic hardware-revision discovery is unavailable. Public/provisional/observed/negative traits remain distinct. Unknown explicit revisions fail closed."
+    },
+    {
+      "id": "A06",
+      "status": "implemented-graph-and-digest-checks-passed-final-registry-composition-pending",
+      "branches": ["experiment/a06-patch-lifecycle"],
+      "commits": ["eb6763b"],
+      "patches": [],
+      "checks": {"test_methods_normal_and_optimized": 4},
+      "remaining": "Extend the reviewed registry with all independently merged patches and actual final dependency edges; validate and compile the complete ordered plan. Never auto-approve an unknown patch."
+    },
+    {
+      "id": "C10",
+      "status": "implemented-generator-and-second-stage-gate-offline-checked-native-pending",
+      "branches": ["experiment/c10-profile-cache-identity", "fix/c10-second-stage-identity-gate"],
+      "commits": ["9bdb8f1", "78592a5"],
+      "patches": ["0010-ps5-profile-cache-identity.patch (generated from each exact completed first-stage build)"],
+      "checks": {"test_methods": 5, "generated_shared_UUID_object_PS5_crosscompile_on_PC": "passed"},
+      "remaining": "After final queue/memory/compiler/platform composition, build without identity, generate the seed, rebuild exactly the same inputs plus that patch, and pass verify_cache_identity_build.py. Actual Vulkan UUID/cache compatibility tests remain prohibited."
+    },
+    {
+      "id": "C11",
+      "status": "disabled-persistence-guard-implemented-activation-deferred",
+      "branches": ["experiment/c11-disabled-persistence-guard"],
+      "commits": ["a2d0c6e"],
+      "patches": ["0011-ps5-keep-persistent-caches-disabled.patch"],
+      "checks": {"test_methods_normal_and_optimized": 2, "actual_PS5_crosscompile_on_PC": "passed"},
+      "remaining": "No writer or compile thread pool added. Disk pointers stay null; serialized pipeline file read/write remains client-owned and needs an explicit disabled declaration. Activation needs separately authorized identity, corruption, storage, concurrency and matched cold-start gates."
+    },
+    {
+      "id": "V01",
+      "status": "submit-and-platform-observer-implemented-offline-checked-other-counters-opportunity-dependent",
+      "branches": ["experiment/v01-opt-in-telemetry"],
+      "commits": ["9b6f9c9"],
+      "patches": ["0012-ps5-opt-in-submit-telemetry.patch"],
+      "checks": {"actual_CPU_modes": 2, "disabled_observer_clock_calls": 0, "actual_default_PS5_crosscompile_on_PC": "passed"},
+      "optional_define": "RADV_PS5_EXPERIMENT_TELEMETRY=1",
+      "remaining": "Default builds omit the define. Opt-in aggregate observer is separate from timing cohorts; hardware busy/bandwidth remain null. Allocation/cache-line/lock/resource extensions need attributed call sites and the same disabled-path gate."
+    },
+    {
+      "id": "V02",
+      "status": "implemented-offline-checked-native-timing-validation-pending",
+      "branches": ["experiment/v02-clock-lifetime-errors"],
+      "commits": ["bbc4a22"],
+      "patches": ["0013-ps5-clock-helper-lifetime-and-errors.patch"],
+      "checks": {"actual_CPU_cases": 8, "actual_PS5_crosscompile_on_PC": "passed"},
+      "remaining": "Use in-stream operation timestamps. Calibration still submits and holds the lock. Native valid-bit/wrap/deviation/perturbation and error propagation tests need authorization; 10 ns counter ticks are not claimed accuracy."
+    },
+    {
+      "id": "V03",
+      "status": "corpus-and-runner-source-implemented-host-references-and-SPIRV-checked-native-link-and-run-pending",
+      "branches": ["experiment/v03-independent-compute-corpus"],
+      "commits": ["526db59"],
+      "patches": [],
+      "checks": {"CPU_reference_cases_prepared": 13, "GLSL_shaders_compiled_and_SPIRV_validated": 5, "independent_reference_test_methods_normal_and_optimized": 4, "runner_strict_C_syntax_check": "passed"},
+      "remaining": "The standalone runner has not been linked into a PS5 title or executed. Future 15-pair cohorts require at least one-second batches and complete readbacks. Synthetic Q4 is not GGML Q4_0; historical LLM quality failures stay failed."
+    },
+    {
+      "id": "X01",
+      "status": "research-only-public-contract-blocked",
+      "implementation": "No new native compute backend",
+      "reason": "The Vulkan winsys already submits PM4 through public native AGC service declarations. Direct compute queue ownership, initialization, hazards and coexistence cannot be inferred from a submission function or private Sony SDK.",
+      "admission": "Provide publicly usable queue/shader ABI, license provenance, ownership and synchronization model, host encoding/link fixtures, then separately authorize a bounded standalone A/B against the same SPIR-V-derived arithmetic."
+    },
+    {
+      "id": "X02",
+      "status": "research-only-missing-runtime-driver-contract",
+      "implementation": "No ROCm or HIP runtime port",
+      "reason": "The current native platform supplies neither Linux KFD/HSA agents and queues nor a qualified AMDGPU/HSA code-object loading and memory-fault contract. A GPU family resemblance does not provide those interfaces.",
+      "admission": "Establish publicly reusable code-object/compiler target, runtime queue and memory APIs, ABI licensing, CPU-only loader tests and a maintenance/performance budget before any console permission is requested. Reuse algorithm source through a supported Vulkan backend first."
+    },
+    {
+      "id": "X03",
+      "status": "research-only-alternative-toolchain-boundary",
+      "implementation": "No CUDA binary execution or compatibility runtime",
+      "reason": "HIP source translation does not supply missing PS5 HIP/HSA runtime semantics. CUDA native binaries target a different ISA, and a new compatibility stack has no demonstrated reuse or economic advantage over the existing shared Vulkan path.",
+      "admission": "Choose a bounded source-level kernel subset with usable licensing, translate to a supported backend, compare full numerical semantics and quantify engineering cost; runtime support must satisfy X02 before HIP execution can be claimed."
+    },
+    {
+      "id": "X04",
+      "status": "research-only-separate-IO-platform-boundary",
+      "implementation": "No new SSD, decompressor or special-unit driver",
+      "reason": "No public native service contract in the inspected driver exposes PS5 storage/decompression hardware as a general matrix accelerator. Weight-loading gains would be IO/startup results and cannot be credited to warm GPU instruction throughput.",
+      "admission": "Identify a public licensed API, owned buffers, completion and coherency guarantees; prepare host IO failure/format fixtures and separately measure load and warm compute phases under later authorization."
+    },
+    {
+      "id": "X05",
+      "status": "client-owned-kernel-and-graph-scope",
+      "implementation": "No MOSS/LLM graph, attention, LoRA, ControlNet or KV-cache rewrite",
+      "reason": "Graph fusion, quantization layout, weight reuse and model-specific GPU kernels belong to clients; this task changes shared compiler/runtime mechanisms without a model-name selector.",
+      "admission": "A client session may optimize against the explicit driver profile with its own algorithm/quality oracle. Any shared compiler proposal must first show independent corpus benefit and non-regression."
+    },
+    {
+      "id": "X06",
+      "status": "distributed-client-and-transport-scope",
+      "implementation": "No multi-console transport or distributed inference",
+      "reason": "A local Vulkan device does not expose another PS5 as coherent GPU memory. Distribution requires separately owned transport, scheduling, model partitioning and failure recovery.",
+      "admission": "Specify public transport and per-console ownership, transfer/compute overlap and failure semantics; validate a CPU transport model and cost model before any separately authorized multi-console program."
+    }
+  ]
+}
