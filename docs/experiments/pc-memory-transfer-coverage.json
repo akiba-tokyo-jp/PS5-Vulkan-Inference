@@ -1,0 +1,432 @@
+{
+  "schema": "ps5-pc-next-memory-transfer-lane-v1",
+  "date": "2026-10-23",
+  "common_runtime_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "composed_runtime_source_report": "docs/experiments/combined-source-cpu-checks-20261023.json",
+  "composed_runtime_source_tree_sha256": "1a50ebda03cb5c1269801b316dd4887d5ad0d00514c320f10a06dbbc64ec32b3",
+  "candidate_count": 7,
+  "common_tooling_commits": [
+    "94de98aef34057390bcaa4f1f1272d83d7cd9263",
+    "bc51fb4fc08d7648971974e5d403149f653d44a9",
+    "feaf9ec2c8d8d8440e03c979e74f2b9a17fbaa86"
+  ],
+  "integration_order": [
+    "94de98aef34057390bcaa4f1f1272d83d7cd9263",
+    "bc51fb4fc08d7648971974e5d403149f653d44a9",
+    "d6c3e77d444c8cd838cb2df5551c35a332b4c0ea",
+    "feaf9ec2c8d8d8440e03c979e74f2b9a17fbaa86",
+    "a230c361f10da9d9bab56ee7384558a96665c18a",
+    "d9e58985e1b7bc51d66deb1a0deffddba7e4d34b",
+    "5a7fe8c8fda7c26ee54835e92d2d3b4f6cf59fc3",
+    "06d0d9a8ac570595363e678ab989355d81f6a157"
+  ],
+  "utility_sha256": {
+    "pc_fixture.py": "be868d11aeae8c2f7d3fe975224bdc157d77ede2247b2ef051da79ba62b4084c",
+    "pc_last_use.py": "3b2a4e9b694106f3ed042d752a2ff1e9790bc2b921d5971b0deab783dec9c248",
+    "pc_sparse_transaction.py": "bd65d39ec903051df1214ee6b349db409d7dd2e686342652fb7c1ab3305965d7",
+    "pc_visibility.py": "869d242eeee951b329f2f558a71fa10774a7fa34783e292d7a23e0c0438435a0",
+    "pc_initialization.py": "ebf9bc94fecf5b133801c6130988bbbe2f027e80a150cdf5013700b0e9439eb5",
+    "pc_dependencies.py": "dc693e6c5adce122ea393415cda5c6d36f0dbdbc3fef55050c6a91be23a60abd"
+  },
+  "scope": {
+    "host_C_fixtures": true,
+    "executable_policy_prototypes": true,
+    "production_runtime_changed": false,
+    "model_semantics_prove_native": false,
+    "physical_cache_instructions_executed": false,
+    "console_connections": 0,
+    "console_health_queries": 0,
+    "console_execution": false,
+    "application_relinked": false,
+    "deployment": false,
+    "network": false,
+    "CI": false,
+    "persistent_caches_enabled": false,
+    "native_speedup_claim": null
+  },
+  "evidence_note": "Counts are per successful build/mode. C/model cohorts are distinct and some categories overlap; do not sum as independent cases.",
+  "candidates": [
+    {
+      "id": "Q10",
+      "status": "pc_implementation_and_declared_checks_complete_runtime_not_changed",
+      "branch": "pc-next/q10-timeline-lifecycle",
+      "commits": [
+        "94de98aef34057390bcaa4f1f1272d83d7cd9263"
+      ],
+      "common_runtime_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+      "stacked_tooling_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+      "implementation": "Existing complete timeline control retained; actual GC/install/wait/destruction CPU fixture added.",
+      "checker": "driver/mesa/check_timeline_lifecycle.py",
+      "checker_sha256": "0da0e9ccc18721bcb24187de86859879c93aade82030968e3586d13d5f614502",
+      "report": "docs/experiments/pc-q10-timeline-lifecycle.md",
+      "results": "docs/experiments/pc-q10-timeline-lifecycle-results.json",
+      "actual_C_checks_per_mode": {
+        "lifecycle_failure_cases": 18,
+        "warm_pending_gc_cycles": 10000,
+        "lock_drop_interleavings": 2,
+        "leaked_objects": 0
+      },
+      "proof_models": {},
+      "input_sha256": {
+        "timeline": "f0c5e3897af2d86d48ea96aedf60e3c4ec194d67c7a9b23fa837513e72a76208",
+        "prefix": "02c331b1c83f1aa2cd689841afac9b99c11643dd738e5eee7bb97ff0051cb73f",
+        "tests": "7695c5032ae1466a004920a7619f4beb23f50aafd5b7694ae497cf8276a6030c"
+      },
+      "fixture_sha256": "119be43faa1303d93ffcbc3dc74b64aed0e1c51e297a0952f796342d7ecb70ed",
+      "host_compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+      "C_modes": [
+        "optimized",
+        "fail-fast UBSan"
+      ],
+      "runtime_patch_status": "not_admitted",
+      "runtime_patches": [],
+      "runtime_admission_reason": "No replacement backend or native performance advantage established.",
+      "PS5_target_runtime_crosscompile": false,
+      "crosscompile_reason": "No runtime source patch introduced",
+      "suggested_adoption": "Retain current production mechanism; keep the new maintained PC fixtures and explicit prototypes",
+      "remaining_native_or_contract_gate": "Actual concurrent scheduling, PS5 binary sync/AGC, multi-queue progress, destruction and useful non-regression.",
+      "console_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "M03",
+      "status": "pc_implementation_and_declared_checks_complete_runtime_not_changed",
+      "branch": "pc-next/m03-last-use-attribution",
+      "commits": [
+        "bc51fb4fc08d7648971974e5d403149f653d44a9"
+      ],
+      "common_runtime_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+      "stacked_tooling_control": "94de98aef34057390bcaa4f1f1272d83d7cd9263",
+      "implementation": "Bounded primary/secondary/address attribution prototype and actual tracing consumer implemented.",
+      "checker": "driver/mesa/check_last_use.py",
+      "checker_sha256": "7bda8af25fa5e0ad00e1cfa4fba358906ae356d93918c3de6cb12e37711ee123",
+      "report": "docs/experiments/pc-m03-last-use-attribution.md",
+      "results": "docs/experiments/pc-m03-last-use-attribution-results.json",
+      "actual_C_checks_per_mode": {
+        "actual_consumer_cases": 5,
+        "first_offset_waits": 2,
+        "global_wait_target": 100,
+        "cs_add_buffer_records": 0
+      },
+      "proof_models": {
+        "attribution_model_normal_and_optimized": {
+          "programs": 10000,
+          "accepted_submissions": 80000,
+          "attribution_operations": 320000,
+          "alias_release_comparisons": 2560000,
+          "unknown_address_fallbacks": 4704,
+          "negative_cases": 7,
+          "diagnostic_consumer_bound": 1,
+          "global_consumer_bound": 100,
+          "production_BDA_coverage": false,
+          "runtime_tracking_justified": false
+        }
+      },
+      "input_sha256": {
+        "consumer": "59c6c3913c187d8544417d876dfbec180ccb15110d11656d0af7d31329ca2971",
+        "bo": "66b6fe09ba2790246feba9e0c821a22df8e46485e33abec1e1f184ba72258cc1",
+        "cs": "169adbd8e2b4b832083e93afa279af431e6bd3298930475a21a62d6e7e75d996",
+        "model": "3b2a4e9b694106f3ed042d752a2ff1e9790bc2b921d5971b0deab783dec9c248"
+      },
+      "fixture_sha256": "1868ab571d5d9f9f42b37076175039cd6efdb342573a29d98ed4730f54356713",
+      "host_compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+      "C_modes": [
+        "optimized",
+        "fail-fast UBSan"
+      ],
+      "runtime_patch_status": "not_admitted",
+      "runtime_patches": [],
+      "runtime_admission_reason": "Production lacks complete descriptor/BDA use capture; unsafe narrow tracking is rejected and global fallback retained.",
+      "PS5_target_runtime_crosscompile": false,
+      "crosscompile_reason": "No runtime source patch introduced",
+      "suggested_adoption": "Retain current production mechanism; keep the new maintained PC fixtures and explicit prototypes",
+      "remaining_native_or_contract_gate": "Complete production capture and a measured consumer; later native tracking overhead, correctness and benefit.",
+      "console_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "M07",
+      "status": "pc_implementation_and_declared_checks_complete_runtime_not_changed",
+      "branch": "pc-next/m07-sparse-transactions",
+      "commits": [
+        "d6c3e77d444c8cd838cb2df5551c35a332b4c0ea"
+      ],
+      "common_runtime_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+      "stacked_tooling_control": "bc51fb4fc08d7648971974e5d403149f653d44a9",
+      "implementation": "Transactional page-map/rollback engine and opaque coalescer prototypes compared against actual bind functions.",
+      "checker": "driver/mesa/check_sparse_transactions.py",
+      "checker_sha256": "29480e0a0901beb841cb0a709b9afd246daa48b32e14d610fde51a79dfd59f6c",
+      "report": "docs/experiments/pc-m07-sparse-transactions.md",
+      "results": "docs/experiments/pc-m07-sparse-transactions-results.json",
+      "actual_C_checks_per_mode": {
+        "actual_map_comparison_cohorts": 10000,
+        "actual_opaque_failure_prefix_cases": 16,
+        "comparisons": 10016,
+        "opaque_service_calls": 160000,
+        "candidate_service_calls": 51721
+      },
+      "proof_models": {
+        "transaction_model_normal_and_optimized": {
+          "successful_map_comparisons": 4000,
+          "partial_failure_rollbacks": 48000,
+          "rollback_failure_retention_cases": 3120,
+          "adjacent_opaque_calls_before": 16,
+          "adjacent_opaque_calls_candidate": 1,
+          "invalid_plan_atomic_rejections": 3,
+          "production_journal_available": false
+        }
+      },
+      "input_sha256": {
+        "queue": "7ced4965529634d9fe8139905c8db3b199439a565287d1bbc1bc047ce893930d",
+        "candidate": "ed77026bb84fb8978f475a7d8b3d45b696f16441df14ec5b63d87a0027e46963",
+        "model": "bd65d39ec903051df1214ee6b349db409d7dd2e686342652fb7c1ab3305965d7"
+      },
+      "fixture_sha256": "c15a3ea90996663a57d8b20499a8cd71b7cbcd2d079149073e7711ee9b6f5031",
+      "host_compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+      "C_modes": [
+        "optimized",
+        "fail-fast UBSan"
+      ],
+      "runtime_patch_status": "not_admitted",
+      "runtime_patches": [],
+      "runtime_admission_reason": "Production prior-map journal and admitted rollback service semantics are absent; changing failure prefixes is not admitted.",
+      "PS5_target_runtime_crosscompile": false,
+      "crosscompile_reason": "No runtime source patch introduced",
+      "suggested_adoption": "Retain current production mechanism; keep the new maintained PC fixtures and explicit prototypes",
+      "remaining_native_or_contract_gate": "Specific sparse client, production transaction ownership, mapping/alias/visibility and fault behavior, target benefit.",
+      "console_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "T01",
+      "status": "pc_implementation_and_declared_checks_complete_runtime_not_changed",
+      "branch": "pc-next/t01-route-packet-boundaries",
+      "commits": [
+        "feaf9ec2c8d8d8440e03c979e74f2b9a17fbaa86"
+      ],
+      "common_runtime_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+      "stacked_tooling_control": "d6c3e77d444c8cd838cb2df5551c35a332b4c0ea",
+      "implementation": "Actual route/packet/transfer-family fixtures implemented; thresholds and exposed engines retained.",
+      "checker": "driver/mesa/check_transfer_routes.py",
+      "checker_sha256": "9916e625c986c42c9a9130ac02dbfc4397b48d680e1c80d089886bdeb3029546",
+      "report": "docs/experiments/pc-t01-route-packet-boundaries.md",
+      "results": "docs/experiments/pc-t01-route-packet-boundaries-results.json",
+      "actual_C_checks_per_mode": {
+        "copy_route_cases": 33792,
+        "fill_route_cases": 1920,
+        "update_route_cases": 1920,
+        "decoded_DMA_packets": 14430,
+        "idle_sync_cases": 2,
+        "transfer_family_gate_cases": 32
+      },
+      "proof_models": {},
+      "input_sha256": {
+        "meta": "4ad837c976c2eafc47eef43b7f76ac1415dd355a30c6a6fedaad9b0a1e5cd9c0",
+        "cp_dma": "4768dfa188cc8d5d1b93c688465c680ce1680a1650772af447fdf1e1739b6dd0",
+        "constants": "e64a0dbee00ebb7019e7e6221bcf4e2e3d5c544daa5455eb3cddd515d88dbd4b",
+        "prefix": "fdcbc6e8590705513c35d238e64f19c9f55bc955cdac217f742f60ef18517d3f",
+        "physical": "7d45b34eea70a679450a62eb5ca1e97d8e6a20ea1c97dd0e4886b060b4b6b8d3",
+        "amdgfxregs.h": "d70914a3245e9a1812475801c82475455833d1da1871e391b4a5bf87762e5ab6",
+        "amd_cp_packets_gfx11.h": "d46491fd9ea597e593ea0907ecaaf3994bd1ceb9bc786257876b45704fb762d9",
+        "amd_cp_packets_gfx12.h": "975a2cf8cda3f681a5a8640ef7b9f9d15dcd3061361f01a8fd271505035ebb46",
+        "sid.h": "4767d87cb941f98ca3d4b75a7b47078dde84aee48e74f8d1ea7fed24d6e1f6b7",
+        "amd_family.h": "c1cc165369a2ace21bddcdc1a6c3369608baa8d92451521759d3c0d9fbd8c136",
+        "tests": "37241c0bc895ffb2a2fc4693a6e2b9765f45aaeb68bcbbfc87d745df08d2491a"
+      },
+      "fixture_sha256": "4b41522bace4e2d351d4ab14fe79a5308e426fa2d20de5a0b9d12f2a8f8dba1a",
+      "host_compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+      "C_modes": [
+        "optimized",
+        "fail-fast UBSan"
+      ],
+      "runtime_patch_status": "not_admitted",
+      "runtime_patches": [],
+      "runtime_admission_reason": "PC encoding checks cannot select a PS5 crossover; no justified threshold change.",
+      "PS5_target_runtime_crosscompile": false,
+      "crosscompile_reason": "No runtime source patch introduced",
+      "suggested_adoption": "Retain current production mechanism; keep the new maintained PC fixtures and explicit prototypes",
+      "remaining_native_or_contract_gate": "Authorized size/alignment/flag crossover with upload and first-use/warm costs, visibility/readback and non-regression.",
+      "console_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "T02",
+      "status": "pc_implementation_and_declared_checks_complete_runtime_not_changed",
+      "branch": "pc-next/t02-visibility-batching",
+      "commits": [
+        "a230c361f10da9d9bab56ee7384558a96665c18a"
+      ],
+      "common_runtime_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+      "stacked_tooling_control": "feaf9ec2c8d8d8440e03c979e74f2b9a17fbaa86",
+      "implementation": "Frozen-publication line batching prototype preserves every fence and matches actual flush footprints.",
+      "checker": "driver/mesa/check_visibility_batching.py",
+      "checker_sha256": "5699fb9144f36da5b26101f39039006bf11db9217440620718d1dcc459e9bbe6",
+      "report": "docs/experiments/pc-t02-visibility-batching.md",
+      "results": "docs/experiments/pc-t02-visibility-batching-results.json",
+      "actual_C_checks_per_mode": {
+        "actual_flush_range_cases": 65664,
+        "actual_source_candidate_cohorts": 10000,
+        "original_line_operations": 118828,
+        "candidate_line_operations": 59016,
+        "preserved_fences_per_cohort": 16,
+        "cache_instruction_calls_executed": 0,
+        "fences_instrumented": true
+      },
+      "proof_models": {
+        "proof_model_normal_and_optimized": {
+          "publication_cohorts": 10000,
+          "byte_visibility_comparisons": 5120000,
+          "original_line_operations": 117309,
+          "batched_line_operations": 58336,
+          "retained_fences": 160000,
+          "rejected_classes_or_ranges": 9,
+          "cross_poll_dedup_counterexamples": 1,
+          "actual_callsite_has_multiple_frozen_requests": false
+        }
+      },
+      "input_sha256": {
+        "platform": "aea1adc156c894b05a719b9c0e39dffd33872bb04da8bdc9c0067be0034dce23",
+        "model": "869d242eeee951b329f2f558a71fa10774a7fa34783e292d7a23e0c0438435a0",
+        "candidate": "bb539d3f04d105df9417173049920bc8ab4e3372be9e0ae612f00f0e0caf0fd7"
+      },
+      "fixture_sha256": "5cc22df6c68d28db558299f001d06d6652e1a646af9c39e7f9455bb51b0e1c8b",
+      "host_compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+      "C_modes": [
+        "optimized",
+        "fail-fast UBSan"
+      ],
+      "runtime_patch_status": "not_admitted",
+      "runtime_patches": [],
+      "runtime_admission_reason": "No production multi-request frozen-publication callsite exists; polls/imports/aliases cannot use this policy.",
+      "PS5_target_runtime_crosscompile": false,
+      "crosscompile_reason": "No runtime source patch introduced",
+      "suggested_adoption": "Retain current production mechanism; keep the new maintained PC fixtures and explicit prototypes",
+      "remaining_native_or_contract_gate": "An explicit safe consumer contract, physical CPU/GPU visibility, concurrent agents and native useful benefit.",
+      "console_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "T03",
+      "status": "pc_implementation_and_declared_checks_complete_runtime_not_changed",
+      "branch": "pc-next/t03-initialization-coverage",
+      "commits": [
+        "d9e58985e1b7bc51d66deb1a0deffddba7e4d34b",
+        "5a7fe8c8fda7c26ee54835e92d2d3b4f6cf59fc3"
+      ],
+      "common_runtime_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+      "stacked_tooling_control": "a230c361f10da9d9bab56ee7384558a96665c18a",
+      "implementation": "Class-specific initialization policy and actual BO/stream overwrite fixtures implemented; retirement checked before first write.",
+      "checker": "driver/mesa/check_initialization_coverage.py",
+      "checker_sha256": "98bff8596520ee7755d9a487f64d39349a29926ff56556c2feb04d9d2f8a860a",
+      "report": "docs/experiments/pc-t03-initialization-coverage.md",
+      "results": "docs/experiments/pc-t03-initialization-coverage-results.json",
+      "actual_C_checks_per_mode": {
+        "actual_BO_zero_class_cases": 432,
+        "actual_BO_failure_cases": 4,
+        "actual_stream_overwrite_cycles": 10000,
+        "copied_words_checked": 420000,
+        "required_clear_removed": false
+      },
+      "proof_models": {
+        "clean_state_model_normal_and_optimized": {
+          "full_overwrite_cycles": 10000,
+          "byte_comparisons": 1290142,
+          "rejected_classes_or_states": 11,
+          "partial_initialization_failure_cases": 17,
+          "newly_eliminable_production_BO_clears": 0,
+          "existing_private_command_policy_retained": true
+        }
+      },
+      "input_sha256": {
+        "bo": "66b6fe09ba2790246feba9e0c821a22df8e46485e33abec1e1f184ba72258cc1",
+        "cs": "169adbd8e2b4b832083e93afa279af431e6bd3298930475a21a62d6e7e75d996",
+        "model": "ebf9bc94fecf5b133801c6130988bbbe2f027e80a150cdf5013700b0e9439eb5"
+      },
+      "fixture_sha256": "7e0248ae42443ffe463ba4ed7e0730c3005d7cd0a33bc17cf0a05ddb26d61cf3",
+      "host_compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+      "C_modes": [
+        "optimized",
+        "fail-fast UBSan"
+      ],
+      "runtime_patch_status": "not_admitted",
+      "runtime_patches": [],
+      "runtime_admission_reason": "The justified private-command policy already exists in Q06; zero newly redundant required BO clears were proved.",
+      "PS5_target_runtime_crosscompile": false,
+      "crosscompile_reason": "No runtime source patch introduced",
+      "suggested_adoption": "Retain current production mechanism; keep the new maintained PC fixtures and explicit prototypes",
+      "remaining_native_or_contract_gate": "Native first-use readback, failure/alias/zero semantics and cost; never bypass ordinary GTT or ZERO_VRAM guarantees.",
+      "console_execution": false,
+      "native_speedup": null,
+      "required_followup_branch": "pc-next/t03-retirement-before-write",
+      "required_followup_reason": "Acquire retired storage before any CPU overwrite; publication-only retirement admission is insufficient"
+    },
+    {
+      "id": "T04",
+      "status": "pc_implementation_and_declared_checks_complete_runtime_not_changed",
+      "branch": "pc-next/t04-dependency-packet-proof",
+      "commits": [
+        "06d0d9a8ac570595363e678ab989355d81f6a157"
+      ],
+      "common_runtime_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+      "stacked_tooling_control": "5a7fe8c8fda7c26ee54835e92d2d3b4f6cf59fc3",
+      "implementation": "Actual barrier/cache/stage/packet fixtures and adjacent-barrier/hazard oracle implemented.",
+      "checker": "driver/mesa/check_dependency_packets.py",
+      "checker_sha256": "976c43f08b2469352fa6f7bbde1cd815a7c5e51117f21bb0c2d726eeedcb08b8",
+      "report": "docs/experiments/pc-t04-dependency-packet-proof.md",
+      "results": "docs/experiments/pc-t04-dependency-packet-proof-results.json",
+      "actual_C_checks_per_mode": {
+        "actual_cache_merge_cohorts": 10000,
+        "actual_barrier_control_cohorts": 10000,
+        "actual_stage_or_completion_packet_cases": 10064,
+        "additional_runtime_elision": false
+      },
+      "proof_models": {
+        "dependency_model_normal_and_optimized": {
+          "ordered_trace_cohorts": 10000,
+          "original_abstract_barriers": 100000,
+          "adjacent_candidate_barriers": 50000,
+          "unsafe_removal_counterexamples": 7,
+          "mismatched_scope_rejections": 8,
+          "preserved_nonaccess_boundaries": 3,
+          "new_production_packet_saving_proved": false,
+          "oracle_boundary": "Abstract dependency scopes; not a hardware cache or Vulkan conformance proof"
+        }
+      },
+      "input_sha256": {
+        "meta": "4ad837c976c2eafc47eef43b7f76ac1415dd355a30c6a6fedaad9b0a1e5cd9c0",
+        "cp_dma": "4768dfa188cc8d5d1b93c688465c680ce1680a1650772af447fdf1e1739b6dd0",
+        "constants": "e64a0dbee00ebb7019e7e6221bcf4e2e3d5c544daa5455eb3cddd515d88dbd4b",
+        "prefix": "fdcbc6e8590705513c35d238e64f19c9f55bc955cdac217f742f60ef18517d3f",
+        "physical": "7d45b34eea70a679450a62eb5ca1e97d8e6a20ea1c97dd0e4886b060b4b6b8d3",
+        "amdgfxregs.h": "d70914a3245e9a1812475801c82475455833d1da1871e391b4a5bf87762e5ab6",
+        "amd_cp_packets_gfx11.h": "d46491fd9ea597e593ea0907ecaaf3994bd1ceb9bc786257876b45704fb762d9",
+        "amd_cp_packets_gfx12.h": "975a2cf8cda3f681a5a8640ef7b9f9d15dcd3061361f01a8fd271505035ebb46",
+        "sid.h": "4767d87cb941f98ca3d4b75a7b47078dde84aee48e74f8d1ea7fed24d6e1f6b7",
+        "amd_family.h": "c1cc165369a2ace21bddcdc1a6c3369608baa8d92451521759d3c0d9fbd8c136",
+        "command_buffer": "b87e432b8f2bea77752a8760d03cfe5be9e0151b44270ec1541092c44cfa41fe",
+        "flush_enum": "31d4f7a1c3091d246f6154afcd85cd6a5dbd9498133e9c1dd753321b2e443441",
+        "composed_cs": "169adbd8e2b4b832083e93afa279af431e6bd3298930475a21a62d6e7e75d996",
+        "services": "cbfa13b72ab2567179ab32c91736abc43557557c2fbf71a7eeeb39a612e818ce",
+        "tests": "8b061a9776f1ce06ae5466628d0d9c80f845de9d9cd2ccc284208055052b72eb",
+        "model": "dc693e6c5adce122ea393415cda5c6d36f0dbdbc3fef55050c6a91be23a60abd",
+        "vulkan_core": "043c00ac5aa3eae8bdfb7d323fa7616a741f3ad0cac466c8161501245cc61cbf"
+      },
+      "fixture_sha256": "81b0492b3862268194094f84e11961425f8e4d273e3ce6f69148fa2144484531",
+      "host_compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+      "C_modes": [
+        "optimized",
+        "fail-fast UBSan"
+      ],
+      "runtime_patch_status": "not_admitted",
+      "runtime_patches": [],
+      "runtime_admission_reason": "Actual bitmask and busy-state paths already suppress duplicate emissions; no additional production packet saving proved.",
+      "PS5_target_runtime_crosscompile": false,
+      "crosscompile_reason": "No runtime source patch introduced",
+      "suggested_adoption": "Retain current production mechanism; keep the new maintained PC fixtures and explicit prototypes",
+      "remaining_native_or_contract_gate": "Complete image/cache/alias/secondary/multipart proof, native visibility/order and useful non-regression.",
+      "console_execution": false,
+      "native_speedup": null
+    }
+  ]
+}
