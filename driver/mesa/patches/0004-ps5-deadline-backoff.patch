@@ -1,0 +1,63 @@
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
+@@ -101,7 +101,10 @@
+    if (completed >= seq)
+       return true;
+    uint64_t now = os_time_get_nano();
+-   const uint64_t spin_until = now + RADV_PS5_SPIN_NS;
++   if (now >= abs_timeout_ns)
++      return false;
++   const uint64_t spin_until = now + MIN2(RADV_PS5_SPIN_NS, abs_timeout_ns - now);
++   unsigned sleep_us = 50;
+    uint64_t progress_at = now;
+    uint64_t last = completed;
+    for (;;) {
+@@ -114,6 +117,7 @@
+       if (completed != last) {
+          last = completed;
+          progress_at = now;
++         sleep_us = 50;
+       } else if (now - progress_at > RADV_PS5_STALL_NS) {
+          fprintf(stderr, "radv/ps5: the GPU has not reached submission %" PRIu64 " (at %" PRIu64 ") in %u s\n", seq,
+                  completed, (unsigned)(RADV_PS5_STALL_NS / 1000000000));
+@@ -121,8 +125,14 @@
+       }
+       if (now < spin_until)
+          __builtin_ia32_pause();
+-      else
+-         radv_ps5_sleep_us(1000);
++      else {
++         const unsigned delay_us = (unsigned)MIN2((uint64_t)sleep_us, (abs_timeout_ns - now) / 1000);
++         if (delay_us)
++            radv_ps5_sleep_us(delay_us);
++         else
++            __builtin_ia32_pause();
++         sleep_us = MIN2(sleep_us * 2, 1000);
++      }
+    }
+ }
+ 
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_sync.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_sync.c
+@@ -164,7 +164,11 @@
+          /* Everything waited for is submitted: the rest is the GPU's. */
+          mtx_unlock(&queue->sync_lock);
+          if (any) {
+-            radv_ps5_sleep_us(100);
++            const unsigned delay_us = (unsigned)MIN2(UINT64_C(100), (abs_timeout_ns - now) / 1000);
++            if (delay_us)
++               radv_ps5_sleep_us(delay_us);
++            else
++               __builtin_ia32_pause();
+          } else if (!radv_ps5_queue_wait_seq(queue, need, abs_timeout_ns)) {
+             return os_time_get_nano() >= abs_timeout_ns ? VK_TIMEOUT : VK_ERROR_DEVICE_LOST;
+          }
+@@ -174,7 +178,7 @@
+       /* A signal still has to be submitted: sleep until one is, or a
+        * millisecond passes so running work is polled too. */
+       struct timespec until;
+-      const uint64_t wake = MIN2(abs_timeout_ns, now + 1000000);
++      const uint64_t wake = now + MIN2(abs_timeout_ns - now, UINT64_C(1000000));
+       until.tv_sec = wake / 1000000000;
+       until.tv_nsec = wake % 1000000000;
+       const int waited = u_cnd_monotonic_timedwait(&queue->sync_cond, &queue->sync_lock, &until);
