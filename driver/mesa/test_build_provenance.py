@@ -2,8 +2,11 @@
 # SPDX-License-Identifier: MIT
 """Manual canonical input identity checks; no native execution."""
 from pathlib import Path
+import hashlib
+import tempfile
 import unittest
-from build_provenance import canonical_command,canonical_path,digest,prefix_maps
+from build_checks import BuildInputError,output_directory
+from build_provenance import ControlInputSnapshot,canonical_command,canonical_path,digest,prefix_maps
 
 
 class Provenance(unittest.TestCase):
@@ -36,6 +39,92 @@ class Provenance(unittest.TestCase):
         maps=prefix_maps(self.root,self.root/'overlay',self.root/'build',self.root/'sdk')
         self.assertIn('-fdebug-compilation-dir=/ps5-driver-build',maps)
         self.assertEqual(sum(x.endswith('=/ps5-driver-source') for x in maps),2)
+
+
+class ControlInputs(unittest.TestCase):
+    def setUp(self):
+        base=Path(__file__).resolve().parents[2]/'.local/manual-build-checks'
+        base.mkdir(parents=True,exist_ok=True)
+        self.temp=tempfile.TemporaryDirectory(dir=base)
+        self.root=Path(self.temp.name)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_read_bytes_and_manifest_are_captured_before_consumption(self):
+        path=self.root/'change.patch'
+        original=b'original patch bytes\n'
+        path.write_bytes(original)
+        snapshot=ControlInputSnapshot()
+        captured=snapshot.read(path,'source-patch')
+        snapshot.add(path,'another-role')
+        snapshot.verify()
+        self.assertEqual(captured,original)
+        self.assertEqual(snapshot.sha256(path),hashlib.sha256(original).hexdigest())
+        self.assertEqual(snapshot.manifest()[str(path.resolve())]['roles'],['another-role','source-patch'])
+        path.write_bytes(b'changed after capture\n')
+        self.assertEqual(captured,original)
+        self.assertEqual(snapshot.sha256(path),hashlib.sha256(original).hexdigest())
+        with self.assertRaises(BuildInputError):
+            snapshot.verify()
+
+    def test_each_control_input_role_rejects_content_mutation(self):
+        roles=['source-patch','compile-database','dependency-report','compiler-executable',
+               'archiver-executable','build-tool-source']
+        paths={role:self.root/(role+'.input') for role in roles}
+        for changed in roles:
+            snapshot=ControlInputSnapshot()
+            for role,path in paths.items():
+                path.write_bytes(('original '+role).encode())
+                snapshot.add(path,role)
+            snapshot.verify()
+            paths[changed].write_bytes(('mutated '+changed).encode())
+            with self.subTest(role=changed),self.assertRaises(BuildInputError):
+                snapshot.verify()
+
+    def test_missing_or_deleted_input_rejected(self):
+        path=self.root/'compiler.exe'
+        snapshot=ControlInputSnapshot()
+        with self.assertRaises(BuildInputError):
+            snapshot.add(path,'compiler-executable')
+        path.write_bytes(b'compiler')
+        snapshot.add(path,'compiler-executable')
+        path.unlink()
+        with self.assertRaises(BuildInputError):
+            snapshot.verify()
+
+    def test_added_or_removed_build_tool_rejected(self):
+        tools=self.root/'tools'
+        tools.mkdir()
+        original=tools/'build.py'
+        original.write_text('original\n')
+        snapshot=ControlInputSnapshot()
+        snapshot.build_tools(tools)
+        snapshot.verify()
+        extra=tools/'new.py'
+        extra.write_text('new\n')
+        with self.assertRaises(BuildInputError):
+            snapshot.verify()
+        extra.unlink()
+        original.unlink()
+        with self.assertRaises(BuildInputError):
+            snapshot.verify()
+
+    def test_control_drift_keeps_failed_staging_private(self):
+        control=self.root/'compile_commands.json'
+        control.write_text('original command\n')
+        snapshot=ControlInputSnapshot()
+        snapshot.read(control,'compile-database')
+        final=self.root/'prepared'
+        with self.assertRaises(BuildInputError):
+            with output_directory(final,self.root) as stage:
+                stage.mkdir()
+                (stage/'partial-object').write_bytes(b'not published')
+                control.write_text('changed command\n')
+                snapshot.verify()
+        self.assertFalse(final.exists())
+        self.assertTrue((stage/'partial-object').is_file())
+        self.assertTrue((stage/'FAILED.private.json').is_file())
 
 
 if __name__=='__main__':

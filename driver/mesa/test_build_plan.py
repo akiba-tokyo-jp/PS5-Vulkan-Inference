@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from build_checks import BuildInputError
-from build_plan import changed_paths,dependency_report,make_dependencies,overlay_command,select_closure,source_entries
+from build_plan import changed_paths,dependency_report,make_dependencies,overlay_command,select_closure,source_entries,validate_compile_command
 from build_idle_marker import members
 from build_members import replace_occurrences
 from test_build_checks import archive_member
@@ -86,6 +86,25 @@ class Plan(unittest.TestCase):
         command=['clang','-Isrc/amd','-I','generated','-c','x.c','-o','x.o']
         value=overlay_command(command,self.root,self.root,self.root/'overlay')
         self.assertEqual(value[1:4],['-I',str(self.root/'overlay/src/amd'),'-Isrc/amd'])
+
+    def test_forced_includes_and_response_files_rejected(self):
+        for flags in [['-include','shared.h'],['-includeshared.h'],['-include-pch','shared.pch'],
+                      ['-imacros','macros.h'],['-imacrosmacros.h'],['@hidden.rsp'],
+                      ['--config','hidden.cfg'],['--config=hidden.cfg']]:
+            command=['clang',*flags,'-c','a.c','-o','a.o']
+            with self.subTest(flags=flags),self.assertRaises(BuildInputError):
+                validate_compile_command(command)
+            with self.subTest(overlay=flags),self.assertRaises(BuildInputError):
+                overlay_command(command,self.root,self.root,self.root/'overlay')
+
+    def test_unsafe_unselected_entry_rejected_before_closure(self):
+        entry=dict(directory=str(self.root),file='unrelated.c',
+                   arguments=['clang','-include','hidden.h','-c','unrelated.c','-o','unrelated.o'])
+        with self.assertRaises(BuildInputError):
+            source_entries([entry],{('selected.o',0):'not-related'},None)
+
+    def test_include_warning_is_not_a_forced_include(self):
+        validate_compile_command(['clang','-Wmissing-include-dirs','-Iinc','-c','a.c','-o','a.o'])
 
     def test_duplicate_member_rejected(self):
         entry=dict(directory=str(self.root),file='a.c',arguments=['clang','-c','a.c','-o','a.o'])

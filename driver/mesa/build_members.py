@@ -12,7 +12,7 @@ import subprocess
 from build_checks import require,atomic_directory_output
 from build_idle_marker import ARCHIVE_SHA,PIN,ROOT,members,run,sha,windows_argv
 from build_plan import changed_paths,dependency_report,make_dependencies,overlay_command,select_closure,source_entries
-from build_provenance import capture,prefix_maps
+from build_provenance import ControlInputSnapshot,capture,prefix_maps
 
 
 def pinned_sources(source,paths):
@@ -58,23 +58,41 @@ def replace_occurrences(base,output,replacements,llvm_ar):
 
 @atomic_directory_output
 def build(args):
+    controls=ControlInputSnapshot()
+    controls.build_tools(ROOT/'driver/mesa')
     source,out=args.mesa_source.resolve(),args.out.resolve()
     require(run(['git','-C',source,'rev-parse','HEAD']).decode().strip()==PIN,'Mesa revision differs from the pin')
     require(not run(['git','-C',source,'status','--porcelain']).strip(),'Pinned Mesa checkout must be clean')
     expected=getattr(args,'expected_base_sha256',None) or ARCHIVE_SHA
     require(sha(args.archive)==expected,'Base archive digest mismatch')
     patches=[p.resolve() for p in args.patch]
-    paths=set().union(*(changed_paths(p.read_text(encoding='utf-8')) for p in patches))
-    entries=json.loads(args.compile_commands.read_text(encoding='utf-8'))
+    patch_bytes=[controls.read(p,'source-patch') for p in patches]
+    paths=set().union(*(changed_paths(data.decode('utf-8')) for data in patch_bytes))
+    entries=json.loads(controls.read(args.compile_commands,'compile-database').decode('utf-8'))
     before=members(args.archive)
     mapped=source_entries(entries,before,windows_argv)
     report=getattr(args,'dependency_report',None)
-    dependencies=dependency_report(report.read_text(encoding='utf-8'),args.compile_commands.parent) if report else None
+    dependencies=dependency_report(controls.read(report,'dependency-report').decode('utf-8'),
+                                   args.compile_commands.parent) if report else None
     rebuild_all=getattr(args,'rebuild_all',False)
     if rebuild_all:
         require(set(mapped)==set(before),'Complete rebuild needs a source entry for every archive member')
     selected=dict(sorted(select_closure(mapped,paths,source,dependencies,rebuild_all).items()))
+    compilers={Path(item['command'][0]) for item in selected.values()}
+    require(len(compilers)==1 and all(path.is_absolute() for path in compilers),
+            'Select one explicit absolute compiler executable')
+    for compiler in compilers:
+        controls.add(compiler,'compiler-executable')
+    args.llvm_ar=args.llvm_ar.resolve()
+    controls.add(args.llvm_ar,'archiver-executable')
+    controls.verify()
     out.mkdir(parents=True)
+    patch_copies=out/'control-inputs'
+    patch_copies.mkdir()
+    for index,(patch,data) in enumerate(zip(patches,patch_bytes)):
+        directory=patch_copies/str(index)
+        directory.mkdir()
+        (directory/patch.name).write_bytes(data)
     work=out/'source'
     source_hashes={}
     wanted={source/p for p in paths}
@@ -108,8 +126,11 @@ def build(args):
             copied=True
         return copied
     copy_sources(wanted)
-    for patch in patches:
-        cmd=['git','apply','--directory',work.relative_to(ROOT).as_posix(),patch]
+    for index,patch in enumerate(patches):
+        controls.verify()
+        captured=patch_copies/str(index)/patch.name
+        require(sha(captured)==controls.sha256(patch),'Captured patch bytes changed')
+        cmd=['git','apply','--directory',work.relative_to(ROOT).as_posix(),captured]
         run(cmd[:2]+['--check']+cmd[2:],ROOT)
         run(cmd,ROOT)
     objects,commands,rebuilt=[],[],[]
@@ -143,11 +164,13 @@ def build(args):
         sdk=Path(command[command.index('-isysroot')+1]) if '-isysroot' in command else None
         command+=prefix_maps(source,work,args.compile_commands.parent,sdk)
         for attempt in range(4):
+            controls.verify()
             require(dependency_snapshot=={str(p):sha(p) for p in dependency_paths},
                     'A compilation dependency changed before preparation')
             proc=subprocess.run(command,cwd=entry['directory'],capture_output=True)
             obj.with_suffix(obj.suffix+'.pass-'+str(attempt)+'.private.log').write_bytes(proc.stdout+proc.stderr)
             require(proc.returncode==0,proc.stderr.decode('utf-8','replace')[-3500:])
+            controls.verify()
             require(dependency_snapshot=={str(p):sha(p) for p in dependency_paths},
                     'A compilation dependency changed during preparation')
             fresh=make_dependencies(depfile.read_text(encoding='utf-8'),entry['directory'])
@@ -168,6 +191,7 @@ def build(args):
         commands.append(command)
         rebuilt.append(list(key))
     archive=out/'libvulkan_radeon.experimental.a'
+    controls.verify()
     if (any(key[1]>0 or (key[0],1) in before for key in selected) or
             sum(len(str(path))+3 for path in objects)>20000):
         replace_occurrences(args.archive,archive,dict(zip(sorted(selected),objects)),args.llvm_ar)
@@ -175,6 +199,7 @@ def build(args):
         shutil.copyfile(args.archive,archive)
         run([args.llvm_ar,'r',archive,*objects])
     after=members(archive)
+    controls.verify()
     require(before.keys()==after.keys(),'Archive member layout changed')
     changed=[k for k in before if before[k]!=after[k]]
     require(set(changed)<=set(selected),'An unselected archive member changed')
@@ -182,18 +207,22 @@ def build(args):
     require(dependency_snapshot=={str(p):sha(p) for p in dependency_paths},
             'A compilation dependency changed during preparation')
     provenance=capture(ROOT,source,work,args.compile_commands,selected,commands,patches,
-                       args.define,expected,getattr(args,'profile','custom'),args.llvm_ar)
+                       args.define,expected,getattr(args,'profile','custom'),args.llvm_ar,controls)
     manifest=dict(schema='ps5-selected-mesa-members-v2',mesa_commit=PIN,
         base_archive_sha256=expected,archive_sha256=sha(archive),changed_members=changed,
         rebuilt_members=rebuilt,original_source_sha256=source_hashes,patched_paths=sorted(paths),
         external_source_dependencies_sha256=external_inputs,
-        dependency_closure_used=dependencies is not None,dependency_report_sha256=sha(report) if report else None,
+        dependency_closure_used=dependencies is not None,
+        dependency_report_sha256=controls.sha256(report) if report else None,
         fresh_compiler_dependencies=True,dependency_closure_passes=closure_passes,
-        rebuild_all=rebuild_all,patches=[dict(name=p.name,sha256=sha(p)) for p in patches],
+        rebuild_all=rebuild_all,patches=[dict(name=p.name,sha256=controls.sha256(p)) for p in patches],
         experimental_defines=args.define,commands=commands,source_checkout_modified=False,
         provenance=provenance,
         console_execution=False,CI=False)
     (out/'manifest.private.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    controls.verify()
+    require(dependency_snapshot=={str(p):sha(p) for p in dependency_paths},
+            'A compilation dependency changed before publication')
     print(json.dumps({k:v for k,v in manifest.items() if k not in (
         'commands','original_source_sha256','provenance','external_source_dependencies_sha256')}))
 
