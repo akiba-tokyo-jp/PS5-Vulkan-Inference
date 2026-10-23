@@ -193,6 +193,38 @@ class CompleteArchive(unittest.TestCase):
         changed=dict(before);changed[self.keys[0]]=before[self.keys[1]]
         with self.assertRaises(BuildInputError): complete.validate_archive(before,changed,paths)
 
+    def test_archive_change_during_member_parse_is_rejected(self):
+        archive=self.root/'candidate.a';archive.write_bytes(b'first archive bytes')
+        def changed(_):
+            archive.write_bytes(b'changed archive bytes')
+            return {}
+        with patch.object(complete,'members',side_effect=changed):
+            with self.assertRaises(BuildInputError): complete.verified_archive(archive,{}, {})
+
+    def test_verified_archive_digest_is_not_recaptured_after_later_checks(self):
+        archive=self.root/'candidate.a';archive.write_bytes(b'verified bytes')
+        source=self.root/'consolidated';source.mkdir()
+        with patch.object(complete,'members',return_value={}):
+            _,verified=complete.verified_archive(archive,{}, {})
+        complete.verify_output_files(archive,verified,source,{})
+        archive.write_bytes(b'changed during later shard checks')
+        with self.assertRaises(BuildInputError): complete.verify_output_files(archive,verified,source,{})
+
+    def test_consolidated_source_drift_and_extra_or_missing_files_rejected(self):
+        archive=self.root/'candidate.a';archive.write_bytes(b'verified archive')
+        verified=h(archive.read_bytes())
+        source=self.root/'consolidated';source.mkdir()
+        target=source/'unit.c';target.write_bytes(b'int unit;')
+        inventory={'unit.c':h(target.read_bytes())}
+        complete.verify_output_files(archive,verified,source,inventory)
+        target.write_bytes(b'int drift;')
+        with self.assertRaises(BuildInputError): complete.verify_output_files(archive,verified,source,inventory)
+        target.write_bytes(b'int unit;')
+        extra=source/'extra.c';extra.write_bytes(b'int extra;')
+        with self.assertRaises(BuildInputError): complete.verify_output_files(archive,verified,source,inventory)
+        extra.unlink();target.unlink()
+        with self.assertRaises(BuildInputError): complete.verify_output_files(archive,verified,source,inventory)
+
     def test_disk_preflight_requires_four_gib(self):
         with patch.object(complete.shutil,'disk_usage',return_value=SimpleNamespace(free=complete.MIN_FREE_BYTES-1)):
             with self.assertRaises(BuildInputError): complete.enough_space(self.root)
