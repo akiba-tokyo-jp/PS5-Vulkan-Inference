@@ -1,0 +1,29 @@
+{
+  "schema": "ps5-compiler-pc-next-result-v1",
+  "candidate": "C07",
+  "branch": "pc-next/c07-alias-uniformity-proof",
+  "control": "82249d2",
+  "base": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "status": "actual_uniformity_and_memory_proof_matrix_passed_existing_policy_retained",
+  "checks": {
+    "actual_divergence_and_smem_cases": 720,
+    "smem_selected": 84,
+    "alias_store_negative_cases": 48,
+    "barrier_cases": 384,
+    "native_execution": false
+  },
+  "production_scope": "Actual linked NIR divergence and verbatim AMD memory flagging; explicit metadata and alias-store fixtures, not a new alias-analysis proof or physical cache-order test",
+  "artifact": ".local/pc-c07-alias-1",
+  "runtime_source_delta": false,
+  "patches": [],
+  "remaining": [
+    "No specific legal scalar-selection miss established",
+    "NIR metadata checks are not ACO register allocation or hardware memory ordering",
+    "Native numeric/cache-order/performance qualification remains pending"
+  ],
+  "PS5_access": false,
+  "native_execution": false,
+  "CI": false,
+  "persistent_caches_enabled": false
+}
