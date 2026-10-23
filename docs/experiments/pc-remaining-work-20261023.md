@@ -12,9 +12,12 @@ The [machine-readable rollup](pc-remaining-work-20261023.json) retains previous
 dispositions as historical records, alongside the new evidence. Candidate IDs
 are coverage units, not a count of independent runtime optimizations.
 
-**Preparation status:** final complete-archive, composed-profile and publication
-checks are still in progress. Completed lane results below do not mean those
-remaining checks passed. This paragraph is replaced only after actual results.
+**PC work complete; native execution prohibited.** All 27 IDs have executable
+PC evidence and an explicit runtime disposition. The fresh 704-member control
+rebuild, all four two-stage profiles, eight standalone compile/link/package
+artifacts, archive/body checks and final manual utility suites passed. This
+completion does not qualify PS5 execution, performance, alternative runtimes,
+or a newly activated client driver.
 
 ## What changes and what remains a prototype
 
@@ -155,6 +158,57 @@ the listed follow-up branches, rather than just the initial candidate branch:
 The machine-readable ledgers retain each mandatory follow-up relationship.
 Failed broader C09 cost policies, unavailable tools and earlier incomplete
 fixture attempts remain recorded; none is converted into a successful result.
+
+## Completed integrated PC checks
+
+The clean source for the fresh control archive and latter two profiles was
+`f8a8c2a8fd76b9879052812320141f6573d36b39` and passed 232
+manual utility tests in each mode without skips. The final PC-tooling source
+`d24991a1113353ae67a83878461a41d04f9c3859` passed **248 tests normally and 248 under `python -O`**,
+without skips. The nine real Windows-junction fixtures require host junction
+creation capability and were actually executed in both modes. Their
+[logical-directory correction](pc-a03-logical-build-directory.md) also admitted
+all 704 original output records and 2,292 existing dependencies without modifying
+the original database, dependency report or Mesa checkout.
+
+The [fresh complete archive](pc-a01-full-archive-results.md) rebuilt all 704
+occurrences with 704 actual compiler invocations
+across four fresh shards. Each final body matches its compiled object; order and
+duplicate occurrences are preserved. Earlier incomplete-attempt objects were not reused.
+The archive SHA256 is `57f8926bd2c1181b93933609ac40622a126f53de1c5abbf9104601ee1af62848`.
+
+All four fresh shards completed before an aggregate index failure exposed an
+archive member-name alignment defect. The independent
+[writer correction](pc-a01-archive-body-alignment.md), at source
+`44db53271607d6a2cee6b4334eff219ba3499f1b`, was PC-tested separately. All
+completed shard objects and input proofs were revalidated for successful
+reassembly; no compiler was rerun during that reassembly. Compilation-source
+identity and assembly-tool identity remain separate in the report.
+
+Four explicitly selected development profiles passed both preparation stages,
+for eight completed profile archives. Three recipes remain the historical
+controls; the fourth explicitly adds corrected C09 recomputation. The first
+two were built at `ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3`, and the latter two
+at `f8a8c2a8fd76b9879052812320141f6573d36b39`. Exact stage source/input/archive identities and every selected-body
+proof are in the JSON rollup. Each has 704 ordered occurrences; unaffected
+bodies remain byte-identical to the pristine reference. ABI 3 generic-adapter,
+strong-symbol/source/object and semantic cache-identity gates passed. Persistent
+caches remain disabled.
+
+The [complete standalone artifact proof](pc-next-v03-complete-link-proof-20261023.md)
+covers **four profiles times two fixtures = eight completed local links**:
+the existing minimal fixture and the model-independent corpus. Host tools
+compiled, linked, packaged and statically inspected the target artifacts;
+artifact bodies and stage inventories were rehashed afterward. None of the
+ELF/SELF artifacts was executed. This is not an application relink, a native
+numerical/performance result, or complete Vulkan conformance.
+
+The [first two profile archive proof](pc-a01-completed-profile-archive-proof.md),
+[last two profile archive proof](pc-a01-remaining-profile-archive-proof.md)
+and [first four artifact proof](pc-next-v03-first-profiles-link-proof-20261023.md)
+remain separate historical cohorts. Capacity failures, the canceled preparation
+before independent-review corrections, and the rejected precompile logical-path
+attempt remain identified. Later passing runs do not overwrite those failures.
 
 ## Native boundary, adoption and rollback
 

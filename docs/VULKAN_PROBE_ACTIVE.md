@@ -5,29 +5,39 @@ This page describes PS5 Vulkan Inference, the derivative of
 upstream active page is [historical context](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/VULKAN_PROBE_ACTIVE.md),
 not this fork's task queue.
 
-## Current task: offline driver development before native admission
+## Current task: PC-only follow-up complete, native admission prohibited
 
-The owner's current instruction prohibits PS5 testing and supersedes earlier
-native authorization. The architecture audit's 51 candidates now have explicit
-implementation or source-backed dispositions in the
-[complete offline report](experiments/driver-development-offline-coverage-20261023.md)
-and [coverage ledger](experiments/driver-development-offline-coverage-20261023.json).
-Independent verification branches preserve controls and rollback. New runtime
-candidates remain outside main's native-qualified source selection.
+The owner's current instruction prohibits every PS5 operation and CI. The
+[remaining 27-candidate follow-up](experiments/pc-remaining-work-20261023.md)
+and [JSON rollup](experiments/pc-remaining-work-20261023.json) now record completed
+PC work on independent `pc-next/*` branches, integrated on
+`pc-next/combined-followup`. All 27 IDs have actual bounded PC evidence and
+explicit dispositions. The earlier
+[51-candidate report](experiments/driver-development-offline-coverage-20261023.md)
+remains the historical control. This does not admit unimplemented public
+AGC/HIP/CUDA-compatible backends or turn CPU policy models into native drivers.
 
-All three combined development recipes cross-compiled eight affected units on
-PC in two stages. Exact source revisions and archive identities are in the report.
-Generic ABI 3 adapter, strong-symbol/source/object and exact semantic cache
-binding passed. Nineteen composed-source CPU check groups also passed.
-Seventy-one utility checks passed normally and under `python -O`. The report
-separates actual extracted-function/host NIR/ACO evidence from unperformed GPU
-checks. Historical H3 and idle behavior are retained; bounded LICM remains an
-independent alternative. No native speedup is assigned to this work.
+The final PC-tooling source `d24991a1113353ae67a83878461a41d04f9c3859` passed 248 manual utility tests
+normally and 248 under `python -O`, with no skips. A fresh complete
+control archive rebuilt all 704 occurrences at clean source `f8a8c2a8fd76b9879052812320141f6573d36b39`, whose 232
+utility checks had passed in each mode before preparation. All four explicit combined profiles
+passed both stages, ABI 3/source/object/strong-symbol/cache binding, ordered
+archive checks and every selected-body comparison. Eight standalone minimal or
+corpus artifacts linked, packaged and passed static reinspection with the corrected bound host-tool/DLL and exact fixture-matrix admission. Target artifacts
+were never executed; no native speedup or model-quality gain is assigned.
 
-PS5 connections/health queries, native execution, application relinks, deployment
-and CI were zero. Persistent caches remain disabled. No active executable or
-service was changed by this task. See the
-[offline integration recipes](experiments/offline-development-integration.md).
+The new runtime-source delta among these 27 IDs is separately selected C09
+bounded recomputation, including its mandatory constraint correction. Other work
+hardens maintained PC tools, exercises real compiler/winsys source, retains
+existing mechanisms, or supplies executable bounded prototypes where native
+ownership/public ABI contracts are missing. The three earlier combined recipes
+remain unchanged controls. C09 and other unqualified candidates remain outside
+main's native-qualified source selection and client activation.
+
+PS5 connections, health queries, service/title operations, target execution,
+application relinks/changes, deployment and CI were zero. Persistent caches
+remain disabled. Historical failed LLM CPU-reference quality and unresolved
+latency intervals are preserved. No live-service state was queried in this task.
 
 ## Historical bounded native revalidation
 
