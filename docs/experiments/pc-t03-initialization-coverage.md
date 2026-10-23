@@ -25,6 +25,11 @@ partial-initialization/publication failures retain storage without exposing it.
 Completion alone never establishes cleanliness. No arbitrary clean-bit cache is
 inferred from retirement or a previous generation.
 
+The required `pc-next/t03-retirement-before-write` follow-up admits exclusive
+storage acquisition before the first CPU write, rather than checking retirement
+only at publication. Rejected acquisition leaves all backing bytes and coverage
+unchanged. A valid final publication cannot repair an earlier in-flight overwrite.
+
 The narrowly safe policy already describes private command storage in Q06: it
 is allocated through the internal Direct allocator and overwritten, rather than
 passing through required-zero BO creation. Thus the new tests find zero newly
@@ -33,7 +38,7 @@ weaken an existing promise without a qualifying consumer. The prototype and
 actual-source comparator are committed; no such runtime patch is installed.
 
 [Exact results and hashes](pc-t03-initialization-coverage-results.json) refer to
-`.local/pc-t03-002`. Reproduce with `check_initialization_coverage.py`, matching
+`.local/pc-t03-003`. Reproduce with `check_initialization_coverage.py`, matching
 `--composed-source`, host `--clang` and fresh private `--out`. Native first-use
 readback, failure/alias semantics and cost still need later admission. No console,
 application, network or CI action occurred; required fences, zeroing, uncertain
