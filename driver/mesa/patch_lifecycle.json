@@ -448,6 +448,14 @@
       "offline_status": "passed",
       "native_status": "prohibited-pending",
       "sha256": "e9c765f06227b7e38811f83a15be30c29bb68e217ab7a484960d78ebdf00413d"
+    },
+    "pc-c09-bounded-recompute.patch": {
+      "requires": [],
+      "conflicts": [],
+      "control": "pinned ACO allocator with the explicit profile define absent",
+      "offline_status": "passed",
+      "native_status": "prohibited-pending",
+      "sha256": "04fbeec582c237f66dc2947e19b813b30ade0f44d018a444d158c54b6af01330"
     }
   }
 }

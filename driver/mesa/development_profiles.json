@@ -44,6 +44,19 @@
       "compiler_patches": ["0012-ps5-vector-half-bounded-licm.patch"],
       "defines": ["RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1", "RADV_PS5_EXPERIMENT_BOUNDED_LICM=1"],
       "description": "Vector half-select with independently bounded LICM instead of general H3."
+    },
+    "offline-integrated-vector-h3-recompute": {
+      "compiler_patches": [
+        "0013-ps5-vector-half-existing-licm.patch",
+        "pc-c09-bounded-recompute.patch"
+      ],
+      "defines": [
+        "RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1",
+        "RADV_PS5_EXPERIMENT_LATE_LICM=1",
+        "RADV_PS5_EXPERIMENT_BOUNDED_RECOMPUTE=1",
+        "RADV_PS5_EXPERIMENT_RECOMPUTE_TWO_USES=1"
+      ],
+      "description": "Explicit bounded integer entry-input recomputation under over-limit VGPR demand; CPU-qualified candidate, native performance unqualified."
     }
   }
 }
