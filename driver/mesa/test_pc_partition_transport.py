@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 import copy
 import unittest
+from unittest.mock import patch
 from pc_models.partition_transport import PartitionJob,seal,assumed_cost
 from pc_models.queue_contract import AdmissionError
 
@@ -68,6 +69,39 @@ class Partition(unittest.TestCase):
         self.assertGreater(multi['assumed_total_s'],single['assumed_total_s'])
         for rate,bandwidth,latency in [(0,1,0),(1,0,0),(1,1,-1),(float('inf'),1,0)]:
             with self.assertRaises(AdmissionError): assumed_cost(8,8,8,2,rate,bandwidth,latency)
+
+    def test_bounded_primitive_validation_precedes_hashing_and_latches(self):
+        nested=0
+        for _ in range(3000): nested=[nested]
+        for mode in ['deep','outer-oversize','row-oversize','nonfinite','integer-oversize','digest-oversize','object']:
+            model,_=self.fixture()
+            message=model.CPU_worker(0)
+            if mode=='deep': message['rows'][0][0]=nested
+            if mode=='outer-oversize': message['rows']=[[]]*100000
+            if mode=='row-oversize': message['rows'][0]=[0]*100000
+            if mode=='nonfinite': message['rows'][0][0]=float('inf')
+            if mode=='integer-oversize': message['rows'][0][0]=1<<100000
+            if mode=='digest-oversize': message['sha256']='a'*100000
+            if mode=='object': message['rows'][0][0]=object()
+            with patch('pc_models.partition_transport.seal',side_effect=AssertionError('Unbounded input reached hashing')):
+                with self.assertRaises(AdmissionError): model.accept(message)
+            self.assertTrue(model.failed)
+            self.assertFalse(model.received)
+            with self.assertRaises(AdmissionError): model.finish()
+
+    def test_owned_snapshot_survives_nested_caller_and_return_value_mutation(self):
+        model,expected=self.fixture()
+        for node in range(2):
+            message=model.CPU_worker(node)
+            model.accept(message)
+            message['rows'][0].clear()
+            message['rows'].clear()
+            message['id']=999
+        result=model.finish()
+        self.assertEqual(result,expected)
+        result[0][0]=999
+        result.clear()
+        self.assertEqual(model.finish(),expected)
 
 
 if __name__=='__main__': unittest.main()

@@ -1,0 +1,288 @@
+{
+  "schema": "ps5-platform-PC-follow-on-coverage-v1",
+  "date": "2026-10-23",
+  "base_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "code_head": "51169e6e9ec1b3be22328eb047682529d191cbd4",
+  "lane_worktree": "validation-platform",
+  "candidate_ids": [
+    "A02",
+    "A03",
+    "A06",
+    "V03",
+    "Q11",
+    "X01",
+    "X02",
+    "X03",
+    "X04",
+    "X05",
+    "X06"
+  ],
+  "all_assigned_ids_have_executable_PC_checks": true,
+  "integrated_unit_suite": {
+    "normal_tests": 143,
+    "optimized_tests": 143,
+    "result": "passed",
+    "manual_command": "python -B [-O] -m unittest discover -s driver/mesa -p test*.py"
+  },
+  "units": [
+    {
+      "candidate": "A02",
+      "branch": "pc-next/a02-transaction-failure-edges",
+      "commit": "a6eff5cd4b615dc2ab8f926853af0ec08e95e69a",
+      "control_commit": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+      "scope": "Production build-output transaction failure handling",
+      "status": "implemented_PC_verified_with_explicit_remaining_gates",
+      "checks": "11 CPU filesystem/exception tests, normal and optimized",
+      "private_artifacts": [],
+      "remaining_gates": [
+        "No native behavior changed; fresh full archive build belongs to A01."
+      ],
+      "native_backend_implemented": null
+    },
+    {
+      "candidate": "A03",
+      "branch": "pc-next/a03-environment-identity-matrix",
+      "commit": "82df06b6710a164c4364ab4b1b1c4eb4bc010df0",
+      "control_commit": "a6eff5cd4b615dc2ab8f926853af0ec08e95e69a",
+      "scope": "Automatic compiler environment guard",
+      "status": "implemented_PC_verified_with_explicit_remaining_gates",
+      "checks": "14 control-input/provenance tests, normal and optimized",
+      "private_artifacts": [],
+      "remaining_gates": [
+        "Only named semantic compiler environment is read; unrelated environment is not inspected."
+      ],
+      "native_backend_implemented": null
+    },
+    {
+      "candidate": "A03",
+      "branch": "pc-next/a03-pc-path-flag-matrix",
+      "commit": "157a14021af960f47895e9ea211d32a87bdd377a",
+      "control_commit": "82df06b6710a164c4364ab4b1b1c4eb4bc010df0",
+      "scope": "Actual Windows CPU path/flag/header identity matrix",
+      "status": "implemented_PC_verified_with_explicit_remaining_gates",
+      "checks": "5 actual compile/link/execute cases",
+      "private_artifacts": [
+        ".local/a03pc3/result.private.json"
+      ],
+      "remaining_gates": [
+        "Other operating systems and SDK environments have not been tested."
+      ],
+      "native_backend_implemented": null
+    },
+    {
+      "candidate": "A03",
+      "branch": "pc-next/a03-toolchain-closure",
+      "commit": "eb8215c4796d531810bc89958fb658b304a294e8",
+      "control_commit": "5a366c0c40207779d3e6b7bcb8b2b5d869025647",
+      "scope": "Production compiler wrapper/implementation/PE DLL/resource/config closure",
+      "status": "implemented_PC_verified_with_explicit_remaining_gates",
+      "checks": "8 closure + 7 compiler-driver tests, normal and optimized; actual package capture 340 files/320 resource headers",
+      "private_artifacts": [
+        ".local/a03tc1/capture.private.json"
+      ],
+      "remaining_gates": [
+        "System DLLs remain explicitly unhashed.",
+        "Arbitrary runtime-loaded plugins are not qualified.",
+        "Per-compile toolchain-only checks use metadata; mandatory global boundaries use full hashes."
+      ],
+      "native_backend_implemented": null
+    },
+    {
+      "candidate": "A06",
+      "branch": "pc-next/a06-patch-forwardport-fixture",
+      "commit": "bdbc51db72f5a05b3f789ffb5044308ced560fe8",
+      "control_commit": "eb8215c4796d531810bc89958fb658b304a294e8",
+      "scope": "Actual local Git patch maintenance and semantic conflict fixture",
+      "status": "implemented_PC_verified_with_explicit_remaining_gates",
+      "checks": "4 Git cases, 3 host CPU oracles, 4 invalid lifecycle plans, normal and optimized",
+      "private_artifacts": [
+        ".local/a06pc2/result.private.json",
+        ".local/a06pc3/result.private.json"
+      ],
+      "remaining_gates": [
+        "Synthetic local source fixture is not an actual forward port to a different Mesa pin.",
+        "Actual changed source pins still require review and fresh full compilation."
+      ],
+      "native_backend_implemented": null
+    },
+    {
+      "candidate": "Q11",
+      "branch": "pc-next/q11-cpu-queue-contract",
+      "commit": "400410960d14d90e62bd2b4107d85f9a44f4937d",
+      "control_commit": "bdbc51db72f5a05b3f789ffb5044308ced560fe8",
+      "scope": "CPU queue ownership/dependency reference model",
+      "status": "implemented_PC_verified_with_explicit_remaining_gates",
+      "checks": "9 initial tests normal and optimized; superseded by final 11-test cohort",
+      "private_artifacts": [],
+      "remaining_gates": [
+        "No native async queue, shader ABI, or hardware overlap is implemented."
+      ],
+      "native_backend_implemented": false
+    },
+    {
+      "candidate": "X01",
+      "branch": "pc-next/x01-public-backend-admission",
+      "commit": "9b27e3f2916ce3911099433efc4a41abbb67b889",
+      "control_commit": "400410960d14d90e62bd2b4107d85f9a44f4937d",
+      "scope": "Public backend ABI/provenance admission validator and CPU dependency reference",
+      "status": "implemented_PC_verified_with_explicit_remaining_gates",
+      "checks": "5 tests normal and optimized",
+      "private_artifacts": [],
+      "remaining_gates": [
+        "Actual standalone public shader/descriptor/dispatch/completion/visibility/fault ABIs and source/license implementation remain required.",
+        "Even a synthetic complete proposal cannot enable native execution."
+      ],
+      "native_backend_implemented": false
+    },
+    {
+      "candidate": "X02",
+      "branch": "pc-next/x02-code-object-structure",
+      "commit": "9d3ff825bc273cb9fe0f001bca0dd687886155de",
+      "control_commit": "9b27e3f2916ce3911099433efc4a41abbb67b889",
+      "scope": "Bounded public ELF64/AMDGPU structure inspector and runtime dependency gate",
+      "status": "implemented_PC_verified_with_explicit_remaining_gates",
+      "checks": "7 tests normal and optimized",
+      "private_artifacts": [],
+      "remaining_gates": [
+        "No loader, relocator, device libraries, HSA/KFD/HIP runtime, or qualified gfx1013 code-object ABI is implemented.",
+        "Synthetic ELF structure does not establish ISA compatibility."
+      ],
+      "native_backend_implemented": false
+    },
+    {
+      "candidate": "X03",
+      "branch": "pc-next/x03-bounded-kernel-translation",
+      "commit": "9c681831c8efc8ecb189bc77457a808d493e6fa7",
+      "control_commit": "9d3ff825bc273cb9fe0f001bca0dd687886155de",
+      "scope": "Owned bounded elementwise source-to-Vulkan-GLSL translator",
+      "status": "implemented_PC_verified_with_explicit_remaining_gates",
+      "checks": "3 initial tests + 3 actual host/IR kernel cases per mode; superseded by final 4-case cohort",
+      "private_artifacts": [
+        ".local/x03pc3/result.private.json",
+        ".local/x03pc4/result.private.json"
+      ],
+      "remaining_gates": [
+        "No CUDA runtime or CUDA binary compatibility.",
+        "Only exact owned signature/index/guard and bounded scalar operations are supported."
+      ],
+      "native_backend_implemented": null
+    },
+    {
+      "candidate": "X04",
+      "branch": "pc-next/x04-owned-io-model",
+      "commit": "1674fe87e139950531509b588b9d8907d3db037c",
+      "control_commit": "9c681831c8efc8ecb189bc77457a808d493e6fa7",
+      "scope": "Owned I/O/completion CPU model with actual bounded zlib decoding",
+      "status": "implemented_PC_verified_with_explicit_remaining_gates",
+      "checks": "6 tests normal and optimized",
+      "private_artifacts": [],
+      "remaining_gates": [
+        "No PS5 SSD/DMA/hardware decompression API is implemented.",
+        "Injected phase costs are assumptions, not measured latency."
+      ],
+      "native_backend_implemented": false
+    },
+    {
+      "candidate": "X05",
+      "branch": "pc-next/x05-shared-quality-contract",
+      "commit": "00c53dceaae47a0f99a933cbfb76b41b4c4cb21a",
+      "control_commit": "1674fe87e139950531509b588b9d8907d3db037c",
+      "scope": "Shared corpus, independent CPU quality, and model-independent driver selection validators",
+      "status": "implemented_PC_verified_with_explicit_remaining_gates",
+      "checks": "7 tests normal and optimized",
+      "private_artifacts": [],
+      "remaining_gates": [
+        "No MOSS/LLM/application modifications.",
+        "Client kernels/graphs/residency/KV layout remain client-owned.",
+        "Historical failed 1.159915% versus 1% NRMSE gate remains a failed fixture; it was not rerun."
+      ],
+      "native_backend_implemented": null
+    },
+    {
+      "candidate": "X06",
+      "branch": "pc-next/x06-partition-transport-model",
+      "commit": "43ea31a4943f2422a45adb91e37480c436c670f3",
+      "control_commit": "00c53dceaae47a0f99a933cbfb76b41b4c4cb21a",
+      "scope": "CPU row partition/immutable message admission and assumed communication-cost model",
+      "status": "implemented_PC_verified_with_explicit_remaining_gates",
+      "checks": "6 tests normal and optimized; 2/4-worker outputs match full CPU reference",
+      "private_artifacts": [
+        ".local/x06pc1/cost.private.json"
+      ],
+      "remaining_gates": [
+        "No network transport or distributed GPU memory/driver.",
+        "Real client ownership/authentication/failure recovery and measured link/performance evidence remain required."
+      ],
+      "native_backend_implemented": false
+    },
+    {
+      "candidate": "V03",
+      "branch": "pc-next/v03-stub-linked-corpus",
+      "commit": "364a42202b1bb7b02bdfb383cd38cf7be60f25d1",
+      "control_commit": "43ea31a4943f2422a45adb91e37480c436c670f3",
+      "scope": "Actual PC-linked standalone corpus runner with explicit CPU Vulkan stubs; bounded corpus preparation",
+      "status": "implemented_PC_verified_with_explicit_remaining_gates",
+      "checks": "20 process cases per mode + 7 CPU reference tests per mode; 13 CPU cases and 5 compiled/validated Vulkan shaders",
+      "private_artifacts": [
+        ".local/v03pc1/result.private.json",
+        ".local/v03pc2/result.private.json",
+        ".local/v03corpus1/manifest.private.json"
+      ],
+      "remaining_gates": [
+        "Host Vulkan admission failed -9; no usable host GPU was available.",
+        "Stub dispatch is only a one-word CPU copy, not shader interpretation.",
+        "Actual GPU arithmetic/timing/completion and all PS5 execution remain unqualified."
+      ],
+      "native_backend_implemented": null
+    },
+    {
+      "candidate": "Q11",
+      "branch": "pc-next/q11-bounded-dependency-coverage",
+      "commit": "d5434591d7a16726c16daf7317c33600baf78371",
+      "control_commit": "364a42202b1bb7b02bdfb383cd38cf7be60f25d1",
+      "scope": "CPU work/wait bounds and iterative dependency graph coverage",
+      "status": "implemented_PC_verified_with_explicit_remaining_gates",
+      "checks": "Final 11 tests per mode, including 1024 lifetimes and 1500 dependency links",
+      "private_artifacts": [],
+      "remaining_gates": [
+        "The model does not supply native queues, visibility, ownership ABI, or overlap."
+      ],
+      "native_backend_implemented": false
+    },
+    {
+      "candidate": "X03",
+      "branch": "pc-next/x03-integer-literal-semantics",
+      "commit": "51169e6e9ec1b3be22328eb047682529d191cbd4",
+      "control_commit": "d5434591d7a16726c16daf7317c33600baf78371",
+      "scope": "Fail-closed source double promotion/integer overflow boundary",
+      "status": "implemented_PC_verified_with_explicit_remaining_gates",
+      "checks": "Final 4 tests per mode + 4 actual host compile/link/execute and SPIR-V validation/IR cases per mode, 1025 outputs each",
+      "private_artifacts": [
+        ".local/x03pc5/result.private.json",
+        ".local/x03pc6/result.private.json"
+      ],
+      "remaining_gates": [
+        "No GPU execution; native numerical/performance qualification remains pending.",
+        "Floating C literals and integer-only arithmetic subtrees are deliberately unsupported."
+      ],
+      "native_backend_implemented": null
+    }
+  ],
+  "foreign_common_control": {
+    "original_commit": "3d9d36a",
+    "local_cherry_pick": "5a366c0c40207779d3e6b7bcb8b2b5d869025647",
+    "reason": "Root sibling C/C++ driver admission helper"
+  },
+  "achieved_GPU_speedup": null,
+  "GPU_arithmetic_or_performance_measured": false,
+  "PS5_connections": 0,
+  "PS5_execution": false,
+  "application_relinked": false,
+  "application_modified": false,
+  "network": false,
+  "push": false,
+  "CI": false,
+  "persistent_shader_pipeline_caches": "disabled",
+  "failure_artifacts_policy": "Earlier unsuccessful fixture runs remain private incomplete staging; no failed outputs are published.",
+  "final_native_admission": "PS5 access is prohibited. Every native timing/quality/stability claim requires separate authorization and actual hardware qualification."
+}

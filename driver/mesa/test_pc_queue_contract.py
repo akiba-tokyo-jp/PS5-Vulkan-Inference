@@ -105,6 +105,24 @@ class Queues(unittest.TestCase):
         for budget in [-1,4097,True]:
             with self.assertRaises(AdmissionError): model.wait(ticket,budget)
 
+    def test_caller_input_list_mutation_cannot_change_owned_inventory(self):
+        for mutation in ['replace','clear','append']:
+            model=QueueModel()
+            source,replacement,result=Buffer([3]),Buffer([99]),Buffer([])
+            replacement.free()
+            inputs=[source]
+            ticket=model.submit('graphics',inputs,result,lambda values:[n*2 for n in values])
+            if mutation=='replace': inputs[0]=replacement
+            if mutation=='clear': inputs.clear()
+            if mutation=='append': inputs.append(replacement)
+            self.assertEqual(model.known[ticket].inputs,(source,))
+            with self.assertRaises(AdmissionError): source.free()
+            self.assertTrue(model.wait(ticket))
+            self.assertEqual(result.values,[6])
+            self.assertFalse(source.users or replacement.users)
+            self.assertTrue(replacement.released)
+            source.free()
+
 
 if __name__=='__main__':
     unittest.main()

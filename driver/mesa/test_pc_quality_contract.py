@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 import copy
 import json
+import math
 from pathlib import Path
 import unittest
 from pc_models.quality_contract import admit_quality,quality,validate_corpus,validate_driver_selection,KINDS
@@ -60,6 +61,19 @@ class Quality(unittest.TestCase):
             if mode=='escape': broken['cases'][0]['shader']='../client.comp'
             if mode=='historical': broken['future_native_protocol']['historical_failed_llm_quality_gates_overridden']=True
             with self.assertRaises(AdmissionError): validate_corpus(broken)
+
+    def test_scaled_norm_rejects_tiny_error_and_handles_huge_values(self):
+        for magnitude in [math.ulp(0.0),1e-300,1e-200,1e200,1e308]:
+            result=quality([magnitude],[0.0])
+            self.assertEqual(result['NRMSE'],1.0)
+            self.assertFalse(result['passed'])
+            self.assertTrue(quality([magnitude],[magnitude])['passed'])
+        result=quality([-1e308],[1e308])
+        self.assertEqual(result['NRMSE'],2.0)
+        self.assertFalse(result['passed'])
+        self.assertTrue(math.isinf(quality([1e-300],[1e300])['NRMSE']))
+        self.assertEqual(quality([1e200,-1e200],[0,0])['NRMSE'],1.0)
+        with self.assertRaises(AdmissionError): admit_quality([1e-200],[0.0],GPU_AB_exact=True)
 
 
 if __name__=='__main__': unittest.main()
