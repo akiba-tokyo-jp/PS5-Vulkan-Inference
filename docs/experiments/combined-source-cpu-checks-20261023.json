@@ -1,0 +1,498 @@
+{
+  "schema": "ps5-composed-source-cpu-checks-v1",
+  "date": "2026-10-23",
+  "source_revision": "0b98b38",
+  "source_artifact": "offline-integrated-vector-h3-001/second-stage/source",
+  "source_file_count": 223,
+  "source_tree_sha256": "1a50ebda03cb5c1269801b316dd4887d5ad0d00514c320f10a06dbbc64ec32b3",
+  "source_tree_hash_convention": "SHA256 of sorted compact JSON mapping relative paths to SHA256 bytes",
+  "selected_source_sha256": {
+    "src/amd/vulkan/radv_physical_device.c": "33aca8cc84c3c590ab141d64401dd87acd8d4884b402c78baa772966d1b77ec6",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_adapter.h": "5524da6b95c347c7c50d1b734ed15d55f397008131e7041fdd38557209867fc4",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_bo.c": "66b6fe09ba2790246feba9e0c821a22df8e46485e33abec1e1f184ba72258cc1",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_capabilities.h": "2bfe4628f2b15bb0d03ec8b9b43675a923276ca3fae286c35a8099fa943048cd",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_checked.h": "eee84a344f8279f8d98b28006988e8893dcddbf409b3e7f3617081ddebdc3f4a",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_cs.c": "169adbd8e2b4b832083e93afa279af431e6bd3298930475a21a62d6e7e75d996",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_platform.c": "aea1adc156c894b05a719b9c0e39dffd33872bb04da8bdc9c0067be0034dce23",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_platform.h": "f9209426db7f6744faf03a9340c506e1fc19466eaa4c3a810599d1c6575db40c",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_sync.c": "17c6851c19c2aedc0a6d3df9d4d054a5b147f1c22b50ed963177f975d6836206",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c": "093f18d9357e96dbe300cd9ef0e53b5739abedf9305f58e8581759728c1cc07c",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_winsys.h": "a3d4682e61b3ac929f4a8f2e61d4381b9ad8796a1a6d294736f193495c241ce8",
+    "src/amd/vulkan/winsys/ps5/radv_ps5_winsys_public.h": "ab3b8d9b1cfd55a8aae526a7849782ef18ab26c527ee42eff043c043c9d897ed"
+  },
+  "control_revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "control_raw_sha256": {
+    "src/amd/vulkan/winsys/ps5/radv_ps5_platform.c": "f591876b122a0de0609831afa35d1188155737cbce9197c42418673707e0447f",
+    "src/amd/vulkan/radv_physical_device.c": "7d45b34eea70a679450a62eb5ca1e97d8e6a20ea1c97dd0e4886b060b4b6b8d3"
+  },
+  "control_git_blob_sha256": {
+    "src/amd/vulkan/winsys/ps5/radv_ps5_platform.c": "d43d9d2031161b683b2dc7b1de028003e5d3169b593ca81cf027985620c23cdd",
+    "src/amd/vulkan/radv_physical_device.c": "6f2ac2b9793cb9162c84df475f1f4586e612df419047b274a14b198cd31d4744"
+  },
+  "control_crlf_normalized_matches_pin": true,
+  "checks": {
+    "sync": {
+      "passed": true,
+      "checker": "driver/mesa/check_sync_wait.py",
+      "checker_sha256": "a1d621620b959558cb4b97edb3e14331b6757cac5faf01f7128ae3d577bbbef7",
+      "artifact_directory": ".local/combined-cpu-checks/sync-1",
+      "fixture_sha256": {
+        "real.c": "89320c3aa84f1efd342470b3ab72dfc0b84c17b5e6e7777fac79d472cef75467",
+        "stub.c": "f023eedb39de57b2b542a3cd9c83ee4c90bb87700cc55614d9325121e4382e39"
+      },
+      "result": {
+        "stub": {
+          "actual_function_cases": 10,
+          "busy_poll_calls": 2,
+          "host_ready_poll_calls": 0,
+          "GPU_calls": 0
+        },
+        "real": {
+          "real_host_condition_cases": 2,
+          "timeout_elapsed_ns": 27278700,
+          "GPU_calls": 0
+        },
+        "source_sha256": "17c6851c19c2aedc0a6d3df9d4d054a5b147f1c22b50ed963177f975d6836206",
+        "console_execution": false,
+        "driver_library_loaded": false,
+        "CI": false
+      }
+    },
+    "queue_wait": {
+      "passed": true,
+      "checker": "driver/mesa/check_queue_wait.py",
+      "checker_sha256": "c4e7d27edfd28f5dd5101af688d237c16c9543828528e287e49874d99c06d4ef",
+      "artifact_directory": ".local/combined-cpu-checks/wait-1",
+      "fixture_sha256": {
+        "wait.c": "5b93acf458d119a29db9660829a0da0b987b6c71bc3fda128f5d6ce05a8aab18"
+      },
+      "result": {
+        "actual_queue_wait_cases": 8,
+        "requested_sleep_bounded": true,
+        "progress_resets_backoff": true,
+        "GPU_calls": 0,
+        "console_execution": false,
+        "driver_library_loaded": false,
+        "CI": false
+      }
+    },
+    "initialization": {
+      "passed": true,
+      "checker": "driver/mesa/check_platform_init.py",
+      "checker_sha256": "1847f9dbc653682526f5415c2067f96967c7cdaa4a9c063bf64e801559f7f3ef",
+      "artifact_directory": ".local/combined-cpu-checks/init-2",
+      "fixture_sha256": {
+        "platform.c": "fe8e1f01bb656fdebbd4cf12bff1959dc848653d50fc490b6e12bf0416bc3b0b"
+      },
+      "result": {
+        "cases": [
+          {
+            "platform_init_cases": 13,
+            "futex_path": 0,
+            "GPU_calls": 0,
+            "telemetry_enabled": false
+          },
+          {
+            "platform_init_cases": 13,
+            "futex_path": 0,
+            "GPU_calls": 0,
+            "telemetry_enabled": true
+          },
+          {
+            "platform_init_cases": 12,
+            "futex_path": 1,
+            "GPU_calls": 0,
+            "telemetry_enabled": false
+          },
+          {
+            "platform_init_cases": 12,
+            "futex_path": 1,
+            "GPU_calls": 0,
+            "telemetry_enabled": true
+          }
+        ],
+        "console_execution": false,
+        "driver_library_loaded": false,
+        "CI": false
+      }
+    },
+    "queue_fault": {
+      "passed": true,
+      "checker": "driver/mesa/check_queue_fault.py",
+      "checker_sha256": "c2f87d4365c1ec25ee79963df4a56a86ce5093152f0ee997007583b3784a3874",
+      "artifact_directory": ".local/combined-cpu-checks/fault-3",
+      "fixture_sha256": {
+        "fault.c": "f14eabb554e4c2f2e8afb222541e2103707162cd96440faa98f253758942a96d"
+      },
+      "result": {
+        "concurrent_fault_calls": 80000,
+        "notifications_for_first_fault": 1,
+        "retained_BO_classes": 4,
+        "normal_BO_classes": 4,
+        "ring_and_callback_cases": 2,
+        "GPU_calls": 0,
+        "console_execution": false,
+        "driver_library_loaded": false,
+        "CI": false
+      }
+    },
+    "shared_state": {
+      "passed": true,
+      "checker": "driver/mesa/check_shared_state.py",
+      "checker_sha256": "e0a0e502f83412fee1836a0c5b1ee6229b097f46c36a75ba262f979e3dc253f4",
+      "artifact_directory": ".local/combined-cpu-checks/shared-1",
+      "fixture_sha256": {
+        "state.c": "b84f992c099b0acc4760143ddc37704245bbe625a0d1e8e5f856266fa711a4e6"
+      },
+      "result": {
+        "actual_shared_state_cases": 9,
+        "failed_setup_not_published": true,
+        "GPU_calls": 0,
+        "console_execution": false,
+        "driver_library_loaded": false,
+        "CI": false
+      }
+    },
+    "submit_planner": {
+      "passed": true,
+      "checker": "driver/mesa/check_submit_plan.py",
+      "checker_sha256": "3ee7af5cc8d7ef1a2c19bf8c960abd2116844147feee4f9fe1e2776d1f8367b8",
+      "artifact_directory": ".local/combined-cpu-checks/planner-1",
+      "fixture_sha256": {
+        "plan.c": "8a2e4ecc3a5ef2f29e79a832a1b706a1a469ed17b51c76d9448d6e23796947d6"
+      },
+      "result": {
+        "actual_planner_reference_cases": 50000,
+        "boundary_and_allocation_failure_cases": 7,
+        "small_plan_heap_allocations": 0,
+        "GPU_calls": 0,
+        "console_execution": false,
+        "driver_library_loaded": false,
+        "CI": false
+      }
+    },
+    "command_chunks": {
+      "passed": true,
+      "checker": "driver/mesa/check_chunk_reuse.py",
+      "checker_sha256": "eed8bf8073bfa1d8c13ee76fc615030a61e50fea3cbc33e301a9392d467d56f5",
+      "artifact_directory": ".local/combined-cpu-checks/chunk-1",
+      "fixture_sha256": {
+        "chunk.c": "c9b78870c43f0b01fc084ce8d67675bac60ca2a8824fcdfefe91201c2e55ff79"
+      },
+      "result": {
+        "actual_record_reset_cycles": 10000,
+        "warm_chunk_heap_allocations": 0,
+        "max_retained_bytes_per_stream": 2097152,
+        "extra_lifecycle_cases": 25,
+        "GPU_calls": 0,
+        "console_execution": false,
+        "driver_library_loaded": false,
+        "CI": false
+      }
+    },
+    "queue_storage": {
+      "passed": true,
+      "checker": "driver/mesa/check_queue_storage.py",
+      "checker_sha256": "b56337e9ef7479015eababfcab852f8738e8a324c6e224de68414cf7feb35f78",
+      "artifact_directory": ".local/combined-cpu-checks/storage-1",
+      "fixture_sha256": {
+        "storage.c": "9e6b9e9f0c0e6794a66c2c89f16db84c1fddbfdb8c0bd6f0eeae76cf619ba618"
+      },
+      "result": {
+        "actual_ring_ownership_cases": 50000,
+        "warm_dedicated_reuse_cycles": 10000,
+        "warm_Direct_allocations": 0,
+        "overlap_wait_calls_before": 3,
+        "overlap_wait_calls_after": 1,
+        "fault_retained_allocations": 2,
+        "GPU_calls": 0,
+        "console_execution": false,
+        "driver_library_loaded": false,
+        "CI": false,
+        "ring_model_words": 1024,
+        "production_ring_words": 4194304,
+        "production_reuse_cap_bytes": 16777216
+      }
+    },
+    "queue_sequence": {
+      "passed": true,
+      "checker": "driver/mesa/check_queue_sequence.py",
+      "checker_sha256": "f588ace5557277ff691dcb43d8a3b9d7b85451a132aa26fe03260f0ac6964e93",
+      "artifact_directory": ".local/combined-cpu-checks/sequence-1",
+      "fixture_sha256": {
+        "sequence.c": "9ce7267895dd294731eae286db44bdc1de59435cbf600df5ec677f638d500b85"
+      },
+      "result": {
+        "actual_marker_reference_cases": 500000,
+        "actual_admission_reference_cases": 500000,
+        "wrap_race_stale_and_rejection_cases": 10,
+        "GPU_calls": 0,
+        "console_execution": false,
+        "driver_library_loaded": false,
+        "CI": false
+      }
+    },
+    "adapter_abi3": {
+      "passed": true,
+      "checker": "driver/mesa/check_adapter_contract.py",
+      "checker_sha256": "8b18821c6fb0b940516059403ec6b4c955c5c2c4b338e4c5927897d2fea41081",
+      "artifact_directory": ".local/combined-cpu-checks/adapter-1",
+      "fixture_sha256": {
+        "adapter.c": "c45c43e31ccd8645816f44a28f5a6fb1fe342accb7f4d463071a5eaf67530f3e"
+      },
+      "result": {
+        "actual_adapter_cases": 15,
+        "GPU_calls": 0,
+        "console_execution": false,
+        "CI": false
+      }
+    },
+    "clock_helper": {
+      "passed": true,
+      "checker": "driver/mesa/check_clock_helper.py",
+      "checker_sha256": "80813bb7edb895a2fcfdf03aadcc14f5ad18060e0cf9d992a47b49d512934b0d",
+      "artifact_directory": ".local/combined-cpu-checks/clock-1",
+      "fixture_sha256": {
+        "clock.c": "37cff3f0370270675c1b57985ae76d4527bb6f3f6eee0769885349f8418bf460"
+      },
+      "result": {
+        "actual_clock_cases": 8,
+        "valid_zero_preserved": true,
+        "ambiguous_storage_not_reused": true,
+        "GPU_calls": 0,
+        "console_execution": false,
+        "CI": false
+      }
+    },
+    "telemetry": {
+      "passed": true,
+      "checker": "driver/mesa/check_telemetry.py",
+      "checker_sha256": "22aec1bba15bc103417b77ce568ac96925c5752c31fd0956a6d4b3d42738b818",
+      "artifact_directory": ".local/combined-cpu-checks/telemetry-1",
+      "fixture_sha256": {
+        "telemetry.c": "9d644086d37dc29127125088bf3553a52af8588bdbb64d615601015c9a25f8a5"
+      },
+      "result": {
+        "disabled": "passed",
+        "enabled": "passed",
+        "actual_source_extracted": true,
+        "disabled_observer_clock_calls": 0,
+        "console_execution": false,
+        "CI": false
+      }
+    },
+    "completion_snapshot": {
+      "passed": true,
+      "checker": "driver/mesa/check_completion_snapshot.py",
+      "checker_sha256": "182ddf7e3962073e81dcedd495103c8fdf0ded54001aa7e2a08c2d3100813c65",
+      "artifact_directory": ".local/combined-cpu-checks/snapshot-1",
+      "fixture_sha256": {
+        "fixed.c": "b31871b95861b838119658eca3ae6c6d10e89d58f5e6f589add86ce0b3bfa8ef",
+        "original.c": "791ad1ab310d060c2f85002572ea10b365cc203ab72ead89ebd7d6cefb483e61"
+      },
+      "result": {
+        "original": "cases=24 false_completions=5 deferred_then_progress=19",
+        "fixed": "cases=24 false_completions=0 deferred_then_progress=24"
+      }
+    },
+    "idle_poll": {
+      "passed": true,
+      "checker": "driver/mesa/check_idle_marker.py",
+      "checker_sha256": "812317c36cc59210c04e03904b60d0bb1a0b31972becd7721952f67fd03cf71d",
+      "artifact_directory": ".local/combined-cpu-checks/idle-1",
+      "fixture_sha256": {
+        "candidate.c": "8a5d8ce12772c5d1fc60d6a1903a40138c31aaf08de02fa26d7cf315df8b43fe",
+        "control.c": "5c6e7ef547a76576b6c68d5da3acc264ebabaf3cdfabd65848ffcac55bf5ccc9"
+      },
+      "result": {
+        "arms": 2,
+        "hot_idle_polls_per_arm": 10000,
+        "categories": [
+          "idle",
+          "pending",
+          "completion",
+          "concurrent-new-submit",
+          "32-bit wrap"
+        ]
+      }
+    },
+    "memory_sizes": {
+      "passed": true,
+      "checker": "driver/mesa/check_memory_sizes.py",
+      "checker_sha256": "e8a598a189f9c4497945985a710104e88fed79367bcd2c80197c8ffdaed5b1f9",
+      "artifact_directory": ".local/combined-cpu-checks/memory-sizes-attempt1",
+      "fixture_sha256": {
+        "sizes.c": "e8f1811325b85197b938e744e1b9a35189eb261309f1b5598d01c3a83859f4b2"
+      },
+      "result": {
+        "actual_alignment_property_cases": 200000,
+        "boundary_cases": 21,
+        "growth_rejects_before_allocation": true,
+        "stream_total_exceeds_uint32_without_wrap": true,
+        "console_execution": false,
+        "driver_library_loaded": false,
+        "CI": false
+      }
+    },
+    "memory_cleanup": {
+      "passed": true,
+      "checker": "driver/mesa/check_memory_cleanup.py",
+      "checker_sha256": "68b5f39344fd3d5aed879ea2369a93ffd75a2549f83885ebc2d5e15ec21db696",
+      "artifact_directory": ".local/combined-cpu-checks/memory-cleanup-attempt1",
+      "fixture_sha256": {
+        "cleanup.c": "139347842c6fe8f62d341d67f67080d0215ede6691ba1c1dbac688c46470e10d"
+      },
+      "result": {
+        "actual_cleanup_scenarios": 32,
+        "retained_cleanup_retry_checks": 4,
+        "failed_cleanup_retains_accounting": true,
+        "no_speculative_cleanup_retry": true,
+        "reservation_failure_has_no_unmap_fallback": true,
+        "actual_allocation_rollback_scenarios": 6,
+        "console_execution": false,
+        "driver_library_loaded": false,
+        "CI": false
+      }
+    },
+    "memory_mapping": {
+      "passed": true,
+      "checker": "driver/mesa/check_mapping_ownership.py",
+      "checker_sha256": "97271fde939662f7856f789dd110f85d0d2243821de4e4793540bdb4dcfd2d60",
+      "artifact_directory": ".local/combined-cpu-checks/memory-mapping_ownership-attempt1",
+      "fixture_sha256": {
+        "mapping.c": "0dc6381ba35feb4fdab002425a6708b8dde3647fb8156f35e73ad35ea5de9255"
+      },
+      "result": {
+        "actual_mapping_scenarios": 19,
+        "metadata_failure_precedes_permission_change": true,
+        "import_ownership_preserved": true,
+        "placed_gpu_va_unchanged": true,
+        "console_execution": false,
+        "driver_library_loaded": false,
+        "CI": false
+      }
+    },
+    "memory_budget": {
+      "passed": true,
+      "checker": "driver/mesa/check_heap_budget.py",
+      "checker_sha256": "970a9c24c977a68bb40c514264045dbbdaa7ff6ae454b7c1e56ee8d737b8aa1b",
+      "artifact_directory": ".local/combined-cpu-checks/memory-heap_budget-attempt1",
+      "fixture_sha256": {
+        "budget.c": "d6dd11385daa3a9907c1bf97376cd50a1f452ecb84ebb30bffa148a356ea4236"
+      },
+      "result": {
+        "actual_apu_budget_layout_cases": 20000,
+        "control_double_count_reproduced": true,
+        "physical_driver_bytes_counted_once": true,
+        "advertised_heap_layout_unchanged": true,
+        "console_execution": false,
+        "driver_library_loaded": false,
+        "CI": false
+      }
+    },
+    "granule_allocator": {
+      "passed": true,
+      "checker": "driver/mesa/check_granule_allocator.py",
+      "checker_sha256": "6ee9f1fd1d67e6e38ee1d0ca7355448b9dd945a11a411a44855e46cef5fb7470",
+      "artifact_directory": ".local/combined-cpu-checks/memory-granule-allocator-attempt1",
+      "fixture_sha256": {
+        "granules.c": "31e3542352221f80abe7d3d1bea07bc3bad4a2a8dbd559a51802b284d6d87697"
+      },
+      "result": {
+        "schema": "ps5-granule-allocator-host-v1",
+        "actual_functions": {
+          "traces": [
+            {
+              "name": "dense_exhausted_low",
+              "reference_probes": 131072,
+              "candidate_probes": 2049
+            },
+            {
+              "name": "dense_exhausted_top",
+              "reference_probes": 131072,
+              "candidate_probes": 2049
+            },
+            {
+              "name": "empty_full_low",
+              "reference_probes": 262144,
+              "candidate_probes": 4096
+            },
+            {
+              "name": "empty_full_top",
+              "reference_probes": 262144,
+              "candidate_probes": 4096
+            },
+            {
+              "name": "empty_full_exact",
+              "reference_probes": 262144,
+              "candidate_probes": 4096
+            },
+            {
+              "name": "free_full",
+              "reference_probes": 131072,
+              "candidate_probes": 2048
+            },
+            {
+              "name": "fragmented_no_64_low",
+              "reference_probes": 131027,
+              "candidate_probes": 3410
+            },
+            {
+              "name": "fragmented_no_64_top",
+              "reference_probes": 1513832,
+              "candidate_probes": 2735
+            }
+          ],
+          "operations": 512357,
+          "exhaustive_maps": 1022,
+          "boundary_cases": 44688,
+          "random_steps": 240000,
+          "total_reference_probes": 46317800,
+          "total_candidate_probes": 1337239,
+          "max_reference_probes": 1513832,
+          "max_candidate_probes": 4096,
+          "GPU_calls": 0
+        },
+        "control_source_sha256": "f591876b122a0de0609831afa35d1188155737cbce9197c42418673707e0447f",
+        "candidate_source_sha256": "aea1adc156c894b05a719b9c0e39dffd33872bb04da8bdc9c0067be0034dce23",
+        "candidate_mode": "direct-composed-source",
+        "patch_sha256": null,
+        "fixture_sha256": "31e3542352221f80abe7d3d1bea07bc3bad4a2a8dbd559a51802b284d6d87697",
+        "clang_sha256": "899959cb78dd256027f7b9ddc94055575800a35556e5b1ca159b3fa75a2c57ff",
+        "instrumented_access_sites": {
+          "reference": 4,
+          "candidate": 3
+        },
+        "oracle": "Independent byte-per-granule exhaustive aligned-placement model",
+        "probe_unit": "One source bitmap element access, including marking",
+        "alignment_scope": "Power-of-two alignments and zero normalization, matching Mesa align()",
+        "metadata": "Existing one-bit-per-granule bitmap, no additional persistent metadata",
+        "console_execution": false,
+        "driver_library_loaded": false,
+        "application_relinked": false,
+        "CI": false
+      }
+    }
+  },
+  "source_hashes_rechecked_unchanged": true,
+  "granule_wrong_candidate_hash_rejected_before_output": true,
+  "initial_fixture_failures": {
+    "initialization": [
+      "callback extraction unintentionally included M02 cleanup state",
+      "V01 conditional began before the old extraction start"
+    ],
+    "queue_fault": [
+      "old mock lacked M02 checked cleanup and Q06 reusable storage",
+      "added memory fields required designated initializers"
+    ]
+  },
+  "runtime_source_changed": false,
+  "driver_library_loaded": false,
+  "console_execution": false,
+  "application_relinked_or_deployed": false,
+  "full_crossbuild": false,
+  "network": false,
+  "CI": false,
+  "persistent_caches_enabled": false,
+  "new_runtime_performance_claim": null
+}

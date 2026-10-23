@@ -49,7 +49,7 @@ static int thrd_create(int *t,int (*entry)(void *),void *arg) {
  (void)arg;if(fail_thread)return thrd_error;*t=1;worker_entry=entry;return 0;
 }
 static void call_once(int *flag,void (*fn)(void)) { if(!*flag){*flag=1;fn();} }
-static uint64_t os_time_get_nano(void) { static uint64_t time;return ++time; }
+static __attribute__((unused)) uint64_t os_time_get_nano(void) { static uint64_t time;return ++time; }
 static void radv_ps5_cpu_flush(const void *p,size_t bytes) { (void)p;(void)bytes;flush_calls++; }
 struct ps5_agc_submit_description { uint32_t *words;uint32_t word_count; };
 static int sceAgcDriverSubmitDcb(struct ps5_agc_submit_description *d) {
@@ -109,12 +109,17 @@ def main(args):
     platform=args.platform_source.read_text()
     winsys=args.winsys_source.read_text()
     start=platform.index('static uint64_t radv_ps5_submit_ns[3];')
+    if 'RADV_PS5_PLATFORM_OBSERVER_NOW' in platform:
+        # V01 places this declaration inside its observer conditional. Retain
+        # the complete actual conditional instead of starting in its body.
+        start=platform.rfind('#if defined(RADV_PS5_EXPERIMENT_TELEMETRY)',0,start)
+        require(start>=0,'Missing complete platform observer conditional')
     end=platform.index('\nvoid\nradv_ps5_submit_times(',start)
     callback=''
     if 'static void (*radv_ps5_platform_error_callback)' in platform:
         left=platform.index('static void (*radv_ps5_platform_error_callback)')
-        right=platform.index('\nuint64_t\nradv_ps5_now_ns(',left)
-        callback=platform[left:right]
+        declaration_end=platform.index('\nvoid\nradv_ps5_platform_set_error_callback(',left)
+        callback=platform[left:declaration_end]+'\n'+extract_function(platform,'void\nradv_ps5_platform_set_error_callback(')
     guard='#define HAS_PLATFORM_FAULT_CALLBACK '+str(int(bool(callback)))+'\n'
     code=guard+PREFIX+callback+extract_function(winsys,'static bool\nradv_ps5_queue_init_locks(')+platform[start:end]+MAIN
     out=args.out.resolve()
@@ -123,15 +128,22 @@ def main(args):
     (out/'platform.c').write_text(code)
     results=[]
     for futex in [0,1]:
-        exe=out/('platform-'+str(futex)+'.exe')
-        compile=subprocess.run([str(args.clang),'-std=c11','-O2','-Wall','-Wextra','-Werror',
-            '-DUTIL_FUTEX_SUPPORTED='+str(futex),str(out/'platform.c'),'-o',str(exe)],capture_output=True)
-        (out/('compile-'+str(futex)+'.private.log')).write_bytes(compile.stdout+compile.stderr)
-        require(compile.returncode==0,compile.stderr.decode(errors='replace')[-3500:])
-        run=subprocess.run([str(exe)],capture_output=True)
-        (out/('run-'+str(futex)+'.private.log')).write_bytes(run.stdout+run.stderr)
-        require(run.returncode==0,run.stderr.decode(errors='replace')[-3500:])
-        results.append(json.loads(run.stdout))
+        for telemetry in [False,True]:
+            tag=str(futex)+'-'+('observer' if telemetry else 'disabled')
+            exe=out/('platform-'+tag+'.exe')
+            command=[str(args.clang),'-std=c11','-O2','-Wall','-Wextra','-Werror',
+                '-DUTIL_FUTEX_SUPPORTED='+str(futex),str(out/'platform.c'),'-o',str(exe)]
+            if telemetry:
+                command.append('-DRADV_PS5_EXPERIMENT_TELEMETRY=1')
+            compile=subprocess.run(command,capture_output=True)
+            (out/('compile-'+tag+'.private.log')).write_bytes(compile.stdout+compile.stderr)
+            require(compile.returncode==0,compile.stderr.decode(errors='replace')[-3500:])
+            run=subprocess.run([str(exe)],capture_output=True)
+            (out/('run-'+tag+'.private.log')).write_bytes(run.stdout+run.stderr)
+            require(run.returncode==0,run.stderr.decode(errors='replace')[-3500:])
+            record=json.loads(run.stdout)
+            record['telemetry_enabled']=telemetry
+            results.append(record)
     result=dict(cases=results,console_execution=False,driver_library_loaded=False,CI=False)
     (out/'result.private.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result))
