@@ -1,0 +1,67 @@
+{
+  "schema": "ps5-logical-build-directory-preflight-v1",
+  "report_sha256": "46b2d5f2f42cd35637880dc3c73817ab2ba06c4095cd576999f43928cdc083aa",
+  "compile_database_sha256": "500350fbb44fa5a1c2b144dc91b663b1bfe146bcca0ac7e3e9714db0da538d11",
+  "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+  "mapped_member_occurrences": 704,
+  "covered_outputs": 704,
+  "actual_existing_dependencies": 2292,
+  "missing_dependencies": 0,
+  "logical_directory_recovered_from_canonical_database": true,
+  "generated_build_dependencies": 105,
+  "source_dependencies": 1127,
+  "original_inputs_modified": false,
+  "compilation": false,
+  "console_execution": false,
+  "CI": false,
+  "verification_branch": "pc-next/a03-logical-build-directory",
+  "control": "c40402bcd9e63d6d7fab509a42161816a41cfa7a",
+  "implementation": "28e9fb96d8b85504d40cfd0e445ec33612c428b7",
+  "real_junction_runs": [
+    {
+      "mode": "normal",
+      "returncode": 0,
+      "executed_checks": 9,
+      "skipped": 0,
+      "log_sha256": "8a7c3a174765b40e90e529aef3200e0ff6a2646b0adcf5b1d7f67ebddd40ff30"
+    },
+    {
+      "mode": "optimized",
+      "returncode": 0,
+      "executed_checks": 9,
+      "skipped": 0,
+      "log_sha256": "cd133a28020e07364460d3b290989754881602d2bad20880f3ce26ff15747906"
+    }
+  ],
+  "focused_suites": {
+    "normal": {
+      "checks": 59,
+      "passed": true,
+      "skipped": 0
+    },
+    "optimized": {
+      "checks": 59,
+      "passed": true,
+      "skipped": 0
+    }
+  },
+  "files_sha256": {
+    "driver/mesa/build_plan.py": "530d034a0f704de6b942719e4cac181be0605308e99ba3ca7ec5e1e1777c3356",
+    "driver/mesa/build_members.py": "113da1931ec5e2553ec5b10da3bde00af5929d5dda7e5594c4e211e5af865250",
+    "driver/mesa/build_complete_archive.py": "ea509c429d291cc990bcc964152d7ece38d0a25b490171bcd6a0e202ed0fd174",
+    "driver/mesa/test_build_path_aliases.py": "72720706fc370e500d24c1933270afc84d31d1602239776ed86c3081bb97f057"
+  },
+  "pc_compiler_fixture": {
+    "type": "Tiny x86-64 COFF compilation; no object execution",
+    "executed_in_each_real_junction_suite": true,
+    "wrong_physical_header_rejected_by_selection": true,
+    "logical_source_and_generated_header_compiled": true
+  },
+  "junction_permission": "Dedicated qualification used reviewed host execution; sandbox-denied skips are not counted as executed checks.",
+  "remaining_gates": [
+    "Fresh complete 704-unit compilation/archive publication",
+    "Last two completed profile publications",
+    "Separately authorized native qualification"
+  ],
+  "persistent_caches_enabled": false
+}
