@@ -1,0 +1,107 @@
+{
+  "schema": "ps5-private-static-postvalidation-guard-proof-v2",
+  "date": "2026-10-23",
+  "branch": "pc-next/v03-postvalidation-per-use-proof",
+  "control_commit": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+  "private_sources_sha256": {
+    ".local/postvalidate_all_eight_002.py": "247c7d2ba79118b6aaf23a86ea142fba5ba0819afd127d6a37575842a6c0a84b",
+    ".local/v03_per_use_guard_002.py": "635e22bb0fd8034bd3b4d899670c29a2c9d5ee90e7fca3fe6bf5223862beb1f3",
+    ".local/test_v03_per_use_guard_002.py": "dc8721256b48f12ced17fbc594b26b379c25703a6ceca35766b1396523f44cfe"
+  },
+  "results": [
+    {
+      "mode": "normal",
+      "private_result": ".local/v03-per-use-negative-normal-004/result.private.json",
+      "private_result_sha256": "757da9c101bc7a31c644adf01be00b6ef8e0cff11d8e32c26a7de5d94eb924e1",
+      "schema": "ps5-private-per-use-mutation-proof-v1",
+      "optimized": false,
+      "tests": 57,
+      "guard_test_methods": 27,
+      "matrix_test_methods": 15,
+      "existing_admission_test_methods": 15,
+      "passed": true,
+      "failures": 0,
+      "errors": 0,
+      "fixture_bundles": 51,
+      "actual_host_child_processes": 1,
+      "expected_rejections": 47,
+      "owned_junction_retargets": 1,
+      "helper_sha256": "635e22bb0fd8034bd3b4d899670c29a2c9d5ee90e7fca3fe6bf5223862beb1f3",
+      "fixture_source_sha256": "dc8721256b48f12ced17fbc594b26b379c25703a6ceca35766b1396523f44cfe",
+      "production_source_modified": false,
+      "target_execution": false,
+      "network": false,
+      "CI": false
+    },
+    {
+      "mode": "optimized",
+      "private_result": ".local/v03-per-use-negative-optimized-004/result.private.json",
+      "private_result_sha256": "44a1ffeebc21a5398e19437e9e64d612742c51d0951b48c20a56d5ec7e2606ea",
+      "schema": "ps5-private-per-use-mutation-proof-v1",
+      "optimized": true,
+      "tests": 57,
+      "guard_test_methods": 27,
+      "matrix_test_methods": 15,
+      "existing_admission_test_methods": 15,
+      "passed": true,
+      "failures": 0,
+      "errors": 0,
+      "fixture_bundles": 51,
+      "actual_host_child_processes": 1,
+      "expected_rejections": 47,
+      "owned_junction_retargets": 1,
+      "helper_sha256": "635e22bb0fd8034bd3b4d899670c29a2c9d5ee90e7fca3fe6bf5223862beb1f3",
+      "fixture_source_sha256": "dc8721256b48f12ced17fbc594b26b379c25703a6ceca35766b1396523f44cfe",
+      "production_source_modified": false,
+      "target_execution": false,
+      "network": false,
+      "CI": false
+    }
+  ],
+  "qualification": "Private PC guard and admission fixtures only; actual corrected artifact postvalidation is separately recorded",
+  "production_Python_source_modified": false,
+  "driver_source_modified": false,
+  "SDK_toolchain_modified": false,
+  "native_execution": false,
+  "console_access": false,
+  "deployment": false,
+  "network": false,
+  "CI": false,
+  "persistent_caches_enabled": false,
+  "policy": {
+    "global_checks": "Complete immutable profile/archive/SDK/current-validator/source entry and final snapshots",
+    "per_use_checks": "Entry-bound exact canonical tool, validator, inspected artifact, local tool-adjacent DLL directories including empty inventories, and controlled CWD/PATH directories before and after each static process",
+    "matrix": "Exact four profiles by minimal/corpus, canonical unique completed manifest paths and per-row profile/fixture/profile-pin/build-source/archive/link-validator identities admitted before tools",
+    "canonical_use": "The executed argv and CWD use the captured canonical paths; an owned junction retarget cannot redirect them",
+    "limits": "Windows system DLLs and Python standard-library/extension files outside executable-adjacent DLL inventories are not cryptographically inventoried; hermetic execution and adversarial race elimination are not claimed"
+  },
+  "retained_trials": [
+    {
+      "directory": ".local/v03-per-use-negative-normal-001",
+      "status": "positive fixture CRLF expectation failed; earlier negative mutations rejected"
+    },
+    {
+      "directory": ".local/v03-per-use-negative-optimized-001",
+      "status": "same CRLF expectation failure"
+    },
+    {
+      "directories": ".local/v03-per-use-negative-{normal,optimized}-002",
+      "status": "36-method initial policy passed; superseded after independent closure/matrix/path findings"
+    },
+    {
+      "directories": ".local/v03-per-use-negative-{normal,optimized}-003",
+      "status": "56/57 methods passed; filesystem sandbox denied junction creation before the owned alias could be exercised"
+    }
+  ],
+  "scoped_fixture_permission": "The approved 004 runs allow only the explicit PC fixture behavior; junction source and both targets are checked inside its own private output tree before creation/retargeting",
+  "independent_review": {
+    "status": "passed_before_corrected_all_eight_postrun",
+    "checker_sha256": "247c7d2ba79118b6aaf23a86ea142fba5ba0819afd127d6a37575842a6c0a84b",
+    "resolved_categories": [
+      "NM/SELF local DLL and CWD closure",
+      "Exact matrix and per-row identities",
+      "Canonical checked and executed paths",
+      "Existing historical source enrollment"
+    ]
+  }
+}
