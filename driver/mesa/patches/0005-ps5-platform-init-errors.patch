@@ -1,0 +1,153 @@
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
+@@ -25,6 +25,27 @@
+ static struct radv_ps5_queue radv_ps5_queue_storage;
+ static struct radv_ps5_queue *radv_ps5_queue_instance;
+ static once_flag radv_ps5_queue_once = ONCE_FLAG_INIT;
++
++static bool
++radv_ps5_queue_init_locks(struct radv_ps5_queue *queue)
++{
++#if UTIL_FUTEX_SUPPORTED
++   simple_mtx_init(&queue->submit_lock, mtx_plain);
++#else
++   if (mtx_init(&queue->submit_lock, mtx_plain) != thrd_success)
++      return false;
++#endif
++   if (mtx_init(&queue->sync_lock, mtx_plain) != thrd_success) {
++      simple_mtx_destroy(&queue->submit_lock);
++      return false;
++   }
++   if (u_cnd_monotonic_init(&queue->sync_cond) != thrd_success) {
++      mtx_destroy(&queue->sync_lock);
++      simple_mtx_destroy(&queue->submit_lock);
++      return false;
++   }
++   return true;
++}
+ 
+ static void
+ radv_ps5_queue_create(void)
+@@ -43,11 +64,7 @@
+    queue->marker = (volatile uint32_t *)queue->marker_memory.cpu;
+    *queue->marker = 0;
+    radv_ps5_cpu_flush((const void *)queue->marker, sizeof(*queue->marker));
+-   simple_mtx_init(&queue->submit_lock, mtx_plain);
+-   mtx_init(&queue->sync_lock, mtx_plain);
+-   if (u_cnd_monotonic_init(&queue->sync_cond) != thrd_success) {
+-      mtx_destroy(&queue->sync_lock);
+-      simple_mtx_destroy(&queue->submit_lock);
++   if (!radv_ps5_queue_init_locks(queue)) {
+       radv_ps5_memory_free(&queue->marker_memory);
+       radv_ps5_memory_free(&queue->ring);
+       return;
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_platform.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_platform.c
+@@ -660,36 +660,59 @@
+ static mtx_t radv_ps5_kick_lock;
+ static cnd_t radv_ps5_kick_wanted;
+ static bool radv_ps5_kick_pending;
++/* The statically linked backend and its worker live until ordinary OS close.
++ * Retain the joinable handle; no per-device teardown can destroy its locks. */
++static thrd_t radv_ps5_kick_thread;
++static int32_t radv_ps5_kick_error = -1;
+ static once_flag radv_ps5_kick_once = ONCE_FLAG_INIT;
+ 
+ static int
+ radv_ps5_kick_body(void *unused)
+ {
+    (void)unused;
+-   mtx_lock(&radv_ps5_kick_lock);
++   if (mtx_lock(&radv_ps5_kick_lock) != thrd_success) {
++      p_atomic_set(&radv_ps5_kick_error, -1);
++      return -1;
++   }
+    for (;;) {
+-      while (!radv_ps5_kick_pending)
+-         cnd_wait(&radv_ps5_kick_wanted, &radv_ps5_kick_lock);
++      while (!radv_ps5_kick_pending) {
++         if (cnd_wait(&radv_ps5_kick_wanted, &radv_ps5_kick_lock) != thrd_success) {
++            p_atomic_set(&radv_ps5_kick_error, -1);
++            mtx_unlock(&radv_ps5_kick_lock);
++            return -1;
++         }
++      }
+       radv_ps5_kick_pending = false;
+       mtx_unlock(&radv_ps5_kick_lock);
+       const uint64_t started = os_time_get_nano();
+       const int32_t result = sceAgcSuspendPoint();
+       p_atomic_add(&radv_ps5_submit_ns[2], os_time_get_nano() - started);
+-      if (result != 0)
+-         fprintf(stderr, "radv/ps5: sceAgcSuspendPoint failed: 0x%08x\n", (unsigned)result);
+-      mtx_lock(&radv_ps5_kick_lock);
+-   }
+-   return 0;
++      if (result != 0) {
++         p_atomic_set(&radv_ps5_kick_error, result);
++         return result;
++      }
++      if (mtx_lock(&radv_ps5_kick_lock) != thrd_success) {
++         p_atomic_set(&radv_ps5_kick_error, -1);
++         return -1;
++      }
++   }
+ }
+ 
+ static void
+ radv_ps5_kick_start(void)
+ {
+-   mtx_init(&radv_ps5_kick_lock, mtx_plain);
+-   cnd_init(&radv_ps5_kick_wanted);
+-   thrd_t thread;
+-   if (thrd_create(&thread, radv_ps5_kick_body, NULL) == thrd_success)
+-      thrd_detach(thread);
++   if (mtx_init(&radv_ps5_kick_lock, mtx_plain) != thrd_success)
++      return;
++   if (cnd_init(&radv_ps5_kick_wanted) != thrd_success) {
++      mtx_destroy(&radv_ps5_kick_lock);
++      return;
++   }
++   p_atomic_set(&radv_ps5_kick_error, 0);
++   if (thrd_create(&radv_ps5_kick_thread, radv_ps5_kick_body, NULL) != thrd_success) {
++      p_atomic_set(&radv_ps5_kick_error, -1);
++      cnd_destroy(&radv_ps5_kick_wanted);
++      mtx_destroy(&radv_ps5_kick_lock);
++   }
+ }
+ 
+ int
+@@ -697,6 +720,10 @@
+ {
+    (void)marker;
+    (void)marker_value;
++   call_once(&radv_ps5_kick_once, radv_ps5_kick_start);
++   const int32_t kick_error = p_atomic_read(&radv_ps5_kick_error);
++   if (kick_error != 0)
++      return kick_error;
+    const uint64_t started = os_time_get_nano();
+    radv_ps5_cpu_flush(words, (size_t)count * sizeof(uint32_t));
+    const uint64_t flushed = os_time_get_nano();
+@@ -710,12 +737,19 @@
+    radv_ps5_submit_ns[1] += submitted - flushed;
+    if (result != 0)
+       return result;
+-   call_once(&radv_ps5_kick_once, radv_ps5_kick_start);
+-   mtx_lock(&radv_ps5_kick_lock);
++   if (mtx_lock(&radv_ps5_kick_lock) != thrd_success) {
++      p_atomic_set(&radv_ps5_kick_error, -1);
++      return -1;
++   }
++   if (p_atomic_read(&radv_ps5_kick_error) != 0) {
++      mtx_unlock(&radv_ps5_kick_lock);
++      return p_atomic_read(&radv_ps5_kick_error);
++   }
+    radv_ps5_kick_pending = true;
+-   cnd_signal(&radv_ps5_kick_wanted);
++   if (cnd_signal(&radv_ps5_kick_wanted) != thrd_success)
++      p_atomic_set(&radv_ps5_kick_error, -1);
+    mtx_unlock(&radv_ps5_kick_lock);
+-   return 0;
++   return p_atomic_read(&radv_ps5_kick_error);
+ }
+ 
+ void
