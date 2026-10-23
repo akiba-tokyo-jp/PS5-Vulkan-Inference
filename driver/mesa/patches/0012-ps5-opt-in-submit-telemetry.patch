@@ -1,6 +1,6 @@
 --- a/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
 +++ b/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
-@@ -503,8 +503,10 @@
+@@ -512,8 +512,10 @@
     return at;
  }
  
@@ -13,7 +13,7 @@
  static struct {
     uint64_t window_start, count, words, claim_ns, copy_ns;
  } radv_ps5_submit_window;
-@@ -519,18 +521,27 @@
+@@ -528,18 +530,27 @@
     radv_ps5_submit_window.words += words;
     radv_ps5_submit_window.claim_ns += claim_ns;
     radv_ps5_submit_window.copy_ns += copy_ns;
@@ -46,19 +46,19 @@
  
  /* The process submit lock serializes native state changes with submission. */
  static VkResult
-@@ -650,9 +661,9 @@
-    }
+@@ -667,9 +678,9 @@
  
+    too_large |= count > UINT32_MAX;
     const uint64_t seq = queue->submitted_seq + 1;
 -   const uint64_t claim_start = os_time_get_nano();
 +   const uint64_t claim_start = RADV_PS5_OBSERVER_NOW();
-    uint32_t *const words = too_large ? NULL : radv_ps5_queue_claim(queue, count, seq);
+    uint32_t *const words = too_large ? NULL : radv_ps5_queue_claim(queue, (uint32_t)count, seq);
 -   const uint64_t copy_start = os_time_get_nano();
 +   const uint64_t copy_start = RADV_PS5_OBSERVER_NOW();
     if (!words) {
        radv_ps5_queue_fail(queue, RADV_PS5_FAULT_SUBMIT);
        simple_mtx_unlock(&queue->submit_lock);
-@@ -687,7 +698,7 @@
+@@ -704,7 +715,7 @@
     util_dynarray_fini(&pieces);
     util_dynarray_fini(&units);
  

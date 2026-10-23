@@ -1,7 +1,7 @@
 # V01: opt-in structured submit telemetry
 
 Status: implemented with actual-source PC fixtures; native measurements pending.
-Control: Q09 runtime policy. The patch touches only existing observer blocks and
+Control: Q09 runtime policy plus M05 checked command counts. The patch touches only existing observer blocks and
 observer clock reads, preserving submit/wait/completion behavior.
 
 Ordinary builds now compile out the existing ten-second submission observer,
