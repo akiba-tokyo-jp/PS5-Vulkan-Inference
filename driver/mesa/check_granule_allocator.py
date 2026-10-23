@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: MIT
 """Manual CPU checks of extracted PS5 granule allocators against a bit oracle.
 
-Applies the candidate patch to a private copy only. Bitmap probes count source
-bitmap element accesses, including marking; they are not timing measurements.
+Applies the candidate patch to a private copy, or extracts an explicitly pinned
+composed candidate directly. Bitmap probes count source bitmap element accesses,
+including marking; they are not timing measurements.
 No native services, driver loading, application relink, console or CI is used.
 """
 import argparse
@@ -269,17 +270,35 @@ def main(args):
     out = args.out.resolve()
     require(out.is_relative_to(ROOT / '.local'), 'Output must be private below this repository/.local')
     require(not out.exists(), 'Use a fresh output directory')
+    control_sha256 = sha(args.platform_source)
+    if args.expected_control_sha256:
+        require(control_sha256 == args.expected_control_sha256, 'Control source SHA-256 mismatch')
+    if args.candidate_source:
+        require(args.expected_control_sha256 and args.expected_candidate_sha256,
+                'Direct candidate extraction requires exact control and candidate SHA-256 pins')
+        candidate_path = args.candidate_source.resolve()
+        candidate_sha256 = sha(candidate_path)
+        require(candidate_sha256 == args.expected_candidate_sha256,
+                'Candidate source SHA-256 mismatch')
     out.mkdir(parents=True)
     original = args.platform_source.read_text(encoding='utf-8')
-    target = out / 'source' / REL
-    target.parent.mkdir(parents=True)
-    target.write_text(original, encoding='utf-8', newline='\n')
-    patch = args.patch.resolve()
-    apply = ['git', 'apply', '--directory', (out / 'source').relative_to(ROOT).as_posix(), str(patch)]
-    for command in [apply[:2] + ['--check'] + apply[2:], apply]:
-        result = subprocess.run(command, cwd=ROOT, capture_output=True)
-        require(result.returncode == 0, result.stderr.decode(errors='replace')[-3500:])
-    candidate = target.read_text(encoding='utf-8')
+    patch = None
+    if args.candidate_source:
+        candidate = candidate_path.read_text(encoding='utf-8')
+    else:
+        candidate_path = out / 'source' / REL
+        candidate_path.parent.mkdir(parents=True)
+        candidate_path.write_text(original, encoding='utf-8', newline='\n')
+        patch = args.patch.resolve()
+        apply = ['git', 'apply', '--directory', (out / 'source').relative_to(ROOT).as_posix(), str(patch)]
+        for command in [apply[:2] + ['--check'] + apply[2:], apply]:
+            result = subprocess.run(command, cwd=ROOT, capture_output=True)
+            require(result.returncode == 0, result.stderr.decode(errors='replace')[-3500:])
+        candidate_sha256 = sha(candidate_path)
+        if args.expected_candidate_sha256:
+            require(candidate_sha256 == args.expected_candidate_sha256,
+                    'Patched candidate source SHA-256 mismatch')
+        candidate = candidate_path.read_text(encoding='utf-8')
     reference, reference_accesses = extract(original, 'reference')
     changed, candidate_accesses = extract(candidate, 'candidate')
     fixture = out / 'granules.c'
@@ -293,9 +312,13 @@ def main(args):
     execution = subprocess.run([str(executable)], capture_output=True)
     (out / 'run.private.log').write_bytes(execution.stdout + execution.stderr)
     require(execution.returncode == 0, execution.stderr.decode(errors='replace')[-3500:])
+    require(sha(args.platform_source) == control_sha256, 'Control source changed during check')
+    require(sha(candidate_path) == candidate_sha256, 'Candidate source changed during check')
     result = dict(schema='ps5-granule-allocator-host-v1', actual_functions=json.loads(execution.stdout),
-                  control_source_sha256=sha(args.platform_source), candidate_source_sha256=sha(target),
-                  patch_sha256=sha(patch), fixture_sha256=sha(fixture), clang_sha256=sha(args.clang),
+                  control_source_sha256=control_sha256, candidate_source_sha256=candidate_sha256,
+                  candidate_mode='direct-composed-source' if args.candidate_source else 'private-patch-copy',
+                  patch_sha256=sha(patch) if patch else None,
+                  fixture_sha256=sha(fixture), clang_sha256=sha(args.clang),
                   instrumented_access_sites=dict(reference=reference_accesses, candidate=candidate_accesses),
                   oracle='Independent byte-per-granule exhaustive aligned-placement model',
                   probe_unit='One source bitmap element access, including marking',
@@ -312,4 +335,8 @@ if __name__ == '__main__':
     for name in ['platform-source', 'clang', 'out']:
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--patch', type=Path, default=PATCH)
+    parser.add_argument('--candidate-source', type=Path,
+                        help='Extract this exact platform file instead of applying --patch')
+    parser.add_argument('--expected-control-sha256')
+    parser.add_argument('--expected-candidate-sha256')
     main(parser.parse_args())
