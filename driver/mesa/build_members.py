@@ -13,6 +13,7 @@ from build_checks import require,atomic_directory_output
 from build_idle_marker import ARCHIVE_SHA,PIN,ROOT,members,run,sha,windows_argv
 from build_plan import changed_paths,dependency_report,make_dependencies,overlay_command,patch_commands,select_closure,source_entries
 from build_provenance import ControlInputSnapshot,capture,capture_compilers,prefix_maps
+from dependency_snapshot import unit_paths,verify_dependencies
 
 
 def pinned_sources(source,paths):
@@ -92,6 +93,7 @@ def build(args):
         (directory/patch.name).write_bytes(data)
     work=out/'source'
     source_hashes={}
+    copied_overlay_paths=set()
     wanted={source/p for p in paths}
     for item in selected.values():
         wanted.add(item['source'])
@@ -120,6 +122,7 @@ def build(args):
             target.parent.mkdir(parents=True,exist_ok=True)
             target.write_bytes(original)
             source_hashes[rel]=hashlib.sha256(original).hexdigest()
+            copied_overlay_paths.add(target)
             copied=True
         return copied
     copy_sources(wanted)
@@ -135,6 +138,8 @@ def build(args):
     dependency_paths.update(path for path in work.rglob('*') if path.is_file())
     dependency_snapshot={str(p):sha(p) for p in dependency_paths}
     closure_passes={}
+    dependency_checks=0
+    dependency_checks+=verify_dependencies(dependency_snapshot)
     for key,item in sorted(selected.items()):
         entry=item['entry']
         command=overlay_command(item['command'],entry['directory'],source,work)
@@ -160,24 +165,27 @@ def build(args):
             command.append('-D'+define)
         sdk=Path(command[command.index('-isysroot')+1]) if '-isysroot' in command else None
         command+=prefix_maps(source,work,args.compile_commands.parent,sdk)
+        actual_unit_paths=unit_paths(item,compiled,source,work,paths)
         for attempt in range(4):
             controls.verify()
-            require(dependency_snapshot=={str(p):sha(p) for p in dependency_paths},
-                    'A compilation dependency changed before preparation')
+            dependency_checks+=verify_dependencies(dependency_snapshot,actual_unit_paths)
             proc=subprocess.run(command,cwd=entry['directory'],capture_output=True)
             obj.with_suffix(obj.suffix+'.pass-'+str(attempt)+'.private.log').write_bytes(proc.stdout+proc.stderr)
             require(proc.returncode==0,proc.stderr.decode('utf-8','replace')[-3500:])
             controls.verify()
-            require(dependency_snapshot=={str(p):sha(p) for p in dependency_paths},
-                    'A compilation dependency changed during preparation')
+            dependency_checks+=verify_dependencies(dependency_snapshot,actual_unit_paths)
             fresh=make_dependencies(depfile.read_text(encoding='utf-8'),entry['directory'])
+            dependency_checks+=verify_dependencies(dependency_snapshot,fresh & dependency_paths)
+            unseen_unit=fresh-actual_unit_paths
             copied=copy_sources(fresh)
             additional=fresh-dependency_paths
-            additional.update(path for path in work.rglob('*') if path.is_file() and path not in dependency_paths)
+            additional.update(copied_overlay_paths-dependency_paths)
             for path in additional:
                 dependency_snapshot[str(path)]=sha(path)
             dependency_paths.update(additional)
-            if not copied and not additional:
+            actual_unit_paths.update(fresh)
+            actual_unit_paths.update(unit_paths(dict(source=compiled,dependencies=fresh),compiled,source,work,paths))
+            if not copied and not additional and not unseen_unit:
                 break
         else:
             require(False,'Compiler dependency closure did not stabilize in four passes')
@@ -188,6 +196,7 @@ def build(args):
         commands.append(command)
         rebuilt.append(list(key))
     archive=out/'libvulkan_radeon.experimental.a'
+    dependency_checks+=verify_dependencies(dependency_snapshot)
     controls.verify()
     if (any(key[1]>0 or (key[0],1) in before for key in selected) or
             sum(len(str(path))+3 for path in objects)>20000):
@@ -201,8 +210,7 @@ def build(args):
     changed=[k for k in before if before[k]!=after[k]]
     require(set(changed)<=set(selected),'An unselected archive member changed')
     require(sha(args.archive)==expected,'Original archive changed during preparation')
-    require(dependency_snapshot=={str(p):sha(p) for p in dependency_paths},
-            'A compilation dependency changed during preparation')
+    dependency_checks+=verify_dependencies(dependency_snapshot)
     provenance=capture(ROOT,source,work,args.compile_commands,selected,commands,patches,
                        args.define,expected,getattr(args,'profile','custom'),args.llvm_ar,controls)
     manifest=dict(schema='ps5-selected-mesa-members-v2',mesa_commit=PIN,
@@ -212,14 +220,16 @@ def build(args):
         dependency_closure_used=dependencies is not None,
         dependency_report_sha256=controls.sha256(report) if report else None,
         fresh_compiler_dependencies=True,dependency_closure_passes=closure_passes,
+        dependency_verification='global-boundaries-and-per-unit-actual-closure',
+        dependency_file_hash_checks=dependency_checks,
+        dependency_check_count_scope='Explicit snapshot checks before manifest; provenance and final publication checks excluded',
         rebuild_all=rebuild_all,patches=[dict(name=p.name,sha256=controls.sha256(p)) for p in patches],
         experimental_defines=args.define,commands=commands,source_checkout_modified=False,
         provenance=provenance,
         console_execution=False,CI=False)
     (out/'manifest.private.json').write_text(json.dumps(manifest,indent=2)+'\n')
     controls.verify()
-    require(dependency_snapshot=={str(p):sha(p) for p in dependency_paths},
-            'A compilation dependency changed before publication')
+    verify_dependencies(dependency_snapshot)
     print(json.dumps({k:v for k,v in manifest.items() if k not in (
         'commands','original_source_sha256','provenance','external_source_dependencies_sha256')}))
 
