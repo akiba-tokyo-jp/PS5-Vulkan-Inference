@@ -1,0 +1,46 @@
+{
+  "schema": "ps5-q10-existing-timeline-reuse-host-v1",
+  "mesa_revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "source_matches_pin": true,
+  "timeline_source_sha256": "f0c5e3897af2d86d48ea96aedf60e3c4ec194d67c7a9b23fa837513e72a76208",
+  "fixture_sha256": "50c8492c94c9793fb6ea4abe2ab1d6c5ac2dfc6e72a1891344c6154216e49435",
+  "clang_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+  "extracted_function_count": 5,
+  "original_intel_license_preserved": true,
+  "runs": {
+    "optimized": {
+      "cases": 9,
+      "warm_cycles": 10000,
+      "warm_point_reuses": 324616,
+      "high_water_point_allocations": 64,
+      "warm_additional_allocations": 0,
+      "warm_additional_sync_initializations": 0,
+      "warm_sync_resets": 324616,
+      "warm_suite_gc_calls": 324680,
+      "all_successful_point_acquisitions": 324685,
+      "final_owner_state_references": 1,
+      "failure_paths": 4,
+      "GPU_calls": 0
+    },
+    "undefined": {
+      "cases": 9,
+      "warm_cycles": 10000,
+      "warm_point_reuses": 324616,
+      "high_water_point_allocations": 64,
+      "warm_additional_allocations": 0,
+      "warm_additional_sync_initializations": 0,
+      "warm_sync_resets": 324616,
+      "warm_suite_gc_calls": 324680,
+      "all_successful_point_acquisitions": 324685,
+      "final_owner_state_references": 1,
+      "failure_paths": 4,
+      "GPU_calls": 0
+    }
+  },
+  "gc_and_state_destruction": "Controlled service stubs; real GC and final destruction are not tested",
+  "runtime_optimization": false,
+  "console_execution": false,
+  "driver_library_loaded": false,
+  "application_relinked": false,
+  "CI": false
+}
