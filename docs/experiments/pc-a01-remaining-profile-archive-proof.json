@@ -1,0 +1,417 @@
+{
+  "schema": "ps5-post-build-archive-proof-v1",
+  "checker_control": "02897c950fdc51bd2d4742379ab73296609f9ff5",
+  "checker_files_sha256": {
+    "driver/mesa/archive_layout.py": "908863a5c7dc9fc1b86686d92859e433a6cd5eb099ae6df34e8d73c015a32a8a",
+    "driver/mesa/build_members.py": "763085976c5dba483a7cc5f71a291048c94c90ec16e92cc582ebdb2d229fbca3",
+    "driver/mesa/build_idle_marker.py": "96c2c4ae5aba2ce793a035fc9b2fabae4a5eab69650e0ec7276440a7cd38bfbb",
+    "driver/mesa/build_checks.py": "6946a096db3aa9633fc3f605c0ba77be05fd2e8df96a706d3c32570040353bc8"
+  },
+  "private_checker_sha256": "8acccbfc65a2eeaf846271109b88516fb8180bef3db0f8296ecae3092804e5bf",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+  "original_member_occurrences": 704,
+  "profiles": [
+    {
+      "profile": "offline-integrated-vector-bounded",
+      "profile_manifest_sha256": "7cef2aa0ed61b982a9a8b31ed6bfb597891ffb97f07bbb22e14fd7f1f7786470",
+      "stages": [
+        {
+          "stage": "first-stage",
+          "manifest_sha256": "9e38a2002dc0b5557bdcbd5e768f5142065628ad72c4a46b4f1e17461d0c20fa",
+          "archive_sha256": "ed747c8e05e7da77a13d5129929aa11d9ff0729bcef5a96243cd362f4e4e5325",
+          "archive_bytes": 273720492,
+          "downstream_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+          "source_input_identity_sha256": "8d5c31a57989c6725fb8722e64277667b8323c70137fdeadc91956962ac7abd4",
+          "downstream_tracked_dirty": false,
+          "ordered_member_occurrences": 704,
+          "selected_member_bodies_verified": 8,
+          "untouched_member_bodies_verified": 696,
+          "changed_member_occurrences": 8,
+          "compiled_objects": [
+            {
+              "member": [
+                "radv_device.c.o",
+                0
+              ],
+              "sha256": "eb2243233ff23e1e898f9fd7f1770388ac89aea04f8e6236ae8f263b7ddb92b2",
+              "bytes": 1131264
+            },
+            {
+              "member": [
+                "radv_physical_device.c.o",
+                0
+              ],
+              "sha256": "8168c77fbfa70140ca730e71a0dbeb47d00fc03baab43aa96b91280194c03d95",
+              "bytes": 973032
+            },
+            {
+              "member": [
+                "radv_shader.c.o",
+                0
+              ],
+              "sha256": "53239c83315ae7ab2bc06cc5ab1b95b8d8d755f05ef28c6173c7f40bcdcfc614",
+              "bytes": 1295944
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_bo.c.o",
+                0
+              ],
+              "sha256": "a165d178d2841d116c6bb006a17d559f3e077391395dd0b27191ffb5df2c0134",
+              "bytes": 76840
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_cs.c.o",
+                0
+              ],
+              "sha256": "3f43dc36017a4b58587b379d380a75b0674d99f184e66f96d3845a243d9eebd5",
+              "bytes": 118048
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_platform.c.o",
+                0
+              ],
+              "sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+              "bytes": 75536
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_sync.c.o",
+                0
+              ],
+              "sha256": "436178c5374420c44a84eb100fadd3ba259632ee73ee6b5197ea4998df2b74d5",
+              "bytes": 31256
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_winsys.c.o",
+                0
+              ],
+              "sha256": "e3d3e2e3faf336423e7c4dc466e6f3b00cccef519c1d79f6dfe1924529c1ed33",
+              "bytes": 764760
+            }
+          ],
+          "object_paths_rederived_from_completed_stage": true,
+          "manifest_compiled_object_records_verified": true,
+          "passed": true
+        },
+        {
+          "stage": "second-stage",
+          "manifest_sha256": "b0baa4136ec1a0e6fde0efda381e0d74e73ae859f32d6e362d1b882b6e1da70f",
+          "archive_sha256": "0659668538b439c55622091d3025c829b4cb05a34e9f8ec92343ea880d079366",
+          "archive_bytes": 273718900,
+          "downstream_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+          "source_input_identity_sha256": "40a22b37119576a0ad2f5dbdda8d54e922b58d92f75c7d217075a27c4217bde1",
+          "downstream_tracked_dirty": false,
+          "ordered_member_occurrences": 704,
+          "selected_member_bodies_verified": 8,
+          "untouched_member_bodies_verified": 696,
+          "changed_member_occurrences": 8,
+          "compiled_objects": [
+            {
+              "member": [
+                "radv_device.c.o",
+                0
+              ],
+              "sha256": "eb2243233ff23e1e898f9fd7f1770388ac89aea04f8e6236ae8f263b7ddb92b2",
+              "bytes": 1131264
+            },
+            {
+              "member": [
+                "radv_physical_device.c.o",
+                0
+              ],
+              "sha256": "ebb86b8a235c99bcc2291f6619c7e39c14a0c2b2a505a2d9e0f4df300c304ff9",
+              "bytes": 971440
+            },
+            {
+              "member": [
+                "radv_shader.c.o",
+                0
+              ],
+              "sha256": "53239c83315ae7ab2bc06cc5ab1b95b8d8d755f05ef28c6173c7f40bcdcfc614",
+              "bytes": 1295944
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_bo.c.o",
+                0
+              ],
+              "sha256": "a165d178d2841d116c6bb006a17d559f3e077391395dd0b27191ffb5df2c0134",
+              "bytes": 76840
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_cs.c.o",
+                0
+              ],
+              "sha256": "3f43dc36017a4b58587b379d380a75b0674d99f184e66f96d3845a243d9eebd5",
+              "bytes": 118048
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_platform.c.o",
+                0
+              ],
+              "sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+              "bytes": 75536
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_sync.c.o",
+                0
+              ],
+              "sha256": "436178c5374420c44a84eb100fadd3ba259632ee73ee6b5197ea4998df2b74d5",
+              "bytes": 31256
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_winsys.c.o",
+                0
+              ],
+              "sha256": "e3d3e2e3faf336423e7c4dc466e6f3b00cccef519c1d79f6dfe1924529c1ed33",
+              "bytes": 764760
+            }
+          ],
+          "object_paths_rederived_from_completed_stage": true,
+          "manifest_compiled_object_records_verified": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "profile": "offline-integrated-vector-h3-recompute",
+      "profile_manifest_sha256": "249452dd7d4900df23328a0b339e077ccc7be9c5a403d5b07d1be76a627202ed",
+      "stages": [
+        {
+          "stage": "first-stage",
+          "manifest_sha256": "59bfe911bc0f4ca70eb3e2b2c499c59addacb229f9f25afef4e67badc74ba1cd",
+          "archive_sha256": "2db474259fc2261116c331e31d650af5dd0c75c7c3efdc3d093897b0a223b480",
+          "archive_bytes": 273806390,
+          "downstream_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+          "source_input_identity_sha256": "dc20f98913212040cdad381b899190ecee622f1aa72070d291c7109cc0c02380",
+          "downstream_tracked_dirty": false,
+          "ordered_member_occurrences": 704,
+          "selected_member_bodies_verified": 9,
+          "untouched_member_bodies_verified": 695,
+          "changed_member_occurrences": 9,
+          "compiled_objects": [
+            {
+              "member": [
+                "aco_interface.cpp.o",
+                0
+              ],
+              "sha256": "fb4bf71a8c8c4ee14b8b22ed51ca6859cf91e9bc1d62495c94508ec2098639d4",
+              "bytes": 602552
+            },
+            {
+              "member": [
+                "radv_device.c.o",
+                0
+              ],
+              "sha256": "eb2243233ff23e1e898f9fd7f1770388ac89aea04f8e6236ae8f263b7ddb92b2",
+              "bytes": 1131264
+            },
+            {
+              "member": [
+                "radv_physical_device.c.o",
+                0
+              ],
+              "sha256": "8168c77fbfa70140ca730e71a0dbeb47d00fc03baab43aa96b91280194c03d95",
+              "bytes": 973032
+            },
+            {
+              "member": [
+                "radv_shader.c.o",
+                0
+              ],
+              "sha256": "60a78fa07c149fb3caca016d8721283758e67da540134cf8ea4bec3031b74034",
+              "bytes": 1295728
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_bo.c.o",
+                0
+              ],
+              "sha256": "a165d178d2841d116c6bb006a17d559f3e077391395dd0b27191ffb5df2c0134",
+              "bytes": 76840
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_cs.c.o",
+                0
+              ],
+              "sha256": "3f43dc36017a4b58587b379d380a75b0674d99f184e66f96d3845a243d9eebd5",
+              "bytes": 118048
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_platform.c.o",
+                0
+              ],
+              "sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+              "bytes": 75536
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_sync.c.o",
+                0
+              ],
+              "sha256": "436178c5374420c44a84eb100fadd3ba259632ee73ee6b5197ea4998df2b74d5",
+              "bytes": 31256
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_winsys.c.o",
+                0
+              ],
+              "sha256": "e3d3e2e3faf336423e7c4dc466e6f3b00cccef519c1d79f6dfe1924529c1ed33",
+              "bytes": 764760
+            }
+          ],
+          "object_paths_rederived_from_completed_stage": true,
+          "manifest_compiled_object_records_verified": true,
+          "passed": true
+        },
+        {
+          "stage": "second-stage",
+          "manifest_sha256": "ca3f536c64d89cc1008fed20c6096b946f7a7d8af788867d6d2147b1de58aa16",
+          "archive_sha256": "29a1258365d57b7199a94b6e30c3e7e66963f90cdbab086d2d691812cd2483f2",
+          "archive_bytes": 273804798,
+          "downstream_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+          "source_input_identity_sha256": "d4b1a7230d7e040c5b0d1a57f3a712a4c4e8700fc79c605588bb3abd07e687f3",
+          "downstream_tracked_dirty": false,
+          "ordered_member_occurrences": 704,
+          "selected_member_bodies_verified": 9,
+          "untouched_member_bodies_verified": 695,
+          "changed_member_occurrences": 9,
+          "compiled_objects": [
+            {
+              "member": [
+                "aco_interface.cpp.o",
+                0
+              ],
+              "sha256": "fb4bf71a8c8c4ee14b8b22ed51ca6859cf91e9bc1d62495c94508ec2098639d4",
+              "bytes": 602552
+            },
+            {
+              "member": [
+                "radv_device.c.o",
+                0
+              ],
+              "sha256": "eb2243233ff23e1e898f9fd7f1770388ac89aea04f8e6236ae8f263b7ddb92b2",
+              "bytes": 1131264
+            },
+            {
+              "member": [
+                "radv_physical_device.c.o",
+                0
+              ],
+              "sha256": "6e9ace58277b3f122647f085292d164f4bfa0e1d486d445fe264592c7d7bdc8a",
+              "bytes": 971440
+            },
+            {
+              "member": [
+                "radv_shader.c.o",
+                0
+              ],
+              "sha256": "60a78fa07c149fb3caca016d8721283758e67da540134cf8ea4bec3031b74034",
+              "bytes": 1295728
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_bo.c.o",
+                0
+              ],
+              "sha256": "a165d178d2841d116c6bb006a17d559f3e077391395dd0b27191ffb5df2c0134",
+              "bytes": 76840
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_cs.c.o",
+                0
+              ],
+              "sha256": "3f43dc36017a4b58587b379d380a75b0674d99f184e66f96d3845a243d9eebd5",
+              "bytes": 118048
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_platform.c.o",
+                0
+              ],
+              "sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+              "bytes": 75536
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_sync.c.o",
+                0
+              ],
+              "sha256": "436178c5374420c44a84eb100fadd3ba259632ee73ee6b5197ea4998df2b74d5",
+              "bytes": 31256
+            },
+            {
+              "member": [
+                "winsys_ps5_radv_ps5_winsys.c.o",
+                0
+              ],
+              "sha256": "e3d3e2e3faf336423e7c4dc466e6f3b00cccef519c1d79f6dfe1924529c1ed33",
+              "bytes": 764760
+            }
+          ],
+          "object_paths_rederived_from_completed_stage": true,
+          "manifest_compiled_object_records_verified": true,
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "console_execution": false,
+  "CI": false,
+  "compilation": false,
+  "application_relinked": false,
+  "persistent_caches_enabled": false,
+  "verification_branch": "pc-next/a01-remaining-profile-archive-proof",
+  "verification_date": "2026-10-23",
+  "verification_runs": {
+    "normal": {
+      "passed": true,
+      "report_sha256": "48ad4d2765482f0ecbfe78d3e6718cc0694d4b3380dfa493131489522e9b9fcc"
+    },
+    "python_optimized": {
+      "passed": true,
+      "report_sha256": "48ad4d2765482f0ecbfe78d3e6718cc0694d4b3380dfa493131489522e9b9fcc"
+    },
+    "identical_evidence": true
+  },
+  "per_run_counts": {
+    "completed_profiles": 2,
+    "completed_stages": 4,
+    "ordered_member_occurrences": 2816,
+    "selected_body_comparisons": 34,
+    "untouched_body_comparisons": 2782
+  },
+  "previous_evidence": {
+    "path": "pc-a01-completed-profile-archive-proof.json",
+    "sha256": "dad42a947ef21650cf9d271b779d3d00e5f963e0c05a5ca1918d376d1f0c5100",
+    "source_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+    "profile_count": 2
+  },
+  "combined_counts_per_mode": {
+    "completed_profiles": 4,
+    "completed_stages": 8,
+    "ordered_member_occurrences": 5632,
+    "selected_body_comparisons": 66,
+    "untouched_body_comparisons": 5566,
+    "single_shared_build_revision": false
+  },
+  "proof_scope": "Post-build archive layout, selected compiled objects and unchanged original-member bodies; declared eight/nine rebuilt units per stage, not a complete 704-unit source rebuild.",
+  "remaining_profile_archive_proofs": [],
+  "remaining_gates": [
+    "Separate fresh complete 704-unit source compilation/archive evidence",
+    "Separately authorized native ABI/client relink/quality/stability/performance qualification"
+  ]
+}
