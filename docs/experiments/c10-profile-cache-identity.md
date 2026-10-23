@@ -18,9 +18,10 @@ cache UUID, shader-binary UUID and disk-cache namespace. The physical-device
 object must be rebuilt and preserved in the client relink. Merely writing a JSON
 manifest does not change a Vulkan UUID; the patch must be compiled and linked.
 
-Four Python methods pass normally and under `python -O`: deterministic identity,
+Five Python methods pass normally and under `python -O`: deterministic identity,
 cross-profile and adapter isolation, changed compiler/archive identity, rejected
-unknown provenance and the shared UUID insertion. The initial A04/A05 runtime
+unknown provenance, the shared UUID insertion and a stale second-stage input.
+The initial A04/A05 runtime
 archive was cross-compiled on the PC at
 `2f17552e5d773672cbd4f0a4ae11844a4c1e64527d7d6cb8b2e26b8ba164c933`.
 Its example identity is

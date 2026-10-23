@@ -15,6 +15,15 @@ before subsequent changes and is deliberately not a final release identity.
 Generate and verify C10 again from the final integrated first stage. ABI 3's
 M04-dependent cleanup extension also needs the final cumulative compile.
 
+The subsequent ABI 3 platform subset includes M04/M05, compiles all seven
+affected units, and preserves every other archive occurrence. Its archive is
+`d5e70e4b2f99941bb292cebe6ed5348107014d044c8966914231ffbc3dc78606`.
+The actual generic platform member passes ABI 3 source/object provenance and
+strong-function-symbol validation. Both telemetry-enabled native translation
+units additionally cross-compile on the PC. This subset has no generated cache
+identity and is not the final queue/compiler/memory integration. Final C10
+preparation and its second-stage gate remain required after that composition.
+
 The alternatives are retained rather than silently counted as implemented.
 Direct AGC already exists at the submission layer; a new backend needs a public
 compute/ownership contract. ROCm/HIP lacks the native KFD/HSA equivalent. CUDA

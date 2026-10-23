@@ -23,3 +23,6 @@ extensions must retain the same opt-in rule; this patch does not pretend that
 unsupported hardware utilization counters have become available. Keep ordinary
 error reporting independent. Rollback is the exact no-observer control archive;
 no measured inference speedup is claimed from removing observer work.
+
+Both affected PS5 translation units also cross-compile on the PC with the
+telemetry define enabled; the cumulative default arm compiles without it.

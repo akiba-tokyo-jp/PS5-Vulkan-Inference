@@ -4,6 +4,8 @@ Status: 13 fixture inputs and CPU references prepared; five GLSL shaders compile
 and validated as Vulkan 1.2 SPIR-V on the PC. The standalone Vulkan runner passes
 `clang -std=c11 -O2 -Wall -Wextra -Werror -fsyntax-only` against the pinned public
 Vulkan headers. No GPU driver was loaded or GPU program executed.
+The same runner also compiles to a PS5-target ELF object on the PC with the
+pinned native compiler command and `-Werror`; it is not linked into a native title.
 
 The versioned corpus covers odd/small/medium/large FP32 GEMM, FP16 storage with
 F32 accumulation, synthetic packed Q4 matrix-vector operations, LDS reduction
