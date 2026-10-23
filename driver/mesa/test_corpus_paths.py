@@ -75,5 +75,24 @@ class Paths(unittest.TestCase):
         with patch.object(Path,'resolve',resolve):
             with self.assertRaises(BuildInputError): case_output(root,'valid')
 
+    def test_shader_resolution_cannot_escape_inventory_before_compiler(self):
+        base=Path(__file__).resolve().parents[2]/'.local/corpus-path-checks'
+        base.mkdir(parents=True,exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=base) as directory:
+            root=Path(directory)
+            source=root/'corpus.json'
+            source.write_text(json.dumps(self.corpus()))
+            output=root/'output'
+            args=argparse.Namespace(corpus=source,out=output,glslc=root/'never.exe',spirv_val=root/'never.exe')
+            real_resolve=Path.resolve
+            def resolve(path,*args,**kwargs):
+                return root.parent/'outside.comp' if path==root/'gemm.comp' else real_resolve(path,*args,**kwargs)
+            with patch.object(Path,'resolve',resolve),\
+                 patch('prepare_corpus.subprocess.run',side_effect=AssertionError('Escaped shader reached compiler')) as compiler:
+                with self.assertRaises(BuildInputError): main(args)
+                compiler.assert_not_called()
+            self.assertFalse(output.exists())
+            self.assertFalse(list(root.glob('.output.partial-*')))
+
 
 if __name__=='__main__': unittest.main()

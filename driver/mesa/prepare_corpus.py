@@ -86,11 +86,12 @@ def main(args):
     for case in corpus['cases']:
         validate_case(case)
         case_output(args.out,case['id'])
+        case_output(args.corpus.parent,case['shader'])
     args.out.mkdir(parents=True)
     shaders = {}
     for name in sorted({case['shader'] for case in corpus['cases']}):
         require(Path(name).name == name and name.endswith('.comp'), 'Invalid corpus shader path')
-        source = args.corpus.parent / name
+        source = case_output(args.corpus.parent,name)
         output = args.out / (name + '.spv')
         compiled = subprocess.run([str(args.glslc), '--target-env=vulkan1.2', '-O',
                                    str(source), '-o', str(output)], capture_output=True)
