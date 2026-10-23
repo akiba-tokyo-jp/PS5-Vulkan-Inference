@@ -168,6 +168,28 @@ def validate_archive(before, after, objects):
             'Final archive member differs from its completed compiled object')
 
 
+def verified_archive(path, before, objects):
+    verified = file_digest(path)
+    after = members(path)
+    require(file_digest(path) == verified, 'Archive changed while validating member contents')
+    validate_archive(before, after, objects)
+    return after, verified
+
+
+def verify_source_inventory(directory, expected):
+    actual = {}
+    for path in directory.rglob('*'):
+        require(not path.is_symlink(), 'Consolidated source contains a symbolic link')
+        if path.is_file():
+            actual[path.relative_to(directory).as_posix()] = file_digest(path)
+    require(actual == expected, 'Consolidated source inventory or contents changed')
+
+
+def verify_output_files(archive, verified_digest, source, inventory):
+    require(file_digest(archive) == verified_digest, 'Verified archive changed before publication')
+    verify_source_inventory(source, inventory)
+
+
 def source_revision():
     require(not run(['git', 'status', '--porcelain'], ROOT).strip(),
             'Complete preparation requires a clean downstream source checkout')
@@ -311,20 +333,20 @@ def prepare(args):
     archive = out / 'libvulkan_radeon.complete.a'
     controls.verify()
     replace_occurrences(args.archive, archive, objects, args.llvm_ar)
-    after = members(archive)
-    validate_archive(before, after, objects)
+    after, verified_digest = verified_archive(archive, before, objects)
     for index, shard in enumerate(shards):
         validate_shard(shard, manifests[index], partition(before, args.shard_count, index),
             index, args.shard_count, len(before), common)
     controls.verify()
     require(source_revision() == revision, 'Downstream source changed before publication')
     require(file_digest(args.archive) == args.expected_base_sha256, 'Immutable original archive changed')
-    result = dict(schema='ps5-complete-mesa-archive-v1', **common, archive_sha256=file_digest(archive),
+    verify_output_files(archive, verified_digest, out / 'source', consolidated)
+    result = dict(schema='ps5-complete-mesa-archive-v1', **common, archive_sha256=verified_digest,
         rebuilt_members=[list(k) for k in before], changed_members=[list(k) for k in before if before[k] != after[k]],
         object_shard_count=args.shard_count, workers=args.workers, all_member_occurrences=len(before),
         ordered_layout_verified=True, every_member_matches_compiled_object=True,
         compiled_objects=[dict(member=list(k),sha256=file_digest(objects[k]),bytes=objects[k].stat().st_size) for k in before],
-        source_overlay_sha256=consolidated,
+        source_overlay_sha256=consolidated,source_overlay_inventory_verified=True,
         shard_outputs=[p.relative_to(ROOT).as_posix() for p in shards],shard_manifests=manifests,
         shard_manifest_sha256=[file_digest(p/'manifest.private.json') for p in shards],
         shard_commands=commands,shard_exits=exits,verified_shard_inputs_sha256=proofs,
@@ -338,7 +360,7 @@ def prepare(args):
         require(Path(path).is_file() and file_digest(path) == value, 'Shard input changed at publication boundary')
     require(source_revision() == revision and file_digest(args.archive) == args.expected_base_sha256,
             'Source or base archive changed at publication boundary')
-    require(file_digest(archive) == result['archive_sha256'], 'Completed archive changed at publication boundary')
+    verify_output_files(archive, verified_digest, out / 'source', consolidated)
     print(json.dumps({k:result[k] for k in ['schema','archive_sha256','all_member_occurrences',
         'object_shard_count','workers','ordered_layout_verified','every_member_matches_compiled_object',
         'failed_old_objects_reused','console_execution','native_execution','CI']}))
