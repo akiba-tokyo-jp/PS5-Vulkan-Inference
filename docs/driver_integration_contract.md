@@ -33,6 +33,15 @@ qualified. The experiment branches retain each independent factor and control.
 
 ## Offline ABI 3 runtime candidates
 
+The subsequent [27-candidate PC follow-up](experiments/pc-remaining-work-20261023.md)
+is isolated on `pc-next/combined-followup`. Its opt-in compiler experiment and
+bounded CPU prototypes do not change the activated client driver. Preserve the
+three historical development recipes and select the new recomputation recipe
+explicitly; successful PC compilation does not qualify native performance or
+an alternative AGC/HIP/CUDA-compatible runtime. All native gates require a
+separate authorized task. The current task prohibits every console operation
+and CI and keeps persistent caches disabled.
+
 The architecture follow-up is on `review-next/combined-offline-driver`; its
 [offline coverage report](experiments/driver-development-offline-coverage-20261023.md)
 does not qualify a native release. The explicit recipes in

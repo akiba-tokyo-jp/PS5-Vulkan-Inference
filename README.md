@@ -52,6 +52,15 @@ driver activation or cache policy and started no CI.
 
 ## Offline development after the architecture review
 
+The [remaining 27-candidate PC follow-up](docs/experiments/pc-remaining-work-20261023.md)
+extends that control on `pc-next/combined-followup`. Each independent check and
+correction has its own `pc-next/*` branch. It adds executable source fixtures,
+bounded policy prototypes, build/provenance fixes and an explicitly selected
+ACO recomputation candidate. The report separates actual driver source changes
+from CPU models and missing public backend contracts. It does not activate a
+driver in MOSS or any other application, enable persistent caches, or qualify
+PS5 performance. Console operations and CI remain prohibited.
+
 The [complete 51-candidate development report](docs/experiments/driver-development-offline-coverage-20261023.md)
 records independent verification branches, implemented source changes, existing
 mechanisms retained after checks, and missing public-contract/client boundaries.

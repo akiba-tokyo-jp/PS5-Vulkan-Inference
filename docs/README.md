@@ -19,6 +19,9 @@ are not rewritten as new evidence.
 - [Complete offline development coverage](experiments/driver-development-offline-coverage-20261023.md):
   all 51 candidate dispositions, independent branches, source changes, PC evidence
   and the unperformed native gate.
+- [Remaining 27-candidate PC follow-up](experiments/pc-remaining-work-20261023.md):
+  subsequent executable implementations, independent correction branches,
+  complete-archive and selectable-profile checks, and precise native boundaries.
 - [Offline integration recipes](experiments/offline-development-integration.md):
   selectable combined candidates, ABI 3, exact two-stage cache binding and rollback.
 - [AI specification](ps5_ai_gpu_optimization_spec.md): architecture, features,
