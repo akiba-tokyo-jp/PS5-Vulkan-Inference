@@ -1,0 +1,17 @@
+--- a/src/amd/vulkan/radv_physical_device.c
++++ b/src/amd/vulkan/radv_physical_device.c
+@@ -3271,10 +3271,11 @@
+     * what the pool has handed out to anyone. */
+    uint64_t pool = 0, available = 0, driver = 0;
+    radv_ps5_winsys_heap_usage(&pool, &available, &driver);
+-   heap_info->allocated_vram = driver;
++   /* The generic APU budget adds invisible and visible driver usage. These
++    * fields must be disjoint: all PS5 Direct pages are CPU-visible and draw
++    * from one physical pool. Keep the advertised logical heap layout stable. */
+    heap_info->allocated_vram_vis = driver;
+-   heap_info->vram_usage = pool - MIN2(available, pool);
+-   heap_info->vram_vis_usage = heap_info->vram_usage;
++   heap_info->vram_vis_usage = pool - MIN2(available, pool);
+ #endif
+ }
+ #else
