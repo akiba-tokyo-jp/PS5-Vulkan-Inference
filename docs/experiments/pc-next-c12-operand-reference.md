@@ -31,3 +31,5 @@ Reproduce `check_opcode_operands.py` with explicit assembler/disassembler paths
 and `check_instruction_references.py` with fresh output directories. Accepted
 private outputs and exact counts are in the JSON companions. No PS5, native
 execution, driver loading, network, application changes, CI or cache enablement.
+
+A separate `pc-next/c12-matrix-provenance` follow-up, controlled against `f9714bd`, reran all 192 requests with the same 82 accepted/disassembled forms. It records three version lines and substitutes `<host-object>` for private object paths in disassembly. This changes tool-result provenance only; no instruction, capability or runtime source changed. The reproducible artifact is `.local/pc-c12-reproducible-matrix`.
