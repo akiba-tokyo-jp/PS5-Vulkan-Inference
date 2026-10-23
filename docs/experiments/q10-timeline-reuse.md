@@ -75,8 +75,8 @@ directory:
 
 ```powershell
 python driver/mesa/check_timeline_reuse.py `
-  --timeline-source C:/Users/User/ps5-ai/vendor/PS5_Mesa/src/vulkan/runtime/vk_sync_timeline.c `
-  --clang C:/Users/User/ps5-ai/toolchain/llvm-mingw-20261006-ucrt-x86_64/bin/clang.exe `
+  --timeline-source <pinned-mesa>/src/vulkan/runtime/vk_sync_timeline.c `
+  --clang <matching-host-clang> `
   --out .local/q10-timeline-reuse-host-fresh
 ```
 
