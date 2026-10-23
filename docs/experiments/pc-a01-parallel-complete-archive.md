@@ -17,10 +17,14 @@ For a completed run, the coordinator checks all of the following:
 
 The focused test fixture passed 24 tests normally and the same 24 with `python -O`. It covers missing/overlapping/reordered partitions, identity and source drift, wrong ELF class/endian/machine/type, altered object/dependency/control bytes, wrong preparation prefixes, archive order/content, capacity refusal, fresh output ownership, launcher/process failures and source conflicts. Publication regressions mutate the archive during parsing and later checks, and mutate/add/remove copied source files. These are bounded unit fixtures, not an actual full compiler run. The integration owner performs the fresh full 704-object cross-build after merging and freezing code/HEAD with sufficient capacity. Previous incomplete output is not qualified by these tests.
 
-From the target repository's root, this PowerShell command selects only the established completion-snapshot control patch:
+From the target repository's root, replace these placeholders with the workspace root containing `vendor/`, `build/` and `toolchain/`, the Python and LLVM archiver executables, and the captured dependency report. This PowerShell command selects only the established completion-snapshot control patch:
 
 ```powershell
-& 'C:/Users/User/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' driver/mesa/build_complete_archive.py --mesa-source C:/Users/User/ps5-ai/vendor/PS5_Mesa --compile-commands C:/Users/User/ps5-ai/build/gpu_probe/radv-ps5-windows/compile_commands.json --archive C:/Users/User/ps5-ai/build/gpu_probe/radv-ps5-windows/src/amd/vulkan/libvulkan_radeon.a --llvm-ar C:/Users/User/ps5-ai/toolchain/llvm-mingw-20261006-ucrt-x86_64/bin/llvm-ar.exe --patch driver/mesa/patches/0001-ps5-validate-completion-snapshot.patch --expected-base-sha256 149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa --dependency-report C:/Users/User/ps5-ai/driver-work/PS5-Vulkan-Inference/.local/native-dependencies-20261023.private.txt --shard-count 4 --workers 4 --out .local/fp1
+$workspace = '<workspace>'
+$python = '<python-executable>'
+$llvmAr = '<llvm-ar-executable>'
+$dependencyReport = '<captured-dependency-report>'
+& "$python" 'driver/mesa/build_complete_archive.py' --mesa-source "$workspace/vendor/PS5_Mesa" --compile-commands "$workspace/build/gpu_probe/radv-ps5-windows/compile_commands.json" --archive "$workspace/build/gpu_probe/radv-ps5-windows/src/amd/vulkan/libvulkan_radeon.a" --llvm-ar "$llvmAr" --patch 'driver/mesa/patches/0001-ps5-validate-completion-snapshot.patch' --expected-base-sha256 '149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa' --dependency-report "$dependencyReport" --shard-count 4 --workers 4 --out '.local/fp1'
 ```
 
 Use a new output name for every run. Keep all Python preparation sources and HEAD frozen throughout the operation. Do not merge guide/report updates into the running checkout until preparation ends. The output is `.local/fp1/libvulkan_radeon.complete.a`, a consolidated `source/`, and `manifest.private.json` with child manifests, commands, input proofs, completed object inventory and provenance. The short child directories remain alongside it as private evidence. Failures retain an unpublished partial directory and failure marker; no driver/application is activated.
