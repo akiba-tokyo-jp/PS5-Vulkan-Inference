@@ -9,6 +9,7 @@ from pathlib import Path
 import struct
 import subprocess
 from build_checks import require,atomic_directory_output
+from pc_models.corpus_paths import safe_component,case_output
 
 
 def pack(kind, values):
@@ -74,13 +75,23 @@ def main(args):
     require(not args.out.exists(), 'Use a fresh corpus output directory')
     corpus = json.loads(args.corpus.read_text())
     require(corpus['schema'] == 'ps5-independent-driver-corpus-v1', 'Unknown corpus schema')
+    require(type(corpus.get('cases'))==list and 0<len(corpus['cases'])<=1024 and
+            all(type(case)==dict for case in corpus['cases']),'Invalid bounded corpus inventory')
     ids = [case['id'] for case in corpus['cases']]
+    require(all(safe_component(identifier) for identifier in ids),'Invalid corpus case path component')
     require(len(ids) == len(set(ids)), 'Duplicate corpus case')
+    require(all(safe_component(case.get('shader')) and case['shader'].endswith('.comp')
+                for case in corpus['cases']),'Invalid corpus shader path component')
+    # Validate every case and resolved destination before any compiler/data work.
+    for case in corpus['cases']:
+        validate_case(case)
+        case_output(args.out,case['id'])
+        case_output(args.corpus.parent,case['shader'])
     args.out.mkdir(parents=True)
     shaders = {}
     for name in sorted({case['shader'] for case in corpus['cases']}):
         require(Path(name).name == name and name.endswith('.comp'), 'Invalid corpus shader path')
-        source = args.corpus.parent / name
+        source = case_output(args.corpus.parent,name)
         output = args.out / (name + '.spv')
         compiled = subprocess.run([str(args.glslc), '--target-env=vulkan1.2', '-O',
                                    str(source), '-o', str(output)], capture_output=True)
@@ -93,7 +104,7 @@ def main(args):
     results = []
     for case in corpus['cases']:
         inputs = reference(case)
-        output = args.out / case['id']
+        output = case_output(args.out,case['id'])
         output.mkdir()
         hashes = {}
         for filename, body in zip(['input-a.bin', 'input-b.bin', 'reference.bin'], inputs[:3]):
