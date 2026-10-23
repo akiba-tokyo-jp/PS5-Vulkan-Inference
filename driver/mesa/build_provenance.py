@@ -3,9 +3,22 @@
 from pathlib import Path
 import hashlib
 import json
+import os
 import subprocess
 
 from build_checks import require
+
+
+UNSUPPORTED_COMPILER_ENV=('CPATH','C_INCLUDE_PATH','CPLUS_INCLUDE_PATH','OBJC_INCLUDE_PATH',
+    'OBJCPLUS_INCLUDE_PATH','CL','_CL_','CCC_OVERRIDE_OPTIONS','COMPILER_PATH','GCC_EXEC_PREFIX',
+    'SDKROOT','INCLUDE','LIB','LIBPATH','SOURCE_DATE_EPOCH')
+
+
+def verify_compiler_environment():
+    # Read only this explicit compiler-control allowlist; never inspect other
+    # environment variables or expose override values in an error/manifest.
+    for name in UNSUPPORTED_COMPILER_ENV:
+        require(not os.environ.get(name),'Compiler environment override requires a reviewed plan: '+name)
 
 
 def digest(value):
@@ -41,6 +54,7 @@ class ControlInputSnapshot:
     def __init__(self):
         self.files={}
         self.groups={}
+        verify_compiler_environment()
 
     def _record(self,path,value,role):
         path=Path(path).resolve()
@@ -77,6 +91,7 @@ class ControlInputSnapshot:
         return self.files[path]['sha256']
 
     def verify(self):
+        verify_compiler_environment()
         for directory,paths in self.groups.items():
             require(set(directory.glob('*.py'))==paths,'Build tool source inventory changed')
         for path,record in self.files.items():
@@ -183,6 +198,8 @@ def capture(root,source,overlay,compile_database,selected,commands,patches,defin
                     for p in sorted((root/'driver/mesa').glob('*.py'))},
                 archiver_sha256=control_inputs.sha256(llvm_ar),public_sdk_revision=sdk_revision,
                 control_inputs_captured_before_use=True,control_inputs_sha256=control_inputs.manifest(),
+                compiler_environment_policy=dict(unsupported_overrides_must_be_empty=list(UNSUPPORTED_COMPILER_ENV),
+                                                 unrelated_environment_read=False,override_values_recorded=False),
                 source_input_identity_sha256=digest(relevant),compiler_inputs=relevant,
                 complete_dependency_inventory=all(item['dependencies'] for item in selected.values()),
                 canonical_compilation_prefixes=semantic_roots,application_relinked=False,
