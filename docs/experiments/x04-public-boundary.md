@@ -32,4 +32,4 @@ Vulkan backend remains the current route.
 - [platform_api](https://github.com/mihawk-99/PS5_Mesa/blob/1ba9874f478657ccf6da72ce55f0260164cc0bd0/src/amd/vulkan/winsys/ps5/radv_ps5_platform.h)
 
 See the [original candidate inventory](driver-architecture-review-20261022.json)
-and [complete development coverage](driver-development-offline-coverage-20261023.md).
+and [complete development coverage](https://github.com/akiba-tokyo-jp/PS5-Vulkan-Inference/blob/review-next/combined-offline-driver/docs/experiments/driver-development-offline-coverage-20261023.md).
