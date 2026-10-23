@@ -6,18 +6,23 @@ from archive_layout import require_same_member_layout
 import hashlib
 import json
 from pathlib import Path
-import subprocess
 
 from build_checks import atomic_directory_output,require
 from build_idle_marker import PIN,ROOT,members,sha
 from build_members import build
 from build_provenance import ControlInputSnapshot
+from host_tool_closure import inspect_symbols
 from cache_identity import BEFORE_NAME,RELATIVE,main as prepare_identity
 from patch_plan import validate as validate_plan
 from platform_contract import ABI,REQUIRED,SCHEMA,defined_functions,validate as validate_adapter
 from verify_cache_identity_build import validate as validate_identity
 
 HERE=Path(__file__).resolve().parent
+
+
+def adapter_symbols(nm, archive, member, controls):
+    process,proof=inspect_symbols(nm,archive,controls)
+    return defined_functions(process.stdout,member),proof
 
 
 def selection(name,telemetry=False,controls=None):
@@ -64,8 +69,7 @@ def prepare(args):
     del contents
     nm=args.llvm_ar.with_name('llvm-nm'+args.llvm_ar.suffix)
     require(nm.is_file(),'The matching LLVM symbol tool is unavailable')
-    process=subprocess.run([str(nm),'--defined-only','--extern-only',str(archive)],capture_output=True,text=True,check=True)
-    symbols=defined_functions(process.stdout,member)
+    symbols,symbol_tool=adapter_symbols(nm,archive,member,controls)
     source=first/'source'
     adapter_inputs=['radv_ps5_platform.c','radv_ps5_platform.h','radv_ps5_adapter.h','radv_ps5_checked.h']
     relative='src/amd/vulkan/winsys/ps5/'
@@ -88,17 +92,21 @@ def prepare(args):
     identity_check=validate_identity(preparation,final,
         (identity/BEFORE_NAME).read_bytes().decode('utf-8'),
         (second/'source'/RELATIVE).read_bytes().decode('utf-8'))
-    require_same_member_layout(members(args.archive),members(second/'libvulkan_radeon.experimental.a'))
-    require(body==subprocess.check_output([str(args.llvm_ar),'p',str(second/'libvulkan_radeon.experimental.a'),member]),
+    final_members=members(second/'libvulkan_radeon.experimental.a',with_content=True)
+    require_same_member_layout(members(args.archive),final_members)
+    require(body==final_members[(member,0)],
             'The generic adapter changed after cache identity preparation')
+    del final_members
     result=dict(schema='ps5-offline-development-build-v1',profile=profile,mesa_pin=PIN,
                 first_stage_archive_sha256=manifest['archive_sha256'],
                 final_archive_sha256=final['archive_sha256'],cache_identity_sha256=preparation['cache_identity_sha256'],
                 static_patch_names=patches,defines=defines,adapter=validation,cache_identity=identity_check,
-                preparation_control_inputs=controls.manifest(),
+                preparation_control_inputs=controls.manifest(),symbol_tool_closure=symbol_tool,
                 persistent_caches_enabled=False,application_relinked=False,profile_activated=False,
                 console_access=False,native_execution=False,CI=False)
+    controls.verify()
     (out/'profile.private.json').write_text(json.dumps(result,indent=2)+'\n')
+    controls.verify()
     print(json.dumps(result))
 
 
