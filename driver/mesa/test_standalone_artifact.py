@@ -19,6 +19,7 @@ from build_provenance import ControlInputSnapshot, UNSUPPORTED_COMPILER_ENV, dig
 from cache_identity import BEFORE_NAME, DEPENDENCY, PATCH_NAME, RELATIVE, identity_source, prepare as prepare_cache
 from platform_contract import ABI, REQUIRED, REQUIRED_SYMBOLS, SCHEMA
 import build_standalone_artifact as standalone
+from test_toolchain_closure import PE
 
 
 def sha(data):
@@ -43,6 +44,9 @@ class StandaloneAdmission(unittest.TestCase):
         base.mkdir(parents=True,exist_ok=True)
         self.temp=tempfile.TemporaryDirectory(dir=base)
         self.root=Path(self.temp.name)
+        (self.root/'llvm-nm.exe').write_bytes(PE(['backend.dll','kernel32.dll']))
+        (self.root/'nm.exe').write_bytes(PE(['backend.dll','kernel32.dll']))
+        (self.root/'backend.dll').write_bytes(PE())
         self.clean=patch.dict(os.environ,{name:'' for name in UNSUPPORTED_COMPILER_ENV})
         self.clean.start()
         self.profile='offline-fixture-control'
@@ -199,11 +203,17 @@ class StandaloneAdmission(unittest.TestCase):
     def test_builder_command_is_fixed_local_only_and_unknown_modes_rejected(self):
         args=argparse.Namespace(powershell=self.root/'pwsh.exe',workspace_root=self.root,sdk_root=self.root,
             clang=self.root/'clang.exe',vulkan_headers=self.root,glslang=self.root/'glslang.exe',
-            native_tool=self.root/'packager.exe',cleanroom_libc=self.root/'libc.prx',fixture='corpus')
+            native_tool=self.root/'packager.exe',cleanroom_libc=self.root/'libc.prx',fixture='corpus',host_dll_root=self.root)
         command=[str(x) for x in standalone.builder_command(args,self.root/'driver.a',self.root/'fixture',self.root/'out')]
         self.assertIn('-NonInteractive',command)
         self.assertIn('-RadvArchive',command)
         self.assertIn('-SourceDirectory',command)
+        self.assertEqual(command[command.index('-HostDllRoot')+1],str(self.root))
+        for flag in ('-WorkspaceRoot','-OutDir','-SdkRoot','-Clang','-RadvArchive','-VulkanHeaders',
+                     '-Glslang','-NativeTool','-CleanroomLibc','-SourceDirectory','-HostDllRoot'):
+            self.assertTrue(Path(command[command.index(flag)+1]).is_absolute(),flag)
+        self.assertTrue(Path(command[0]).is_absolute())
+        self.assertTrue(Path(command[command.index('-File')+1]).is_absolute())
         for flag in ('-CompileOnly','-Deploy','-Run','-Network','-ExtraArchives','-LinkDefinitions'):
             self.assertNotIn(flag,command)
         required=[]

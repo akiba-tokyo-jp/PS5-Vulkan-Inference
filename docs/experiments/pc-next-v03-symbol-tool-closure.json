@@ -1,0 +1,101 @@
+{
+  "schema": "ps5-PC-host-symbol-tool-closure-followup-v1",
+  "date": "2026-10-23",
+  "id": "V03",
+  "branch": "pc-next/v03-symbol-tool-closure",
+  "control": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+  "code_commit": "70a26c4261e618a70e315a142b91fb94b39b43d7",
+  "report": "docs/experiments/pc-next-v03-symbol-tool-closure.md",
+  "status": "maintained_PC_tooling_corrected_focused_checks_passed",
+  "runtime_source_delta": false,
+  "source_sha256": {
+    "driver/mesa/host_tool_closure.py": "8b80b6355d9838f731e160f18b87bd755fdfef32154f92471af7fff207c5042c",
+    "driver/mesa/test_host_tool_closure.py": "a6e385758cd2b10505639d3279b235e7bdb27c38e803aa662aba0fcf177e7830",
+    "driver/mesa/build_standalone_artifact.py": "b3c7350286ed4fb881bc41b3e101d3f879ca4d2be799dba31fd95f05f95c562e",
+    "driver/mesa/build_development_profile.py": "adae01b3b950b5d4ae69479bfeaf1fa5c0a806602892d5a4b04ab5a060ef3d0e",
+    "driver/mesa/test_standalone_artifact.py": "c804705e1b965b0a806ef45c0ab5f4f93ed091ef0f2a6af490a4340f0cdd2041",
+    "benchmarks/vulkan_minimal/build.ps1": "68750fe9a9025c4caf8cfcd0c3681f666bcff9bd7277a641df1c75a0bdf62516"
+  },
+  "checked_worktree_sha256": {
+    "driver/mesa/host_tool_closure.py": "8b80b6355d9838f731e160f18b87bd755fdfef32154f92471af7fff207c5042c",
+    "driver/mesa/test_host_tool_closure.py": "a6e385758cd2b10505639d3279b235e7bdb27c38e803aa662aba0fcf177e7830",
+    "driver/mesa/build_standalone_artifact.py": "b3c7350286ed4fb881bc41b3e101d3f879ca4d2be799dba31fd95f05f95c562e",
+    "driver/mesa/build_development_profile.py": "adae01b3b950b5d4ae69479bfeaf1fa5c0a806602892d5a4b04ab5a060ef3d0e",
+    "driver/mesa/test_standalone_artifact.py": "c804705e1b965b0a806ef45c0ab5f4f93ed091ef0f2a6af490a4340f0cdd2041",
+    "benchmarks/vulkan_minimal/build.ps1": "68750fe9a9025c4caf8cfcd0c3681f666bcff9bd7277a641df1c75a0bdf62516"
+  },
+  "unchanged_compiler_identity_sources_sha256": {
+    "driver/mesa/build_provenance.py": "4c6ca584b9f81906c91a03616d310005dc5b326741afdd0558347a2e7cd13ab2",
+    "driver/mesa/toolchain_closure.py": "f0fab6f7b3582637c0e56a1c67bb8ce9d03de8569f150d0665035b18d41da6e5"
+  },
+  "checks": [
+    {
+      "kind": "focused_unittest",
+      "mode": "normal",
+      "tests": 39,
+      "passed": 39,
+      "skipped": 0,
+      "command": "python -m unittest test_host_tool_closure test_standalone_artifact test_development_profile test_toolchain_closure",
+      "working_directory": "driver/mesa",
+      "owned_Windows_junction_executed": true
+    },
+    {
+      "kind": "focused_unittest",
+      "mode": "optimized",
+      "tests": 39,
+      "passed": 39,
+      "skipped": 0,
+      "command": "python -O -m unittest test_host_tool_closure test_standalone_artifact test_development_profile test_toolchain_closure",
+      "working_directory": "driver/mesa",
+      "owned_Windows_junction_executed": true
+    },
+    {
+      "kind": "actual_PowerShell_AST_parse",
+      "errors": 0,
+      "statements": 115,
+      "optional_HostDllRoot_parameter": true
+    },
+    {
+      "kind": "actual_read_only_PE_import_closure",
+      "NM_PE_images": 4,
+      "packager_PE_images": 3,
+      "packager_adjacent_DLL_count": 0,
+      "compiler_identity_before": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+      "compiler_identity_after": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+      "unchanged": true,
+      "tools_executed": false
+    }
+  ],
+  "private_evidence": [
+    {
+      "path": ".local/v03-symbol-closure/actual-host-closure.private.json",
+      "sha256": "6a86f420d91d0b040d3846a44e3cdff5aec3e14a69b203209b4eb5ded20e840e"
+    }
+  ],
+  "controls": {
+    "NM_before_use_executable_and_transitive_local_PE_imports": true,
+    "DLL_namespace_includes_empty_executable_directory": true,
+    "canonical_executable_input_CWD_and_search_directories": true,
+    "standalone_child_interval": "Outer snapshot verifies before and after the complete child builder, including nested NM/packager calls, and at publication.",
+    "compiler_semantic_identity_schema_unchanged": true,
+    "manual_PowerShell_default_behavior_preserved": true
+  },
+  "limitations": [
+    "Windows system DLL imports are named but remain unhashed.",
+    "Arbitrary runtime-loaded plugins and OS loader state are unqualified.",
+    "Focused tool invocations use mocked subprocesses; actual installed tools were PE-read only.",
+    "Existing receipts retain their original validator revisions and initial before-use DLL-proof limitations. No retrospective before-use claim.",
+    "No 704-object, profile, compile, link or package operation was repeated."
+  ],
+  "forbidden_operations": {
+    "console_access": false,
+    "PS5_operations": false,
+    "native_driver_or_GPU_execution": false,
+    "CI": false,
+    "network": false,
+    "deployment": false,
+    "SDK_or_toolchain_writes": false,
+    "application_code_changes": false,
+    "persistent_caches_enabled": false
+  }
+}

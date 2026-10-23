@@ -12,6 +12,7 @@ import subprocess
 from build_checks import atomic_directory_output, require
 from build_idle_marker import PIN, ROOT, members
 from build_provenance import ControlInputSnapshot, capture_compilers, digest
+from host_tool_closure import capture_tool, inspect_symbols
 from cache_identity import BEFORE_NAME, PATCH_NAME, RELATIVE, compiler_inputs, derive
 from platform_contract import REQUIRED, REQUIRED_SYMBOLS, defined_functions, validate as validate_adapter
 from verify_cache_identity_build import validate as validate_identity
@@ -95,7 +96,7 @@ def bind_profile(directory, profile_name, expected_profile_hash, expected_revisi
         for relative in ADAPTER_SOURCES:
             controls.add(local_file(stage/'source',relative),'generic-adapter-source')
     require(bodies[0]==bodies[1],'The generic adapter changed between stages')
-    process=checked_process([nm,'--defined-only','--extern-only',archives[1]],controls,text=True)
+    process,symbol_tool=inspect_symbols(nm,archives[1],controls)
     symbols=defined_functions(process.stdout,MEMBER)
     require(REQUIRED_SYMBOLS<=symbols,'The actual adapter lacks strong checked ABI 3 symbols')
     for stage,body in zip((first_dir,final_dir),bodies):
@@ -122,7 +123,7 @@ def bind_profile(directory, profile_name, expected_profile_hash, expected_revisi
                 adapter_contract_sha256=digest(adapter),adapter_object_sha256=adapter['object_sha256'],
                 SDK_dependencies_sha256={key[4:]:value for key,value in
                     compiler_inputs(final)['dependency_inputs_sha256'].items() if key.startswith('sdk/')},
-                generic_ABI=3,cache_identity=validation)
+                generic_ABI=3,cache_identity=validation,symbol_tool=symbol_tool)
 
 
 def stage_fixture(kind, destination, controls):
@@ -163,7 +164,29 @@ def builder_command(args, archive, fixture, out):
             '-LogPath','/download0/abi3-local-only-log','-GoPath','/download0/abi3-local-only-permit',
             '-SdkRoot',args.sdk_root,'-Clang',args.clang,'-RadvArchive',archive,
             '-VulkanHeaders',args.vulkan_headers,'-Glslang',args.glslang,'-NativeTool',args.native_tool,
-            '-CleanroomLibc',args.cleanroom_libc,'-SourceDirectory',fixture]
+            '-CleanroomLibc',args.cleanroom_libc,'-SourceDirectory',fixture,
+            '-HostDllRoot',args.host_dll_root]
+
+
+def capture_builder_tools(args, controls):
+    # Canonical paths are also the paths supplied to the child PowerShell.
+    args.host_dll_root=(args.workspace_root/'toolchain/msys-clang64/clang64/bin').resolve()
+    nm=args.clang.with_name('llvm-nm.exe')
+    require(nm==nm.resolve() and args.clang.with_name('ld.lld.exe')==args.clang.with_name('ld.lld.exe').resolve(),
+            'The builder requires canonical compiler sibling tools')
+    tools={name:capture_tool(path,controls,cwd=args.host_dll_root,
+                             search_directories=[args.host_dll_root,args.clang.parent])
+           for name,path in (('symbol-tool',nm),('native-packager',args.native_tool))}
+    return {name:tool.proof for name,tool in tools.items()}
+
+
+def run_builder(args, command, controls, host_tools):
+    require(args.host_dll_root.is_absolute() and args.host_dll_root==args.host_dll_root.resolve(),
+            'The builder DLL directory must be canonical')
+    require(all(item['cwd']==str(args.host_dll_root) for item in host_tools.values()) and
+            host_tools['native-packager']['executable']==str(args.native_tool),
+            'The builder search context differs from its captured host tools')
+    checked_process(command,controls,log_directory=args.out,cwd=args.host_dll_root)
 
 
 def validate_outputs(out, controls, archive_sha):
@@ -224,21 +247,18 @@ def prepare(args):
                      'toolchain/llvm-mingw-20261006-ucrt-x86_64/LICENSE.TXT'):
         controls.add(local_file(args.workspace_root,relative),'local-build-license')
     controls.add(local_file(args.sdk_root,'.ps5-sdk-revision'),'public-SDK-revision')
-    # The existing builder explicitly prepends this package for host packager DLLs.
-    dll_root=args.workspace_root/'toolchain/msys-clang64/clang64/bin'
-    require(dll_root.is_dir(),'The explicit host packager DLL directory is unavailable')
-    controls.inventory(dll_root,'*.dll','local-host-packager-DLL')
+    host_tools=capture_builder_tools(args,controls)
     fixture=args.out/'fixture'
     stage_fixture(args.fixture,fixture,controls)
     command=builder_command(args,binding['archive'],fixture,args.out)
-    checked_process(command,controls,log_directory=args.out)
+    run_builder(args,command,controls,host_tools)
     artifacts=validate_outputs(args.out,controls,binding['archive_sha256'])
     controls.verify()
     revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     result=dict(schema='ps5-ABI3-standalone-local-artifact-v1',fixture=args.fixture,
         development_profile=args.profile,binding={key:value for key,value in binding.items() if key!='archive'},
         link_validator_revision=revision,builder_command=[str(item) for item in command],
-        input_sha256=controls.manifest(),artifact_sha256=artifacts,
+        input_sha256=controls.manifest(),host_tool_closure=host_tools,artifact_sha256=artifacts,
         persistent_caches_enabled=False,native_execution=False,console_access=False,
         deployment=False,network=False,CI=False,application_modified=False,
         qualification='Local compile/link/package only; no GPU or native runtime qualification')

@@ -16,6 +16,7 @@ param(
     [string]$Glslang,
     [string]$NativeTool,
     [string]$CleanroomLibc,
+    [string]$HostDllRoot,
     [string]$SourceDirectory = "$PSScriptRoot",
     [string[]]$ExtraIncludeDirectories = @(),
     [string[]]$ExtraArchives = @(),
@@ -47,7 +48,12 @@ if ($LogPath.Contains('..') -or $GoPath.Contains('..') -or $LogPath -eq $GoPath)
 $toolBin = Split-Path $compiler -Parent
 # This child build process needs the existing host packager's C++/zlib DLLs.
 # No machine/user PATH setting is changed.
-$env:PATH = "$workspace/toolchain/msys-clang64/clang64/bin;$toolBin;$env:PATH"
+if (!$HostDllRoot) {
+    $hostDllDirectory = "$workspace/toolchain/msys-clang64/clang64/bin"
+} else {
+    $hostDllDirectory = (Resolve-Path -LiteralPath $HostDllRoot).Path
+}
+$env:PATH = "$hostDllDirectory;$toolBin;$env:PATH"
 $linker = Join-Path $toolBin 'ld.lld.exe'
 $nm = Join-Path $toolBin 'llvm-nm.exe'
 New-Item -ItemType Directory -Path "$out/obj","$out/gen","$out/stubs" -Force | Out-Null
