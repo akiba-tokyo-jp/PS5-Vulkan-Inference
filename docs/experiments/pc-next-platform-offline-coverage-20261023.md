@@ -1,5 +1,13 @@
 # Platform lane: PC follow-on coverage, 2026-10-23
 
+The latest verified code is `9e95077`, with **152 normal and 152 optimized
+Python tests passed**. Independent review found four correction areas after
+the initial handoff. The five mandatory follow-up commits below are required;
+the initial 143-test cohort is retained as historical evidence and does not
+by itself qualify the corrected cases. No native/GPU admission gate changed.
+
+## Historical initial cohort
+
 All 11 assigned candidates now have executable PC checks. Fifteen independent
 verification units use separate `pc-next/*` branches with explicit parent
 controls. The machine-readable
@@ -56,3 +64,22 @@ caches remain disabled. Earlier failed fixture outputs remain private staging;
 successful artifacts are published only after their checks. Roll back an
 individual verification branch to its recorded parent control without changing
 the existing Vulkan execution path or application executables.
+
+## Mandatory independent-review corrections
+
+| Candidate | Required branch / commit | Finding and correction | Final PC checks |
+|---|---|---|---|
+| X05 | `pc-next/x05-stable-norm-correction` / `1b2884c` | Raw squared norms could underflow and falsely accept tiny errors. Scaled norms and exponent ratios preserve the gate for tiny/huge values. | 8 tests per mode, including subnormal and overflowing finite differences |
+| Q11 | `pc-next/q11-input-ownership-snapshot` / `627fc69` | Caller mutation changed accepted resource inventory. Immutable input tuple now controls execution and every cleanup/fault path. | 12 tests per mode, including replace/clear/append and released replacements |
+| X06 | `pc-next/x06-bounded-message-admission` / `726ff9a` | Hashing/serialization preceded primitive bounds and could escape the fault latch. A bounded owned snapshot is validated before hashing. | 8 tests per mode, including 3,000-deep and 100,000-entry malformed inputs, hash sentinel, and alias mutation |
+| V03/A02/X05 | `pc-next/v03-safe-corpus-paths` / `266cc6c` | Custom IDs could escape staging; shared safe portable ID and shader components now reject traversal, drive/UNC, reserved devices and excessive names before work. | 4 tests per mode at that control; all existing 13 IDs unchanged |
+| V03/A02 | `pc-next/v03-contained-shader-inventory` / `9e95077` | A safe shader basename also needs its resolved path inside the selected fixed shader inventory. Resolution is checked before work and again before use. | Final 5 path tests per mode; no compiler/output for escaped resolution |
+
+The final integrated lane suite passes 152 tests in each Python mode. The
+valid corpus was also prepared again after component hardening: 13 CPU cases
+and five actual compiled/validated shaders, private evidence
+`.local/v03corpus2/manifest.private.json`. These results remain CPU/artifact
+checks, with no GPU arithmetic or throughput claim. The JSON ledger preserves
+the original units/cohort and appends each correction's exact control, commit,
+checks, and mandatory follow-up relationships. An initial branch must include
+its listed correctness follow-ups before admission.

@@ -2,7 +2,7 @@
   "schema": "ps5-platform-PC-follow-on-coverage-v1",
   "date": "2026-10-23",
   "base_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
-  "code_head": "51169e6e9ec1b3be22328eb047682529d191cbd4",
+  "code_head": "9e950779de6a29c5f782eace3ec18dbb6dd56588",
   "lane_worktree": "validation-platform",
   "candidate_ids": [
     "A02",
@@ -19,8 +19,8 @@
   ],
   "all_assigned_ids_have_executable_PC_checks": true,
   "integrated_unit_suite": {
-    "normal_tests": 143,
-    "optimized_tests": 143,
+    "normal_tests": 152,
+    "optimized_tests": 152,
     "result": "passed",
     "manual_command": "python -B [-O] -m unittest discover -s driver/mesa -p test*.py"
   },
@@ -266,6 +266,83 @@
         "Floating C literals and integer-only arithmetic subtrees are deliberately unsupported."
       ],
       "native_backend_implemented": null
+    },
+    {
+      "candidate": "X05",
+      "branch": "pc-next/x05-stable-norm-correction",
+      "commit": "1b2884c0e030411aaa8f01e3694089f41622d67a",
+      "control_commit": "020273c9d74b011b8b53418d0e75f48900e58b38",
+      "scope": "Mandatory PC correctness correction",
+      "status": "implemented_PC_verified_mandatory_followup",
+      "review_finding": "Raw squared norms underflowed and falsely passed [1e-200] versus [0].",
+      "correction": "Scaled norm factors and mantissa/exponent ratios; finite opposite extremes handled with half-difference exponent.",
+      "checks": "8 tests normal and optimized; smallest subnormal/tiny/huge/zero/nonfinite and GPU A/B regressions",
+      "private_artifacts": [],
+      "remaining_gates": [
+        "All prior native/public ABI/performance gates remain unchanged; no GPU/PS5 qualification."
+      ]
+    },
+    {
+      "candidate": "Q11",
+      "branch": "pc-next/q11-input-ownership-snapshot",
+      "commit": "627fc693d85a73ca60333f207f1d24a037a85f6d",
+      "control_commit": "1b2884c0e030411aaa8f01e3694089f41622d67a",
+      "scope": "Mandatory PC correctness correction",
+      "status": "implemented_PC_verified_mandatory_followup",
+      "review_finding": "Caller-owned mutable input lists could change accepted ownership and leak original tickets.",
+      "correction": "Snapshot immutable input tuple before ownership; execution/completion/fault/close share that inventory.",
+      "checks": "12 tests normal and optimized; caller replace/clear/append and released replacement buffer lifetime cases",
+      "private_artifacts": [],
+      "remaining_gates": [
+        "All prior native/public ABI/performance gates remain unchanged; no GPU/PS5 qualification."
+      ]
+    },
+    {
+      "candidate": "X06",
+      "branch": "pc-next/x06-bounded-message-admission",
+      "commit": "726ff9acc4e18194ed534f26fa61485376c64843",
+      "control_commit": "627fc693d85a73ca60333f207f1d24a037a85f6d",
+      "scope": "Mandatory PC correctness correction",
+      "status": "implemented_PC_verified_mandatory_followup",
+      "review_finding": "Hashing serialized nested/oversized payloads before bounded primitive checks and could bypass the failure latch.",
+      "correction": "Validate exact bounded primitive fields and owned row snapshot before hashing; normalize/latch malformed-input errors.",
+      "checks": "8 tests normal and optimized; 3000-deep values,100000-entry shapes/digests,large ints,nonfinite/custom values,hashing sentinel and alias mutations",
+      "private_artifacts": [],
+      "remaining_gates": [
+        "All prior native/public ABI/performance gates remain unchanged; no GPU/PS5 qualification."
+      ]
+    },
+    {
+      "candidate": "V03",
+      "branch": "pc-next/v03-safe-corpus-paths",
+      "commit": "266cc6c99b6af02c560e2b2e473cabd53f8e6f4c",
+      "control_commit": "726ff9acc4e18194ed534f26fa61485376c64843",
+      "scope": "Mandatory PC correctness correction",
+      "status": "implemented_PC_verified_mandatory_followup",
+      "review_finding": "Custom corpus IDs could traverse or use absolute paths outside atomic staging; shader components also lacked a shared portable bound.",
+      "correction": "Validate all safe bounded portable ID/.comp components and resolved case destinations before compiler/data/output.",
+      "checks": "4 tests normal and optimized at this commit; existing13 IDs plus traversal/absolute/drive/UNC/reserved rejection before any compiler/data/output",
+      "private_artifacts": [],
+      "remaining_gates": [
+        "All prior native/public ABI/performance gates remain unchanged; no GPU/PS5 qualification."
+      ]
+    },
+    {
+      "candidate": "V03",
+      "branch": "pc-next/v03-contained-shader-inventory",
+      "commit": "9e950779de6a29c5f782eace3ec18dbb6dd56588",
+      "control_commit": "266cc6c99b6af02c560e2b2e473cabd53f8e6f4c",
+      "scope": "Mandatory PC correctness correction",
+      "status": "implemented_PC_verified_mandatory_followup",
+      "review_finding": "Safe shader names additionally need resolved-source containment under the fixed selected shader inventory.",
+      "correction": "Resolve/check every shader before work and again before use.",
+      "checks": "Final5 path tests normal and optimized; escaping shader resolution invokes no compiler and creates no output/staging",
+      "private_artifacts": [
+        ".local/v03corpus2/manifest.private.json"
+      ],
+      "remaining_gates": [
+        "All prior native/public ABI/performance gates remain unchanged; no GPU/PS5 qualification."
+      ]
     }
   ],
   "foreign_common_control": {
@@ -284,5 +361,44 @@
   "CI": false,
   "persistent_shader_pipeline_caches": "disabled",
   "failure_artifacts_policy": "Earlier unsuccessful fixture runs remain private incomplete staging; no failed outputs are published.",
-  "final_native_admission": "PS5 access is prohibited. Every native timing/quality/stability claim requires separate authorization and actual hardware qualification."
+  "final_native_admission": "PS5 access is prohibited. Every native timing/quality/stability claim requires separate authorization and actual hardware qualification.",
+  "initial_verification_record": {
+    "code_head": "51169e6e9ec1b3be22328eb047682529d191cbd4",
+    "ledger_commit": "020273c9d74b011b8b53418d0e75f48900e58b38",
+    "integrated_unit_suite": {
+      "normal_tests": 143,
+      "optimized_tests": 143,
+      "result": "passed",
+      "manual_command": "python -B [-O] -m unittest discover -s driver/mesa -p test*.py"
+    },
+    "note": "Historical initial cohort; mandatory independent-review corrections below are required."
+  },
+  "mandatory_followups": {
+    "X05": [
+      "1b2884c0e030411aaa8f01e3694089f41622d67a",
+      "266cc6c99b6af02c560e2b2e473cabd53f8e6f4c"
+    ],
+    "Q11": [
+      "627fc693d85a73ca60333f207f1d24a037a85f6d"
+    ],
+    "X06": [
+      "726ff9acc4e18194ed534f26fa61485376c64843"
+    ],
+    "V03": [
+      "266cc6c99b6af02c560e2b2e473cabd53f8e6f4c",
+      "9e950779de6a29c5f782eace3ec18dbb6dd56588"
+    ],
+    "A02": [
+      "266cc6c99b6af02c560e2b2e473cabd53f8e6f4c",
+      "9e950779de6a29c5f782eace3ec18dbb6dd56588"
+    ]
+  },
+  "initial_records_preserved": true,
+  "verification_units": 20,
+  "valid_corpus_reprepared_after_path_component_fix": {
+    "cases": 13,
+    "compiled_validated_shaders": 5,
+    "artifact": ".local/v03corpus2/manifest.private.json",
+    "GPU_execution": false
+  }
 }
