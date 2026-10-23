@@ -5,9 +5,10 @@ import hashlib
 from pathlib import Path
 import tempfile
 import unittest
+import struct
 
 from build_checks import BuildInputError
-from platform_contract import ABI, REQUIRED, REQUIRED_SYMBOLS, SCHEMA, validate
+from platform_contract import ABI, REQUIRED, REQUIRED_SYMBOLS, SCHEMA, defined_functions, validate
 
 
 class ContractTests(unittest.TestCase):
@@ -18,7 +19,10 @@ class ContractTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.source = self.root / 'adapter.c'
         self.source.write_text('/* MIT: host adapter fixture. */\n')
-        self.body = b'host-only adapter object fixture'
+        body = bytearray(64)
+        body[:6] = b'\x7fELF\x02\x01'
+        struct.pack_into('<HH', body, 16, 1, 62)
+        self.body = bytes(body)
         self.value = dict(schema=SCHEMA, abi=ABI, capabilities=sorted(REQUIRED),
                           object_sha256=hashlib.sha256(self.body).hexdigest(),
                           address32_hi=2, page_bytes=16384, gpu_address_bits=47,
@@ -50,6 +54,17 @@ class ContractTests(unittest.TestCase):
         self.source.write_text('changed\n')
         with self.assertRaises(BuildInputError):
             validate(self.value, self.body, REQUIRED_SYMBOLS, self.root)
+
+    def test_only_strong_functions_from_selected_member(self):
+        text = 'adapter.o:\n0000 T real\n0000 W weak\n0000 D data\n U undefined\nother.o:\n0000 T unrelated\n'
+        self.assertEqual(defined_functions(text, 'adapter.o'), {'real'})
+
+    def test_wrong_object_architecture(self):
+        body = bytearray(self.body)
+        struct.pack_into('<H', body, 18, 183)
+        value = dict(self.value, object_sha256=hashlib.sha256(body).hexdigest())
+        with self.assertRaises(BuildInputError):
+            validate(value, bytes(body), REQUIRED_SYMBOLS, self.root)
 
 
 if __name__ == '__main__':

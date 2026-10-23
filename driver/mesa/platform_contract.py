@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import struct
 
 from build_checks import require
 from build_idle_marker import members
@@ -25,6 +26,9 @@ def validate(value, body, symbols, source_root):
             'The adapter is missing a required capability')
     require(REQUIRED_SYMBOLS <= set(symbols),
             'The adapter object does not define the required ABI symbols')
+    require(len(body) >= 64 and body[:6] == b'\x7fELF\x02\x01' and
+            struct.unpack_from('<HH', body, 16) == (1, 62),
+            'The adapter must be a 64-bit little-endian x86-64 relocatable ELF object')
     require(value.get('object_sha256') == hashlib.sha256(body).hexdigest(),
             'The adapter object differs from its manifest')
     require(value.get('address32_hi') == 2 and value.get('page_bytes') == 16384
@@ -48,6 +52,19 @@ def validate(value, body, symbols, source_root):
                 native_runtime_qualified=False, console_execution=False, CI=False)
 
 
+def defined_functions(text, member):
+    active = False
+    symbols = set()
+    for line in text.splitlines():
+        if line.rstrip().endswith(':'):
+            active = line.strip().rstrip(':') == member
+        elif active:
+            parts = line.split()
+            if len(parts) >= 3 and parts[-2] == 'T':
+                symbols.add(parts[-1])
+    return symbols
+
+
 def main(args):
     objects = members(args.archive, with_content=True)
     key = (args.member, 0)
@@ -57,13 +74,7 @@ def main(args):
                              str(args.archive)], capture_output=True, text=True, check=True)
     # Restrict symbols to the selected member; an unrelated archive member is
     # not proof that the preserved adapter implements the callback contract.
-    active = False
-    symbols = set()
-    for line in result.stdout.splitlines():
-        if line.rstrip().endswith(':'):
-            active = line.strip().rstrip(':') == args.member
-        elif active and line.split():
-            symbols.add(line.split()[-1])
+    symbols = defined_functions(result.stdout, args.member)
     value = json.loads(args.manifest.read_text(encoding='utf-8'))
     print(json.dumps(validate(value, objects[key], symbols, args.source_root)))
 
