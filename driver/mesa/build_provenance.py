@@ -11,7 +11,8 @@ from build_checks import require
 
 UNSUPPORTED_COMPILER_ENV=('CPATH','C_INCLUDE_PATH','CPLUS_INCLUDE_PATH','OBJC_INCLUDE_PATH',
     'OBJCPLUS_INCLUDE_PATH','CL','_CL_','CCC_OVERRIDE_OPTIONS','COMPILER_PATH','GCC_EXEC_PREFIX',
-    'SDKROOT','INCLUDE','LIB','LIBPATH','SOURCE_DATE_EPOCH')
+    'SDKROOT','INCLUDE','LIB','LIBPATH','SOURCE_DATE_EPOCH','CCACHE',
+    'CLANG_CONFIG_FILE_SYSTEM_DIR','CLANG_CONFIG_FILE_USER_DIR')
 
 
 def verify_compiler_environment():
@@ -30,6 +31,11 @@ def file_digest(path):
         return hashlib.file_digest(stream,'sha256').hexdigest()
 
 
+def file_state(path):
+    value=Path(path).stat()
+    return (value.st_size,value.st_mtime_ns,value.st_ino,value.st_dev)
+
+
 def capture_compilers(paths, snapshot):
     """Allow one compiler binary exposed through sibling Clang C/C++ drivers."""
     paths={Path(path) for path in paths}
@@ -46,7 +52,11 @@ def capture_compilers(paths, snapshot):
     identities={snapshot.sha256(path) for path in paths}
     require(len(identities)==1,
             'Clang C/C++ drivers must contain the same compiler binary')
-    return identities.pop()
+    from toolchain_closure import capture_package
+    primary=identities.pop()
+    closure=capture_package(sorted(paths)[0],snapshot)
+    snapshot.compiler_toolchain_closure=closure
+    return digest(dict(primary_driver_sha256=primary,toolchain_closure=closure))
 
 
 class ControlInputSnapshot:
@@ -54,6 +64,8 @@ class ControlInputSnapshot:
     def __init__(self):
         self.files={}
         self.groups={}
+        self.inventories=[]
+        self.toolchain_metadata_checks=0
         verify_compiler_environment()
 
     def _record(self,path,value,role):
@@ -62,20 +74,25 @@ class ControlInputSnapshot:
             require(self.files[path]['sha256']==value,'Build control input changed: '+str(path))
             self.files[path]['roles'].add(role)
         else:
-            self.files[path]=dict(sha256=value,roles={role})
+            self.files[path]=dict(sha256=value,roles={role},file_state=file_state(path))
         return path
 
     def read(self,path,role):
         path=Path(path).resolve()
         require(path.is_file(),'Build control input is unavailable: '+str(path))
+        before=file_state(path)
         data=path.read_bytes()
+        require(before==file_state(path),'Build control input changed while reading: '+str(path))
         self._record(path,hashlib.sha256(data).hexdigest(),role)
         return data
 
     def add(self,path,role):
         path=Path(path).resolve()
         require(path.is_file(),'Build control input is unavailable: '+str(path))
-        self._record(path,file_digest(path),role)
+        before=file_state(path)
+        value=file_digest(path)
+        require(before==file_state(path),'Build control input changed while hashing: '+str(path))
+        self._record(path,value,role)
 
     def build_tools(self,directory):
         directory=Path(directory).resolve()
@@ -85,17 +102,37 @@ class ControlInputSnapshot:
         for path in paths:
             self.add(path,'build-tool-source')
 
+    def inventory(self,directory,pattern,role,recursive=False):
+        directory=Path(directory).resolve()
+        paths={path.resolve() for path in (directory.rglob(pattern) if recursive else directory.glob(pattern)) if path.is_file()}
+        entry=(directory,pattern,recursive,paths)
+        if entry not in self.inventories:
+            self.inventories.append(entry)
+        for path in paths:
+            if path not in self.files:
+                self.add(path,role)
+        return paths
+
     def sha256(self,path):
         path=Path(path).resolve()
         require(path in self.files,'Build control input was not captured before use')
         return self.files[path]['sha256']
 
-    def verify(self):
+    def verify(self,compile_step=False):
+        if compile_step:
+            self.toolchain_metadata_checks+=1
         verify_compiler_environment()
         for directory,paths in self.groups.items():
             require(set(directory.glob('*.py'))==paths,'Build tool source inventory changed')
+        for directory,pattern,recursive,paths in self.inventories:
+            current={path.resolve() for path in (directory.rglob(pattern) if recursive else directory.glob(pattern)) if path.is_file()}
+            require(current==paths,'Toolchain resource/config inventory changed')
         for path,record in self.files.items():
-            require(path.is_file() and file_digest(path)==record['sha256'],
+            require(path.is_file(),'Build control input is unavailable: '+str(path))
+            if compile_step and all(role.startswith('toolchain-') for role in record['roles']):
+                require(file_state(path)==record['file_state'],'Toolchain metadata changed during compilation: '+str(path))
+                continue
+            require(file_digest(path)==record['sha256'],
                     'Build control input changed: '+str(path))
 
     def manifest(self):
@@ -194,6 +231,11 @@ def capture(root,source,overlay,compile_database,selected,commands,patches,defin
                 downstream_tracked_dirty=bool(dirty),downstream_diff_sha256=hashlib.sha256(dirty).hexdigest(),
                 compile_database_sha256=control_inputs.sha256(compile_database),
                 compiler_sha256=compiler_identity,
+                compiler_toolchain_closure=getattr(control_inputs,'compiler_toolchain_closure',None),
+                toolchain_verification=dict(global_boundaries='full-content-hashes',
+                    per_compile='metadata-for-toolchain-roles; content-hashes-for-other-controls',
+                    metadata_checks_used=control_inputs.toolchain_metadata_checks,
+                    actual_TU_header_inputs='separately-content-hashed-from-compiler-dependencies'),
                 build_tool_sources_sha256={p.name:control_inputs.sha256(p)
                     for p in sorted((root/'driver/mesa').glob('*.py'))},
                 archiver_sha256=control_inputs.sha256(llvm_ar),public_sdk_revision=sdk_revision,
