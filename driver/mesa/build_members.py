@@ -11,7 +11,7 @@ import subprocess
 
 from build_checks import require,atomic_directory_output
 from build_idle_marker import ARCHIVE_SHA,PIN,ROOT,members,run,sha,windows_argv
-from build_plan import changed_paths,dependency_report,overlay_command,select_closure,source_entries
+from build_plan import changed_paths,dependency_report,make_dependencies,overlay_command,select_closure,source_entries
 from build_provenance import capture,prefix_maps
 
 
@@ -82,33 +82,41 @@ def build(args):
         wanted.add(item['source'])
         wanted.update(p for p in item['dependencies'] if p.is_relative_to(source))
     tracked=set(run(['git','-C',source,'ls-files','-z']).decode().split('\0'))
-    original_inputs=pinned_sources(source,{p.relative_to(source).as_posix() for p in wanted
-        if p.is_relative_to(source) and p.relative_to(source).as_posix() in tracked})
     external_inputs={}
-    for path in sorted(wanted):
-        if not path.is_relative_to(source):
-            continue
-        rel=path.relative_to(source).as_posix()
-        if not path.exists():
-            require(rel in paths,'Missing source dependency')
-            continue
-        if rel not in original_inputs:
-            external_inputs[str(path)]=sha(path)
-            continue
-        original=original_inputs[rel]
-        require(path.read_bytes().replace(b'\r\n',b'\n')==original.replace(b'\r\n',b'\n'),
-                'Source dependency differs from the pin: '+rel)
-        target=work/rel
-        target.parent.mkdir(parents=True,exist_ok=True)
-        target.write_bytes(original)
-        source_hashes[rel]=hashlib.sha256(original).hexdigest()
+    def copy_sources(candidates):
+        relative={p.relative_to(source).as_posix() for p in candidates if p.is_relative_to(source)}
+        originals=pinned_sources(source,{p for p in relative if p in tracked and p not in source_hashes})
+        copied=False
+        for rel in sorted(relative):
+            path=source/rel
+            if not path.exists():
+                require(rel in paths,'Missing source dependency')
+                continue
+            if rel in source_hashes:
+                continue
+            if rel not in originals:
+                external_inputs[str(path)]=sha(path)
+                continue
+            original=originals[rel]
+            require(path.read_bytes().replace(b'\r\n',b'\n')==original.replace(b'\r\n',b'\n'),
+                    'Source dependency differs from the pin: '+rel)
+            target=work/rel
+            require(not target.exists(),'Fresh dependency would overwrite a patched overlay source')
+            target.parent.mkdir(parents=True,exist_ok=True)
+            target.write_bytes(original)
+            source_hashes[rel]=hashlib.sha256(original).hexdigest()
+            copied=True
+        return copied
+    copy_sources(wanted)
     for patch in patches:
         cmd=['git','apply','--directory',work.relative_to(ROOT).as_posix(),patch]
         run(cmd[:2]+['--check']+cmd[2:],ROOT)
         run(cmd,ROOT)
     objects,commands,rebuilt=[],[],[]
     dependency_paths=set().union(*(item['dependencies'] | {item['source']} for item in selected.values()))
+    dependency_paths.update(path for path in work.rglob('*') if path.is_file())
     dependency_snapshot={str(p):sha(p) for p in dependency_paths}
+    closure_passes={}
     for key,item in sorted(selected.items()):
         entry=item['entry']
         command=overlay_command(item['command'],entry['directory'],source,work)
@@ -118,8 +126,11 @@ def build(args):
         obj=out/name if key[1]==0 else out/('occurrence-'+str(key[1]))/name
         obj.parent.mkdir(parents=True,exist_ok=True)
         command[command.index('-o')+1]=str(obj)
+        depfile=obj.with_suffix(obj.suffix+'.d')
         if '-MF' in command:
-            command[command.index('-MF')+1]=str(out/(name+'.d'))
+            command[command.index('-MF')+1]=str(depfile)
+        else:
+            command+=['-MD','-MF',str(depfile)]
         implementation=item['source']
         compiled=work/implementation.relative_to(source) if implementation.is_relative_to(source) else implementation
         if not compiled.exists():
@@ -131,9 +142,28 @@ def build(args):
             command.append('-D'+define)
         sdk=Path(command[command.index('-isysroot')+1]) if '-isysroot' in command else None
         command+=prefix_maps(source,work,args.compile_commands.parent,sdk)
-        proc=subprocess.run(command,cwd=entry['directory'],capture_output=True)
-        (out/(name+'.private.log')).write_bytes(proc.stdout+proc.stderr)
-        require(proc.returncode==0,proc.stderr.decode('utf-8','replace')[-3500:])
+        for attempt in range(4):
+            require(dependency_snapshot=={str(p):sha(p) for p in dependency_paths},
+                    'A compilation dependency changed before preparation')
+            proc=subprocess.run(command,cwd=entry['directory'],capture_output=True)
+            obj.with_suffix(obj.suffix+'.pass-'+str(attempt)+'.private.log').write_bytes(proc.stdout+proc.stderr)
+            require(proc.returncode==0,proc.stderr.decode('utf-8','replace')[-3500:])
+            require(dependency_snapshot=={str(p):sha(p) for p in dependency_paths},
+                    'A compilation dependency changed during preparation')
+            fresh=make_dependencies(depfile.read_text(encoding='utf-8'),entry['directory'])
+            copied=copy_sources(fresh)
+            additional=fresh-dependency_paths
+            additional.update(path for path in work.rglob('*') if path.is_file() and path not in dependency_paths)
+            for path in additional:
+                dependency_snapshot[str(path)]=sha(path)
+            dependency_paths.update(additional)
+            if not copied and not additional:
+                break
+        else:
+            require(False,'Compiler dependency closure did not stabilize in four passes')
+        closure_passes[name+'#'+str(key[1])]=attempt+1
+        item['dependencies']=fresh
+        item['source']=compiled
         objects.append(obj)
         commands.append(command)
         rebuilt.append(list(key))
@@ -158,6 +188,7 @@ def build(args):
         rebuilt_members=rebuilt,original_source_sha256=source_hashes,patched_paths=sorted(paths),
         external_source_dependencies_sha256=external_inputs,
         dependency_closure_used=dependencies is not None,dependency_report_sha256=sha(report) if report else None,
+        fresh_compiler_dependencies=True,dependency_closure_passes=closure_passes,
         rebuild_all=rebuild_all,patches=[dict(name=p.name,sha256=sha(p)) for p in patches],
         experimental_defines=args.define,commands=commands,source_checkout_modified=False,
         provenance=provenance,

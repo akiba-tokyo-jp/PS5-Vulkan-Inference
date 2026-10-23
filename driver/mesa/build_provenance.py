@@ -76,7 +76,10 @@ def capture(root,source,overlay,compile_database,selected,commands,patches,defin
     for item in selected.values():
         for path in item['dependencies'] | {item['source']}:
             require(path.is_file(),'Compilation dependency is unavailable')
-            inputs[canonical_path(path,roots)]=file_digest(path)
+            key=canonical_path(path,roots).replace('overlay/','mesa/',1)
+            value=file_digest(path)
+            require(key not in inputs or inputs[key]==value,'Conflicting canonical dependency contents')
+            inputs[key]=value
     patched={}
     for patch in patches:
         from build_plan import changed_paths
