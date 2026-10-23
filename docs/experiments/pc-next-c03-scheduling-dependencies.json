@@ -1,0 +1,35 @@
+{
+  "schema": "ps5-compiler-pc-next-result-v1",
+  "candidate": "C03",
+  "branch": "pc-next/c03-scheduling-dependencies",
+  "control": "1c5a7ec",
+  "base": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "status": "expanded_actual_aco_scheduling_corpus_existing_policy_retained",
+  "checks": {
+    "actual_aco_arms": 60,
+    "scheduler_pairs": 30,
+    "smaller_encoded_pairs": 6,
+    "fewer_wait_pairs": 2,
+    "all_cpu_graph_oracles_equal": true
+  },
+  "shapes": [
+    "independent loads/long live set",
+    "dependent-address load chain",
+    "interleaved ALU/load liveness",
+    "ordered volatile aliasing buffer stores and loads",
+    "uniform cross-block branch and live set"
+  ],
+  "artifact": ".local/pc-c03-dependencies-1",
+  "runtime_source_delta": false,
+  "patches": [],
+  "remaining": [
+    "Conditional/divergent CFG and broader memory schedules remain open",
+    "Finite model memory oracle does not qualify hardware ordering or performance",
+    "No specific better scheduling constant established"
+  ],
+  "PS5_access": false,
+  "native_execution": false,
+  "CI": false,
+  "persistent_caches_enabled": false
+}
