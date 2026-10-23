@@ -34,20 +34,45 @@ class PartitionJob:
     def accept(self,message):
         if self.failed: raise AdmissionError('Partition job already faulted')
         try:
+            fields={'id','epoch','first','last','rows','sha256'}
+            if type(message)!=dict or len(message)!=len(fields) or any(type(key)!=str for key in message) or set(message)!=fields:
+                raise ValueError('Invalid primitive message fields')
             node=message['id']
             task=self.tasks[node] if type(node)==int and 0<=node<len(self.tasks) else None
-            valid=(task is not None and set(message)=={'id','epoch','first','last','rows','sha256'} and
-                all(message[field]==task[field] for field in task) and seal(message)['sha256']==message['sha256'] and
-                len(message['rows'])==task['last']-task['first'] and
-                all(len(row)==self.n and all(math.isfinite(v) for v in row) for row in message['rows']))
-            if not valid: raise ValueError('Partition message failed validation')
-            if node in self.received and self.received[node]!=message:
+            if task is None or any(type(message[field])!=int or message[field]!=task[field] for field in task):
+                raise ValueError('Invalid/stale partition identity')
+            supplied_hash=message['sha256']
+            if type(supplied_hash)!=str or len(supplied_hash)!=64 or any(c not in '0123456789abcdef' for c in supplied_hash):
+                raise ValueError('Invalid digest representation')
+            source_rows=message['rows']
+            row_count=task['last']-task['first']
+            if type(source_rows)!=list or len(source_rows)!=row_count:
+                raise ValueError('Invalid bounded row inventory')
+            rows=[]
+            for r in range(row_count):
+                source_row=source_rows[r]
+                if type(source_row)!=list or len(source_row)!=self.n:
+                    raise ValueError('Invalid bounded row extent')
+                row=[]
+                for c in range(self.n):
+                    value=source_row[c]
+                    # Exact primitives only; bounded integers avoid unbounded
+                    # decimal serialization and custom numeric callbacks.
+                    if type(value) not in (int,float) or (type(value)==int and value.bit_length()>63) or not math.isfinite(value):
+                        raise ValueError('Invalid bounded primitive scalar')
+                    row.append(value)
+                rows.append(row)
+            # Hash and retain only this bounded owned snapshot. No serialization
+            # or recursive traversal of the original caller structure occurs.
+            snapshot=dict(task,rows=rows,sha256=supplied_hash)
+            if seal(snapshot)['sha256']!=supplied_hash:
+                raise ValueError('Partition digest mismatch')
+            if node in self.received and self.received[node]!=snapshot:
                 raise ValueError('Conflicting duplicate partition')
-        except (KeyError,TypeError,ValueError,OverflowError):
+        except (KeyError,TypeError,ValueError,OverflowError,IndexError,RecursionError,MemoryError):
             self.failed=True
             raise AdmissionError('Invalid/stale/corrupt partition; no result publication') from None
-        # Snapshot ownership; a caller cannot mutate an accepted message later.
-        self.received[node]=json.loads(json.dumps(message))
+        self.received[node]=snapshot
 
     def finish(self):
         if self.failed or len(self.received)!=len(self.tasks):
