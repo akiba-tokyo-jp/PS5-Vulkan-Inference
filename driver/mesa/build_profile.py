@@ -6,6 +6,7 @@ The profile selects driver/compiler mechanisms, never a model or application.
 No deployment, console access, GPU execution or CI is performed.
 """
 import argparse
+from archive_layout import require_same_member_layout
 from build_checks import require, atomic_directory_output, atomic_file_output
 import json
 from pathlib import Path
@@ -71,7 +72,7 @@ def prepare(args):
     manifest = json.loads(manifest_path.read_text())
     require(set(map(tuple, manifest['changed_members'])) == {(name, 0) for name in changed_sources}, 'Invalid driver input or output: build_profile.py:55')
     after = members(args.out / 'libvulkan_radeon.experimental.a')
-    require(before.keys() == after.keys(), 'Invalid driver input or output: build_profile.py:57')
+    require_same_member_layout(before,after)
     require(all((before[key] == after[key] for key in before if key[0] not in changed_sources)), 'Invalid driver input or output: build_profile.py:58')
     manifest.update(profile=args.profile, model_or_application_specific_rules=False,
                     client_platform_allocator_members_preserved=True,

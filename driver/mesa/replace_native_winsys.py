@@ -5,6 +5,7 @@
 Manual local archive preparation only. No deployment, application launch or CI.
 """
 import argparse
+from archive_layout import require_same_member_layout
 from build_checks import require, atomic_directory_output, atomic_file_output
 import json
 from pathlib import Path
@@ -38,7 +39,7 @@ def prepare(a):
     archive = a.driver_build/'libvulkan_radeon.idle-marker.a'
     require(sha(archive) == manifest['candidate_archive_sha256'], 'Invalid driver input or output: replace_native_winsys.py:33')
     changed = members(archive)
-    require(changed.keys() == reference.keys(), 'Invalid driver input or output: replace_native_winsys.py:35')
+    require_same_member_layout(reference,changed)
     require([k for k in reference if reference[k] != changed[k]] == [(MEMBER, 0)], 'Invalid driver input or output: replace_native_winsys.py:36')
     obj = a.driver_build/MEMBER
     require(sha(obj) == changed[MEMBER, 0], 'Invalid driver input or output: replace_native_winsys.py:38')
@@ -47,7 +48,7 @@ def prepare(a):
     shutil.copyfile(a.native_archive, a.out)
     run([a.llvm_ar, 'r', a.out, obj])
     after = members(a.out)
-    require(before.keys() == after.keys(), 'Invalid driver input or output: replace_native_winsys.py:44')
+    require_same_member_layout(before,after)
     require([k for k in before if before[k] != after[k]] == [(MEMBER, 0)], 'Invalid driver input or output: replace_native_winsys.py:45')
     require(sha(a.native_archive) == original_digest, 'Invalid driver input or output: replace_native_winsys.py:46')
     print(json.dumps(dict(schema='ps5-native-winsys-replacement-v1', mesa_commit=PIN,

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Manually rebuild the dependency closure of pinned Mesa archive members."""
 import argparse
+from archive_layout import require_same_member_layout
 import hashlib
 import json
 from pathlib import Path
@@ -203,7 +204,7 @@ def build(args):
         run([args.llvm_ar,'r',archive,*objects])
     after=members(archive)
     controls.verify()
-    require(before.keys()==after.keys(),'Archive member layout changed')
+    require_same_member_layout(before,after)
     changed=[k for k in before if before[k]!=after[k]]
     require(set(changed)<=set(selected),'An unselected archive member changed')
     require(sha(args.archive)==expected,'Original archive changed during preparation')
