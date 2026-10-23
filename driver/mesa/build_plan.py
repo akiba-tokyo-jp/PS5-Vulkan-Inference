@@ -1,0 +1,122 @@
+# SPDX-License-Identifier: MIT
+"""Dependency closure for manual source overlays; never invoke a build graph."""
+from pathlib import Path, PurePosixPath
+from functools import lru_cache
+import hashlib
+import re
+
+from build_checks import require
+
+
+def changed_paths(text):
+    paths=set()
+    for old,new in re.findall(r'^--- (\S+)\n\+\+\+ (\S+)\n',text,re.M):
+        require(new.startswith('b/'),'Deleted sources are not supported')
+        path=new[2:]
+        parts=PurePosixPath(path)
+        require(not parts.is_absolute() and '..' not in parts.parts and '\\' not in path,
+                'Patch path escapes the source overlay')
+        require(path.startswith('src/amd/') and parts.suffix in ('.c','.cpp','.h'),
+                'Patch must modify an AMD source or header')
+        require(old in ('a/'+path,'/dev/null'),'Renames require a reviewed build plan')
+        paths.add(path)
+    require(paths,'Patch has no supported source changes')
+    return paths
+
+
+@lru_cache(maxsize=None)
+def absolute(path,directory):
+    path=Path(path)
+    return (path if path.is_absolute() else Path(directory)/path).resolve()
+
+
+def dependency_report(text,build_directory):
+    """Parse captured `ninja -t deps` output without starting Ninja or CI."""
+    result,current,expected={},None,0
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        if not line.startswith(' '):
+            match=re.fullmatch(r'(.*): #deps (\d+), .* \((VALID|STALE)\)',line)
+            require(match,'Malformed dependency report header')
+            if current is not None:
+                require(len(result[current])==expected,'Truncated dependency record')
+            current=absolute(match[1],build_directory)
+            expected=int(match[2])
+            require(match[3]=='VALID','Stale dependencies cannot qualify a header rebuild')
+            require(current not in result,'Duplicate dependency record')
+            result[current]=set()
+        else:
+            require(current is not None,'Dependency has no output record')
+            result[current].add(absolute(line.strip(),build_directory))
+    if current is not None:
+        require(len(result[current])==expected,'Truncated dependency record')
+    return result
+
+
+def source_entries(entries,archive_members,argv):
+    mapped={}
+    for entry in entries:
+        command=list(entry['arguments']) if 'arguments' in entry else argv(entry['command'])
+        require('-o' in command and '-c' in command,'Compile entry lacks output or source')
+        output=absolute(command[command.index('-o')+1],entry['directory'])
+        matching=[key for key in archive_members if key[0]==output.name]
+        if not matching:
+            continue
+        if len(matching)>1:
+            require(output.is_file(),'Duplicate member requires an existing reference object')
+            digest=hashlib.sha256(output.read_bytes()).hexdigest()
+            matching=[key for key in matching if archive_members[key]==digest]
+            require(len(matching)==1,'Duplicate archive occurrence is ambiguous')
+        key=matching[0]
+        selected=dict(entry=entry,command=command,output=output,
+                      source=absolute(entry['file'],entry['directory']))
+        if key in mapped:
+            previous=mapped[key]
+            if previous['source']==selected['source'] and previous['command']==selected['command']:
+                continue
+            old_exists,new_exists=previous['output'].is_file(),output.is_file()
+            require(old_exists!=new_exists,'Ambiguous compile entries for '+output.name)
+            if old_exists:
+                continue
+        mapped[key]=selected
+    return mapped
+
+
+def select_closure(mapped,changes,source_root,dependencies,rebuild_all=False):
+    root=Path(source_root).resolve()
+    changed={(root/p).resolve() for p in changes}
+    if any(p.suffix=='.h' for p in changed):
+        require(dependencies is not None,'Header changes require a complete dependency report')
+        require(all(item['output'] in dependencies for item in mapped.values()),
+                'Dependency report does not cover every mapped translation unit')
+    selected={}
+    for key,item in mapped.items():
+        deps=set() if dependencies is None else dependencies.get(item['output'],set())
+        if rebuild_all or item['source'] in changed or deps & changed:
+            selected[key]=dict(item,dependencies=deps)
+    touched={p for p in changed if p.suffix in ('.c','.cpp')}
+    require(touched<={i['source'] for i in selected.values()},'Changed implementation is not in this archive')
+    require(selected,'No archive member depends on these changes')
+    return selected
+
+
+def overlay_command(command,directory,source_root,overlay):
+    root,overlay=Path(source_root).resolve(),Path(overlay).resolve()
+    result=[]
+    index=0
+    while index<len(command):
+        token=command[index]
+        separate=token in ('-I','-iquote','-isystem')
+        joined=token.startswith('-I') and len(token)>2
+        if separate or joined:
+            value=command[index+1] if separate else token[2:]
+            include=absolute(value,directory)
+            if include.is_relative_to(root):
+                result += [token if separate else '-I',str(overlay/include.relative_to(root))]
+            result += [token,value] if separate else [token]
+            index+=2 if separate else 1
+        else:
+            result.append(token)
+            index+=1
+    return result

@@ -36,6 +36,7 @@ def main():
     parser.add_argument('--expected-base-sha256', required=True)
     parser.add_argument('--profile', choices=PROFILES, required=True)
     parser.add_argument('--capture-isa', action='store_true')
+    parser.add_argument('--dependency-report', type=Path)
     args = parser.parse_args()
     prepare(args)
 

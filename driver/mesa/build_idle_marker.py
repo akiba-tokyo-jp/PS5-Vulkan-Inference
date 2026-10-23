@@ -30,7 +30,7 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def members(path):
+def members(path, with_content=False):
     data = Path(path).read_bytes()
     require(data[:8] == b'!<arch>\n', 'ordinary archive required')
     at, names, out, occurrences = 8, b'', {}, {}
@@ -56,7 +56,7 @@ def members(path):
         require(body[:4] == b'\x7fELF', 'non-ELF member: ' + repr(name))
         occurrence = occurrences.get(name, 0)
         occurrences[name] = occurrence + 1
-        out[(name, occurrence)] = hashlib.sha256(body).hexdigest()
+        out[(name, occurrence)] = body if with_content else hashlib.sha256(body).hexdigest()
     require(at == len(data), 'Invalid driver input or output: build_idle_marker.py:59')
     return out
 

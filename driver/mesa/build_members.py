@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Manually rebuild selected pinned Mesa archive members without deployment."""
+"""Manually rebuild the dependency closure of pinned Mesa archive members."""
 import argparse
-from build_checks import require, atomic_directory_output, atomic_file_output
 import hashlib
 import json
 from pathlib import Path
@@ -10,83 +9,160 @@ import re
 import shutil
 import subprocess
 
-from build_idle_marker import PIN, ROOT, members, run, sha, windows_argv
+from build_checks import require,atomic_directory_output
+from build_idle_marker import ARCHIVE_SHA,PIN,ROOT,members,run,sha,windows_argv
+from build_plan import changed_paths,dependency_report,overlay_command,select_closure,source_entries
+
+
+def pinned_sources(source,paths):
+    ordered=sorted(paths)
+    if not ordered:
+        return {}
+    request=''.join(PIN+':'+path+'\n' for path in ordered).encode()
+    process=subprocess.run(['git','-C',str(source),'cat-file','--batch'],input=request,capture_output=True,check=True)
+    data=process.stdout
+    at=0
+    result={}
+    for path in ordered:
+        end=data.index(b'\n',at)
+        header=data[at:end].split()
+        require(len(header)==3 and header[1]==b'blob','Pinned dependency is not a source blob')
+        size=int(header[2])
+        result[path]=data[end+1:end+1+size]
+        require(len(result[path])==size and data[end+1+size:end+2+size]==b'\n','Truncated source blob')
+        at=end+size+2
+    require(at==len(data),'Unexpected pinned-source response')
+    return result
+
+
+def replace_occurrences(base,output,replacements,llvm_ar):
+    contents=members(base,with_content=True)
+    require(set(replacements)<=set(contents),'Replacement occurrence is absent')
+    with output.open('wb') as archive:
+        archive.write(b'!<arch>\n')
+        for key,body in contents.items():
+            if key in replacements:
+                body=replacements[key].read_bytes()
+            encoded=key[0].encode('utf-8')
+            body=encoded+body
+            header=('%-16s%-12s%-6s%-6s%-8s%-10s`\n' %
+                    ('#1/'+str(len(encoded)),'0','0','0','100644',len(body))).encode('ascii')
+            require(len(header)==60,'Archive header cannot represent member size')
+            archive.write(header)
+            archive.write(body)
+            if len(body)%2:
+                archive.write(b'\n')
+    run([llvm_ar,'s',output])
 
 
 @atomic_directory_output
 def build(args):
-    source, out = args.mesa_source.resolve(), args.out.resolve()
-    require(out.is_relative_to(ROOT) and out != ROOT and (not out.exists()), 'Invalid driver input or output: build_members.py:17')
-    require(run(['git', '-C', source, 'rev-parse', 'HEAD']).decode().strip() == PIN, 'Invalid driver input or output: build_members.py:18')
-    patches = [p.resolve() for p in args.patch]
-    paths = set()
-    for patch in patches:
-        text = patch.read_text(encoding='utf-8')
-        pairs = re.findall(r'^--- a/(\S+)\n\+\+\+ b/(\S+)\n', text, re.M)
-        require(pairs and all((a == b for a, b in pairs)), 'Invalid driver input or output: build_members.py:24')
-        for a, _ in pairs:
-            p = Path(a)
-            require(not p.is_absolute() and '..' not in p.parts and a.startswith('src/amd/'), 'Invalid driver input or output: build_members.py:27')
-            paths.add(a)
-    entries = json.loads(args.compile_commands.read_text(encoding='utf-8'))
-    before = members(args.archive)
+    source,out=args.mesa_source.resolve(),args.out.resolve()
+    require(run(['git','-C',source,'rev-parse','HEAD']).decode().strip()==PIN,'Mesa revision differs from the pin')
+    require(not run(['git','-C',source,'status','--porcelain']).strip(),'Pinned Mesa checkout must be clean')
+    expected=getattr(args,'expected_base_sha256',None) or ARCHIVE_SHA
+    require(sha(args.archive)==expected,'Base archive digest mismatch')
+    patches=[p.resolve() for p in args.patch]
+    paths=set().union(*(changed_paths(p.read_text(encoding='utf-8')) for p in patches))
+    entries=json.loads(args.compile_commands.read_text(encoding='utf-8'))
+    before=members(args.archive)
+    mapped=source_entries(entries,before,windows_argv)
+    report=getattr(args,'dependency_report',None)
+    dependencies=dependency_report(report.read_text(encoding='utf-8'),args.compile_commands.parent) if report else None
+    rebuild_all=getattr(args,'rebuild_all',False)
+    if rebuild_all:
+        require(set(mapped)==set(before),'Complete rebuild needs a source entry for every archive member')
+    selected=select_closure(mapped,paths,source,dependencies,rebuild_all)
     out.mkdir(parents=True)
-    work = out / 'source'
-    source_hashes = {}
-    for rel in paths:
-        original = run(['git', '-C', source, 'show', PIN + ':' + rel])
-        require((source / rel).read_bytes().replace(b'\r\n', b'\n') == original.replace(b'\r\n', b'\n'), 'Invalid driver input or output: build_members.py:36')
-        target = work / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
+    work=out/'source'
+    source_hashes={}
+    wanted={source/p for p in paths}
+    for item in selected.values():
+        wanted.add(item['source'])
+        wanted.update(p for p in item['dependencies'] if p.is_relative_to(source))
+    tracked=set(run(['git','-C',source,'ls-files','-z']).decode().split('\0'))
+    original_inputs=pinned_sources(source,{p.relative_to(source).as_posix() for p in wanted
+        if p.is_relative_to(source) and p.relative_to(source).as_posix() in tracked})
+    external_inputs={}
+    for path in sorted(wanted):
+        if not path.is_relative_to(source):
+            continue
+        rel=path.relative_to(source).as_posix()
+        if not path.exists():
+            require(rel in paths,'Missing source dependency')
+            continue
+        if rel not in original_inputs:
+            external_inputs[str(path)]=sha(path)
+            continue
+        original=original_inputs[rel]
+        require(path.read_bytes().replace(b'\r\n',b'\n')==original.replace(b'\r\n',b'\n'),
+                'Source dependency differs from the pin: '+rel)
+        target=work/rel
+        target.parent.mkdir(parents=True,exist_ok=True)
         target.write_bytes(original)
-        source_hashes[rel] = hashlib.sha256(original).hexdigest()
+        source_hashes[rel]=hashlib.sha256(original).hexdigest()
     for patch in patches:
-        cmd = ['git', 'apply', '--directory', work.relative_to(ROOT).as_posix(), patch]
-        run(cmd[:2] + ['--check'] + cmd[2:], ROOT)
-        run(cmd, ROOT)
-    objects = []
-    commands = []
-    for rel in sorted(paths):
-        entry, = [e for e in entries if e['file'].replace('\\', '/').endswith(rel)]
-        command = windows_argv(entry['command'])
-        require('--target=x86_64-sie-ps5' in command and '-DNDEBUG' in command, 'Invalid driver input or output: build_members.py:50')
-        name = Path(command[command.index('-o') + 1].replace('\\', '/')).name
-        require((name, 0) in before and (name, 1) not in before, 'Invalid driver input or output: build_members.py:52')
-        obj = out / name
-        command[command.index('-o') + 1] = str(obj)
-        command[command.index('-MF') + 1] = str(out / (name + '.d'))
-        command[command.index('-c') + 1] = str(work / rel)
-        command += ['-I' + str((source / rel).parent)]
+        cmd=['git','apply','--directory',work.relative_to(ROOT).as_posix(),patch]
+        run(cmd[:2]+['--check']+cmd[2:],ROOT)
+        run(cmd,ROOT)
+    objects,commands,rebuilt=[],[],[]
+    for key,item in sorted(selected.items()):
+        entry=item['entry']
+        command=overlay_command(item['command'],entry['directory'],source,work)
+        require('--target=x86_64-sie-ps5' in command and '-DNDEBUG' in command,
+                'Expected a release PS5 cross-compile command')
+        name=key[0]
+        obj=out/name if key[1]==0 else out/('occurrence-'+str(key[1]))/name
+        obj.parent.mkdir(parents=True,exist_ok=True)
+        command[command.index('-o')+1]=str(obj)
+        if '-MF' in command:
+            command[command.index('-MF')+1]=str(out/(name+'.d'))
+        implementation=item['source']
+        compiled=work/implementation.relative_to(source) if implementation.is_relative_to(source) else implementation
+        if not compiled.exists():
+            compiled=implementation
+        command[command.index('-c')+1]=str(compiled)
+        command+=['-I'+str(implementation.parent)]
         for define in args.define:
-            require(re.fullmatch('RADV_PS5_EXPERIMENT_[A-Z0-9_]+=1', define), define)
-            command.append('-D' + define)
-        proc = subprocess.run(command, cwd=entry['directory'], capture_output=True)
-        (out / (name + '.private.log')).write_bytes(proc.stdout + proc.stderr)
-        require(proc.returncode == 0, proc.stderr.decode('utf-8', 'replace')[-3500:])
+            require(re.fullmatch(r'RADV_PS5_EXPERIMENT_[A-Z0-9_]+=1',define),'Invalid experiment define')
+            command.append('-D'+define)
+        proc=subprocess.run(command,cwd=entry['directory'],capture_output=True)
+        (out/(name+'.private.log')).write_bytes(proc.stdout+proc.stderr)
+        require(proc.returncode==0,proc.stderr.decode('utf-8','replace')[-3500:])
         objects.append(obj)
         commands.append(command)
-    archive = out / 'libvulkan_radeon.experimental.a'
-    shutil.copyfile(args.archive, archive)
-    run([args.llvm_ar, 'r', archive, *objects])
-    after = members(archive)
-    require(before.keys() == after.keys(), 'Invalid driver input or output: build_members.py:70')
-    changed = [k for k in before if before[k] != after[k]]
-    require(set(changed) == {(p.name, 0) for p in objects}, changed)
-    manifest = dict(schema='ps5-selected-mesa-members-v1', mesa_commit=PIN,
-                    base_archive_sha256=sha(args.archive), archive_sha256=sha(archive),
-                    changed_members=changed, original_source_sha256=source_hashes,
-                    patches=[dict(name=p.name, sha256=sha(p)) for p in patches],
-                    experimental_defines=args.define,
-                    commands=commands, source_checkout_modified=False,
-                    console_execution=False, CI=False)
-    (out / 'manifest.private.json').write_text(json.dumps(manifest, indent=2) + '\n')
-    print(json.dumps({k: v for k, v in manifest.items() if k != 'commands'}))
+        rebuilt.append(list(key))
+    archive=out/'libvulkan_radeon.experimental.a'
+    if (any(key[1]>0 or (key[0],1) in before for key in selected) or
+            sum(len(str(path))+3 for path in objects)>20000):
+        replace_occurrences(args.archive,archive,dict(zip(sorted(selected),objects)),args.llvm_ar)
+    else:
+        shutil.copyfile(args.archive,archive)
+        run([args.llvm_ar,'r',archive,*objects])
+    after=members(archive)
+    require(before.keys()==after.keys(),'Archive member layout changed')
+    changed=[k for k in before if before[k]!=after[k]]
+    require(set(changed)<=set(selected),'An unselected archive member changed')
+    require(sha(args.archive)==expected,'Original archive changed during preparation')
+    manifest=dict(schema='ps5-selected-mesa-members-v2',mesa_commit=PIN,
+        base_archive_sha256=expected,archive_sha256=sha(archive),changed_members=changed,
+        rebuilt_members=rebuilt,original_source_sha256=source_hashes,patched_paths=sorted(paths),
+        external_source_dependencies_sha256=external_inputs,
+        dependency_closure_used=dependencies is not None,dependency_report_sha256=sha(report) if report else None,
+        rebuild_all=rebuild_all,patches=[dict(name=p.name,sha256=sha(p)) for p in patches],
+        experimental_defines=args.define,commands=commands,source_checkout_modified=False,
+        console_execution=False,CI=False)
+    (out/'manifest.private.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    print(json.dumps({k:v for k,v in manifest.items() if k not in ('commands','original_source_sha256')}))
 
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('mesa-source', 'compile-commands', 'archive', 'llvm-ar', 'out'):
-        parser.add_argument('--' + name, type=Path, required=True)
-    parser.add_argument('--patch', type=Path, action='append', required=True)
-    parser.add_argument('--define', action='append', default=[])
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    for name in ('mesa-source','compile-commands','archive','llvm-ar','out'):
+        parser.add_argument('--'+name,type=Path,required=True)
+    parser.add_argument('--patch',type=Path,action='append',required=True)
+    parser.add_argument('--define',action='append',default=[])
+    parser.add_argument('--expected-base-sha256')
+    parser.add_argument('--dependency-report',type=Path)
+    parser.add_argument('--rebuild-all',action='store_true')
     build(parser.parse_args())
