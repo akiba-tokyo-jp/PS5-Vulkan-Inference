@@ -23,20 +23,23 @@ keeps its BO metadata and physical accounting. No failed descriptor is retried.
 Normal process close owns the retained resources.
 
 The [actual-function CPU checker](../../driver/mesa/check_memory_cleanup.py)
-passes 26 deterministic native-platform/BO scenarios and four retained-cleanup
+passes 32 deterministic native-platform/BO scenarios and four retained-cleanup
 retry checks. Injected errors cover unmap, Direct release, replay reservation,
 wrong reservation address, placed alias replacement, sparse release, imported
-memory and already-lost queues. It checks that retained allocations cannot also
+memory and already-lost queues. Six additional actual allocation-function cases
+exercise early size rejection, Direct allocation failure, failed map rollback,
+physical-only release failure and wrong-address unmap/release failure. It checks
+that retained allocations cannot also
 be marked reusable or removed from accounting. These are CPU stubs, not native
 kernel behavior. The host adapter also checks mmap/munmap outcomes in source;
 that adapter's actual OS failure paths have not been exercised here.
 
 Four PS5 winsys translation units cross-compile on the PC using redirected Q09
 commands (`.local/m04-native-compile-003`); CPU artifacts are in
-`.local/m04-cpu-004`. An earlier dependency-closure build rebuilt all five
-winsys units and changed only those five archive occurrences. Final composition
-must rebuild the closure again after the allocation-rollback expansion and
-mapping-contract patches. Adapter version/capability checks must require the
+`.local/m04-construction-cpu-001`. The final M01/M04/M05/M08/M06 composition
+rebuilt all six affected translation units with fresh dependency inventories;
+only those six archive occurrences changed. Evidence is recorded in
+[M06](m06-single-pool-budget.md). Adapter version/capability checks must require the
 new checked symbols before a future client relink; retaining old wrappers does
 not qualify an old native allocator with no cleanup status.
 

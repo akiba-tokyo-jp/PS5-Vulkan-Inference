@@ -10,7 +10,7 @@ from build_checks import require
 
 def function(text, name):
     import re
-    match = re.search(r'(?:static\s+)?(?:inline\s+)?(?:bool|void|uint64_t)\n' + name + r'\(', text)
+    match = re.search(r'(?:static\s+)?(?:inline\s+)?(?:bool|void(?: \*)?|uint64_t|VkResult)\n' + name + r'\(', text)
     require(match is not None, 'Missing actual function: ' + name)
     begin = text.index('{', match.start())
     at, depth = begin + 1, 1

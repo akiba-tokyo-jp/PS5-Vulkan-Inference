@@ -1,0 +1,112 @@
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_platform.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_platform.c
+@@ -51,15 +51,43 @@
+    return g->used != NULL;
+ }
+ 
++/* Find one matching bit, visiting each intersected bitmap word once. The
++ * last-bit form supports the existing highest-address allocation policy. */
++static uint32_t
++radv_ps5_granules_find(const struct radv_ps5_granules *g, uint32_t first, uint32_t count, bool used, bool last)
++{
++   uint32_t end = first + count;
++   while (first < end) {
++      const uint32_t lo = last ? MAX2(first, (end - 1) & ~63u) : first;
++      const uint32_t hi = last ? end : first + MIN2(end - first, 64 - first % 64);
++      const uint32_t bits = hi - lo;
++      const uint64_t mask = (UINT64_MAX >> (64 - bits)) << (lo % 64);
++      const uint64_t word = g->used[lo / 64];
++      const uint64_t matches = (used ? word : ~word) & mask;
++      if (matches) {
++         const uint32_t bit = last ? 63 - __builtin_clzll(matches) : __builtin_ctzll(matches);
++         return (lo & ~63u) + bit;
++      }
++      if (last)
++         end = lo;
++      else
++         first = hi;
++   }
++   return UINT32_MAX;
++}
++
+ static void
+ radv_ps5_granules_mark(struct radv_ps5_granules *g, uint32_t first, uint32_t count, bool used)
+ {
+-   for (uint32_t i = first; i < first + count; i++) {
+-      const uint64_t bit = UINT64_C(1) << (i % 64);
++   while (count) {
++      const uint32_t bits = MIN2(count, 64 - first % 64);
++      const uint64_t mask = (UINT64_MAX >> (64 - bits)) << (first % 64);
+       if (used)
+-         g->used[i / 64] |= bit;
++         g->used[first / 64] |= mask;
+       else
+-         g->used[i / 64] &= ~bit;
++         g->used[first / 64] &= ~mask;
++      first += bits;
++      count -= bits;
+    }
+ }
+ 
+@@ -73,15 +101,18 @@
+    simple_mtx_lock(&g->lock);
+    uint32_t start = 0;
+    while (start + count <= g->count) {
+-      uint32_t run = 0;
+-      while (run < count && !(g->used[(start + run) / 64] & (UINT64_C(1) << ((start + run) % 64))))
+-         run++;
+-      if (run == count) {
++      const uint32_t blocked = radv_ps5_granules_find(g, start, count, true, false);
++      if (blocked == UINT32_MAX) {
+          radv_ps5_granules_mark(g, start, count, true);
+          simple_mtx_unlock(&g->lock);
+          return start;
+       }
+-      start = align(start + run + 1, align_granules);
++      /* Candidates through the blocker overlap it. Skip occupied starts after
++       * it, retaining first-fit order without a next-fit hint. */
++      const uint32_t next = radv_ps5_granules_find(g, blocked + 1, g->count - blocked - 1, false, false);
++      if (next == UINT32_MAX)
++         break;
++      start = align(next, align_granules);
+    }
+    simple_mtx_unlock(&g->lock);
+    return UINT32_MAX;
+@@ -90,11 +121,7 @@
+ static bool
+ radv_ps5_granules_free(const struct radv_ps5_granules *g, uint32_t first, uint32_t count)
+ {
+-   for (uint32_t i = first; i < first + count; i++) {
+-      if (g->used[i / 64] & (UINT64_C(1) << (i % 64)))
+-         return false;
+-   }
+-   return true;
++   return radv_ps5_granules_find(g, first, count, true, false) == UINT32_MAX;
+ }
+ 
+ /* The same from the top down: where captured buffers go, away from everything
+@@ -106,15 +133,20 @@
+       return UINT32_MAX;
+    align_granules = MAX2(align_granules, 1);
+    simple_mtx_lock(&g->lock);
+-   for (uint32_t start = (g->count - count) / align_granules * align_granules;;
+-        start -= align_granules) {
+-      if (radv_ps5_granules_free(g, start, count)) {
++   uint32_t start = (g->count - count) / align_granules * align_granules;
++   for (;;) {
++      const uint32_t blocked = radv_ps5_granules_find(g, start, count, true, false);
++      if (blocked == UINT32_MAX) {
+          radv_ps5_granules_mark(g, start, count, true);
+          simple_mtx_unlock(&g->lock);
+          return start;
+       }
+-      if (start < align_granules)
++      /* A lower candidate must end before this occupied bit. Skip occupied
++       * ends as whole words while preserving the original descending order. */
++      const uint32_t last = radv_ps5_granules_find(g, 0, blocked, false, true);
++      if (last == UINT32_MAX || last + 1 < count)
+          break;
++      start = (last + 1 - count) / align_granules * align_granules;
+    }
+    simple_mtx_unlock(&g->lock);
+    return UINT32_MAX;

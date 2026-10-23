@@ -30,11 +30,31 @@ static bool wrong_address;
 static int radv_ps5_region,radv_ps5_window_replay,radv_ps5_window;
 #define PS5_KERNEL_MAP_FIXED 1
 #define RADV_PS5_PAGE_BYTES 16384
+#define RADV_PS5_LARGE_BYTES UINT64_C(0x200000)
+#define RADV_PS5_GPU_ADDRESS_LIMIT (UINT64_C(1)<<47)
+#define RADV_PS5_WINDOW_BASE (UINT64_C(2)<<32)
+#define RADV_PS5_WINDOW_BYTES (UINT64_C(1)<<32)
+#define RADV_PS5_REGION_BASE UINT64_C(0x4000000000)
+#define PS5_KERNEL_DIRECT_ALIGNMENT 16384
+#define RADV_PS5_DIRECT_TYPE 12
+#define RADV_PS5_PROTECTION 15
+#define MAX2(a,b) ((a)>(b)?(a):(b))
+#define DIV_ROUND_UP(n,d) (((n)+(d)-1)/(d))
 #define PS5_KERNEL_PAGE_SIZE RADV_PS5_PAGE_BYTES
+static unsigned direct_allocations,direct_maps;
+static int allocation_result,mapping_result;
+static bool invalid_mapping;
+static uint64_t align64(uint64_t value,uint64_t alignment) {return (value+alignment-1)&~(alignment-1);}
+static uint64_t util_next_power_of_two64(uint64_t value) {uint64_t result=1;while(result<value)result*=2;return result;}
+static int64_t sceKernelGetDirectMemorySize(void) {return UINT64_C(1)<<32;}
+static int sceKernelAllocateDirectMemory(int64_t start,int64_t end,uint64_t bytes,uint64_t alignment,int type,int64_t *physical) {CHECK(start==0&&end>0&&bytes&&alignment&&type==12);direct_allocations++;*physical=7;return allocation_result;}
+static int sceKernelMapDirectMemory(void **at,uint64_t bytes,int protection,int flags,int64_t physical,uint64_t alignment) {CHECK(bytes&&protection==15&&!flags&&physical==7&&alignment);direct_maps++;if(!mapping_result&&invalid_mapping)*at=(void *)(uintptr_t)RADV_PS5_GPU_ADDRESS_LIMIT;return mapping_result;}
+static uint32_t radv_ps5_granules_take(int *map,uint32_t count,uint32_t alignment) {CHECK(map&&count&&alignment);return 3;}
+static bool radv_ps5_window_contains(uint64_t address,uint64_t bytes) {return address>=RADV_PS5_WINDOW_BASE&&bytes<=RADV_PS5_WINDOW_BYTES&&address-RADV_PS5_WINDOW_BASE<=RADV_PS5_WINDOW_BYTES-bytes;}
 static int sceKernelMunmap(void *cpu,uint64_t bytes) {CHECK(cpu&&bytes);unmaps++;return unmap_result;}
 static int sceKernelReleaseDirectMemory(int64_t physical,uint64_t bytes) {CHECK(physical>=0&&bytes);releases++;return release_result;}
 static int sceKernelReserveVirtualRange(void **at,uint64_t bytes,int flags,uint64_t alignment) {CHECK(*at&&bytes&&flags==1&&alignment==16384);reserves++;if(wrong_address)*at=(void *)0x8000;return reserve_result;}
-static void radv_ps5_granules_give(int *map,uint32_t first,uint32_t count) {CHECK(map&&first==3&&count==2);gives++;}
+static void radv_ps5_granules_give(int *map,uint32_t first,uint32_t count) {CHECK(map);if(count){CHECK(first==3);gives++;}}
 struct radeon_winsys {int unused;};
 struct radeon_winsys_bo {int initial_domain;};
 struct radv_ps5_queue {bool lost;};
@@ -50,7 +70,7 @@ static void radv_ps5_queue_fail(struct radv_ps5_queue *q,int reason) {CHECK(reas
 #define p_atomic_add(p,n) (*(p)+=(n))
 #define free(p) ((void)(p),frees++)
 static void callback(void *p) {(void)p;faults++;}
-static void reset(void) {unmaps=releases=reserves=gives=faults=frees=0;unmap_result=release_result=reserve_result=0;wrong_address=false;radv_ps5_cleanup_failure_recorded=false;radv_ps5_first_cleanup_failure=(struct radv_ps5_memory){0};radv_ps5_platform_error_callback=callback;}
+static void reset(void) {direct_allocations=direct_maps=0;allocation_result=mapping_result=0;invalid_mapping=false;unmaps=releases=reserves=gives=faults=frees=0;unmap_result=release_result=reserve_result=0;wrong_address=false;radv_ps5_cleanup_failure_recorded=false;radv_ps5_first_cleanup_failure=(struct radv_ps5_memory){0};radv_ps5_platform_error_callback=callback;}
 static struct radv_ps5_memory memory(void) {return (struct radv_ps5_memory){.cpu=(void *)0x4000,.bytes=32768,.physical=7,.granule=3,.granules=2};}
 '''
 
@@ -98,7 +118,13 @@ int main(void) {
  reset();queue.lost=false;bo=(struct radv_ps5_bo){.memory=memory(),.placed=(void *)0xc000};reserve_result=1;
  radv_ps5_buffer_unmap(&ws.base,&bo.base,true);CHECK(bo.placed==(void *)0xc000&&bo.memory.cleanup_failed&&queue.lost&&!unmaps);
  unsigned previous=reserves;radv_ps5_buffer_unmap(&ws.base,&bo.base,true);CHECK(reserves==previous);
- puts("{\"actual_cleanup_scenarios\":26,\"retained_cleanup_retry_checks\":4,\"failed_cleanup_retains_accounting\":true,\"no_speculative_cleanup_retry\":true,\"reservation_failure_has_no_unmap_fallback\":true}");
+ reset();CHECK(!radv_ps5_memory_alloc(UINT64_MAX,16384,false,&m)&&!direct_allocations&&!direct_maps);
+ reset();allocation_result=1;CHECK(!radv_ps5_memory_alloc(32768,16384,false,&m)&&direct_allocations==1&&!direct_maps&&!releases&&!m.cleanup_failed);
+ reset();mapping_result=1;CHECK(!radv_ps5_memory_alloc(32768,16384,false,&m)&&direct_maps==2&&releases==1&&!unmaps&&!m.cleanup_failed&&!m.cpu&&m.physical==-1);
+ reset();mapping_result=1;release_result=1;CHECK(!radv_ps5_memory_alloc(32768,16384,false,&m)&&m.cleanup_failed&&m.physical==7&&!m.cpu&&direct_maps==2&&releases==1&&!unmaps);
+ reset();invalid_mapping=true;unmap_result=1;CHECK(!radv_ps5_memory_alloc(32768,16384,false,&m)&&m.cleanup_failed&&m.physical==7&&unmaps==1&&!releases);
+ reset();invalid_mapping=true;release_result=1;CHECK(!radv_ps5_memory_alloc(32768,16384,false,&m)&&m.cleanup_failed&&m.physical==7&&unmaps==1&&releases==1);
+ puts("{\"actual_cleanup_scenarios\":32,\"retained_cleanup_retry_checks\":4,\"failed_cleanup_retains_accounting\":true,\"no_speculative_cleanup_retry\":true,\"reservation_failure_has_no_unmap_fallback\":true,\"actual_allocation_rollback_scenarios\":6}");
 }
 '''
 
@@ -108,8 +134,11 @@ def main(args):
     platform = (base / 'radv_ps5_platform.c').read_text()
     bo = (base / 'radv_ps5_bo.c').read_text()
     selected = function(platform, 'radv_ps5_cleanup_failed')
+    checked = (base / 'radv_ps5_checked.h').read_text()
+    selected += ''.join(function(checked, n) for n in ['radv_ps5_u64_add', 'radv_ps5_align_checked', 'radv_ps5_memory_request_valid'])
     selected += ''.join(function(platform, n) for n in ['radv_ps5_memory_free_checked', 'radv_ps5_vrange_release_checked', 'radv_ps5_memory_unmap_at_checked'])
     selected += function(bo, 'radv_ps5_buffer_destroy') + function(bo, 'radv_ps5_buffer_unmap')
+    selected += function(platform, 'radv_ps5_memory_alloc')
     out = args.out.resolve()
     require(not out.exists(), 'Use a fresh output directory')
     out.mkdir(parents=True)
