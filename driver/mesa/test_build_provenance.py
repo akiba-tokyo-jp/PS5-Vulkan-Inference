@@ -5,8 +5,10 @@ from pathlib import Path
 import hashlib
 import tempfile
 import unittest
+import os
+from unittest.mock import patch
 from build_checks import BuildInputError,output_directory
-from build_provenance import ControlInputSnapshot,canonical_command,canonical_path,digest,prefix_maps
+from build_provenance import ControlInputSnapshot,UNSUPPORTED_COMPILER_ENV,canonical_command,canonical_path,digest,prefix_maps
 
 
 class Provenance(unittest.TestCase):
@@ -125,6 +127,31 @@ class ControlInputs(unittest.TestCase):
         self.assertFalse(final.exists())
         self.assertTrue((stage/'partial-object').is_file())
         self.assertTrue((stage/'FAILED.private.json').is_file())
+
+    def test_compiler_environment_overrides_rejected_before_use(self):
+        for name in UNSUPPORTED_COMPILER_ENV:
+            with self.subTest(name=name),patch.dict(os.environ,{name:'unreviewed-override'}),self.assertRaises(BuildInputError):
+                ControlInputSnapshot()
+
+    def test_compiler_environment_drift_rejected(self):
+        snapshot=ControlInputSnapshot()
+        with patch.dict(os.environ,{'CPATH':'unreviewed-override'}),self.assertRaises(BuildInputError):
+            snapshot.verify()
+
+    def test_unrelated_environment_never_read(self):
+        class Environment:
+            accessed=[]
+            def get(self,name):
+                self.accessed.append(name)
+                if name not in UNSUPPORTED_COMPILER_ENV:
+                    raise AssertionError('Unrelated environment was read')
+                return None
+        environment=Environment()
+        with patch('build_provenance.os.environ',environment):
+            snapshot=ControlInputSnapshot()
+            snapshot.verify()
+            self.assertEqual(snapshot.manifest(),{})
+        self.assertEqual(set(environment.accessed),set(UNSUPPORTED_COMPILER_ENV))
 
 
 if __name__=='__main__':
