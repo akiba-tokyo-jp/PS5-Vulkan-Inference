@@ -1,0 +1,49 @@
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_sync.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_sync.c
+@@ -103,13 +103,14 @@
+ /* Whether one wait is satisfied: the signal submitted, and for a complete wait
+  * the GPU past its sequence. Called with the sync lock held. */
+ static bool
+-radv_ps5_sync_ready(struct radv_ps5_queue *queue, const struct radv_ps5_sync *sync, enum vk_sync_wait_flags flags)
++radv_ps5_sync_ready(const struct radv_ps5_sync *sync, enum vk_sync_wait_flags flags,
++                     uint64_t sampled_completion)
+ {
+    if (!sync->pending)
+       return false;
+    if (flags & VK_SYNC_WAIT_PENDING)
+       return true;
+-   return sync->seq == 0 || radv_ps5_queue_poll(queue) >= sync->seq;
++   return sync->seq == 0 || sampled_completion >= sync->seq;
+ }
+ 
+ static VkResult
+@@ -128,7 +129,7 @@
+       bool all_pending = true;
+       for (uint32_t i = 0; i < wait_count; i++) {
+          const struct radv_ps5_sync *const sync = radv_ps5_sync(waits[i].sync);
+-         if (radv_ps5_sync_ready(queue, sync, flags)) {
++         if (radv_ps5_sync_ready(sync, flags, 0)) {
+             ready++;
+          } else if (sync->pending) {
+             need = MAX2(need, sync->seq);
+@@ -139,6 +140,20 @@
+       if (any ? ready > 0 || wait_count == 0 : ready == wait_count) {
+          mtx_unlock(&queue->sync_lock);
+          return VK_SUCCESS;
++      }
++      if (need != 0) {
++         /* One valid marker snapshot serves every predicate in this pass.
++          * Host-ready WAIT_ANY returned above without touching the marker. */
++         const uint64_t sampled_completion = radv_ps5_queue_poll(queue);
++         ready = 0;
++         for (uint32_t i = 0; i < wait_count; i++) {
++            const struct radv_ps5_sync *const sync = radv_ps5_sync(waits[i].sync);
++            ready += radv_ps5_sync_ready(sync, flags, sampled_completion);
++         }
++         if (any ? ready > 0 : ready == wait_count) {
++            mtx_unlock(&queue->sync_lock);
++            return VK_SUCCESS;
++         }
+       }
+       const uint64_t now = os_time_get_nano();
+       if (now >= abs_timeout_ns) {
