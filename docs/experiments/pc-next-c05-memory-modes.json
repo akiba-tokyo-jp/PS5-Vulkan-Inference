@@ -1,0 +1,35 @@
+{
+  "schema": "ps5-compiler-pc-next-result-v1",
+  "candidate": "C05",
+  "branch": "pc-next/c05-memory-mode-vectorization",
+  "control": "67cba76",
+  "base": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "status": "expanded_actual_nir_modes_values_checked_existing_legality_retained",
+  "checks": {
+    "actual_nir_shapes": 1890,
+    "access_and_value_checks": 15120,
+    "merged_shapes": 242,
+    "retained_shapes": 1648,
+    "legal_padded_read_shapes": 1,
+    "native_execution": false
+  },
+  "artifact": ".local/pc-c05-values-final",
+  "failed_attempts_retained": [
+    ".local/pc-c05-modes-1",
+    ".local/pc-c05-modes-2",
+    ".local/pc-c05-modes-3",
+    ".local/pc-c05-canonical-final"
+  ],
+  "runtime_source_delta": false,
+  "patches": [],
+  "remaining": [
+    "No attributed missed legal rule established in this finite corpus",
+    "True buffer-end/page robustness and physical transaction width remain unqualified",
+    "Actual ACO instruction selection and runtime benefit remain separate"
+  ],
+  "PS5_access": false,
+  "native_execution": false,
+  "CI": false,
+  "persistent_caches_enabled": false
+}
