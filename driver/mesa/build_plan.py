@@ -99,10 +99,21 @@ def make_dependencies(text,directory):
     return result
 
 
+def validate_compile_command(command):
+    require(command and all(isinstance(token,str) for token in command),'Invalid compiler argument list')
+    for token in command:
+        require(not token.startswith('@'),'Compiler response files require a reviewed expansion plan')
+        require(not token.startswith(('-include','-imacros')),
+                'Forced compiler includes are not supported by the source overlay')
+        require(token!='--config' and not token.startswith('--config='),
+                'Compiler configuration files require a reviewed expansion plan')
+
+
 def source_entries(entries,archive_members,argv):
     mapped={}
     for entry in entries:
         command=list(entry['arguments']) if 'arguments' in entry else argv(entry['command'])
+        validate_compile_command(command)
         require('-o' in command and '-c' in command,'Compile entry lacks output or source')
         output=absolute(command[command.index('-o')+1],entry['directory'])
         matching=[key for key in archive_members if key[0]==output.name]
@@ -147,6 +158,7 @@ def select_closure(mapped,changes,source_root,dependencies,rebuild_all=False):
 
 
 def overlay_command(command,directory,source_root,overlay):
+    validate_compile_command(command)
     root,overlay=Path(source_root).resolve(),Path(overlay).resolve()
     result=[]
     index=0

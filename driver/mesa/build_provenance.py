@@ -13,7 +13,60 @@ def digest(value):
 
 
 def file_digest(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    with Path(path).open('rb') as stream:
+        return hashlib.file_digest(stream,'sha256').hexdigest()
+
+
+class ControlInputSnapshot:
+    """Record preparation inputs before use and reject drift before publication."""
+    def __init__(self):
+        self.files={}
+        self.groups={}
+
+    def _record(self,path,value,role):
+        path=Path(path).resolve()
+        if path in self.files:
+            require(self.files[path]['sha256']==value,'Build control input changed: '+str(path))
+            self.files[path]['roles'].add(role)
+        else:
+            self.files[path]=dict(sha256=value,roles={role})
+        return path
+
+    def read(self,path,role):
+        path=Path(path).resolve()
+        require(path.is_file(),'Build control input is unavailable: '+str(path))
+        data=path.read_bytes()
+        self._record(path,hashlib.sha256(data).hexdigest(),role)
+        return data
+
+    def add(self,path,role):
+        path=Path(path).resolve()
+        require(path.is_file(),'Build control input is unavailable: '+str(path))
+        self._record(path,file_digest(path),role)
+
+    def build_tools(self,directory):
+        directory=Path(directory).resolve()
+        paths=set(directory.glob('*.py'))
+        require(paths,'Build tool source inventory is empty')
+        self.groups[directory]=paths
+        for path in paths:
+            self.add(path,'build-tool-source')
+
+    def sha256(self,path):
+        path=Path(path).resolve()
+        require(path in self.files,'Build control input was not captured before use')
+        return self.files[path]['sha256']
+
+    def verify(self):
+        for directory,paths in self.groups.items():
+            require(set(directory.glob('*.py'))==paths,'Build tool source inventory changed')
+        for path,record in self.files.items():
+            require(path.is_file() and file_digest(path)==record['sha256'],
+                    'Build control input changed: '+str(path))
+
+    def manifest(self):
+        return {str(path):dict(sha256=record['sha256'],roles=sorted(record['roles']))
+                for path,record in sorted(self.files.items())}
 
 
 def canonical_path(path,roots):
@@ -63,7 +116,9 @@ def prefix_maps(source,overlay,build_directory,sdk=None):
     return result
 
 
-def capture(root,source,overlay,compile_database,selected,commands,patches,defines,base_digest,profile,llvm_ar):
+def capture(root,source,overlay,compile_database,selected,commands,patches,defines,base_digest,profile,llvm_ar,
+            control_inputs):
+    control_inputs.verify()
     roots=dict(mesa=source,overlay=overlay,build=compile_database.parent)
     compiler=Path(commands[0][0])
     require(all(Path(command[0]).resolve()==compiler.resolve() for command in commands),
@@ -93,7 +148,7 @@ def capture(root,source,overlay,compile_database,selected,commands,patches,defin
         value=canonical_command(command,item['entry']['directory'],roots)
         canonical.append([part.replace('overlay/','mesa/') for part in value])
     relevant=dict(schema='ps5-compile-input-identity-v1',base_archive_sha256=base_digest,
-                  compiler_sha256=file_digest(compiler),profile=profile,defines=list(defines),
+                  compiler_sha256=control_inputs.sha256(compiler),profile=profile,defines=list(defines),
                   patched_sources_sha256=patched,dependency_inputs_sha256=inputs,commands=canonical)
     revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
     dirty=subprocess.check_output(['git','diff','--binary','HEAD'],cwd=root)
@@ -104,9 +159,12 @@ def capture(root,source,overlay,compile_database,selected,commands,patches,defin
             sdk_revision=result.stdout.strip()
     return dict(schema='ps5-driver-private-provenance-v1',downstream_revision=revision,
                 downstream_tracked_dirty=bool(dirty),downstream_diff_sha256=hashlib.sha256(dirty).hexdigest(),
-                compile_database_sha256=file_digest(compile_database),compiler_sha256=file_digest(compiler),
-                build_tool_sources_sha256={p.name:file_digest(p) for p in sorted((root/'driver/mesa').glob('*.py'))},
-                archiver_sha256=file_digest(llvm_ar),public_sdk_revision=sdk_revision,
+                compile_database_sha256=control_inputs.sha256(compile_database),
+                compiler_sha256=control_inputs.sha256(compiler),
+                build_tool_sources_sha256={p.name:control_inputs.sha256(p)
+                    for p in sorted((root/'driver/mesa').glob('*.py'))},
+                archiver_sha256=control_inputs.sha256(llvm_ar),public_sdk_revision=sdk_revision,
+                control_inputs_captured_before_use=True,control_inputs_sha256=control_inputs.manifest(),
                 source_input_identity_sha256=digest(relevant),compiler_inputs=relevant,
                 complete_dependency_inventory=all(item['dependencies'] for item in selected.values()),
                 canonical_compilation_prefixes=semantic_roots,application_relinked=False,
