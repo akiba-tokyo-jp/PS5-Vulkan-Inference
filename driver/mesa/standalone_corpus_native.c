@@ -4,6 +4,15 @@
  */
 #define VK_NO_PROTOTYPES
 #include <vulkan/vulkan.h>
+#include <math.h>
+
+#if defined(__PROSPERO__) && defined(__clang__)
+/* The pinned public SDK's qualified _Generic associations diagnose at the
+ * macro use under strict C11. Clang's type-generic intrinsic keeps the standard
+ * finite classification and single evaluation without changing SDK headers. */
+#undef isfinite
+#define isfinite(value) __builtin_isfinite(value)
+#endif
 
 VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vk_icdGetInstanceProcAddr(VkInstance, const char *);
 
