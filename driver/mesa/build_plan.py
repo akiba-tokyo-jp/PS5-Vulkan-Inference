@@ -15,6 +15,33 @@ def patch_commands(directory, patch):
     return prefix+['--check']+options,prefix+options
 
 
+def full_dependency_command(command, depfile):
+    """Always collect system headers in one compiler-produced Make rule."""
+    result=[]
+    index=0
+    while index<len(command):
+        token=command[index]
+        require(token not in ('-M','-MM','-MG','-dependency-file','-dependency-target'),
+                'Dependency-only or frontend dependency overrides are unsupported')
+        require(not (token.startswith('-Wp,') and any(
+                part in ('-M','-MM','-MD','-MMD','-MF','-MG','-MP') or part.startswith('-MF')
+                for part in token.split(',')[1:])),
+                'Forwarded dependency flags require a reviewed expansion plan')
+        if token in ('-MD','-MMD','-MP'):
+            index+=1
+            continue
+        if token=='-MF':
+            require(index+1<len(command),'Dependency output option has no path')
+            index+=2
+            continue
+        if token.startswith('-MF'):
+            index+=1
+            continue
+        result.append(token)
+        index+=1
+    return result+['-MD','-MF',str(depfile)]
+
+
 def changed_paths(text):
     paths=set()
     for old,new in re.findall(r'^--- (\S+)\n\+\+\+ (\S+)\n',text,re.M):
