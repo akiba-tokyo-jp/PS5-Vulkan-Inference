@@ -45,7 +45,7 @@ def composed(root, relative):
     return text, text[:text.index('*/') + 2]
 
 
-def run(args, name, fixture_text, inputs, extra=None):
+def run(args, name, fixture_text, inputs, extra=None, compiler_flags=()):
     out = args.out.resolve()
     require(out.is_relative_to(ROOT / '.local') and not out.exists(), 'Use a fresh private .local output')
     require(args.clang.is_file(), 'Host compiler is missing')
@@ -56,7 +56,7 @@ def run(args, name, fixture_text, inputs, extra=None):
     for mode, flags in [('optimized', []), ('undefined', ['-fsanitize=undefined', '-fno-sanitize-recover=all'])]:
         exe = out / (name + '-' + mode + '.exe')
         command = [str(args.clang), '-std=gnu11', '-O2', '-Wall', '-Wextra', '-Werror',
-                   '-Wno-unused-parameter'] + flags + [str(fixture), '-o', str(exe)]
+                   '-Wno-unused-parameter'] + flags + list(compiler_flags) + [str(fixture), '-o', str(exe)]
         compiled = subprocess.run(command, capture_output=True, timeout=60)
         (out / (mode + '-command.private.json')).write_text(json.dumps(command, indent=2) + '\n')
         (out / (mode + '-compile.private.log')).write_bytes(compiled.stdout + compiled.stderr)
