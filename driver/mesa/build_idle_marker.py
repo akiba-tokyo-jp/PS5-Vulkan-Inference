@@ -6,6 +6,7 @@ Reuses the exact pinned Mesa compile command, without editing its source/build.
 The output folder must be a fresh directory below this repository.
 """
 import argparse
+from archive_layout import require_same_member_layout
 from build_checks import require, atomic_directory_output, atomic_file_output
 from build_plan import patch_commands
 import ctypes
@@ -118,7 +119,7 @@ def prepare(args):
     shutil.copyfile(args.archive, archive)
     run([args.llvm_ar, 'r', archive, obj])
     after = members(archive)
-    require(before.keys() == after.keys(), 'Invalid driver input or output: build_idle_marker.py:114')
+    require_same_member_layout(before,after)
     changed = [name for name in before if before[name] != after[name]]
     require(changed == [(MEMBER, 0)], 'more than one experimental factor changed')
     manifest = dict(schema='ps5-idle-marker-driver-build-v1', mesa_commit=PIN,

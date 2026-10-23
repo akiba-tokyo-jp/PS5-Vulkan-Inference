@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Manually prepare a two-stage offline driver candidate; never access a console."""
 import argparse
+from archive_layout import require_same_member_layout
 import hashlib
 import json
 from pathlib import Path
@@ -87,8 +88,7 @@ def prepare(args):
     identity_check=validate_identity(preparation,final,
         (identity/BEFORE_NAME).read_bytes().decode('utf-8'),
         (second/'source'/RELATIVE).read_bytes().decode('utf-8'))
-    require(members(args.archive).keys()==members(second/'libvulkan_radeon.experimental.a').keys(),
-            'Final archive member layout differs')
+    require_same_member_layout(members(args.archive),members(second/'libvulkan_radeon.experimental.a'))
     require(body==subprocess.check_output([str(args.llvm_ar),'p',str(second/'libvulkan_radeon.experimental.a'),member]),
             'The generic adapter changed after cache identity preparation')
     result=dict(schema='ps5-offline-development-build-v1',profile=profile,mesa_pin=PIN,

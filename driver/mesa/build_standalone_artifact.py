@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Bind a completed ABI 3 profile and build a local standalone artifact only."""
 import argparse
+from archive_layout import require_same_member_layout
 import hashlib
 import json
 from pathlib import Path
@@ -86,8 +87,9 @@ def bind_profile(directory, profile_name, expected_profile_hash, expected_revisi
         inventory=members(archive,with_content=True)
         require(len(inventory)==704 and (MEMBER,0) in inventory and (MEMBER,1) not in inventory,
                 'The generic adapter archive occurrence is ambiguous')
-        require(member_keys is None or member_keys==inventory.keys(),'The two-stage archive member layout differs')
-        member_keys=set(inventory)
+        if member_keys is not None:
+            require_same_member_layout(member_keys,inventory)
+        member_keys=tuple(inventory)
         bodies.append(inventory[(MEMBER,0)])
         del inventory
         for relative in ADAPTER_SOURCES:

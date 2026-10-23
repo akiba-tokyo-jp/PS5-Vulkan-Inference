@@ -6,6 +6,7 @@ Manual local preparation only. Retain client platform/allocator members and
 the existing compiler. No deployment, GPU execution, workflow or CI access.
 """
 import argparse
+from archive_layout import require_same_member_layout
 from build_checks import require, atomic_directory_output, atomic_file_output
 import json
 from pathlib import Path
@@ -41,7 +42,7 @@ def prepare(args):
     require(sha(args.base_archive) == args.expected_base_sha256, 'Invalid driver input or output: compose_cumulative.py:35')
     control, control_members = checked_build(args.control_driver_build)
     candidate, candidate_members = checked_build(args.candidate_driver_build)
-    require(control_members.keys() == candidate_members.keys(), 'Invalid driver input or output: compose_cumulative.py:38')
+    require_same_member_layout(control_members,candidate_members)
     require([k for k in control_members if control_members[k] != candidate_members[k]] == [(MEMBER, 0)], 'Invalid driver input or output: compose_cumulative.py:39')
     require([p['name'] for p in control['patches']] == ['0001-ps5-validate-completion-snapshot.patch'], 'Invalid driver input or output: compose_cumulative.py:40')
     require([p['name'] for p in candidate['patches']] == ['0001-ps5-validate-completion-snapshot.patch', '0001-ps5-skip-idle-marker-poll.patch'], 'Invalid driver input or output: compose_cumulative.py:41')
@@ -59,7 +60,7 @@ def prepare(args):
     shutil.copyfile(args.base_archive, archive)
     run([args.llvm_ar, 'r', archive, donor])
     after = members(archive)
-    require(before.keys() == after.keys(), 'Invalid driver input or output: compose_cumulative.py:59')
+    require_same_member_layout(before,after)
     require([k for k in before if before[k] != after[k]] == [(MEMBER, 0)], 'Invalid driver input or output: compose_cumulative.py:60')
     require(after[MEMBER, 0] == candidate_members[MEMBER, 0], 'Invalid driver input or output: compose_cumulative.py:61')
     require(sha(args.base_archive) == args.expected_base_sha256, 'Invalid driver input or output: compose_cumulative.py:62')
