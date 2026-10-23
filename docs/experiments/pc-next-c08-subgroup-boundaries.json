@@ -1,0 +1,30 @@
+{
+  "schema": "ps5-compiler-pc-next-result-v1",
+  "candidate": "C08",
+  "branch": "pc-next/c08-partial-subgroup-boundaries",
+  "control": "abf82dc",
+  "base": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "status": "actual_relative_shuffle_partial_workgroup_oracle_passed_existing_lowering_retained",
+  "checks": {
+    "actual_nir_shuffle_shapes": 546,
+    "partial_or_full_subgroups": 924,
+    "defined_active_lane_values": 25514,
+    "undefined_source_cases_excluded": 26062,
+    "lds_or_barrier_ops": 0,
+    "native_execution": false
+  },
+  "production_scope": "Actual linked NIR subgroup lowering and lowered graph CPU evaluator; active masks/partial subgroups supplied by fixture, no physical wave execution",
+  "artifact": ".local/pc-c08-boundaries-1",
+  "runtime_source_delta": false,
+  "patches": [],
+  "remaining": [
+    "ACO cross-lane instruction/resource selection and physical masks/banks remain separate",
+    "Undefined source lanes are excluded, not assigned a guessed value",
+    "No floating reduction reassociation or generic missed rule demonstrated"
+  ],
+  "PS5_access": false,
+  "native_execution": false,
+  "CI": false,
+  "persistent_caches_enabled": false
+}
