@@ -53,7 +53,8 @@ def _run(command, cwd, log):
     process = subprocess.run(command, cwd=cwd, capture_output=True)
     log.write_bytes(process.stdout + process.stderr)
     require(process.returncode == 0,
-            str(log.name) + ': ' + (process.stdout + process.stderr).decode('utf-8', 'replace')[-5000:])
+            str(log.name) + ' (exit ' + str(process.returncode) + '): ' +
+            (process.stdout + process.stderr).decode('utf-8', 'replace')[-5000:])
     return process.stdout
 
 
