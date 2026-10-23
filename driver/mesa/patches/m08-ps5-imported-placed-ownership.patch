@@ -1,0 +1,56 @@
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_platform.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_platform.c
+@@ -841,13 +841,16 @@
+ bool
+ radv_ps5_memory_map_at(const struct radv_ps5_memory *memory, void *address)
+ {
+-   if (memory->physical < 0)
++   const uint64_t va = (uint64_t)(uintptr_t)address;
++   if (memory->physical < 0 || memory->cleanup_failed || !address || !memory->bytes ||
++       va % RADV_PS5_PAGE_BYTES || memory->bytes % RADV_PS5_PAGE_BYTES ||
++       va >= RADV_PS5_GPU_ADDRESS_LIMIT || memory->bytes > RADV_PS5_GPU_ADDRESS_LIMIT - va)
+       return false;
+    void *at = address;
+    const int32_t result = sceKernelMapDirectMemory(&at, memory->bytes, PS5_KERNEL_PROT_CPU_READ | PS5_KERNEL_PROT_CPU_WRITE,
+                                                    PS5_KERNEL_MAP_FIXED, memory->physical, PS5_KERNEL_PAGE_SIZE);
+    if (result == 0 && at != address) {
+-      sceKernelMunmap(at, memory->bytes);
++      (void)radv_ps5_memory_unmap_at_checked(at, memory->bytes, false);
+       return false;
+    }
+    return result == 0;
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_bo.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_bo.c
+@@ -159,9 +159,9 @@
+ static void *
+ radv_ps5_buffer_map(struct radeon_winsys *rws, struct radeon_winsys_bo *base, bool use_fixed_addr, void *fixed_addr)
+ {
+-   (void)rws;
++   struct radv_ps5_winsys *const ws = radv_ps5_winsys(rws);
+    struct radv_ps5_bo *const bo = radv_ps5_bo(base);
+-   if (bo->sparse)
++   if (bo->sparse || radv_ps5_queue_is_lost(ws->queue) || bo->memory.cleanup_failed)
+       return NULL;
+    if (!use_fixed_addr)
+       return bo->memory.cpu;
+@@ -206,13 +206,18 @@
+    /* Host memory the application owns, at the address the CPU uses, once it
+     * has GPU access. */
+    const uint64_t va = (uint64_t)(uintptr_t)pointer;
+-   if (!size || va % RADV_PS5_PAGE_BYTES || size % RADV_PS5_PAGE_BYTES || va >= RADV_PS5_GPU_ADDRESS_LIMIT ||
+-       size > RADV_PS5_GPU_ADDRESS_LIMIT - va || !radv_ps5_memory_grant_gpu(pointer, size))
++   if (!pointer || !size || va % RADV_PS5_PAGE_BYTES || size % RADV_PS5_PAGE_BYTES ||
++       va >= RADV_PS5_GPU_ADDRESS_LIMIT || size > RADV_PS5_GPU_ADDRESS_LIMIT - va)
+       return VK_ERROR_INVALID_EXTERNAL_HANDLE;
+ 
+    struct radv_ps5_bo *const bo = calloc(1, sizeof(*bo));
+    if (!bo)
+       return VK_ERROR_OUT_OF_HOST_MEMORY;
++   /* Allocate metadata before changing permissions on application-owned pages. */
++   if (!radv_ps5_memory_grant_gpu(pointer, size)) {
++      free(bo);
++      return VK_ERROR_INVALID_EXTERNAL_HANDLE;
++   }
+    bo->ws = ws;
+    bo->imported = true;
+    bo->memory = (struct radv_ps5_memory){.cpu = pointer, .bytes = size, .physical = -1};
