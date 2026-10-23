@@ -29,7 +29,12 @@ static unsigned ps5_bounded_recompute(Program *p, bool duplicate, unsigned limit
       if (!(pseudo || i->isVALU() || i->isMUBUF() || i->isSMEM() || i->isSOP2() ||
             i->opcode == aco_opcode::s_endpgm || i->opcode == aco_opcode::s_mov_b32 ||
             i->opcode == aco_opcode::s_mov_b64)) return 0;
-      for (auto &o : i->operands) if (o.isTemp()) { uses[o.tempId()]++; last_use[o.tempId()] = position; }
+      for (auto &o : i->operands) if (o.isTemp()) {
+         /* Constrained consumers require separate allocator qualification.
+          * Even changing other live ranges can alter their allocation. */
+         if (o.isFixed() || o.isPrecolored() || o.isVectorAligned()) return 0;
+         uses[o.tempId()]++; last_use[o.tempId()] = position;
+      }
       if (i->opcode == aco_opcode::p_startpgm)
          for (auto &d : i->definitions) stable[d.tempId()] = true;
       if ((i->opcode == aco_opcode::p_extract_vector || i->opcode == aco_opcode::p_parallelcopy) &&
@@ -77,7 +82,9 @@ static unsigned ps5_bounded_recompute(Program *p, bool duplicate, unsigned limit
          clone->operands[0] = plan.operands[0]; clone->operands[1] = plan.operands[1];
          clone->definitions[0] = plan.definition; clone->definitions[0].setTemp(tmp);
          rewritten.push_back(std::move(clone));
-         o = Operand(tmp);
+         /* Replace only the SSA value. Consumer register constraints and
+          * alignment annotations are independent of the temporary identity. */
+         o.setTemp(tmp);
       }
       rewritten.push_back(std::move(i));
    }

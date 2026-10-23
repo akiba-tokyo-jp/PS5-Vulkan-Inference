@@ -14,6 +14,7 @@ def main():
     for name in ['mesa-source', 'host-build', 'native-build', 'aco-build', 'out']:
         p.add_argument('--' + name, type=Path, required=True)
     p.add_argument('--broader-pressure-control', action='store_true', help='Rejected diagnostic-only 128-VGPR cost control')
+    p.add_argument('--constraint-loss-control', action='store_true', help='Rejected historical operand replacement; must fail annotated-use checks')
     args = p.parse_args()
     source = args.mesa_source.resolve()
     native = args.native_build.resolve()
@@ -22,6 +23,9 @@ def main():
     require(patch.read_text() == render(source), 'Runtime patch and CPU candidate source differ')
     fixture = (Path(__file__).parent / 'corpus/aco_recompute.cpp').read_text()
     candidate = (Path(__file__).parent / 'corpus/bounded_recompute.h').read_text()
+    if args.constraint_loss_control:
+        candidate = candidate.replace('o.setTemp(tmp);', 'o = Operand(tmp);')
+        candidate = candidate.replace('if (o.isFixed() || o.isPrecolored() || o.isVectorAligned()) return 0;', '')
     if args.broader_pressure_control:
         candidate = candidate.replace('<= p->dev.vgpr_limit', '<= 128')
         fixture = fixture.replace('pressure <= 192', 'pressure <= 64')
@@ -41,6 +45,8 @@ def main():
         smaller_encoding_pairs=sum(b['code_bytes'] < a['code_bytes'] for a,b in pairs),
         larger_encoding_pairs=sum(b['code_bytes'] > a['code_bytes'] for a,b in pairs),
         fewer_spilled_vgpr_pairs=sum(b['spilled_vgprs'] < a['spilled_vgprs'] for a,b in pairs),
+        constrained_use_arms=sum(r['shape'] >= 9 for r in rows),
+        constrained_rewrites=sum(r['constrained_rewrites'] for r in rows),
         diagnostic_broader_pressure_control=args.broader_pressure_control, native_execution=False)
     (args.out / 'results.json').write_text(json.dumps(dict(summary=summary, records=rows), indent=2) + '\n')
     print(json.dumps(summary))

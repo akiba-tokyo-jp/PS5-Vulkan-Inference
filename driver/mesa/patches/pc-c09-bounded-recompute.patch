@@ -41,7 +41,7 @@
     spill(program.get());
 --- /dev/null
 +++ b/src/amd/compiler/aco_ps5_bounded_recompute.h
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,95 @@
 +/* SPDX-License-Identifier: MIT */
 +#ifndef ACO_PS5_BOUNDED_RECOMPUTE_H
 +#define ACO_PS5_BOUNDED_RECOMPUTE_H
@@ -73,7 +73,12 @@
 +      if (!(pseudo || i->isVALU() || i->isMUBUF() || i->isSMEM() || i->isSOP2() ||
 +            i->opcode == aco_opcode::s_endpgm || i->opcode == aco_opcode::s_mov_b32 ||
 +            i->opcode == aco_opcode::s_mov_b64)) return 0;
-+      for (auto &o : i->operands) if (o.isTemp()) { uses[o.tempId()]++; last_use[o.tempId()] = position; }
++      for (auto &o : i->operands) if (o.isTemp()) {
++         /* Constrained consumers require separate allocator qualification.
++          * Even changing other live ranges can alter their allocation. */
++         if (o.isFixed() || o.isPrecolored() || o.isVectorAligned()) return 0;
++         uses[o.tempId()]++; last_use[o.tempId()] = position;
++      }
 +      if (i->opcode == aco_opcode::p_startpgm)
 +         for (auto &d : i->definitions) stable[d.tempId()] = true;
 +      if ((i->opcode == aco_opcode::p_extract_vector || i->opcode == aco_opcode::p_parallelcopy) &&
@@ -121,7 +126,9 @@
 +         clone->operands[0] = plan.operands[0]; clone->operands[1] = plan.operands[1];
 +         clone->definitions[0] = plan.definition; clone->definitions[0].setTemp(tmp);
 +         rewritten.push_back(std::move(clone));
-+         o = Operand(tmp);
++         /* Replace only the SSA value. Consumer register constraints and
++          * alignment annotations are independent of the temporary identity. */
++         o.setTemp(tmp);
 +      }
 +      rewritten.push_back(std::move(i));
 +   }
