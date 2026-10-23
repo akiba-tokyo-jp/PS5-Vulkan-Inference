@@ -19,9 +19,28 @@ def quality(reference,candidate,max_abs=0.0001,max_nrmse=0.00001):
     require(0<=max_abs<=0.0001 and 0<=max_nrmse<=0.00001,'Unreviewed precision relaxation')
     errors=[a-b for a,b in zip(reference,candidate)]
     absolute=max(abs(x) for x in errors)
-    energy=math.fsum(x*x for x in reference)
-    error_energy=math.fsum(x*x for x in errors)
-    nrmse=math.sqrt(error_energy/energy) if energy else (0.0 if not error_energy else math.inf)
+    error_power=0
+    if not math.isfinite(absolute):
+        # Finite inputs can have an overflowing difference. Half-differences
+        # retain its norm exponent without constructing an infinite operand.
+        errors=[a/2-b/2 for a,b in zip(reference,candidate)]
+        error_power=1
+    error_scale=max(abs(x) for x in errors)
+    reference_scale=max(abs(x) for x in reference)
+    if not reference_scale:
+        nrmse=0.0 if not error_scale else math.inf
+    elif not error_scale:
+        nrmse=0.0
+    else:
+        error_factor=math.sqrt(math.fsum((x/error_scale)**2 for x in errors))
+        reference_factor=math.sqrt(math.fsum((x/reference_scale)**2 for x in reference))
+        error_mantissa,error_exponent=math.frexp(error_scale)
+        reference_mantissa,reference_exponent=math.frexp(reference_scale)
+        try:
+            nrmse=math.ldexp(error_mantissa*error_factor/(reference_mantissa*reference_factor),
+                            error_exponent-reference_exponent+error_power)
+        except OverflowError:
+            nrmse=math.inf
     return dict(max_abs=absolute,NRMSE=nrmse,passed=absolute<=max_abs and nrmse<=max_nrmse,
                 independent_CPU_reference=True)
 
