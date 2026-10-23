@@ -1,0 +1,81 @@
+{
+  "schema": "ps5-A01-full-PC-archive-verification-v2",
+  "date": "2026-10-23",
+  "status": "passed",
+  "branch": "pc-next/a01-full-archive-results",
+  "coordinator_branch": "pc-next/a01-parallel-complete-archive",
+  "source_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+  "source_tracked_dirty": false,
+  "archive_assembly_source_revision": "44db53271607d6a2cee6b4334eff219ba3499f1b",
+  "assembly_tool_sha256": "c6d63e8ea758de81045b6ea647daf86d9b2b758feafb69f64647f2b5e488b637",
+  "mandatory_assembly_correction_branch": "pc-next/a01-archive-body-alignment",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+  "archive_sha256": "57f8926bd2c1181b93933609ac40622a126f53de1c5abbf9104601ee1af62848",
+  "archive_bytes": 273389124,
+  "manifest_sha256": "6182f9f94679c025bca0edcdd550381097d9376809c629976ce0dfba583d93da",
+  "patches": [
+    {
+      "name": "0001-ps5-validate-completion-snapshot.patch",
+      "sha256": "a58bb6294c84427e8b26066658ebc82277b8717493d6d095083b01f17c4eae8e"
+    }
+  ],
+  "defines": [],
+  "original_member_occurrences": 704,
+  "rebuilt_member_occurrences": 704,
+  "changed_member_occurrences": 697,
+  "member_order_and_occurrences_preserved": true,
+  "every_member_matches_compiled_object": true,
+  "compiled_translation_units": 704,
+  "full_MD_commands": 704,
+  "actual_compiler_invocations": 704,
+  "closure_pass_histogram": {
+    "1": 704
+  },
+  "object_shards": 4,
+  "workers": null,
+  "worker_count_scope": "The failed original parent did not publish a completed aggregate worker-count receipt; four successful shard commands/exits are retained, but original concurrency is not claimed. Reassembly launches no compiler workers.",
+  "shard_manifest_sha256": [
+    "a9c75336f099df7fc76ce2a8ba51409cc932199397bb2d5abb3bbe3fb833a9e0",
+    "780041528ddf0fd90f3c97c0df962258ed8e232c2e54974a5c15a22c77628764",
+    "165e3ba0f7e3c2165066e2e747879aae54a7b085d782f9ef97429e586c81e731",
+    "d2296b785d6ff72ca01deebaaef1d97fe0f58192e027d66511ad23ade752d4f1"
+  ],
+  "dependency_file_hash_checks": 463070,
+  "compiler_package_identity_sha256": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+  "archiver_sha256": "e738388e0705179f88f4c3df22656b4cf7901e87bf378d5f7fda56be66c49db5",
+  "public_sdk_revision": null,
+  "sdk_revision_scope": "The unpacked SDK has no captured Git revision; every consumed SDK header is content-bound in the private dependency inventory",
+  "toolchain_boundary_policy": "Full content hashes at global boundaries; toolchain metadata plus actual TU/header content hashes around each compiler invocation; not a whole-OS snapshot",
+  "toolchain_metadata_checks": 1408,
+  "compile_database_sha256": "500350fbb44fa5a1c2b144dc91b663b1bfe146bcca0ac7e3e9714db0da538d11",
+  "initial_free_bytes": 4804087808,
+  "before_launch_free_bytes": null,
+  "fresh_compile": true,
+  "failed_old_objects_reused": false,
+  "completed_fresh_shard_objects_revalidated_and_reused": true,
+  "new_compiler_invocations_during_reassembly": 0,
+  "initial_aggregate_index_exit_code": 1,
+  "recovered_aggregate_index_exit_code": 0,
+  "initial_index_failure_receipt_sha256": "07ac205a3c46efcb22a8a4d4a148ee1423ebad6da3cdb03c561a1c2348054aed",
+  "historical_failed_attempt": "docs/experiments/pc-a01-interrupted-full-build.json",
+  "earlier_coordinator_preparations": [
+    {
+      "attempt": "001",
+      "status": "canceled_before_child_launch_for_independent_review_corrections",
+      "compiled_objects": 0
+    },
+    {
+      "attempt": "002",
+      "status": "all_four_shards_rejected_missing_dependencies_after_logical_database_path_was_canonicalized",
+      "compiled_objects": 0
+    }
+  ],
+  "scope": "Every pristine generic archive occurrence rebuilt with the completion-snapshot control patch; combined profiles have separate two-stage builds",
+  "complete_dependency_inventory": true,
+  "application_relinked": false,
+  "PS5_connections": 0,
+  "native_execution": false,
+  "CI": false,
+  "persistent_caches_enabled": false
+}
