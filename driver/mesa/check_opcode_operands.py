@@ -46,7 +46,7 @@ def main():
     args.out.mkdir(parents=True)
     require(args.llvm_mc or args.clang_assembler, 'At least one assembler is required')
     require(not args.clang_assembler or args.llvm_objdump, 'Clang object checks require an explicit host disassembler')
-    tools = [dict(path=t.resolve(), kind=kind, sha256=sha(t), version=subprocess.check_output([str(t), '--version'], text=True).splitlines()[0])
+    tools = [dict(path=t.resolve(), kind=kind, sha256=sha(t), version='\n'.join(subprocess.check_output([str(t), '--version'], text=True).splitlines()[:3]))
              for kind, paths in [('llvm-mc', args.llvm_mc), ('clang-integrated', args.clang_assembler)] for t in paths]
     def one(item):
         number, target, form = item
@@ -70,7 +70,7 @@ def main():
                 decoded = subprocess.run(command + ['--disassemble'], input=match[1].replace(b',', b' ') + b'\n', capture_output=True)
                 row['encoding'] = match[1].decode()
             require(decoded.returncode == 0, 'Accepted encoding fails host disassembly')
-            row.update(disassembly=decoded.stdout.decode().replace(str(object_path), '<host-object>').strip(), host_disassembly_accepted=True)
+            row.update(disassembly=decoded.stdout.decode().replace(str(object_path), '<host-object>').replace(object_path.as_posix(), '<host-object>').strip(), host_disassembly_accepted=True)
         else:
             row['host_rejection'] = encoded.stderr.decode('utf-8', 'replace').strip()
         return row
