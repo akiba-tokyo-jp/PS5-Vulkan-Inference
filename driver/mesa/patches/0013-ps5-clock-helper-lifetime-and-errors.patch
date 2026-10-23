@@ -1,0 +1,95 @@
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
+@@ -350,7 +350,7 @@
+    if (!radv_ps5_platform_runs_gpu())
+       return (uint64_t)os_time_get_nano() / 10;
+    struct radv_ps5_queue *const queue = radv_ps5_queue_get();
+-   if (!queue)
++   if (!queue || radv_ps5_queue_is_lost(queue))
+       return 0;
+    uint8_t *const page = (uint8_t *)queue->marker_memory.cpu;
+    uint32_t *const words = (uint32_t *)(page + RADV_PS5_CLOCK_WORDS_OFFSET);
+@@ -358,6 +358,11 @@
+    const uint64_t va = (uint64_t)(uintptr_t)value;
+ 
+    simple_mtx_lock(&queue->submit_lock);
++   /* A timed-out helper may still own this page. A lost queue never reuses it. */
++   if (radv_ps5_queue_is_lost(queue)) {
++      simple_mtx_unlock(&queue->submit_lock);
++      return 0;
++   }
+    *value = UINT64_MAX;
+    radv_ps5_cpu_flush((const void *)value, sizeof(*value));
+    words[0] = PKT3(PKT3_RELEASE_MEM, 6, 0);
+@@ -370,13 +375,18 @@
+    words[7] = 0;
+    uint64_t clock = 0;
+    if (radv_ps5_submit(words, 8, NULL, 0) == 0) {
+-      const int64_t deadline = os_time_get_nano() + INT64_C(1000000000);
++      const uint64_t now = os_time_get_nano();
++      const uint64_t deadline = now + MIN2(UINT64_C(1000000000), UINT64_MAX - now);
+       do {
+          radv_ps5_cpu_flush((const void *)value, sizeof(*value));
+          clock = *value;
+       } while (clock == UINT64_MAX && os_time_get_nano() < deadline);
+-      if (clock == UINT64_MAX)
++      if (clock == UINT64_MAX) {
++         radv_ps5_queue_fail(queue, RADV_PS5_FAULT_WAIT);
+          clock = 0;
++      }
++   } else {
++      radv_ps5_queue_fail(queue, RADV_PS5_FAULT_SUBMIT);
+    }
+    simple_mtx_unlock(&queue->submit_lock);
+    return clock;
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
+@@ -171,6 +171,22 @@
+          sleep_us = MIN2(sleep_us * 2, 1000);
+       }
+    }
++}
++
++/* Error-bearing calibrated-clock contract; zero is a valid counter value.
++ * This helper submits work and can perturb a busy queue. Prefer in-stream
++ * timestamp queries for operation timing. */
++bool
++radv_ps5_winsys_get_timestamp(uint64_t *timestamp)
++{
++   struct radv_ps5_queue *const queue = radv_ps5_queue_get();
++   if (!queue || radv_ps5_queue_is_lost(queue))
++      return false;
++   const uint64_t clock = radv_ps5_read_gpu_clock();
++   if (radv_ps5_queue_is_lost(queue))
++      return false;
++   *timestamp = clock;
++   return true;
+ }
+ 
+ /* ----------------------------------------------------------- the GPU itself */
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys_public.h
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys_public.h
+@@ -32,4 +32,7 @@
+  * for VK_EXT_memory_budget. */
+ void radv_ps5_winsys_heap_usage(uint64_t *pool_bytes, uint64_t *available_bytes, uint64_t *driver_bytes);
+ 
++/* Returns false on queue/helper failure without fabricating a timestamp. */
++bool radv_ps5_winsys_get_timestamp(uint64_t *timestamp);
++
+ #endif /* RADV_PS5_WINSYS_PUBLIC_H */
+--- a/src/amd/vulkan/radv_device.c
++++ b/src/amd/vulkan/radv_device.c
+@@ -851,8 +851,13 @@
+ get_timestamp(struct vk_device *_device, uint64_t *timestamp)
+ {
+    struct radv_device *device = container_of(_device, struct radv_device, vk);
++#if defined(RADV_PS5)
++   (void)device;
++   return radv_ps5_winsys_get_timestamp(timestamp) ? VK_SUCCESS : VK_ERROR_DEVICE_LOST;
++#else
+    *timestamp = device->ws->query_value(device->ws, RADEON_TIMESTAMP);
+    return VK_SUCCESS;
++#endif
+ }
+ 
+ static VkResult

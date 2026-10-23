@@ -1,0 +1,23 @@
+--- a/src/amd/vulkan/radv_physical_device.c
++++ b/src/amd/vulkan/radv_physical_device.c
+@@ -2870,12 +2870,20 @@
+    /* The gpu id is already embedded in the uuid so we just pass "radv"
+     * when creating the cache.
+     */
++#if defined(__PROSPERO__)
++   /* Persistent caches are not release qualified for downstream profiles.
++    * Keep this independent of environment variables and client adapters.
++    * In-memory live pipeline reuse remains available. */
++   pdev->vk.disk_cache = NULL;
++   pdev->disk_cache_meta = NULL;
++#else
+    char buf[VK_UUID_SIZE * 2 + 1];
+    mesa_bytes_to_hex(buf, pdev->cache_uuid, VK_UUID_SIZE);
+    pdev->vk.disk_cache = disk_cache_create("RADV", buf, 0);
+ 
+    pdev->disk_cache_meta =
+       disk_cache_create_custom("RADV", buf, 0, "radv_builtin_shaders", 1024 * 1024 * 32 /* 32MiB */);
++#endif
+ 
+    radv_get_physical_device_properties(pdev);
+ 

@@ -1,0 +1,140 @@
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
+@@ -512,8 +512,10 @@
+    return at;
+ }
+ 
+-/* Where the submissions' time goes: a line on stderr every 10 s of a queue
+- * that submits (held with the submit lock). */
++/* Opt-in diagnostics; disabled builds perform no observer clock calls,
++ * counter updates or formatting here. The existing submit lock owns counters. */
++#if defined(RADV_PS5_EXPERIMENT_TELEMETRY)
++#define RADV_PS5_OBSERVER_NOW() os_time_get_nano()
+ static struct {
+    uint64_t window_start, count, words, claim_ns, copy_ns;
+ } radv_ps5_submit_window;
+@@ -528,18 +530,27 @@
+    radv_ps5_submit_window.words += words;
+    radv_ps5_submit_window.claim_ns += claim_ns;
+    radv_ps5_submit_window.copy_ns += copy_ns;
+-   if (now - radv_ps5_submit_window.window_start < 10ull * 1000 * 1000 * 1000)
++   if (now - radv_ps5_submit_window.window_start < UINT64_C(10000000000))
+       return;
+    uint64_t times[3];
+    radv_ps5_submit_times(times);
+    fprintf(stderr,
+-           "radv/ps5 submissions: window count=%" PRIu64 " kwords=%" PRIu64 " claim_ms=%.1f copy_ms=%.1f flush_ms=%.1f"
+-           " agc_ms=%.1f suspend_ms=%.1f\n",
+-           radv_ps5_submit_window.count, radv_ps5_submit_window.words / 1024, radv_ps5_submit_window.claim_ns / 1e6,
+-           radv_ps5_submit_window.copy_ns / 1e6, times[0] / 1e6, times[1] / 1e6, times[2] / 1e6);
++           "{\"schema\":\"ps5-submit-window-v1\",\"observer_enabled\":true,"
++           "\"submissions\":%" PRIu64 ",\"command_words\":%" PRIu64
++           ",\"claim_ns\":%" PRIu64 ",\"copy_ns\":%" PRIu64
++           ",\"flush_ns\":%" PRIu64 ",\"agc_ns\":%" PRIu64 ",\"suspend_ns\":%" PRIu64
++           ",\"gpu_busy_percent\":null,\"memory_bandwidth_bytes_per_s\":null}\n",
++           radv_ps5_submit_window.count, radv_ps5_submit_window.words,
++           radv_ps5_submit_window.claim_ns, radv_ps5_submit_window.copy_ns,
++           times[0], times[1], times[2]);
+    memset(&radv_ps5_submit_window, 0, sizeof(radv_ps5_submit_window));
+    radv_ps5_submit_window.window_start = now;
+ }
++#else
++#define RADV_PS5_OBSERVER_NOW() UINT64_C(0)
++#define radv_ps5_note_submission(words, claim_ns, copy_ns) \
++   ((void)(words), (void)(claim_ns), (void)(copy_ns))
++#endif
+ 
+ /* The process submit lock serializes native state changes with submission. */
+ static VkResult
+@@ -667,9 +678,9 @@
+ 
+    too_large |= count > UINT32_MAX;
+    const uint64_t seq = queue->submitted_seq + 1;
+-   const uint64_t claim_start = os_time_get_nano();
++   const uint64_t claim_start = RADV_PS5_OBSERVER_NOW();
+    uint32_t *const words = too_large ? NULL : radv_ps5_queue_claim(queue, (uint32_t)count, seq);
+-   const uint64_t copy_start = os_time_get_nano();
++   const uint64_t copy_start = RADV_PS5_OBSERVER_NOW();
+    if (!words) {
+       radv_ps5_queue_fail(queue, RADV_PS5_FAULT_SUBMIT);
+       simple_mtx_unlock(&queue->submit_lock);
+@@ -704,7 +715,7 @@
+    util_dynarray_fini(&pieces);
+    util_dynarray_fini(&units);
+ 
+-   const uint64_t copy_end = os_time_get_nano();
++   const uint64_t copy_end = RADV_PS5_OBSERVER_NOW();
+    p_atomic_set(&queue->submitted_seq, seq);
+    int submitted = 0;
+    const unsigned parts = util_dynarray_num_elements(&starts, uint32_t);
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_platform.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_platform.c
+@@ -660,7 +660,12 @@
+ 
+ /* Where radv_ps5_submit's time went (radv_ps5_submit_times); [2] is the kick
+  * thread's. */
++#if defined(RADV_PS5_EXPERIMENT_TELEMETRY)
++#define RADV_PS5_PLATFORM_OBSERVER_NOW() os_time_get_nano()
+ static uint64_t radv_ps5_submit_ns[3];
++#else
++#define RADV_PS5_PLATFORM_OBSERVER_NOW() UINT64_C(0)
++#endif
+ 
+ /* Without a suspend point after it the console starts a submission up to a
+  * refresh late (PS5_Vulkan R68), and the suspend point took about 0.3 ms a
+@@ -702,9 +707,13 @@
+       }
+       radv_ps5_kick_pending = false;
+       mtx_unlock(&radv_ps5_kick_lock);
+-      const uint64_t started = os_time_get_nano();
++      const uint64_t started = RADV_PS5_PLATFORM_OBSERVER_NOW();
+       const int32_t result = sceAgcSuspendPoint();
+-      p_atomic_add(&radv_ps5_submit_ns[2], os_time_get_nano() - started);
++#if defined(RADV_PS5_EXPERIMENT_TELEMETRY)
++      p_atomic_add(&radv_ps5_submit_ns[2], RADV_PS5_PLATFORM_OBSERVER_NOW() - started);
++#else
++      (void)started;
++#endif
+       if (result != 0) {
+          radv_ps5_kick_fail(result);
+          return result;
+@@ -745,17 +754,23 @@
+    const int32_t kick_error = p_atomic_read(&radv_ps5_kick_error);
+    if (kick_error != 0)
+       return kick_error;
+-   const uint64_t started = os_time_get_nano();
++   const uint64_t started = RADV_PS5_PLATFORM_OBSERVER_NOW();
+    radv_ps5_cpu_flush(words, (size_t)count * sizeof(uint32_t));
+-   const uint64_t flushed = os_time_get_nano();
++   const uint64_t flushed = RADV_PS5_PLATFORM_OBSERVER_NOW();
+    struct ps5_agc_submit_description description = {
+       .words = words,
+       .word_count = count,
+    };
+    int32_t result = sceAgcDriverSubmitDcb(&description);
+-   const uint64_t submitted = os_time_get_nano();
++   const uint64_t submitted = RADV_PS5_PLATFORM_OBSERVER_NOW();
++#if defined(RADV_PS5_EXPERIMENT_TELEMETRY)
+    radv_ps5_submit_ns[0] += flushed - started;
+    radv_ps5_submit_ns[1] += submitted - flushed;
++#else
++   (void)started;
++   (void)flushed;
++   (void)submitted;
++#endif
+    if (result != 0)
+       return result;
+    if (mtx_lock(&radv_ps5_kick_lock) != thrd_success) {
+@@ -776,8 +791,12 @@
+ void
+ radv_ps5_submit_times(uint64_t times[3])
+ {
++#if defined(RADV_PS5_EXPERIMENT_TELEMETRY)
+    for (unsigned i = 0; i < 3; i++)
+       times[i] = p_atomic_xchg(&radv_ps5_submit_ns[i], 0);
++#else
++   times[0] = times[1] = times[2] = 0;
++#endif
+ }
+ 
+ int

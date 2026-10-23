@@ -1,0 +1,150 @@
+{
+  "schema": "ps5-patch-lifecycle-v1",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "status_policy": "Offline checks and historical native acceptance are separate; no new native qualification.",
+  "patches": {
+    "0001-ps5-validate-completion-snapshot.patch": {
+      "requires": [],
+      "conflicts": [],
+      "control": "pinned-mesa",
+      "offline_status": "passed",
+      "native_status": "historical-bounded",
+      "sha256": "a58bb6294c84427e8b26066658ebc82277b8717493d6d095083b01f17c4eae8e"
+    },
+    "0002-ps5-monotonic-sync.patch": {
+      "requires": [
+        "0001-ps5-validate-completion-snapshot.patch"
+      ],
+      "conflicts": [],
+      "control": "0001-ps5-validate-completion-snapshot.patch",
+      "offline_status": "passed",
+      "native_status": "prohibited-pending",
+      "sha256": "fd310877a748306d637c3410d984938510ddeeadda321d290fd3d83784e0e0bc"
+    },
+    "0003-ps5-batch-completion-scan.patch": {
+      "requires": [
+        "0002-ps5-monotonic-sync.patch"
+      ],
+      "conflicts": [],
+      "control": "0002-ps5-monotonic-sync.patch",
+      "offline_status": "passed",
+      "native_status": "prohibited-pending",
+      "sha256": "8f5f9edf12978c8a7ce5223d0ff2c2a69f5726e7d005eb483612f556f4aa8610"
+    },
+    "0004-ps5-deadline-backoff.patch": {
+      "requires": [
+        "0003-ps5-batch-completion-scan.patch"
+      ],
+      "conflicts": [],
+      "control": "0003-ps5-batch-completion-scan.patch",
+      "offline_status": "passed",
+      "native_status": "prohibited-pending",
+      "sha256": "cf0407d49c01fe24b69b8881d9f7ec05f5e63d599b4abeaad0a604aa6e8cfc36"
+    },
+    "0005-ps5-platform-init-errors.patch": {
+      "requires": [
+        "0004-ps5-deadline-backoff.patch"
+      ],
+      "conflicts": [],
+      "control": "0004-ps5-deadline-backoff.patch",
+      "offline_status": "passed",
+      "native_status": "prohibited-pending",
+      "sha256": "c5181a98f568993185cd298e5f96ab9872d74c4e10874238690268af186f96aa"
+    },
+    "0006-ps5-shared-queue-faults.patch": {
+      "requires": [
+        "0005-ps5-platform-init-errors.patch"
+      ],
+      "conflicts": [],
+      "control": "0005-ps5-platform-init-errors.patch",
+      "offline_status": "passed",
+      "native_status": "prohibited-pending",
+      "sha256": "808e7bd0bf460de84c717359f7aa853d27617d12ad4e3787b81ac4820091f2c9"
+    },
+    "0007-ps5-transactional-shared-state.patch": {
+      "requires": [
+        "0006-ps5-shared-queue-faults.patch"
+      ],
+      "conflicts": [],
+      "control": "0006-ps5-shared-queue-faults.patch",
+      "offline_status": "passed",
+      "native_status": "prohibited-pending",
+      "sha256": "c69514cd9bdc06aaa7d3516c7b7d0b708a9132deddbc7cd28643e8e235d80c2b"
+    },
+    "0008-ps5-versioned-adapter-contract.patch": {
+      "requires": [
+        "0007-ps5-transactional-shared-state.patch"
+      ],
+      "conflicts": [],
+      "control": "0007-ps5-transactional-shared-state.patch",
+      "offline_status": "pending",
+      "native_status": "prohibited-pending",
+      "sha256": "20d2f290cdb19742405c178cd428c11b1e6b4f6a31bc6fa65de1c568849834cb"
+    },
+    "0009-ps5-explicit-capability-profile.patch": {
+      "requires": [
+        "0008-ps5-versioned-adapter-contract.patch"
+      ],
+      "conflicts": [],
+      "control": "0008-ps5-versioned-adapter-contract.patch",
+      "offline_status": "pending",
+      "native_status": "prohibited-pending",
+      "sha256": "b77fd6d24176c7c26893a4ad5358bfec53ca50c1aff7906ae19b7b01263bc224"
+    },
+    "0001-ps5-select-half-before-f32-conversion.patch": {
+      "requires": [
+        "0001-ps5-validate-completion-snapshot.patch"
+      ],
+      "conflicts": [
+        "0001-ps5-combine-half-select-late-licm.patch"
+      ],
+      "control": "0001-ps5-validate-completion-snapshot.patch",
+      "offline_status": "passed",
+      "native_status": "historical-bounded",
+      "sha256": "e4c89680f9af993c0f80e0e7636562e2a4127d4f4364f7a71664cd431c5d4691"
+    },
+    "0001-ps5-hoist-loop-invariant-addressing.patch": {
+      "requires": [
+        "0001-ps5-validate-completion-snapshot.patch"
+      ],
+      "conflicts": [
+        "0001-ps5-combine-half-select-late-licm.patch"
+      ],
+      "control": "0001-ps5-validate-completion-snapshot.patch",
+      "offline_status": "passed",
+      "native_status": "historical-bounded",
+      "sha256": "e594d2c6d8d68c39560c9ec8dc67e575bbce769b6d673b4158824013bd6fecb4"
+    },
+    "0001-ps5-combine-half-select-late-licm.patch": {
+      "requires": [
+        "0001-ps5-validate-completion-snapshot.patch"
+      ],
+      "conflicts": [
+        "0001-ps5-select-half-before-f32-conversion.patch",
+        "0001-ps5-hoist-loop-invariant-addressing.patch"
+      ],
+      "control": "0001-ps5-validate-completion-snapshot.patch",
+      "offline_status": "passed",
+      "native_status": "historical-bounded",
+      "sha256": "2362db7feec372d5f79a7b71b1075150871dc4ec43e9b8a458da22cf63facabe"
+    },
+    "0001-ps5-skip-idle-marker-poll.patch": {
+      "requires": [
+        "0001-ps5-validate-completion-snapshot.patch"
+      ],
+      "conflicts": [],
+      "control": "0001-ps5-validate-completion-snapshot.patch",
+      "offline_status": "passed",
+      "native_status": "historical-bounded",
+      "sha256": "f84ff92440cc7a5f07db5756db4721704a0677c861a9e86c998a86e4587efba4"
+    },
+    "0000-ps5-expose-executable-isa.patch": {
+      "requires": [],
+      "conflicts": [],
+      "control": "0001-ps5-validate-completion-snapshot.patch",
+      "offline_status": "passed",
+      "native_status": "historical-bounded",
+      "sha256": "426e26669da88cded59f0d404208925d1fd98eac8e7273ce994536b3f1c9a7fb"
+    }
+  }
+}
