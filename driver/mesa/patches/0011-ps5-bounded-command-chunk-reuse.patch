@@ -1,0 +1,120 @@
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
+@@ -43,10 +43,65 @@
+  * a split once it holds this many words past the last one. */
+ #define RADV_PS5_SPLIT_DUE_DW (512u * 1024)
+ 
++
++#define RADV_PS5_CS_REUSE_MAX_BYTES (2u * 1024 * 1024)
++
++static void
++radv_ps5_cs_trim_reusable(struct radv_ps5_cs *cs)
++{
++   for (unsigned i = 0; i < cs->reusable_count; i++)
++      free(cs->reusable_chunks[i].words);
++   cs->reusable_count = 0;
++   cs->reusable_bytes = 0;
++}
++
++static void
++radv_ps5_cs_recycle(struct radv_ps5_cs *cs, const struct radv_ps5_cs_chunk *chunk)
++{
++   const uint64_t bytes = (uint64_t)chunk->max_dw * sizeof(uint32_t);
++   if (bytes > RADV_PS5_CS_REUSE_MAX_BYTES) {
++      free(chunk->words);
++      return;
++   }
++   while (cs->reusable_count == ARRAY_SIZE(cs->reusable_chunks) ||
++          bytes > RADV_PS5_CS_REUSE_MAX_BYTES - cs->reusable_bytes) {
++      unsigned smallest = 0;
++      for (unsigned i = 1; i < cs->reusable_count; i++) {
++         if (cs->reusable_chunks[i].max_dw < cs->reusable_chunks[smallest].max_dw)
++            smallest = i;
++      }
++      if (cs->reusable_chunks[smallest].max_dw >= chunk->max_dw) {
++         free(chunk->words);
++         return;
++      }
++      const struct radv_ps5_cs_chunk evicted = cs->reusable_chunks[smallest];
++      cs->reusable_chunks[smallest] = cs->reusable_chunks[--cs->reusable_count];
++      cs->reusable_bytes -= evicted.max_dw * sizeof(uint32_t);
++      free(evicted.words);
++   }
++   cs->reusable_chunks[cs->reusable_count++] = *chunk;
++   cs->reusable_bytes += (uint32_t)bytes;
++}
++
+ static bool
+ radv_ps5_cs_alloc(struct radv_ps5_cs *cs, uint32_t max_dw)
+ {
+-   uint32_t *const words = malloc((size_t)max_dw * sizeof(uint32_t));
++   unsigned best = cs->reusable_count;
++   for (unsigned i = 0; i < cs->reusable_count; i++) {
++      if (cs->reusable_chunks[i].max_dw >= max_dw &&
++          (best == cs->reusable_count || cs->reusable_chunks[i].max_dw < cs->reusable_chunks[best].max_dw))
++         best = i;
++   }
++   uint32_t *words;
++   if (best < cs->reusable_count) {
++      const struct radv_ps5_cs_chunk chunk = cs->reusable_chunks[best];
++      cs->reusable_chunks[best] = cs->reusable_chunks[--cs->reusable_count];
++      cs->reusable_bytes -= chunk.max_dw * sizeof(uint32_t);
++      words = chunk.words;
++      max_dw = chunk.max_dw;
++   } else {
++      words = malloc((size_t)max_dw * sizeof(uint32_t));
++   }
+    if (!words)
+       return false;
+    cs->base.buf = words;
+@@ -75,10 +130,14 @@
+ }
+ 
+ static void
+-radv_ps5_cs_free_chunks(struct radv_ps5_cs *cs)
+-{
+-   util_dynarray_foreach (&cs->chunks, struct radv_ps5_cs_chunk, chunk)
+-      free(chunk->words);
++radv_ps5_cs_free_chunks(struct radv_ps5_cs *cs, bool retain)
++{
++   util_dynarray_foreach (&cs->chunks, struct radv_ps5_cs_chunk, chunk) {
++      if (retain)
++         radv_ps5_cs_recycle(cs, chunk);
++      else
++         free(chunk->words);
++   }
+    util_dynarray_clear(&cs->chunks);
+    cs->words_in_chunks = 0;
+ }
+@@ -87,7 +146,8 @@
+ radv_ps5_cs_destroy(struct ac_cmdbuf *base)
+ {
+    struct radv_ps5_cs *const cs = radv_ps5_cs(base);
+-   radv_ps5_cs_free_chunks(cs);
++   radv_ps5_cs_free_chunks(cs, false);
++   radv_ps5_cs_trim_reusable(cs);
+    util_dynarray_fini(&cs->chunks);
+    free(cs->base.buf);
+    free(cs);
+@@ -178,7 +238,7 @@
+ radv_ps5_cs_reset(struct ac_cmdbuf *base)
+ {
+    struct radv_ps5_cs *const cs = radv_ps5_cs(base);
+-   radv_ps5_cs_free_chunks(cs);
++   radv_ps5_cs_free_chunks(cs, true);
+    cs->base.cdw = 0;
+    cs->base.reserved_dw = 0;
+    cs->buf_starts_submission = false;
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.h
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.h
+@@ -160,6 +160,10 @@
+    VkResult status;
+    /* Finished chunks, oldest first; the current one is base.buf. */
+    struct util_dynarray chunks;
++   /* CPU recording storage only: GPU submissions use a separate queue copy. */
++   struct radv_ps5_cs_chunk reusable_chunks[4];
++   unsigned reusable_count;
++   uint32_t reusable_bytes;
+    uint32_t words_in_chunks;
+    /* The current chunk starts at a split, and where in the stream the last
+     * split (or the start) is. */
