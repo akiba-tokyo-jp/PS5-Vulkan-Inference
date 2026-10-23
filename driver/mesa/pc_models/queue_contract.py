@@ -42,7 +42,10 @@ class QueueModel:
     native_shader_abi=None
     hardware_overlap=None
 
-    def __init__(self,queues=('graphics',)):
+    def __init__(self,queues=('graphics',),max_work=4096):
+        if type(max_work)!=int or not 1<=max_work<=4096:
+            raise AdmissionError('Invalid CPU work budget')
+        self.max_work=max_work
         self.queues={name:[] for name in queues}
         self.known={}
         self.completed=set()
@@ -52,6 +55,8 @@ class QueueModel:
     def submit(self,queue,inputs,output,operation,dependencies=(),visibility=True,accept=True):
         if self.failed or queue not in self.queues:
             raise AdmissionError('Queue is unavailable')
+        if len(self.known)>=self.max_work:
+            raise AdmissionError('CPU work budget exhausted before ownership transfer')
         dependencies=set(dependencies)
         if not dependencies<=set(self.known):
             raise AdmissionError('Dependency ticket is unknown')
@@ -75,9 +80,16 @@ class QueueModel:
         return ticket
 
     def _covers(self,dependencies,ticket):
-        if ticket in dependencies:
-            return True
-        return any(self._covers(self.known[item].dependencies,ticket) for item in dependencies)
+        pending=list(dependencies)
+        seen=set()
+        while pending:
+            current=pending.pop()
+            if current==ticket:
+                return True
+            if current not in seen:
+                seen.add(current)
+                pending.extend(self.known[current].dependencies)
+        return False
 
     def step(self):
         if self.failed:
@@ -103,6 +115,8 @@ class QueueModel:
         return False
 
     def wait(self,ticket,max_steps=4096):
+        if type(max_steps)!=int or not 0<=max_steps<=4096:
+            raise AdmissionError('Invalid bounded CPU wait budget')
         if ticket not in self.known:
             raise AdmissionError('Wait ticket is unknown')
         for _ in range(max_steps):

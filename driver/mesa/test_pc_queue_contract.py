@@ -85,6 +85,26 @@ class Queues(unittest.TestCase):
             source.free()
             result.free()
 
+    def test_deep_dependency_coverage_has_no_recursive_stack(self):
+        model=QueueModel(max_work=2048)
+        source=Buffer([1])
+        tickets=[]
+        for _ in range(1500):
+            output=Buffer([])
+            tickets.append(model.submit('graphics',[source],output,lambda values:values))
+            source=output
+        self.assertTrue(model._covers({tickets[-1]},tickets[0]))
+        self.assertFalse(model._covers({tickets[-1]},Ticket('absent',1)))
+
+    def test_work_and_wait_budget_reject_before_ownership(self):
+        model=QueueModel(max_work=1)
+        source,result,unused=Buffer([1]),Buffer([]),Buffer([])
+        ticket=model.submit('graphics',[source],result,lambda values:values)
+        with self.assertRaises(AdmissionError): model.submit('graphics',[result],unused,lambda values:values)
+        self.assertFalse(unused.users)
+        for budget in [-1,4097,True]:
+            with self.assertRaises(AdmissionError): model.wait(ticket,budget)
+
 
 if __name__=='__main__':
     unittest.main()
