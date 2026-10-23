@@ -24,9 +24,9 @@ def build(args):
     generated_headers = {str(path): sha(path) for root in [args.host_build, args.native_build]
                          for path in sorted(root.rglob('*.h'))}
     header_identity = hashlib.sha256(json.dumps(generated_headers, sort_keys=True).encode()).hexdigest()
-    entries = json.loads((args.host_build / 'compile_commands.json').read_text())
+    entries = json.loads((args.host_build / 'compile_commands.json').read_text(encoding='utf-8'))
     base_c = next(e for e in entries if e['file'].endswith('nir_opt_phi_precision.c'))
-    meson = (source / 'src/amd/compiler/meson.build').read_text()
+    meson = (source / 'src/amd/compiler/meson.build').read_text(encoding='utf-8')
     block = meson[meson.index('libaco_files = files('):meson.index('cpp_args_aco =')]
     sources = [source / 'src/amd/compiler' / name for name in re.findall(r"'([^']+\.cpp)'", block)]
     sources += [args.native_build / 'src/amd/compiler/aco_opcodes.cpp']
@@ -35,7 +35,7 @@ def build(args):
     sources += [args.native_build / 'src/amd/common/gfx10_format_table.c']
     compiler_info = out / 'pinned_compiler_info.c'
     compiler_info.write_text('#include "ac_gpu_info.h"\n#include "ac_linux_drm.h"\n#include "util/u_math.h"\n' +
-        source_function((source / 'src/amd/common/ac_gpu_info.c').read_text(), 'ac_fill_compiler_info'))
+        source_function((source / 'src/amd/common/ac_gpu_info.c').read_text(encoding='utf-8'), 'ac_fill_compiler_info'), encoding='utf-8')
     sources += [compiler_info]
     includes = [source / 'src/amd', source / 'src/amd/compiler', source / 'src/amd/common',
                 source / 'src/amd/common/llvm', source / 'src/amd/common/nir', source / 'src/amd/addrlib',

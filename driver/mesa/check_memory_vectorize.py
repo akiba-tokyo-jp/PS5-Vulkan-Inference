@@ -3,7 +3,7 @@
 """Run actual NIR memory vectorization with the pinned AMD legality callback."""
 import argparse
 from pathlib import Path
-from host_nir import compile_and_run, source_function
+from host_nir import compile_and_run, source_function, pinned_text
 
 
 def main():
@@ -12,7 +12,7 @@ def main():
         p.add_argument('--' + name, type=Path, required=True)
     args = p.parse_args()
     source = args.mesa_source.resolve()
-    text = (source / 'src/amd/common/nir/ac_nir.c').read_text(encoding='utf-8')
+    text = pinned_text(source, 'src/amd/common/nir/ac_nir.c')
     callbacks = source_function(text, 'align_load_store_size') + source_function(text, 'ac_nir_mem_vectorize_callback')
     result = compile_and_run(args.host_build, args.out,
         (Path(__file__).parent / 'corpus/memory_vectorize.c').read_text(encoding='utf-8'),

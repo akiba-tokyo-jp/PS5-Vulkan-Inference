@@ -7,7 +7,7 @@ import re
 import subprocess
 
 from build_checks import require
-from build_idle_marker import windows_argv
+from build_idle_marker import windows_argv, PIN
 
 
 def compile_and_run(host_build, out, source, headers=None, extra_objects=(), cpp=False, includes=()):
@@ -77,3 +77,13 @@ def source_function(text, name):
         depth += (text[at] == '{') - (text[at] == '}')
         at += 1
     return text[match.start():at] + '\n'
+
+
+def pinned_text(source, relative):
+    """Read a selected source only when its bytes still match the declared pin."""
+    process = subprocess.run(['git', '-C', str(source), 'show', PIN + ':' + relative],
+                             check=True, capture_output=True)
+    expected = process.stdout.replace(b'\r\n', b'\n')
+    actual = (Path(source) / relative).read_bytes().replace(b'\r\n', b'\n')
+    require(actual == expected, 'Inspected source differs from the pin: ' + relative)
+    return expected.decode('utf-8')

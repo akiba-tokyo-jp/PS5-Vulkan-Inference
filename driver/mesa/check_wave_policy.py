@@ -3,7 +3,7 @@
 """CPU source-control-flow tests of pinned RADV per-shader wave/WGP policy."""
 import argparse
 from pathlib import Path
-from host_nir import compile_and_run, source_function
+from host_nir import compile_and_run, source_function, pinned_text
 
 
 def main():
@@ -12,8 +12,8 @@ def main():
         p.add_argument('--' + name, type=Path, required=True)
     args = p.parse_args()
     source = args.mesa_source.resolve()
-    shader = (source / 'src/amd/vulkan/radv_shader.c').read_text(encoding='utf-8')
-    pipeline = (source / 'src/vulkan/runtime/vk_pipeline.c').read_text(encoding='utf-8')
+    shader = pinned_text(source, 'src/amd/vulkan/radv_shader.c')
+    pipeline = pinned_text(source, 'src/vulkan/runtime/vk_pipeline.c')
     functions = source_function(pipeline, 'vk_set_subgroup_size')
     functions += source_function(shader, 'radv_should_use_wgp_mode')
     result = compile_and_run(args.host_build, args.out,

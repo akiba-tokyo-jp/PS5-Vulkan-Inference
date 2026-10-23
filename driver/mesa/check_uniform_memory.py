@@ -3,7 +3,7 @@
 """Exercise actual NIR divergence and pinned AMD scalar-memory flagging."""
 import argparse
 from pathlib import Path
-from host_nir import compile_and_run, source_function
+from host_nir import compile_and_run, source_function, pinned_text
 
 
 if __name__ == '__main__':
@@ -12,7 +12,7 @@ if __name__ == '__main__':
         p.add_argument('--' + name, type=Path, required=True)
     args = p.parse_args()
     source = args.mesa_source.resolve()
-    text = (source / 'src/amd/common/nir/ac_nir_lower_mem_access_bit_sizes.c').read_text(encoding='utf-8')
+    text = pinned_text(source, 'src/amd/common/nir/ac_nir_lower_mem_access_bit_sizes.c')
     first = text.index('typedef struct {')
     declarations = text[first:text.index('typedef struct {', first + 1)]
     callbacks = declarations + source_function(text, 'set_smem_access_flags') + source_function(text, 'ac_nir_flag_smem_for_loads')

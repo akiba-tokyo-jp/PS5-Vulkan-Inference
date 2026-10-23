@@ -76,6 +76,12 @@ static void shape(unsigned components, unsigned mode)
    nir_def_as_alu(a)->fp_math_ctrl = controls;
    nir_def_as_alu(c)->fp_math_ctrl = mode == 2 ? nir_fp_preserve_sz_inf_nan : controls;
    nir_def *condition = nir_ine_imm(&b, nir_load_local_invocation_index(&b), 0);
+   if (mode == 5) {
+      nir_def *conditions[NIR_MAX_VEC_COMPONENTS];
+      for (unsigned i = 0; i < components; i++)
+         conditions[i] = nir_ine_imm(&b, nir_load_local_invocation_index(&b), i & 1);
+      condition = nir_vec(&b, conditions, components);
+   }
    nir_def *selected = nir_bcsel(&b, condition, a, c);
    for (unsigned i = 0; i < components; i++) {
       nir_def_as_alu(selected)->src[1].swizzle[i] = components - i - 1;
@@ -95,7 +101,7 @@ static void shape(unsigned components, unsigned mode)
    CHECK(store);
    b.fp_math_ctrl = nir_fp_no_contract;
    bool progress = nir_shader_instructions_pass(b.shader, radv_nir_select_half_vector_before_f32, nir_metadata_control_flow, NULL);
-   CHECK(progress == (mode < 2));
+   CHECK(progress == (mode < 2 || mode == 5));
    CHECK(b.fp_math_ctrl == nir_fp_no_contract);
    nir_opt_dce(b.shader);
    nir_def *result = store->src[0].ssa;
@@ -118,7 +124,7 @@ int main(void)
 {
    unsigned widths[] = {1, 2, 3, 4, 8, 16};
    for (unsigned n = 0; n < ARRAY_SIZE(widths); n++)
-      for (unsigned mode = 0; mode < 5; mode++) shape(widths[n], mode);
+      for (unsigned mode = 0; mode < 6; mode++) shape(widths[n], mode);
    unsigned exhaustive = 0;
    for (unsigned bits = 0; bits < 65536; bits++)
       for (unsigned condition = 0; condition < 2; condition++) {
