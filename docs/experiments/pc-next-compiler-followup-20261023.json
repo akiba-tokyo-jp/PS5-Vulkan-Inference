@@ -1,0 +1,626 @@
+{
+  "schema": "ps5-compiler-pc-followup-ledger-v1",
+  "date": "2026-10-23",
+  "base": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "integration_branch": "pc-next/compiler-lane-integration",
+  "code_head": "7fae27fc7ccf0aaa474dae758c90c29a258ee002",
+  "stacking": "Sequential stack; each named branch is retained at its independent verification commit. Branch controls are explicit in each entry. No branch is a native-qualified deployment.",
+  "hash_scope": "checker_sources_sha256 hashes normalized Git blobs at code_head; checked_worktree_sources_sha256 hashes exact local working-tree bytes used for report handoff. Line endings may differ.",
+  "supporting_tool_commit": {
+    "commit": "a6c323a55ca22df44891aecb6945713dc9ba10ad",
+    "upstream_fix": "504e505",
+    "scope": "Adapted full -MD system-header dependency closure; retained lane imports; five focused regression checks passed. Integration owner already has the broader upstream fix."
+  },
+  "report_only_checks": {
+    "candidate_entries": 8,
+    "source_patch_equals_cpu_header": true,
+    "four_profile_selections_valid": true,
+    "three_existing_profiles_unchanged": true,
+    "shared_runtime_patch_list_unchanged": true,
+    "all_candidate_branch_refs_match": true
+  },
+  "candidates": [
+    {
+      "id": "C03",
+      "title": "Dependency-aware scheduling and liveness",
+      "status": "expanded_actual_aco_scheduling_corpus_existing_policy_retained",
+      "branches": [
+        {
+          "ref": "pc-next/c03-scheduling-dependencies",
+          "commit": "67cba7665ae8bbb8b83d4ce4a3c766df48a21dc1",
+          "control": "1c5a7ec87694fa61df894e097422168195d750c7"
+        }
+      ],
+      "commits": [
+        "67cba7665ae8bbb8b83d4ce4a3c766df48a21dc1"
+      ],
+      "controls": [
+        "1c5a7ec87694fa61df894e097422168195d750c7"
+      ],
+      "report": "docs/experiments/pc-next-c03-scheduling-dependencies.json",
+      "checks": {
+        "actual_aco_arms": 60,
+        "scheduler_pairs": 30,
+        "smaller_encoded_pairs": 6,
+        "fewer_wait_pairs": 2,
+        "all_cpu_graph_oracles_equal": true
+      },
+      "executable_checks": [
+        "driver/mesa/check_aco_dependencies.py"
+      ],
+      "checker_sources_sha256": {
+        "driver/mesa/check_aco_dependencies.py": "1a927ee4c4e842b4411f8fab6fccd2297144e376f9e1476f58833352294437b7",
+        "driver/mesa/corpus/aco_dependencies.cpp": "352419a9533c2c10bfb67e46175c7474acf1a9ec0191cca54efccfee0e2af3a7"
+      },
+      "checked_worktree_sources_sha256": {
+        "driver/mesa/check_aco_dependencies.py": "a6f7b8384cae0f4c268663e30f830ae16914e4c67d67ff47aa418e740818960f",
+        "driver/mesa/corpus/aco_dependencies.cpp": "647b47220de4917420bc4b2f25adef8c9d76330504eaac28e5bafe5d89270c49"
+      },
+      "actual_production_vs_model_scope": "Actual ACO scheduler/IR/liveness/RA/lowering/host encoding; synthetic dependency graphs and deterministic CPU buffer/sink oracle. The cross-block edge is unconditional and uniform.",
+      "disposition": "Retain upstream scheduler; finite cases show existing gains but establish no concrete better scheduling rule.",
+      "runtime_source_delta": false,
+      "patches": [],
+      "defines": [],
+      "artifacts": ".local/pc-c03-dependencies-1",
+      "remaining_native_gates": [
+        "Conditional/divergent CFG and broader memory schedules remain open",
+        "Finite model memory oracle does not qualify hardware ordering or performance",
+        "No specific better scheduling constant established"
+      ]
+    },
+    {
+      "id": "C04",
+      "title": "Complete wave chooser and aliasing boundary",
+      "status": "controlled_alias_boundary_all_pass_no_production_defect_established",
+      "branches": [
+        {
+          "ref": "pc-next/c04-full-chooser",
+          "commit": "1c5a7ec87694fa61df894e097422168195d750c7",
+          "control": "197d11e11c34ccb47d018455af71cdabd6c7c57f"
+        },
+        {
+          "ref": "pc-next/c04-aliasing-boundary",
+          "commit": "abf82dc2c4bdb746e7565c145462e2719b532444",
+          "control": "4456b0f1762600b32addf332c8a7341f11166419"
+        }
+      ],
+      "commits": [
+        "1c5a7ec87694fa61df894e097422168195d750c7",
+        "abf82dc2c4bdb746e7565c145462e2719b532444"
+      ],
+      "controls": [
+        "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+        "4456b0f1762600b32addf332c8a7341f11166419"
+      ],
+      "report": "docs/experiments/pc-next-c04-aliasing-boundary.json",
+      "checks": {
+        "matrix_arms": 16,
+        "matrix_chooser_executions": 39936,
+        "default_flag_chooser_executions": 2496
+      },
+      "executable_checks": [
+        "driver/mesa/check_full_wave_chooser.py",
+        "driver/mesa/check_wave_alias_boundary.py"
+      ],
+      "checker_sources_sha256": {
+        "driver/mesa/check_full_wave_chooser.py": "f2473c316d6b72c3b3a4c54af508766f8a0a6a8a4a1a5e21935b30df11ee111e",
+        "driver/mesa/check_wave_alias_boundary.py": "0f725d5bfce5d77e2d90536e676bb1d46b205b3ea585f9b8f66204623b002ba8",
+        "driver/mesa/corpus/full_wave_chooser.c": "1bdcab87fe5ea8a990fa10cff3725c8884e21ac2df1940bce7955d736392b433"
+      },
+      "checked_worktree_sources_sha256": {
+        "driver/mesa/check_full_wave_chooser.py": "f2473c316d6b72c3b3a4c54af508766f8a0a6a8a4a1a5e21935b30df11ee111e",
+        "driver/mesa/check_wave_alias_boundary.py": "0f725d5bfce5d77e2d90536e676bb1d46b205b3ea585f9b8f66204623b002ba8",
+        "driver/mesa/corpus/full_wave_chooser.c": "1bdcab87fe5ea8a990fa10cff3725c8884e21ac2df1940bce7955d736392b433"
+      },
+      "actual_production_vs_model_scope": "Verbatim complete RADV chooser and vk subgroup policy with real RADV types and linked NIR gather; single/split C translation units, two installed Clang23 tools, O2/O3, strict/non-strict aliasing. No native binary execution.",
+      "disposition": "No chooser misclassification or reproducible production aliasing defect established. The evolving fixture failure is retained without a causal production claim; no new mandatory compiler flag.",
+      "runtime_source_delta": false,
+      "patches": [],
+      "defines": [],
+      "artifacts": [
+        ".local/pc-c04-alias-boundary-1",
+        ".local/pc-c04-alias-boundary-O3",
+        ".local/pc-c04-default-final"
+      ],
+      "remaining_native_gates": [
+        "Earlier evolving fixture failure remains retained and has no established production cause",
+        "No hardware qualification or universal compiler-optimization guarantee"
+      ],
+      "related_reports": [
+        "docs/experiments/pc-next-c04-full-chooser.json"
+      ],
+      "unique_chooser_cases": 2496,
+      "repetition_note": "39936 matrix executions repeat 2496 cases over 16 arms; the additional default run repeats the same cases. Do not add these as unique-case coverage.",
+      "required_no_strict_aliasing_flag": false
+    },
+    {
+      "id": "C05",
+      "title": "Vectorization with declared backing and strict tails",
+      "status": "declared_backing_and_strict_page_end_oracles_passed",
+      "branches": [
+        {
+          "ref": "pc-next/c05-memory-mode-vectorization",
+          "commit": "2d21308114eac2cf3cab3c68110a004489ced2ca",
+          "control": "67cba7665ae8bbb8b83d4ce4a3c766df48a21dc1"
+        },
+        {
+          "ref": "pc-next/c05-strict-tail-boundaries",
+          "commit": "ae567420daca9f7afc13100c19f0bc1d6c87087f",
+          "control": "0d8473c7f3bb13f02233e0569cfdb03bce08e636"
+        }
+      ],
+      "commits": [
+        "2d21308114eac2cf3cab3c68110a004489ced2ca",
+        "ae567420daca9f7afc13100c19f0bc1d6c87087f"
+      ],
+      "controls": [
+        "67cba7665ae8bbb8b83d4ce4a3c766df48a21dc1",
+        "0d8473c7f3bb13f02233e0569cfdb03bce08e636"
+      ],
+      "report": "docs/experiments/pc-next-c05-strict-tail.json",
+      "checks": {
+        "actual_nir_shapes": 2835,
+        "access_and_value_checks": 22680,
+        "merged_shapes": 422,
+        "retained_shapes": 2413,
+        "callback_permitted_padded_read_shapes": 1,
+        "strict_page_end_no_padding_shapes": 945,
+        "native_execution": false
+      },
+      "executable_checks": [
+        "driver/mesa/check_memory_modes.py"
+      ],
+      "checker_sources_sha256": {
+        "driver/mesa/check_memory_modes.py": "076e9aab45ca034675a2a3edd063df87ba47feebcbd626489264872fe52e30b7",
+        "driver/mesa/corpus/memory_modes.c": "3382d18a335c8d2e3a9758945e5a20da8dd66e8e3e7cc9ad19a7841be7e3848b"
+      },
+      "checked_worktree_sources_sha256": {
+        "driver/mesa/check_memory_modes.py": "6f84d6e288d8199fd72061c7e13e0413477c800f3c61a8da3afe6c065f7de066",
+        "driver/mesa/corpus/memory_modes.c": "2a2a18daecf10015e445b33ad13db82d12173746080c78a2800c895d5f430da2"
+      },
+      "actual_production_vs_model_scope": "Actual NIR load/store vectorizer and pinned AMD legality callback; deterministic byte-memory and actual NIR ALU graph evaluation. Explicit 256-byte backing or 4096-byte no-padding page-end allocation. Robust options are fixture metadata, not complete native robust lowering.",
+      "disposition": "No concrete missed legal vector pattern established in the finite matrix. One callback-permitted padded ordinary read is separately bounded; all strict cases forbid additional bytes.",
+      "runtime_source_delta": false,
+      "patches": [],
+      "defines": [],
+      "artifacts": ".local/pc-c05-strict-tail-1",
+      "remaining_native_gates": [
+        "Physical transactions and actual robust lowering at native allocation boundaries remain unqualified",
+        "No concrete missing legal vector rule established"
+      ],
+      "related_reports": [
+        "docs/experiments/pc-next-c05-memory-modes.json"
+      ]
+    },
+    {
+      "id": "C06",
+      "title": "Dynamic Q4/Q8 full synthetic shapes",
+      "status": "dynamic_fullshape_numeric_and_actual_nir_to_aco_checked_existing_rules_retained",
+      "branches": [
+        {
+          "ref": "pc-next/c06-dynamic-quantized-shapes",
+          "commit": "82249d2bd3a52fcffdadae135f7b59ab320dac5b",
+          "control": "2d21308114eac2cf3cab3c68110a004489ced2ca"
+        }
+      ],
+      "commits": [
+        "82249d2bd3a52fcffdadae135f7b59ab320dac5b"
+      ],
+      "controls": [
+        "2d21308114eac2cf3cab3c68110a004489ced2ca"
+      ],
+      "report": "docs/experiments/pc-next-c06-dynamic-quantized.json",
+      "checks": {
+        "dynamic_full_shape_arms": 48,
+        "strict_cpu_numeric_cases": 110592,
+        "actual_nir_to_aco_encoding": true,
+        "native_execution": false,
+        "smaller_existing_optimization_pairs": 18
+      },
+      "executable_checks": [
+        "driver/mesa/check_dynamic_quantized.py"
+      ],
+      "checker_sources_sha256": {
+        "driver/mesa/check_dynamic_quantized.py": "bef37dccb3e952d43d79739087ed37360bdd65f9aa22db49d8880808d3867265",
+        "driver/mesa/corpus/dynamic_quantized.cpp": "e3b8043566401d0aebb16c485e405cb5761f391a81f520407d9736b4c9f8b80d"
+      },
+      "checked_worktree_sources_sha256": {
+        "driver/mesa/check_dynamic_quantized.py": "dd86d314db8ac54cfa09c797683a733452ac2140f1c7a9ce1ec1e93232c59879",
+        "driver/mesa/corpus/dynamic_quantized.cpp": "e3b8043566401d0aebb16c485e405cb5761f391a81f520407d9736b4c9f8b80d"
+      },
+      "actual_production_vs_model_scope": "Actual linked NIR optimization and full ACO instruction selection/optimization/spill/scheduling/RA/lowering/host encoding. Dynamic packed arguments/scales/weights use a synthetic AMD argument ABI, not complete application memory formats or RADV SPIR-V.",
+      "disposition": "Existing rules already reduced code in 18 of 24 paired synthetic cases; no new generic unpack transformation showed an independently justified benefit.",
+      "runtime_source_delta": false,
+      "patches": [],
+      "defines": [],
+      "artifacts": ".local/pc-c06-dynamic-final",
+      "remaining_native_gates": [
+        "Actual memory-load lowering and complete application block formats remain separate",
+        "Host strict arithmetic does not qualify native denorm/NaN/hazard behavior",
+        "No new specific generic unpack rule has shown a better resource/correctness tradeoff"
+      ]
+    },
+    {
+      "id": "C07",
+      "title": "Alias, barrier and uniformity proof matrix",
+      "status": "actual_uniformity_and_memory_proof_matrix_passed_existing_policy_retained",
+      "branches": [
+        {
+          "ref": "pc-next/c07-alias-uniformity-proof",
+          "commit": "4456b0f1762600b32addf332c8a7341f11166419",
+          "control": "82249d2bd3a52fcffdadae135f7b59ab320dac5b"
+        }
+      ],
+      "commits": [
+        "4456b0f1762600b32addf332c8a7341f11166419"
+      ],
+      "controls": [
+        "82249d2bd3a52fcffdadae135f7b59ab320dac5b"
+      ],
+      "report": "docs/experiments/pc-next-c07-uniform-alias.json",
+      "checks": {
+        "actual_divergence_and_smem_cases": 720,
+        "smem_selected": 84,
+        "alias_store_negative_cases": 48,
+        "barrier_cases": 384,
+        "native_execution": false
+      },
+      "executable_checks": [
+        "driver/mesa/check_uniform_alias.py"
+      ],
+      "checker_sources_sha256": {
+        "driver/mesa/check_uniform_alias.py": "5d5f67466775d24f4cdc2fe8913107ef684e84effa3ccbad8b588e5fa73694e4",
+        "driver/mesa/corpus/uniform_alias.c": "c920cf7427c6996ab3450991ed114ce5f202868c11efaab22cb8b6924b5e9a06"
+      },
+      "checked_worktree_sources_sha256": {
+        "driver/mesa/check_uniform_alias.py": "bccb8a9fd71b86dbd57e58c17df8a604ef3667396aa1258943515427b8d9a5c7",
+        "driver/mesa/corpus/uniform_alias.c": "c920cf7427c6996ab3450991ed114ce5f202868c11efaab22cb8b6924b5e9a06"
+      },
+      "actual_production_vs_model_scope": "Actual linked NIR divergence and verbatim AMD scalar-memory flagging; consumes explicit legal promises. Alias stores use mutable metadata only. This does not infer ownership or prove physical cache ordering.",
+      "disposition": "No legal scalar-selection miss established. Stronger metadata cannot be invented from a finite alias fixture.",
+      "runtime_source_delta": false,
+      "patches": [],
+      "defines": [],
+      "artifacts": ".local/pc-c07-alias-1",
+      "remaining_native_gates": [
+        "No specific legal scalar-selection miss established",
+        "NIR metadata checks are not ACO register allocation or hardware memory ordering",
+        "Native numeric/cache-order/performance qualification remains pending"
+      ]
+    },
+    {
+      "id": "C08",
+      "title": "Partial-workgroup and subgroup masks",
+      "status": "actual_relative_shuffle_partial_workgroup_oracle_passed_existing_lowering_retained",
+      "branches": [
+        {
+          "ref": "pc-next/c08-partial-subgroup-boundaries",
+          "commit": "0d8473c7f3bb13f02233e0569cfdb03bce08e636",
+          "control": "abf82dc2c4bdb746e7565c145462e2719b532444"
+        }
+      ],
+      "commits": [
+        "0d8473c7f3bb13f02233e0569cfdb03bce08e636"
+      ],
+      "controls": [
+        "abf82dc2c4bdb746e7565c145462e2719b532444"
+      ],
+      "report": "docs/experiments/pc-next-c08-subgroup-boundaries.json",
+      "checks": {
+        "actual_nir_shuffle_shapes": 546,
+        "partial_or_full_subgroups": 924,
+        "defined_active_lane_values": 25514,
+        "undefined_source_cases_excluded": 26062,
+        "lds_or_barrier_ops": 0,
+        "native_execution": false
+      },
+      "executable_checks": [
+        "driver/mesa/check_subgroup_boundaries.py"
+      ],
+      "checker_sources_sha256": {
+        "driver/mesa/check_subgroup_boundaries.py": "c80c82132126b69ba4615fd663c6c3cf3fa0b59d22fff7f6aa5b6ceadef3cc29",
+        "driver/mesa/corpus/subgroup_boundaries.c": "810a31836072cc1c8e2f88f6d81d3b3995c6a1adf5a81a412ff5d4d564c49ff7"
+      },
+      "checked_worktree_sources_sha256": {
+        "driver/mesa/check_subgroup_boundaries.py": "970c211cfa6d7feeeb5fbac30495fbe1a560c74b851c78b4673d30d7c847ca98",
+        "driver/mesa/corpus/subgroup_boundaries.c": "c8d3419b699ef5a3736fc48eded965724df42458bb603aff658d4cd863f3ac23"
+      },
+      "actual_production_vs_model_scope": "Actual linked NIR XOR/up/down shuffle lowering with a CPU evaluator; fixture supplies bounded full/partial active masks. Undefined source lanes are excluded. No ACO cross-lane bank/resource or physical mask execution.",
+      "disposition": "Existing lowering retained; no generic missed lowering or permitted floating reassociation established.",
+      "runtime_source_delta": false,
+      "patches": [],
+      "defines": [],
+      "artifacts": ".local/pc-c08-boundaries-1",
+      "remaining_native_gates": [
+        "ACO cross-lane instruction/resource selection and physical masks/banks remain separate",
+        "Undefined source lanes are excluded, not assigned a guessed value",
+        "No floating reduction reassociation or generic missed rule demonstrated"
+      ]
+    },
+    {
+      "id": "C09",
+      "title": "Bounded recomputation before allocation",
+      "status": "bounded_opt_in_runtime_candidate_implemented_and_pc_verified",
+      "branches": [
+        {
+          "ref": "pc-next/c09-bounded-recomputation",
+          "commit": "f9714bd10dc0a182284b3ac1731f449258da724f",
+          "control": "a6c323a55ca22df44891aecb6945713dc9ba10ad"
+        }
+      ],
+      "commits": [
+        "f9714bd10dc0a182284b3ac1731f449258da724f"
+      ],
+      "controls": [
+        "a6c323a55ca22df44891aecb6945713dc9ba10ad"
+      ],
+      "report": "docs/experiments/pc-next-c09-bounded-recompute.json",
+      "checks": {
+        "actual_aco_arms": 216,
+        "pre_post_cpu_graph_comparisons": 55296,
+        "candidate_comparisons": 144,
+        "changed_arms": 6,
+        "smaller_encoding_pairs": 6,
+        "larger_encoding_pairs": 0,
+        "fewer_spilled_vgpr_pairs": 6,
+        "diagnostic_broader_pressure_control": false,
+        "native_execution": false,
+        "invalid_define_combinations_rejected": 3
+      },
+      "executable_checks": [
+        "driver/mesa/check_aco_recompute.py"
+      ],
+      "checker_sources_sha256": {
+        "driver/mesa/check_aco_recompute.py": "6b0bf51f9588e026534f47ab7f08adf8f7d1b85b2b1d0fb30a7877b678c96157",
+        "driver/mesa/corpus/aco_recompute.cpp": "8bdedfc9e17030785f648dfe4c211e05567e7c916810c779b50a5cceb52a7feb",
+        "driver/mesa/corpus/bounded_recompute.h": "91e6a7e4054924f1e98a47ac2c97d85acb69918320444091c532974e4ef13b73",
+        "driver/mesa/prepare_recompute_patch.py": "d365cd49900884290dacfd6cb00339aaa3af32f881eaab53c2074023c1b998b5"
+      },
+      "checked_worktree_sources_sha256": {
+        "driver/mesa/check_aco_recompute.py": "0ddda63cc481032720e5b3d6208f1ab2dda2ba96e39b94e2e19870a94996a407",
+        "driver/mesa/corpus/aco_recompute.cpp": "49609fb5e4428b8507cb1798e4748bc546e7df2957cc31bb74183741f3b80354",
+        "driver/mesa/corpus/bounded_recompute.h": "91e6a7e4054924f1e98a47ac2c97d85acb69918320444091c532974e4ef13b73",
+        "driver/mesa/prepare_recompute_patch.py": "d365cd49900884290dacfd6cb00339aaa3af32f881eaab53c2074023c1b998b5"
+      },
+      "actual_production_vs_model_scope": "Actual ACO production-phase candidate header, validators, allocator, scheduling, lowering and host encoding plus CPU bit/memory oracle; synthetic programs, not GPU execution or full production shader qualification. The exact helper is in an opt-in source patch; target TU crosscompiled.",
+      "disposition": "Adopt only as an explicit opt-in experiment under strict pressure/input-lifetime/use-count/format/block bounds. Reject the wider 128-pressure policy after two encoded-size regressions. No GPU speed claim.",
+      "runtime_source_delta": true,
+      "patches": [
+        {
+          "name": "pc-c09-bounded-recompute.patch",
+          "sha256": "04fbeec582c237f66dc2947e19b813b30ade0f44d018a444d158c54b6af01330"
+        }
+      ],
+      "defines": [
+        "RADV_PS5_EXPERIMENT_BOUNDED_RECOMPUTE=1",
+        "RADV_PS5_EXPERIMENT_RECOMPUTE_TWO_USES=1"
+      ],
+      "artifacts": [
+        ".local/pc-c09-production-phase",
+        ".local/pc-c09-production-phase-broader",
+        ".local/c09-target-two-uses-v2",
+        ".local/pc-c09-invalid-switches"
+      ],
+      "remaining_native_gates": [
+        "Root must build the complete final composed two-stage opt-in recipe after integration",
+        "Broader production shader coverage, conditional/divergent CFG, hardware shader semantics and performance are not established",
+        "PS5 execution requires fresh explicit owner authorization and a qualified adapter/runtime; no native test is authorized here"
+      ],
+      "target_crosscompile": {
+        "downstream_revision": "a6c323a55ca22df44891aecb6945713dc9ba10ad",
+        "downstream_tracked_dirty": true,
+        "downstream_diff_sha256": "57c9a326085803bd1f5ee66ab1127b71c807d68b6033a6f670f917bd535c6b81",
+        "source_input_identity_sha256": "73499d2212c720ded8b31ce78cdf73314c45ce7dfa351dba7e08a43efe460898",
+        "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+        "archiver_sha256": "e738388e0705179f88f4c3df22656b4cf7901e87bf378d5f7fda56be66c49db5",
+        "compile_database_sha256": "500350fbb44fa5a1c2b144dc91b663b1bfe146bcca0ac7e3e9714db0da538d11",
+        "complete_dependency_inventory": true,
+        "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+        "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+        "archive_sha256": "627317a37a13d4f1bb24d84a781610f5d4f53d1be10b2c039ff4b2fe7eb89bca",
+        "changed_members": [
+          [
+            "aco_interface.cpp.o",
+            0
+          ]
+        ],
+        "rebuilt_members": [
+          [
+            "aco_interface.cpp.o",
+            0
+          ]
+        ],
+        "patched_paths": [
+          "src/amd/compiler/aco_interface.cpp",
+          "src/amd/compiler/aco_ps5_bounded_recompute.h"
+        ],
+        "fresh_compiler_dependencies": true,
+        "dependency_closure_passes": {
+          "aco_interface.cpp.o#0": 1
+        },
+        "dependency_report_sha256": "46b2d5f2f42cd35637880dc3c73817ab2ba06c4095cd576999f43928cdc083aa",
+        "patches": [
+          {
+            "name": "pc-c09-bounded-recompute.patch",
+            "sha256": "04fbeec582c237f66dc2947e19b813b30ade0f44d018a444d158c54b6af01330"
+          }
+        ],
+        "experimental_defines": [
+          "RADV_PS5_EXPERIMENT_BOUNDED_RECOMPUTE=1",
+          "RADV_PS5_EXPERIMENT_RECOMPUTE_TWO_USES=1"
+        ],
+        "manifest_sha256": "bdd1e71b72f9e547bd60b346c59e47a87b01aa333b93b2a4bda3e631c4802fdb",
+        "target_object_sha256": "8fa931b3c58b5057b1ff07a4f9b8d83ad24dd05a9c797d6a611f840bf6fde3bc",
+        "artifact": ".local/c09-target-two-uses-v2",
+        "scope": "One affected PS5-target compiler translation unit and 704-member archive layout; not the complete two-stage integrated profile build",
+        "source_revision_note": "Precommit tracked-dirty build at a6c323a55ca22df44891aecb6945713dc9ba10ad; the exact patch, source/header inputs, tools, commands and dirty diff hashes are retained in the private manifest. No claim that the later report commit was the compiled revision."
+      },
+      "profile": "offline-integrated-vector-h3-recompute",
+      "rejected_broader_policy": {
+        "summary": {
+          "actual_aco_arms": 216,
+          "pre_post_cpu_graph_comparisons": 55296,
+          "candidate_comparisons": 144,
+          "changed_arms": 12,
+          "smaller_encoding_pairs": 6,
+          "larger_encoding_pairs": 2,
+          "fewer_spilled_vgpr_pairs": 6,
+          "diagnostic_broader_pressure_control": true,
+          "native_execution": false
+        },
+        "regression_pairs": [
+          {
+            "control": {
+              "shape": 1,
+              "variant": 0,
+              "changed_values": 0,
+              "after_vgpr_demand": 256,
+              "wave": 32,
+              "pressure": 192,
+              "input_vgpr_demand": 256,
+              "vgprs": 208,
+              "sgprs": 108,
+              "spilled_vgprs": 0,
+              "scratch_bytes_per_wave": 0,
+              "waves": 4,
+              "code_bytes": 2820,
+              "buffer_ops": 0,
+              "waitcnt": 0
+            },
+            "candidate": {
+              "shape": 1,
+              "variant": 2,
+              "changed_values": 64,
+              "after_vgpr_demand": 144,
+              "wave": 32,
+              "pressure": 192,
+              "input_vgpr_demand": 256,
+              "vgprs": 144,
+              "sgprs": 108,
+              "spilled_vgprs": 0,
+              "scratch_bytes_per_wave": 0,
+              "waves": 7,
+              "code_bytes": 3076,
+              "buffer_ops": 0,
+              "waitcnt": 0
+            }
+          },
+          {
+            "control": {
+              "shape": 1,
+              "variant": 0,
+              "changed_values": 0,
+              "after_vgpr_demand": 256,
+              "wave": 64,
+              "pressure": 192,
+              "input_vgpr_demand": 256,
+              "vgprs": 200,
+              "sgprs": 108,
+              "spilled_vgprs": 0,
+              "scratch_bytes_per_wave": 0,
+              "waves": 2,
+              "code_bytes": 2820,
+              "buffer_ops": 0,
+              "waitcnt": 0
+            },
+            "candidate": {
+              "shape": 1,
+              "variant": 2,
+              "changed_values": 64,
+              "after_vgpr_demand": 168,
+              "wave": 64,
+              "pressure": 192,
+              "input_vgpr_demand": 256,
+              "vgprs": 168,
+              "sgprs": 108,
+              "spilled_vgprs": 0,
+              "scratch_bytes_per_wave": 0,
+              "waves": 3,
+              "code_bytes": 3076,
+              "buffer_ops": 0,
+              "waitcnt": 0
+            }
+          }
+        ],
+        "reason": "A diagnostic 128-VGPR threshold admitted two 192-pressure two-use arms with 256 extra encoded bytes and no spill improvement. This wider policy is rejected and absent from the runtime patch."
+      },
+      "production_hook_header_sha256": "91e6a7e4054924f1e98a47ac2c97d85acb69918320444091c532974e4ef13b73"
+    },
+    {
+      "id": "C12",
+      "title": "Exact ISA operands and independent CPU references",
+      "status": "expanded_host_operand_matrix_and_cpu_references_complete_capabilities_unchanged",
+      "branches": [
+        {
+          "ref": "pc-next/c12-operand-reference-matrix",
+          "commit": "8f7cef0553c8ad156c41f130c349590fc63f2f8d",
+          "control": "ae567420daca9f7afc13100c19f0bc1d6c87087f"
+        },
+        {
+          "ref": "pc-next/c12-matrix-provenance",
+          "commit": "7fae27fc7ccf0aaa474dae758c90c29a258ee002",
+          "control": "f9714bd10dc0a182284b3ac1731f449258da724f"
+        }
+      ],
+      "commits": [
+        "8f7cef0553c8ad156c41f130c349590fc63f2f8d",
+        "7fae27fc7ccf0aaa474dae758c90c29a258ee002"
+      ],
+      "controls": [
+        "ae567420daca9f7afc13100c19f0bc1d6c87087f",
+        "f9714bd10dc0a182284b3ac1731f449258da724f"
+      ],
+      "report": "docs/experiments/pc-next-c12-operand-matrix.json",
+      "checks": {
+        "exact_operand_target_tool_cases": 192,
+        "accepted_and_disassembled": 82,
+        "capability_changes": 0,
+        "hardware_execution": false,
+        "half_conversion_crosschecks": 65536,
+        "packed_dot_cpu_crosschecks": 524288,
+        "sequential_half_dot_references_prepared": 4096
+      },
+      "executable_checks": [
+        "driver/mesa/check_opcode_operands.py",
+        "driver/mesa/check_instruction_references.py"
+      ],
+      "checker_sources_sha256": {
+        "driver/mesa/check_opcode_operands.py": "5b1b480760e779c61571b4302060faf37f3897292c1a0500fe77d4646a3379d4",
+        "driver/mesa/check_instruction_references.py": "5cbed94a163decfae10ff82db273afb8ae9acc6352b0243b7c2159acea828937"
+      },
+      "checked_worktree_sources_sha256": {
+        "driver/mesa/check_opcode_operands.py": "5b1b480760e779c61571b4302060faf37f3897292c1a0500fe77d4646a3379d4",
+        "driver/mesa/check_instruction_references.py": "5cbed94a163decfae10ff82db273afb8ae9acc6352b0243b7c2159acea828937"
+      },
+      "actual_production_vs_model_scope": "Host assembler/disassembler acceptance only; CPU F16 and integer-dot references are independent checks. Sequential floating-dot reference data is prepared, not a proof of native dot semantics. LLVM-mingw AMDGPU backend absence is distinct from ISA rejection.",
+      "disposition": "All unknown/unsupported capabilities remain excluded. Tool acceptance does not establish PS5 ISA semantics, hazards, rounding or throughput.",
+      "runtime_source_delta": false,
+      "patches": [],
+      "defines": [],
+      "artifacts": [
+        ".local/pc-c12-reproducible-matrix",
+        ".local/pc-c12-cpu-references"
+      ],
+      "remaining_native_gates": [
+        "Host acceptance does not establish PS5 ISA support, hazards, rounding or speed",
+        "GPU-dot equivalence to sequential floating reference remains unqualified",
+        "Unsupported capabilities stay disabled; any future bounded hardware fixture requires fresh owner authorization"
+      ],
+      "toolchain_target_unavailable_cases": 64,
+      "limited_future_fixture": "docs/experiments/pc-next-c12-limited-numeric-fixture.json"
+    }
+  ],
+  "boundaries": {
+    "PS5_access": false,
+    "native_GPU_execution": false,
+    "driver_loading": false,
+    "CI": false,
+    "network": false,
+    "push": false,
+    "persistent_caches_enabled": false,
+    "application_changes": false,
+    "default_profile_activation": false
+  },
+  "interpretation": "New executable PC evidence is not proof that no further optimization exists. Only C09 adds runtime source, explicitly opt-in. Final composed profile builds belong to integration and are not claimed by this lane."
+}
