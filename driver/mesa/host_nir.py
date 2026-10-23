@@ -10,7 +10,7 @@ from build_checks import require
 from build_idle_marker import windows_argv, PIN
 
 
-def compile_and_run(host_build, out, source, headers=None, extra_objects=(), cpp=False, includes=()):
+def compile_and_run(host_build, out, source, headers=None, extra_objects=(), cpp=False, includes=(), cflags=()):
     """Read configured commands without invoking Ninja, a GPU, or a build graph."""
     host_build, out = Path(host_build).resolve(), Path(out).resolve()
     require(not out.exists(), 'Host fixture output must be a fresh directory')
@@ -34,6 +34,7 @@ def compile_and_run(host_build, out, source, headers=None, extra_objects=(), cpp
         command[command.index(flag) + 1] = str(path)
     command += ['-I' + str(out), '-UNDEBUG']
     command += ['-I' + str(Path(path).resolve()) for path in includes]
+    command += list(cflags)
     _run(command, entry['directory'], out / 'compile.private.log')
     ninja = (host_build / 'build.ninja').read_text(encoding='utf-8')
     block = re.search(r'^build src/compiler/clc/mesa_clc\.exe:.*(?:\n [^\n]*)*', ninja, re.M)
