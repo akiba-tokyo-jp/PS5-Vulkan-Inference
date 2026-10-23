@@ -43,8 +43,25 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--mesa-source', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--kind', choices=['vector', 'bounded-licm'], default='vector')
     args = p.parse_args()
     before, after = make_vector(args.mesa_source)
+    if args.kind == 'bounded-licm':
+        before = original(args.mesa_source)
+        snippet = (HERE / 'bounded_licm_transform.c').read_text(encoding='utf-8')
+        marker = 'void\nradv_optimize_nir_algebraic_late(nir_shader *nir)'
+        guard = '#if defined(__PROSPERO__) && defined(RADV_PS5_EXPERIMENT_BOUNDED_LICM)\n'
+        after = before.replace(marker, guard + snippet + '#endif\n\n' + marker)
+        start = after.index(marker)
+        end = after.index('\n}\n', start)
+        invocation = '''
+#if defined(__PROSPERO__) && defined(RADV_PS5_EXPERIMENT_BOUNDED_LICM)
+   if (nir->info.stage == MESA_SHADER_COMPUTE) {
+      NIR_PASS(_, nir, nir_opt_licm, radv_nir_bounded_licm_filter);
+      NIR_PASS(_, nir, nir_opt_dce);
+   }
+#endif'''
+        after = after[:end] + invocation + after[end:]
     diff = ''.join(difflib.unified_diff(before.splitlines(True), after.splitlines(True),
                                       fromfile='a/' + REL, tofile='b/' + REL))
     prefix = '''From: PS5 Vulkan Inference downstream
@@ -54,6 +71,16 @@ Optional compute-only vector extension of the existing scalar H1 experiment.
 Retain conversion controls, one-use conversion guard and F32 arithmetic.
 No new hardware capability or default activation. Mesa-derived change: MIT.
 Persistent shader/pipeline caches remain disabled until separately qualified.
+
+'''
+    if args.kind == 'bounded-licm':
+        prefix = '''From: PS5 Vulkan Inference downstream
+Subject: [PATCH] radv: bound optional late LICM to scalar addressing costs
+
+Alternative to the measured H3 profile; preserve its independent control.
+Speculate only cheap scalar integer ALU and conservative read-only scalar
+memory. Mesa can-reorder checks still exclude volatile memory. No new hardware
+capability or default activation. Mesa-derived change: MIT. Caches stay disabled.
 
 '''
     args.out.write_text(prefix + diff, encoding='utf-8', newline='\n')
