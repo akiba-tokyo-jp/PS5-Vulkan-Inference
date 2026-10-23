@@ -1,0 +1,60 @@
+{
+  "schema": "ps5-pc-next-t04-dependencies-v1",
+  "common_control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "inputs": {
+    "meta": "4ad837c976c2eafc47eef43b7f76ac1415dd355a30c6a6fedaad9b0a1e5cd9c0",
+    "cp_dma": "4768dfa188cc8d5d1b93c688465c680ce1680a1650772af447fdf1e1739b6dd0",
+    "constants": "e64a0dbee00ebb7019e7e6221bcf4e2e3d5c544daa5455eb3cddd515d88dbd4b",
+    "prefix": "fdcbc6e8590705513c35d238e64f19c9f55bc955cdac217f742f60ef18517d3f",
+    "physical": "7d45b34eea70a679450a62eb5ca1e97d8e6a20ea1c97dd0e4886b060b4b6b8d3",
+    "amdgfxregs.h": "d70914a3245e9a1812475801c82475455833d1da1871e391b4a5bf87762e5ab6",
+    "amd_cp_packets_gfx11.h": "d46491fd9ea597e593ea0907ecaaf3994bd1ceb9bc786257876b45704fb762d9",
+    "amd_cp_packets_gfx12.h": "975a2cf8cda3f681a5a8640ef7b9f9d15dcd3061361f01a8fd271505035ebb46",
+    "sid.h": "4767d87cb941f98ca3d4b75a7b47078dde84aee48e74f8d1ea7fed24d6e1f6b7",
+    "amd_family.h": "c1cc165369a2ace21bddcdc1a6c3369608baa8d92451521759d3c0d9fbd8c136",
+    "command_buffer": "b87e432b8f2bea77752a8760d03cfe5be9e0151b44270ec1541092c44cfa41fe",
+    "flush_enum": "31d4f7a1c3091d246f6154afcd85cd6a5dbd9498133e9c1dd753321b2e443441",
+    "composed_cs": "169adbd8e2b4b832083e93afa279af431e6bd3298930475a21a62d6e7e75d996",
+    "services": "cbfa13b72ab2567179ab32c91736abc43557557c2fbf71a7eeeb39a612e818ce",
+    "tests": "8b061a9776f1ce06ae5466628d0d9c80f845de9d9cd2ccc284208055052b72eb",
+    "model": "dc693e6c5adce122ea393415cda5c6d36f0dbdbc3fef55050c6a91be23a60abd",
+    "vulkan_core": "043c00ac5aa3eae8bdfb7d323fa7616a741f3ad0cac466c8161501245cc61cbf"
+  },
+  "fixture_sha256": "81b0492b3862268194094f84e11961425f8e4d273e3ce6f69148fa2144484531",
+  "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+  "runs": {
+    "optimized": {
+      "actual_cache_merge_cohorts": 10000,
+      "actual_barrier_control_cohorts": 10000,
+      "actual_stage_or_completion_packet_cases": 10064,
+      "additional_runtime_elision": false
+    },
+    "undefined": {
+      "actual_cache_merge_cohorts": 10000,
+      "actual_barrier_control_cohorts": 10000,
+      "actual_stage_or_completion_packet_cases": 10064,
+      "additional_runtime_elision": false
+    }
+  },
+  "runtime_patch": false,
+  "console_execution": false,
+  "application_relinked": false,
+  "driver_library_loaded": false,
+  "network": false,
+  "CI": false,
+  "persistent_caches_enabled": false,
+  "dependency_model_normal_and_optimized": {
+    "ordered_trace_cohorts": 10000,
+    "original_abstract_barriers": 100000,
+    "adjacent_candidate_barriers": 50000,
+    "unsafe_removal_counterexamples": 7,
+    "mismatched_scope_rejections": 8,
+    "preserved_nonaccess_boundaries": 3,
+    "new_production_packet_saving_proved": false,
+    "oracle_boundary": "Abstract dependency scopes; not a hardware cache or Vulkan conformance proof"
+  },
+  "service_boundary": "Access-flush classification, cache backend, gang/image services are controlled doubles",
+  "actual_barrier_control_and_CP_completion_packets": true,
+  "admission": "Existing bitmask and busy-state mechanisms already deduplicate inspected paths; no additional runtime elision"
+}
