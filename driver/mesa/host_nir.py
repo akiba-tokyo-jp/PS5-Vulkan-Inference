@@ -10,7 +10,7 @@ from build_checks import require
 from build_idle_marker import windows_argv, PIN
 
 
-def compile_and_run(host_build, out, source, headers=None, extra_objects=(), cpp=False, includes=(), cflags=()):
+def compile_and_run(host_build, out, source, headers=None, extra_objects=(), cpp=False, includes=(), cflags=(), extra_sources=None, compiler=None):
     """Read configured commands without invoking Ninja, a GPU, or a build graph."""
     host_build, out = Path(host_build).resolve(), Path(out).resolve()
     require(not out.exists(), 'Host fixture output must be a fresh directory')
@@ -25,6 +25,9 @@ def compile_and_run(host_build, out, source, headers=None, extra_objects=(), cpp
     require(len(matching) == 1, 'Expected one configured host NIR compile command')
     entry = matching[0]
     command = windows_argv(entry['command'])
+    link_compiler = str(Path(command[0]).with_name('clang++.exe'))
+    if compiler is not None:
+        command[0] = str(Path(compiler).resolve())
     if cpp:
         command[0] = str(Path(command[0]).with_name('clang++.exe'))
         command = ['-std=c++17' if x == '-std=c11' else x for x in command if x != '-Werror=missing-prototypes']
@@ -36,14 +39,24 @@ def compile_and_run(host_build, out, source, headers=None, extra_objects=(), cpp
     command += ['-I' + str(Path(path).resolve()) for path in includes]
     command += list(cflags)
     _run(command, entry['directory'], out / 'compile.private.log')
+    local_objects = []
+    for name, contents in (extra_sources or {}).items():
+        require(Path(name).name == name and Path(name).suffix == '.c', 'Extra CPU source must be a single C filename')
+        path, obj = out / name, out / (name + '.obj')
+        path.write_text(contents, encoding='utf-8')
+        extra = command.copy()
+        for flag, value in [('-c', path), ('-o', obj), ('-MF', out / (name + '.d'))]:
+            extra[extra.index(flag) + 1] = str(value)
+        _run(extra, entry['directory'], out / (name + '.compile.private.log'))
+        local_objects.append(str(obj))
     ninja = (host_build / 'build.ninja').read_text(encoding='utf-8')
     block = re.search(r'^build src/compiler/clc/mesa_clc\.exe:.*(?:\n [^\n]*)*', ninja, re.M)
     require(block is not None, 'Missing configured host link inputs')
     arguments = re.search(r'^ LINK_ARGS = (.*)$', block[0], re.M)
     require(arguments is not None, 'Missing host link arguments')
     args = arguments[1].replace('$:', ':').replace('$$', '$')
-    link = [str(Path(command[0]).with_name('clang++.exe')), '-Wl,--gc-sections', '-o', str(out / 'test.exe'),
-            str(out / 'test.obj'), *map(str, extra_objects), *windows_argv(args)]
+    link = [link_compiler, '-Wl,--gc-sections', '-o', str(out / 'test.exe'),
+            str(out / 'test.obj'), *local_objects, *map(str, extra_objects), *windows_argv(args)]
     _run(link, host_build, out / 'link.private.log')
     result = _run([str(out / 'test.exe')], host_build, out / 'run.private.log')
     (out / 'result.txt').write_bytes(result)

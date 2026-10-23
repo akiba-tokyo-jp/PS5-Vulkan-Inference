@@ -5,12 +5,37 @@
   "control": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
   "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
   "status": "full_actual_chooser_executed_policy_retained",
-  "checks": {"actual_chooser_cases": 2496, "compute_cases": 2432, "other_stage_cases": 64, "real_radv_records": true, "real_nir_gather": true},
-  "host_translation_unit_flags": ["-UNDEBUG", "-fno-strict-aliasing"],
+  "checks": {
+    "actual_chooser_cases": 2496,
+    "compute_cases": 2432,
+    "other_stage_cases": 64,
+    "real_radv_records": true,
+    "real_nir_gather": true
+  },
+  "host_translation_unit_flags": [
+    "-UNDEBUG",
+    "-fno-strict-aliasing"
+  ],
   "artifact": ".local/pc-c04-full-final",
-  "failed_attempts_retained": [".local/pc-c04-full-1", ".local/pc-c04-full-2", ".local/pc-c04-full-3", ".local/pc-c04-full-4", ".local/pc-c04-full-5", ".local/pc-c04-full-6"],
+  "failed_attempts_retained": [
+    ".local/pc-c04-full-1",
+    ".local/pc-c04-full-2",
+    ".local/pc-c04-full-3",
+    ".local/pc-c04-full-4",
+    ".local/pc-c04-full-5",
+    ".local/pc-c04-full-6"
+  ],
   "runtime_source_delta": false,
   "patches": [],
-  "remaining": ["Attribute host default-alias pNext behavior separately from PS5 compilation", "A concrete misclassification and independent benefit are needed for a policy change", "Physical topology, runtime numerics and performance require later hardware qualification"],
-  "PS5_access": false, "native_execution": false, "CI": false, "persistent_caches_enabled": false
+  "remaining": [
+    "Attribute host default-alias pNext behavior separately from PS5 compilation",
+    "A concrete misclassification and independent benefit are needed for a policy change",
+    "Physical topology, runtime numerics and performance require later hardware qualification"
+  ],
+  "PS5_access": false,
+  "native_execution": false,
+  "CI": false,
+  "persistent_caches_enabled": false,
+  "followup_report": "pc-next-c04-aliasing-boundary.json",
+  "historical_flags_are_not_new_build_requirements": true
 }

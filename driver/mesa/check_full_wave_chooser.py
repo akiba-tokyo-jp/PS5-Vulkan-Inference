@@ -26,7 +26,7 @@ def main():
                 native / 'src/vulkan/util']
     print(compile_and_run(args.host_build, args.out,
           (Path(__file__).parent / 'corpus/full_wave_chooser.c').read_text(),
-          {'chooser.h': functions}, includes=includes, cflags=['-fno-strict-aliasing']).decode().strip())
+          {'chooser.h': functions}, includes=includes).decode().strip())
 
 
 if __name__ == '__main__':
