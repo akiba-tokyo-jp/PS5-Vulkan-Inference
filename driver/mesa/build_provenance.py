@@ -17,6 +17,25 @@ def file_digest(path):
         return hashlib.file_digest(stream,'sha256').hexdigest()
 
 
+def capture_compilers(paths, snapshot):
+    """Allow one compiler binary exposed through sibling Clang C/C++ drivers."""
+    paths={Path(path) for path in paths}
+    require(paths and all(path.is_absolute() for path in paths),
+            'Select explicit absolute compiler executables')
+    paths={path.resolve() for path in paths}
+    if len(paths)>1:
+        names={path.name.lower() for path in paths}
+        require(len(paths)==2 and len({path.parent for path in paths})==1 and
+                names in ({'clang','clang++'},{'clang.exe','clang++.exe'}),
+                'Multiple compilers must be sibling Clang C/C++ drivers')
+    for path in sorted(paths):
+        snapshot.add(path,'compiler-executable')
+    identities={snapshot.sha256(path) for path in paths}
+    require(len(identities)==1,
+            'Clang C/C++ drivers must contain the same compiler binary')
+    return identities.pop()
+
+
 class ControlInputSnapshot:
     """Record preparation inputs before use and reject drift before publication."""
     def __init__(self):
@@ -121,8 +140,7 @@ def capture(root,source,overlay,compile_database,selected,commands,patches,defin
     control_inputs.verify()
     roots=dict(mesa=source,overlay=overlay,build=compile_database.parent)
     compiler=Path(commands[0][0])
-    require(all(Path(command[0]).resolve()==compiler.resolve() for command in commands),
-            'Mixed compiler executables need an explicit toolchain plan')
+    compiler_identity=capture_compilers({Path(command[0]) for command in commands},control_inputs)
     sdk=None
     if '-isysroot' in commands[0]:
         sdk=Path(commands[0][commands[0].index('-isysroot')+1]).resolve()
@@ -148,7 +166,7 @@ def capture(root,source,overlay,compile_database,selected,commands,patches,defin
         value=canonical_command(command,item['entry']['directory'],roots)
         canonical.append([part.replace('overlay/','mesa/') for part in value])
     relevant=dict(schema='ps5-compile-input-identity-v1',base_archive_sha256=base_digest,
-                  compiler_sha256=control_inputs.sha256(compiler),profile=profile,defines=list(defines),
+                  compiler_sha256=compiler_identity,profile=profile,defines=list(defines),
                   patched_sources_sha256=patched,dependency_inputs_sha256=inputs,commands=canonical)
     revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
     dirty=subprocess.check_output(['git','diff','--binary','HEAD'],cwd=root)
@@ -160,7 +178,7 @@ def capture(root,source,overlay,compile_database,selected,commands,patches,defin
     return dict(schema='ps5-driver-private-provenance-v1',downstream_revision=revision,
                 downstream_tracked_dirty=bool(dirty),downstream_diff_sha256=hashlib.sha256(dirty).hexdigest(),
                 compile_database_sha256=control_inputs.sha256(compile_database),
-                compiler_sha256=control_inputs.sha256(compiler),
+                compiler_sha256=compiler_identity,
                 build_tool_sources_sha256={p.name:control_inputs.sha256(p)
                     for p in sorted((root/'driver/mesa').glob('*.py'))},
                 archiver_sha256=control_inputs.sha256(llvm_ar),public_sdk_revision=sdk_revision,

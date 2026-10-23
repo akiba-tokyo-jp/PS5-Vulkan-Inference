@@ -12,7 +12,7 @@ import subprocess
 from build_checks import require,atomic_directory_output
 from build_idle_marker import ARCHIVE_SHA,PIN,ROOT,members,run,sha,windows_argv
 from build_plan import changed_paths,dependency_report,make_dependencies,overlay_command,select_closure,source_entries
-from build_provenance import ControlInputSnapshot,capture,prefix_maps
+from build_provenance import ControlInputSnapshot,capture,capture_compilers,prefix_maps
 
 
 def pinned_sources(source,paths):
@@ -79,10 +79,7 @@ def build(args):
         require(set(mapped)==set(before),'Complete rebuild needs a source entry for every archive member')
     selected=dict(sorted(select_closure(mapped,paths,source,dependencies,rebuild_all).items()))
     compilers={Path(item['command'][0]) for item in selected.values()}
-    require(len(compilers)==1 and all(path.is_absolute() for path in compilers),
-            'Select one explicit absolute compiler executable')
-    for compiler in compilers:
-        controls.add(compiler,'compiler-executable')
+    capture_compilers(compilers,controls)
     args.llvm_ar=args.llvm_ar.resolve()
     controls.add(args.llvm_ar,'archiver-executable')
     controls.verify()
