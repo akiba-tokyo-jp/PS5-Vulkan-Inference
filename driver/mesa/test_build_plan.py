@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from build_checks import BuildInputError
-from build_plan import changed_paths,dependency_report,overlay_command,select_closure,source_entries
+from build_plan import changed_paths,dependency_report,make_dependencies,overlay_command,select_closure,source_entries
 from build_idle_marker import members
 from build_members import replace_occurrences
 from test_build_checks import archive_member
@@ -36,6 +36,27 @@ class Plan(unittest.TestCase):
                       'a.o: #deps 2, deps mtime 1 (VALID)\n    a.h\n','    a.h\n']:
             with self.assertRaises(BuildInputError):
                 dependency_report(value,self.root)
+
+    def test_make_dependencies_continuations_and_escapes(self):
+        with patch.object(Path,'is_file',return_value=True):
+            result=make_dependencies('C:/build/a.o: first.h \\\r\n name\\ with\\ spaces.h '
+                                     'hash\\#tag.h cash$$name.h colon\\:name.h\n',self.root)
+        self.assertEqual(result,{(self.root/path).resolve() for path in
+                                 ['first.h','name with spaces.h','hash#tag.h','cash$name.h','colon:name.h']})
+
+    def test_make_dependencies_windows_paths(self):
+        with patch.object(Path,'is_file',return_value=True):
+            result=make_dependencies('C:/build/a.o: C:/source/a.h C:\\source\\b.h\n',self.root)
+        self.assertEqual(result,{Path('C:/source/a.h').resolve(),Path('C:/source/b.h').resolve()})
+
+    def test_make_dependencies_reject_incomplete_or_multiple_rules(self):
+        for value in ['no-rule','a.o:','a.o: a.h\nb.o: b.h','a.o: # incomplete']:
+            with patch.object(Path,'is_file',return_value=True),self.assertRaises(BuildInputError):
+                make_dependencies(value,self.root)
+
+    def test_make_dependencies_reject_missing_file(self):
+        with patch.object(Path,'is_file',return_value=False),self.assertRaises(BuildInputError):
+            make_dependencies('a.o: missing.h',self.root)
 
     def mapped(self):
         return {(name+'.o',0):dict(source=self.root/('src/amd/'+name+'.c'),output=self.root/(name+'.o'))
