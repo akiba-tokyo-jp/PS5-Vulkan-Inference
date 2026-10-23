@@ -1,0 +1,18 @@
+# Compiler PC follow-up ledger
+
+All eight assigned candidates now have new executable PC outcomes. C09 adds a bounded, explicitly opt-in runtime experiment; the other seven add maintained actual-function/compiler/tool checks while preserving current runtime rules. The branch stack starts at `197d11e11c34ccb47d018455af71cdabd6c7c57f` and pins Mesa `1ba9874f478657ccf6da72ce55f0260164cc0bd0`. Every independent verification branch, control, commit, checker hash, artifact and remaining gate appears in [the JSON ledger](pc-next-compiler-followup-20261023.json).
+
+| ID | Executed PC outcome | Runtime disposition |
+| --- | --- | --- |
+| C03 | 60 actual ACO arms, 30 scheduler pairs; all graph/memory results equal; 6 smaller encodings and 2 fewer waits from the existing scheduler | Existing scheduler retained; no specific new better policy established |
+| C04 | Complete 2496-case chooser; 16 single/split-TU, O2/O3, strict/non-strict, two-Clang arms passed 39936 repeated executions; default flags also passed | No chooser or production aliasing defect established; no mandatory no-alias flag |
+| C05 | 2835 actual NIR shapes and 22680 byte/value checks; 945 no-padding page-end shapes; all declared allocation bounds checked | Existing legality retained; one separately bounded callback-permitted padded ordinary read |
+| C06 | 48 dynamic synthetic Q4/Q8 full-shape arms; 110592 strict numeric comparisons; actual NIR-to-ACO selection through encoding; zero spills/scratch | Existing transformations retained; 18 of 24 paired encodings improved without a new rule |
+| C07 | 720 actual divergence/scalar-memory decisions; 48 alias-store negatives; 384 barrier contexts | Existing proof requirements retained; fixture metadata is not ownership inference |
+| C08 | 546 actual shuffle shapes, 924 subgroups, 25514 defined active values; 26062 undefined sources excluded | Existing lowering retained; physical masks/banks and cross-lane ACO remain open |
+| C09 | 216 production-phase ACO arms, 55296 graph comparisons, 144 candidate/control pairs; 6 changes/encoding wins/spill reductions, zero growth; actual target TU compiled | New opt-in bounded XOR recomputation; broader policy rejected after 2 growth cases |
+| C12 | 192 exact operand/tool/target requests, 82 accepted and disassembled; 65536 F16 and 524288 packed-dot CPU crosschecks; 4096 sequential floating references prepared | Capability list unchanged; 64 unavailable-backend requests are distinct from ISA rejection |
+
+C09's new `offline-integrated-vector-h3-recompute` profile uses `pc-c09-bounded-recompute.patch` and both `RADV_PS5_EXPERIMENT_BOUNDED_RECOMPUTE=1` and `RADV_PS5_EXPERIMENT_RECOMPUTE_TWO_USES=1`, alongside the previous vector FP16/late LICM switches. The three previous recipes and shared runtime patch list retain their contents. The source patch matches the maintained CPU candidate header. Three invalid macro combinations are rejected; default activation stays off. The earlier broad threshold and lifetime-guard failures remain documented. [The C09 report](pc-next-c09-bounded-recompute.md) records the exact precommit tracked-dirty target-build provenance; the complete final composed two-stage recipe remains the integration owner's PC gate.
+
+The actual-function scope matters: NIR/ACO passes and chooser code execute on the PC, while memory, active masks and numeric results use the specified CPU oracles. Synthetic ACO/NIR programs are not complete application shaders. Host ISA acceptance and CPU arithmetic do not establish native instruction support or throughput. None of these finite results proves that no further optimization exists. No PS5 access, native GPU execution, driver loading, CI, network, push, application change or persistent-cache enablement occurred.
