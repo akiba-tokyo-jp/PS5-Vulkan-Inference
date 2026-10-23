@@ -1,0 +1,86 @@
+{
+  "schema": "ps5-pc-build-followup-v1",
+  "candidate": "A01",
+  "status": "parallel_coordinator_and_mandatory_publication_fix_implemented_unit_verified",
+  "branches": [
+    {
+      "ref": "pc-next/a01-parallel-complete-archive",
+      "commit": "66095214b26d61822330424fc9bb27bcb2a67ae8",
+      "control": "1d5bdf8898d3150bea7f1260dd2f5e3e8ff78caa"
+    },
+    {
+      "ref": "pc-next/a01-publication-proof-boundaries",
+      "commit": "af85994388af664c9e4e39b7c81e5c18656f46dc",
+      "control": "66095214b26d61822330424fc9bb27bcb2a67ae8"
+    }
+  ],
+  "objects_api_original_commit": "bce1b0a78d9fe06f5ed99a19d5bf674cccc912b9",
+  "objects_api_equivalent_lane_commit": "1d5bdf8898d3150bea7f1260dd2f5e3e8ff78caa",
+  "source_code_head": "af85994388af664c9e4e39b7c81e5c18656f46dc",
+  "initial_coordinator_admissible_alone": false,
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+  "source_control_patch": "driver/mesa/patches/0001-ps5-validate-completion-snapshot.patch",
+  "checks": {
+    "focused_tests_normal": 24,
+    "focused_tests_python_optimized": 24,
+    "test_scope": "Unit fixtures for proof/schema/hash/path/type/layout/publication boundaries; no full compiler run in this lane",
+    "actual_full704_rebuild_completed_in_this_lane": false
+  },
+  "independent_review": {
+    "scope": "Read-only static review",
+    "findings": 2,
+    "findings_resolved": true,
+    "reviewer_executed_tests": false,
+    "remaining_concrete_blockers_reported": 0
+  },
+  "mandatory_fix": "Capture archive digest around parsing and carry it unchanged through publication; recheck exact consolidated source inventory and bytes before manifest and at final publication.",
+  "code_sources_sha256": {
+    "driver/mesa/build_complete_archive.py": "5cd58d08ef01fcdbb4326747343273fb8a9fc1782991e153f0cd459eaae57898",
+    "driver/mesa/test_complete_archive.py": "44e0cd9aad51984924e2b20234331cc65f698213b544e1608e1ab8776d218427"
+  },
+  "checked_worktree_sources_sha256": {
+    "driver/mesa/build_complete_archive.py": "5cd58d08ef01fcdbb4326747343273fb8a9fc1782991e153f0cd459eaae57898",
+    "driver/mesa/test_complete_archive.py": "44e0cd9aad51984924e2b20234331cc65f698213b544e1608e1ab8776d218427"
+  },
+  "constraints": {
+    "shards": [
+      2,
+      3,
+      4
+    ],
+    "workers": "1 through shard count",
+    "minimum_free_bytes": 4294967296,
+    "disk_space_measured": [
+      "initial",
+      "immediately before child launch"
+    ],
+    "fresh_short_sibling_outputs": true,
+    "old_failed_object_reuse": false,
+    "per_shard_aggregate_archives": false,
+    "exact_disjoint_all704_occurrences": true,
+    "ELF64_REL_little_endian_x86_64": true,
+    "same_clean_source_and_toolchain": true,
+    "dependency_and_control_rehash": true,
+    "one_final_archive_composition": true,
+    "every_final_member_matches_compiled_object": true,
+    "ordered_member_occurrences_preserved": true,
+    "transactional_publication": true
+  },
+  "outputs": {
+    "archive": "libvulkan_radeon.complete.a",
+    "manifest": "manifest.private.json",
+    "source": "source/",
+    "shard_evidence": "Fresh ROOT/.local/a<12hex>-sN paths and their full manifests/commands/provenance are retained"
+  },
+  "integration_result": "Fresh full704 and composed-profile build receipts are supplied separately by the integration owner, with their own exact frozen source revisions.",
+  "runtime_source_delta": false,
+  "build_tool_source_delta": true,
+  "PS5_access": false,
+  "native_driver_or_GPU_execution": false,
+  "CI": false,
+  "network": false,
+  "shared_SDK_write": false,
+  "cache_enablement": false,
+  "application_change": false
+}
