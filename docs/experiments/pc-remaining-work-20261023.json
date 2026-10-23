@@ -37,23 +37,68 @@
       "verification_units": [
         {
           "branch": "pc-next/a01-cxx-driver-contract",
-          "commit": "3d9d36a4c77be878c0ba93c6cd3987f847e79921"
+          "commit": "3d9d36a4c77be878c0ba93c6cd3987f847e79921",
+          "control": "197d11e11c34ccb47d018455af71cdabd6c7c57f"
         },
         {
           "branch": "pc-next/a01-long-path-patches",
-          "commit": "9423a89c50c2d8cf5393589339f889e091e80a15"
+          "commit": "9423a89c50c2d8cf5393589339f889e091e80a15",
+          "control": "bbd41f58c8cf05e4d09aa6db261d0283e276bf41"
         },
         {
           "branch": "pc-next/a01-unit-dependency-verification",
-          "commit": "312f8d4082111ca35e15fa025c4def8b13764c82"
+          "commit": "312f8d4082111ca35e15fa025c4def8b13764c82",
+          "control": "3f9cf0b523e8ac93183c207b55688edf8df7fe6b"
         },
         {
           "branch": "pc-next/a01-full-archive-rebuild",
-          "commit": "fb523df4b7e1addd745cee789b6be606d9743ce8"
+          "commit": "b453ff86de5fb5c5a9106f26a9aa4bcf2ed0bf3a",
+          "control": "fb523df4b7e1addd745cee789b6be606d9743ce8"
         },
         {
           "branch": "pc-next/a01-system-header-dependencies",
-          "commit": "504e505ddeb790e35ee75ac4204fa567238c6410"
+          "commit": "504e505ddeb790e35ee75ac4204fa567238c6410",
+          "control": "b1f9aa04216148c4e46acc3b1d92f52ee9034162"
+        },
+        {
+          "branch": "pc-next/a01-archive-member-order",
+          "commit": "1a31fa577df21aa6aab4784c85f6d2638d6adda0",
+          "control": "06de1899024f19a061c3a962d95544907b52549f"
+        },
+        {
+          "branch": "pc-next/a01-object-shard-build",
+          "commit": "bce1b0a78d9fe06f5ed99a19d5bf674cccc912b9",
+          "control": "1a31fa577df21aa6aab4784c85f6d2638d6adda0"
+        },
+        {
+          "branch": "pc-next/a01-parallel-complete-archive",
+          "commit": "66095214b26d61822330424fc9bb27bcb2a67ae8",
+          "control": "1d5bdf8898d3150bea7f1260dd2f5e3e8ff78caa"
+        },
+        {
+          "branch": "pc-next/a01-publication-proof-boundaries",
+          "commit": "af85994388af664c9e4e39b7c81e5c18656f46dc",
+          "control": "66095214b26d61822330424fc9bb27bcb2a67ae8"
+        },
+        {
+          "branch": "pc-next/a01-completed-profile-archive-proof",
+          "commit": "02897c950fdc51bd2d4742379ab73296609f9ff5",
+          "control": "a14c69aa2d57381dc2ae2446417f19c8b667f034"
+        },
+        {
+          "branch": "pc-next/a01-remaining-profile-archive-proof",
+          "commit": "f671e9cbf17d83b41f2e5e83752e438a298a2ec1",
+          "control": "02897c950fdc51bd2d4742379ab73296609f9ff5"
+        },
+        {
+          "branch": "pc-next/a01-archive-body-alignment",
+          "commit": "44db53271607d6a2cee6b4334eff219ba3499f1b",
+          "control": "f8a8c2a8fd76b9879052812320141f6573d36b39"
+        },
+        {
+          "branch": "pc-next/a01-full-archive-results",
+          "commit": "711fc334ba4325222103c15240807768dbcceee6",
+          "control": "f8a8c2a8fd76b9879052812320141f6573d36b39"
         }
       ],
       "pc_evidence_available": true,
@@ -186,6 +231,12 @@
           "commit": "5e3e285e0f314644913a62ef054b2cb74599cc19",
           "report": "docs/experiments/pc-next-a03-identity-checker-environment.md",
           "checks": "3 environment-boundary tests normal/optimized and5 actual compile/link/CPU matrix cases"
+        },
+        {
+          "branch": "pc-next/a03-logical-build-directory",
+          "commit": "39d3022d6fb91d24084f6026dbfd9aac9e86b25b",
+          "report": "docs/experiments/pc-a03-logical-build-directory.json",
+          "scope": "Verified declared logical build directory and real Windows junction/compiler regression"
         }
       ],
       "pc_evidence_available": true,
@@ -272,8 +323,57 @@
         "native_execution": false,
         "native_speedup": null
       },
-      "verification_units": [],
-      "pc_evidence_available": false,
+      "verification_units": [
+        {
+          "id": "C03",
+          "title": "Dependency-aware scheduling and liveness",
+          "status": "expanded_actual_aco_scheduling_corpus_existing_policy_retained",
+          "branches": [
+            {
+              "ref": "pc-next/c03-scheduling-dependencies",
+              "commit": "67cba7665ae8bbb8b83d4ce4a3c766df48a21dc1",
+              "control": "1c5a7ec87694fa61df894e097422168195d750c7"
+            }
+          ],
+          "commits": [
+            "67cba7665ae8bbb8b83d4ce4a3c766df48a21dc1"
+          ],
+          "controls": [
+            "1c5a7ec87694fa61df894e097422168195d750c7"
+          ],
+          "report": "docs/experiments/pc-next-c03-scheduling-dependencies.json",
+          "checks": {
+            "actual_aco_arms": 60,
+            "scheduler_pairs": 30,
+            "smaller_encoded_pairs": 6,
+            "fewer_wait_pairs": 2,
+            "all_cpu_graph_oracles_equal": true
+          },
+          "executable_checks": [
+            "driver/mesa/check_aco_dependencies.py"
+          ],
+          "checker_sources_sha256": {
+            "driver/mesa/check_aco_dependencies.py": "1a927ee4c4e842b4411f8fab6fccd2297144e376f9e1476f58833352294437b7",
+            "driver/mesa/corpus/aco_dependencies.cpp": "352419a9533c2c10bfb67e46175c7474acf1a9ec0191cca54efccfee0e2af3a7"
+          },
+          "checked_worktree_sources_sha256": {
+            "driver/mesa/check_aco_dependencies.py": "a6f7b8384cae0f4c268663e30f830ae16914e4c67d67ff47aa418e740818960f",
+            "driver/mesa/corpus/aco_dependencies.cpp": "647b47220de4917420bc4b2f25adef8c9d76330504eaac28e5bafe5d89270c49"
+          },
+          "actual_production_vs_model_scope": "Actual ACO scheduler/IR/liveness/RA/lowering/host encoding; synthetic dependency graphs and deterministic CPU buffer/sink oracle. The cross-block edge is unconditional and uniform.",
+          "disposition": "Retain upstream scheduler; finite cases show existing gains but establish no concrete better scheduling rule.",
+          "runtime_source_delta": false,
+          "patches": [],
+          "defines": [],
+          "artifacts": ".local/pc-c03-dependencies-1",
+          "remaining_native_gates": [
+            "Conditional/divergent CFG and broader memory schedules remain open",
+            "Finite model memory oracle does not qualify hardware ordering or performance",
+            "No specific better scheduling constant established"
+          ]
+        }
+      ],
+      "pc_evidence_available": true,
       "new_runtime_source_patch": false,
       "native_execution": false,
       "native_speedup": null
@@ -308,8 +408,74 @@
         "native_execution": false,
         "native_speedup": null
       },
-      "verification_units": [],
-      "pc_evidence_available": false,
+      "verification_units": [
+        {
+          "id": "C04",
+          "title": "Complete wave chooser and aliasing boundary",
+          "status": "controlled_alias_boundary_all_pass_no_production_defect_established",
+          "branches": [
+            {
+              "ref": "pc-next/c04-full-chooser",
+              "commit": "1c5a7ec87694fa61df894e097422168195d750c7",
+              "control": "197d11e11c34ccb47d018455af71cdabd6c7c57f"
+            },
+            {
+              "ref": "pc-next/c04-aliasing-boundary",
+              "commit": "abf82dc2c4bdb746e7565c145462e2719b532444",
+              "control": "4456b0f1762600b32addf332c8a7341f11166419"
+            }
+          ],
+          "commits": [
+            "1c5a7ec87694fa61df894e097422168195d750c7",
+            "abf82dc2c4bdb746e7565c145462e2719b532444"
+          ],
+          "controls": [
+            "197d11e11c34ccb47d018455af71cdabd6c7c57f",
+            "4456b0f1762600b32addf332c8a7341f11166419"
+          ],
+          "report": "docs/experiments/pc-next-c04-aliasing-boundary.json",
+          "checks": {
+            "matrix_arms": 16,
+            "matrix_chooser_executions": 39936,
+            "default_flag_chooser_executions": 2496
+          },
+          "executable_checks": [
+            "driver/mesa/check_full_wave_chooser.py",
+            "driver/mesa/check_wave_alias_boundary.py"
+          ],
+          "checker_sources_sha256": {
+            "driver/mesa/check_full_wave_chooser.py": "f2473c316d6b72c3b3a4c54af508766f8a0a6a8a4a1a5e21935b30df11ee111e",
+            "driver/mesa/check_wave_alias_boundary.py": "0f725d5bfce5d77e2d90536e676bb1d46b205b3ea585f9b8f66204623b002ba8",
+            "driver/mesa/corpus/full_wave_chooser.c": "1bdcab87fe5ea8a990fa10cff3725c8884e21ac2df1940bce7955d736392b433"
+          },
+          "checked_worktree_sources_sha256": {
+            "driver/mesa/check_full_wave_chooser.py": "f2473c316d6b72c3b3a4c54af508766f8a0a6a8a4a1a5e21935b30df11ee111e",
+            "driver/mesa/check_wave_alias_boundary.py": "0f725d5bfce5d77e2d90536e676bb1d46b205b3ea585f9b8f66204623b002ba8",
+            "driver/mesa/corpus/full_wave_chooser.c": "1bdcab87fe5ea8a990fa10cff3725c8884e21ac2df1940bce7955d736392b433"
+          },
+          "actual_production_vs_model_scope": "Verbatim complete RADV chooser and vk subgroup policy with real RADV types and linked NIR gather; single/split C translation units, two installed Clang23 tools, O2/O3, strict/non-strict aliasing. No native binary execution.",
+          "disposition": "No chooser misclassification or reproducible production aliasing defect established. The evolving fixture failure is retained without a causal production claim; no new mandatory compiler flag.",
+          "runtime_source_delta": false,
+          "patches": [],
+          "defines": [],
+          "artifacts": [
+            ".local/pc-c04-alias-boundary-1",
+            ".local/pc-c04-alias-boundary-O3",
+            ".local/pc-c04-default-final"
+          ],
+          "remaining_native_gates": [
+            "Earlier evolving fixture failure remains retained and has no established production cause",
+            "No hardware qualification or universal compiler-optimization guarantee"
+          ],
+          "related_reports": [
+            "docs/experiments/pc-next-c04-full-chooser.json"
+          ],
+          "unique_chooser_cases": 2496,
+          "repetition_note": "39936 matrix executions repeat 2496 cases over 16 arms; the additional default run repeats the same cases. Do not add these as unique-case coverage.",
+          "required_no_strict_aliasing_flag": false
+        }
+      ],
+      "pc_evidence_available": true,
       "new_runtime_source_patch": false,
       "native_execution": false,
       "native_speedup": null
@@ -343,8 +509,68 @@
         "native_execution": false,
         "native_speedup": null
       },
-      "verification_units": [],
-      "pc_evidence_available": false,
+      "verification_units": [
+        {
+          "id": "C05",
+          "title": "Vectorization with declared backing and strict tails",
+          "status": "declared_backing_and_strict_page_end_oracles_passed",
+          "branches": [
+            {
+              "ref": "pc-next/c05-memory-mode-vectorization",
+              "commit": "2d21308114eac2cf3cab3c68110a004489ced2ca",
+              "control": "67cba7665ae8bbb8b83d4ce4a3c766df48a21dc1"
+            },
+            {
+              "ref": "pc-next/c05-strict-tail-boundaries",
+              "commit": "ae567420daca9f7afc13100c19f0bc1d6c87087f",
+              "control": "0d8473c7f3bb13f02233e0569cfdb03bce08e636"
+            }
+          ],
+          "commits": [
+            "2d21308114eac2cf3cab3c68110a004489ced2ca",
+            "ae567420daca9f7afc13100c19f0bc1d6c87087f"
+          ],
+          "controls": [
+            "67cba7665ae8bbb8b83d4ce4a3c766df48a21dc1",
+            "0d8473c7f3bb13f02233e0569cfdb03bce08e636"
+          ],
+          "report": "docs/experiments/pc-next-c05-strict-tail.json",
+          "checks": {
+            "actual_nir_shapes": 2835,
+            "access_and_value_checks": 22680,
+            "merged_shapes": 422,
+            "retained_shapes": 2413,
+            "callback_permitted_padded_read_shapes": 1,
+            "strict_page_end_no_padding_shapes": 945,
+            "native_execution": false
+          },
+          "executable_checks": [
+            "driver/mesa/check_memory_modes.py"
+          ],
+          "checker_sources_sha256": {
+            "driver/mesa/check_memory_modes.py": "076e9aab45ca034675a2a3edd063df87ba47feebcbd626489264872fe52e30b7",
+            "driver/mesa/corpus/memory_modes.c": "3382d18a335c8d2e3a9758945e5a20da8dd66e8e3e7cc9ad19a7841be7e3848b"
+          },
+          "checked_worktree_sources_sha256": {
+            "driver/mesa/check_memory_modes.py": "6f84d6e288d8199fd72061c7e13e0413477c800f3c61a8da3afe6c065f7de066",
+            "driver/mesa/corpus/memory_modes.c": "2a2a18daecf10015e445b33ad13db82d12173746080c78a2800c895d5f430da2"
+          },
+          "actual_production_vs_model_scope": "Actual NIR load/store vectorizer and pinned AMD legality callback; deterministic byte-memory and actual NIR ALU graph evaluation. Explicit 256-byte backing or 4096-byte no-padding page-end allocation. Robust options are fixture metadata, not complete native robust lowering.",
+          "disposition": "No concrete missed legal vector pattern established in the finite matrix. One callback-permitted padded ordinary read is separately bounded; all strict cases forbid additional bytes.",
+          "runtime_source_delta": false,
+          "patches": [],
+          "defines": [],
+          "artifacts": ".local/pc-c05-strict-tail-1",
+          "remaining_native_gates": [
+            "Physical transactions and actual robust lowering at native allocation boundaries remain unqualified",
+            "No concrete missing legal vector rule established"
+          ],
+          "related_reports": [
+            "docs/experiments/pc-next-c05-memory-modes.json"
+          ]
+        }
+      ],
+      "pc_evidence_available": true,
       "new_runtime_source_patch": false,
       "native_execution": false,
       "native_speedup": null
@@ -379,8 +605,57 @@
         "native_execution": false,
         "native_speedup": null
       },
-      "verification_units": [],
-      "pc_evidence_available": false,
+      "verification_units": [
+        {
+          "id": "C06",
+          "title": "Dynamic Q4/Q8 full synthetic shapes",
+          "status": "dynamic_fullshape_numeric_and_actual_nir_to_aco_checked_existing_rules_retained",
+          "branches": [
+            {
+              "ref": "pc-next/c06-dynamic-quantized-shapes",
+              "commit": "82249d2bd3a52fcffdadae135f7b59ab320dac5b",
+              "control": "2d21308114eac2cf3cab3c68110a004489ced2ca"
+            }
+          ],
+          "commits": [
+            "82249d2bd3a52fcffdadae135f7b59ab320dac5b"
+          ],
+          "controls": [
+            "2d21308114eac2cf3cab3c68110a004489ced2ca"
+          ],
+          "report": "docs/experiments/pc-next-c06-dynamic-quantized.json",
+          "checks": {
+            "dynamic_full_shape_arms": 48,
+            "strict_cpu_numeric_cases": 110592,
+            "actual_nir_to_aco_encoding": true,
+            "native_execution": false,
+            "smaller_existing_optimization_pairs": 18
+          },
+          "executable_checks": [
+            "driver/mesa/check_dynamic_quantized.py"
+          ],
+          "checker_sources_sha256": {
+            "driver/mesa/check_dynamic_quantized.py": "bef37dccb3e952d43d79739087ed37360bdd65f9aa22db49d8880808d3867265",
+            "driver/mesa/corpus/dynamic_quantized.cpp": "e3b8043566401d0aebb16c485e405cb5761f391a81f520407d9736b4c9f8b80d"
+          },
+          "checked_worktree_sources_sha256": {
+            "driver/mesa/check_dynamic_quantized.py": "dd86d314db8ac54cfa09c797683a733452ac2140f1c7a9ce1ec1e93232c59879",
+            "driver/mesa/corpus/dynamic_quantized.cpp": "e3b8043566401d0aebb16c485e405cb5761f391a81f520407d9736b4c9f8b80d"
+          },
+          "actual_production_vs_model_scope": "Actual linked NIR optimization and full ACO instruction selection/optimization/spill/scheduling/RA/lowering/host encoding. Dynamic packed arguments/scales/weights use a synthetic AMD argument ABI, not complete application memory formats or RADV SPIR-V.",
+          "disposition": "Existing rules already reduced code in 18 of 24 paired synthetic cases; no new generic unpack transformation showed an independently justified benefit.",
+          "runtime_source_delta": false,
+          "patches": [],
+          "defines": [],
+          "artifacts": ".local/pc-c06-dynamic-final",
+          "remaining_native_gates": [
+            "Actual memory-load lowering and complete application block formats remain separate",
+            "Host strict arithmetic does not qualify native denorm/NaN/hazard behavior",
+            "No new specific generic unpack rule has shown a better resource/correctness tradeoff"
+          ]
+        }
+      ],
+      "pc_evidence_available": true,
       "new_runtime_source_patch": false,
       "native_execution": false,
       "native_speedup": null
@@ -413,8 +688,57 @@
         "native_execution": false,
         "native_speedup": null
       },
-      "verification_units": [],
-      "pc_evidence_available": false,
+      "verification_units": [
+        {
+          "id": "C07",
+          "title": "Alias, barrier and uniformity proof matrix",
+          "status": "actual_uniformity_and_memory_proof_matrix_passed_existing_policy_retained",
+          "branches": [
+            {
+              "ref": "pc-next/c07-alias-uniformity-proof",
+              "commit": "4456b0f1762600b32addf332c8a7341f11166419",
+              "control": "82249d2bd3a52fcffdadae135f7b59ab320dac5b"
+            }
+          ],
+          "commits": [
+            "4456b0f1762600b32addf332c8a7341f11166419"
+          ],
+          "controls": [
+            "82249d2bd3a52fcffdadae135f7b59ab320dac5b"
+          ],
+          "report": "docs/experiments/pc-next-c07-uniform-alias.json",
+          "checks": {
+            "actual_divergence_and_smem_cases": 720,
+            "smem_selected": 84,
+            "alias_store_negative_cases": 48,
+            "barrier_cases": 384,
+            "native_execution": false
+          },
+          "executable_checks": [
+            "driver/mesa/check_uniform_alias.py"
+          ],
+          "checker_sources_sha256": {
+            "driver/mesa/check_uniform_alias.py": "5d5f67466775d24f4cdc2fe8913107ef684e84effa3ccbad8b588e5fa73694e4",
+            "driver/mesa/corpus/uniform_alias.c": "c920cf7427c6996ab3450991ed114ce5f202868c11efaab22cb8b6924b5e9a06"
+          },
+          "checked_worktree_sources_sha256": {
+            "driver/mesa/check_uniform_alias.py": "bccb8a9fd71b86dbd57e58c17df8a604ef3667396aa1258943515427b8d9a5c7",
+            "driver/mesa/corpus/uniform_alias.c": "c920cf7427c6996ab3450991ed114ce5f202868c11efaab22cb8b6924b5e9a06"
+          },
+          "actual_production_vs_model_scope": "Actual linked NIR divergence and verbatim AMD scalar-memory flagging; consumes explicit legal promises. Alias stores use mutable metadata only. This does not infer ownership or prove physical cache ordering.",
+          "disposition": "No legal scalar-selection miss established. Stronger metadata cannot be invented from a finite alias fixture.",
+          "runtime_source_delta": false,
+          "patches": [],
+          "defines": [],
+          "artifacts": ".local/pc-c07-alias-1",
+          "remaining_native_gates": [
+            "No specific legal scalar-selection miss established",
+            "NIR metadata checks are not ACO register allocation or hardware memory ordering",
+            "Native numeric/cache-order/performance qualification remains pending"
+          ]
+        }
+      ],
+      "pc_evidence_available": true,
       "new_runtime_source_patch": false,
       "native_execution": false,
       "native_speedup": null
@@ -449,8 +773,58 @@
         "native_execution": false,
         "native_speedup": null
       },
-      "verification_units": [],
-      "pc_evidence_available": false,
+      "verification_units": [
+        {
+          "id": "C08",
+          "title": "Partial-workgroup and subgroup masks",
+          "status": "actual_relative_shuffle_partial_workgroup_oracle_passed_existing_lowering_retained",
+          "branches": [
+            {
+              "ref": "pc-next/c08-partial-subgroup-boundaries",
+              "commit": "0d8473c7f3bb13f02233e0569cfdb03bce08e636",
+              "control": "abf82dc2c4bdb746e7565c145462e2719b532444"
+            }
+          ],
+          "commits": [
+            "0d8473c7f3bb13f02233e0569cfdb03bce08e636"
+          ],
+          "controls": [
+            "abf82dc2c4bdb746e7565c145462e2719b532444"
+          ],
+          "report": "docs/experiments/pc-next-c08-subgroup-boundaries.json",
+          "checks": {
+            "actual_nir_shuffle_shapes": 546,
+            "partial_or_full_subgroups": 924,
+            "defined_active_lane_values": 25514,
+            "undefined_source_cases_excluded": 26062,
+            "lds_or_barrier_ops": 0,
+            "native_execution": false
+          },
+          "executable_checks": [
+            "driver/mesa/check_subgroup_boundaries.py"
+          ],
+          "checker_sources_sha256": {
+            "driver/mesa/check_subgroup_boundaries.py": "c80c82132126b69ba4615fd663c6c3cf3fa0b59d22fff7f6aa5b6ceadef3cc29",
+            "driver/mesa/corpus/subgroup_boundaries.c": "810a31836072cc1c8e2f88f6d81d3b3995c6a1adf5a81a412ff5d4d564c49ff7"
+          },
+          "checked_worktree_sources_sha256": {
+            "driver/mesa/check_subgroup_boundaries.py": "970c211cfa6d7feeeb5fbac30495fbe1a560c74b851c78b4673d30d7c847ca98",
+            "driver/mesa/corpus/subgroup_boundaries.c": "c8d3419b699ef5a3736fc48eded965724df42458bb603aff658d4cd863f3ac23"
+          },
+          "actual_production_vs_model_scope": "Actual linked NIR XOR/up/down shuffle lowering with a CPU evaluator; fixture supplies bounded full/partial active masks. Undefined source lanes are excluded. No ACO cross-lane bank/resource or physical mask execution.",
+          "disposition": "Existing lowering retained; no generic missed lowering or permitted floating reassociation established.",
+          "runtime_source_delta": false,
+          "patches": [],
+          "defines": [],
+          "artifacts": ".local/pc-c08-boundaries-1",
+          "remaining_native_gates": [
+            "ACO cross-lane instruction/resource selection and physical masks/banks remain separate",
+            "Undefined source lanes are excluded, not assigned a guessed value",
+            "No floating reduction reassociation or generic missed rule demonstrated"
+          ]
+        }
+      ],
+      "pc_evidence_available": true,
       "new_runtime_source_patch": false,
       "native_execution": false,
       "native_speedup": null
@@ -486,8 +860,507 @@
         "native_execution": false,
         "native_speedup": null
       },
-      "verification_units": [],
-      "pc_evidence_available": false,
+      "verification_units": [
+        {
+          "id": "C09",
+          "title": "Bounded recomputation before allocation",
+          "status": "corrected_opt_in_runtime_candidate_and_actual_public_NIR_entry_PC_verified",
+          "branches": [
+            {
+              "ref": "pc-next/c09-bounded-recomputation",
+              "commit": "f9714bd10dc0a182284b3ac1731f449258da724f",
+              "control": "a6c323a55ca22df44891aecb6945713dc9ba10ad"
+            },
+            {
+              "ref": "pc-next/c09-preserve-operand-constraints",
+              "commit": "ae26f09cac27dcc330c76217bb51f6b2d77a47a3",
+              "control": "702dbf30fed914a684bf95192381c9751a5c49dc"
+            },
+            {
+              "ref": "pc-next/c09-nir-pipeline-integration",
+              "commit": "a3ffaf7f451ac14d8fcd3c4c7f8fc07c4949b1e9",
+              "control": "ae26f09cac27dcc330c76217bb51f6b2d77a47a3"
+            }
+          ],
+          "commits": [
+            "f9714bd10dc0a182284b3ac1731f449258da724f",
+            "ae26f09cac27dcc330c76217bb51f6b2d77a47a3",
+            "a3ffaf7f451ac14d8fcd3c4c7f8fc07c4949b1e9"
+          ],
+          "controls": [
+            "a6c323a55ca22df44891aecb6945713dc9ba10ad",
+            "702dbf30fed914a684bf95192381c9751a5c49dc",
+            "ae26f09cac27dcc330c76217bb51f6b2d77a47a3"
+          ],
+          "report": "docs/experiments/pc-next-c09-operand-constraints.json",
+          "checks": {
+            "corrected_actual_ACO": {
+              "actual_aco_arms": 288,
+              "pre_post_cpu_graph_comparisons": 73728,
+              "candidate_comparisons": 192,
+              "changed_arms": 6,
+              "smaller_encoding_pairs": 6,
+              "larger_encoding_pairs": 0,
+              "fewer_spilled_vgpr_pairs": 6,
+              "constrained_use_arms": 72,
+              "constrained_rewrites": 0,
+              "diagnostic_broader_pressure_control": false,
+              "native_execution": false
+            },
+            "corrected_python_optimized_ACO": {
+              "actual_aco_arms": 288,
+              "pre_post_cpu_graph_comparisons": 73728,
+              "candidate_comparisons": 192,
+              "changed_arms": 6,
+              "smaller_encoding_pairs": 6,
+              "larger_encoding_pairs": 0,
+              "fewer_spilled_vgpr_pairs": 6,
+              "constrained_use_arms": 72,
+              "constrained_rewrites": 0,
+              "diagnostic_broader_pressure_control": false,
+              "native_execution": false
+            },
+            "historical_216_resource_records_identical": true,
+            "historical_admission_negative_control": {
+              "returncode": 1,
+              "expected_rejection": true,
+              "reason": "historical unconstrained admission/operand replacement must fail constraint regressions"
+            },
+            "actual_public_NIR_entry": {
+              "actual_public_entry_arms": 156,
+              "unique_nir_shapes": 52,
+              "control_candidate_pairs": 52,
+              "observer_equivalence_pairs": 52,
+              "nir_cpu_numeric_comparisons_per_variant": 110848,
+              "transformed_values": 0,
+              "observer_hook_calls": 52,
+              "identical_encoding_and_ir_pairs": 52,
+              "identical_resources_pairs": 52,
+              "original_host_objects_unchanged": true,
+              "runtime_patch_sha256": "0c37d38250421aca783d35df662340258aeb12dd78364e87af40b71d9ec571a8",
+              "native_execution": false,
+              "total_repeated_cpu_nir_numeric_comparisons": 332544,
+              "actual_IR_live_RA_debug_validation": true,
+              "guard_observations": {
+                "below_or_equal_actual_vgpr_limit": 52,
+                "min_vgpr_demand": 32,
+                "max_vgpr_demand": 96,
+                "allocation_limits": [
+                  256
+                ],
+                "block_counts": [
+                  1
+                ]
+              },
+              "postrun_byte_size_and_hash_checks": 156
+            }
+          },
+          "executable_checks": [
+            "driver/mesa/check_aco_recompute.py",
+            "driver/mesa/check_c09_nir_pipeline.py"
+          ],
+          "checker_sources_sha256": {
+            "driver/mesa/check_aco_recompute.py": "95b1dbcb8f447c22c388d84b7de39c278bb520b5980467fc5205a212ed434e22",
+            "driver/mesa/corpus/aco_recompute.cpp": "2b720f710cf3fcca46da0a36d8709b5604f9cf6c34f2fd1e47ada433b1f08375",
+            "driver/mesa/corpus/bounded_recompute.h": "ac934cfc465571ea3f9ce207d9b27ce441cf9565f70e72d970feb7196cee6ec7",
+            "driver/mesa/prepare_recompute_patch.py": "d365cd49900884290dacfd6cb00339aaa3af32f881eaab53c2074023c1b998b5",
+            "driver/mesa/check_c09_nir_pipeline.py": "76681a3fad05577432d80fe828e181dcfbb524a005caeef4fbe4203dae909f54",
+            "driver/mesa/corpus/nir_pipeline_capture.h": "a6e1fa74c3d073a6d62b06ef0c100db1e82db6566f72f1db272237f351236d00",
+            "driver/mesa/corpus/dynamic_quantized.cpp": "e3b8043566401d0aebb16c485e405cb5761f391a81f520407d9736b4c9f8b80d",
+            "driver/mesa/host_nir.py": "cb70bfdf0adf49ccf916332bb78610e4ebb465cee285bf4c99071087014f1f55"
+          },
+          "checked_worktree_sources_sha256": {
+            "driver/mesa/check_aco_recompute.py": "95b1dbcb8f447c22c388d84b7de39c278bb520b5980467fc5205a212ed434e22",
+            "driver/mesa/corpus/aco_recompute.cpp": "2b720f710cf3fcca46da0a36d8709b5604f9cf6c34f2fd1e47ada433b1f08375",
+            "driver/mesa/corpus/bounded_recompute.h": "ac934cfc465571ea3f9ce207d9b27ce441cf9565f70e72d970feb7196cee6ec7",
+            "driver/mesa/prepare_recompute_patch.py": "d365cd49900884290dacfd6cb00339aaa3af32f881eaab53c2074023c1b998b5",
+            "driver/mesa/check_c09_nir_pipeline.py": "76681a3fad05577432d80fe828e181dcfbb524a005caeef4fbe4203dae909f54",
+            "driver/mesa/corpus/nir_pipeline_capture.h": "a6e1fa74c3d073a6d62b06ef0c100db1e82db6566f72f1db272237f351236d00",
+            "driver/mesa/corpus/dynamic_quantized.cpp": "e3b8043566401d0aebb16c485e405cb5761f391a81f520407d9736b4c9f8b80d",
+            "driver/mesa/host_nir.py": "cb70bfdf0adf49ccf916332bb78610e4ebb465cee285bf4c99071087014f1f55"
+          },
+          "actual_production_vs_model_scope": "Actual synthetic ACO high-pressure/resource pipeline plus actual aco_compile_shader public entry for52 finite NIR inputs. CPU graph/numeric oracles and encoded-byte/IR/resource comparisons execute onPC; GPU instructions are data only. This is not complete RADV SPIR-V/application coverage or native qualification.",
+          "disposition": "Opt-in only with the mandatory whole-program constrained-consumer guard and annotation-preserving setTemp. Reject the historical broad128 cost policy and setTemp-only allocator extension. Real public-entry NIR cases perform zero transformations naturally at demand32-96 versus limit256; no GPU speed claim.",
+          "runtime_source_delta": true,
+          "patches": [
+            {
+              "name": "pc-c09-bounded-recompute.patch",
+              "sha256": "0c37d38250421aca783d35df662340258aeb12dd78364e87af40b71d9ec571a8"
+            }
+          ],
+          "defines": [
+            "RADV_PS5_EXPERIMENT_BOUNDED_RECOMPUTE=1",
+            "RADV_PS5_EXPERIMENT_RECOMPUTE_TWO_USES=1"
+          ],
+          "artifacts": [
+            ".local/pc-c09-constraints-guarded",
+            ".local/pc-c09-constraints-guarded-O",
+            ".local/pc-c09-constraint-loss-negative",
+            ".local/c09-target-constraints-guarded",
+            ".local/pc-c09-nir-public-entry-6"
+          ],
+          "remaining_native_gates": [
+            "Final composed profile-build results are supplied separately by the integration owner; this lane does not substitute for them",
+            "Synthetic ACO and finite NIR are not complete RADV/application coverage; constrained allocation contexts remain rejected",
+            "Native instruction semantics, NaN/denorm/hazard behavior, real GPU correctness and performance remain unauthorized/unqualified"
+          ],
+          "target_crosscompile": {
+            "downstream_revision": "702dbf30fed914a684bf95192381c9751a5c49dc",
+            "downstream_tracked_dirty": true,
+            "downstream_diff_sha256": "a5a45a8b442232a12a9ce8048cddbfc6a84fc1909078aa5b5638647b98a67797",
+            "source_input_identity_sha256": "038fa75387925b55425f179243f3a955be0cb74af5fa2321f07f3b3e20416aa2",
+            "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+            "archiver_sha256": "e738388e0705179f88f4c3df22656b4cf7901e87bf378d5f7fda56be66c49db5",
+            "complete_dependency_inventory": true,
+            "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+            "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+            "archive_sha256": "555cf0003a9bd1c5768d9bd7e49116e735a16e62861f40af383dabc0913a340b",
+            "changed_members": [
+              [
+                "aco_interface.cpp.o",
+                0
+              ]
+            ],
+            "rebuilt_members": [
+              [
+                "aco_interface.cpp.o",
+                0
+              ]
+            ],
+            "patched_paths": [
+              "src/amd/compiler/aco_interface.cpp",
+              "src/amd/compiler/aco_ps5_bounded_recompute.h"
+            ],
+            "fresh_compiler_dependencies": true,
+            "dependency_closure_passes": {
+              "aco_interface.cpp.o#0": 1
+            },
+            "patches": [
+              {
+                "name": "pc-c09-bounded-recompute.patch",
+                "sha256": "0c37d38250421aca783d35df662340258aeb12dd78364e87af40b71d9ec571a8"
+              }
+            ],
+            "experimental_defines": [
+              "RADV_PS5_EXPERIMENT_BOUNDED_RECOMPUTE=1",
+              "RADV_PS5_EXPERIMENT_RECOMPUTE_TWO_USES=1"
+            ],
+            "manifest_sha256": "f783538f4f1b2db5a9e88bd00b039dba0947cd8bebd57dbfbe32ee15d5b8f8ff",
+            "object_sha256": "fb4bf71a8c8c4ee14b8b22ed51ca6859cf91e9bc1d62495c94508ec2098639d4",
+            "artifact": ".local/c09-target-constraints-guarded"
+          },
+          "profile": "offline-integrated-vector-h3-recompute",
+          "rejected_broader_policy": {
+            "summary": {
+              "actual_aco_arms": 216,
+              "pre_post_cpu_graph_comparisons": 55296,
+              "candidate_comparisons": 144,
+              "changed_arms": 12,
+              "smaller_encoding_pairs": 6,
+              "larger_encoding_pairs": 2,
+              "fewer_spilled_vgpr_pairs": 6,
+              "diagnostic_broader_pressure_control": true,
+              "native_execution": false
+            },
+            "regression_pairs": [
+              {
+                "control": {
+                  "shape": 1,
+                  "variant": 0,
+                  "changed_values": 0,
+                  "after_vgpr_demand": 256,
+                  "wave": 32,
+                  "pressure": 192,
+                  "input_vgpr_demand": 256,
+                  "vgprs": 208,
+                  "sgprs": 108,
+                  "spilled_vgprs": 0,
+                  "scratch_bytes_per_wave": 0,
+                  "waves": 4,
+                  "code_bytes": 2820,
+                  "buffer_ops": 0,
+                  "waitcnt": 0
+                },
+                "candidate": {
+                  "shape": 1,
+                  "variant": 2,
+                  "changed_values": 64,
+                  "after_vgpr_demand": 144,
+                  "wave": 32,
+                  "pressure": 192,
+                  "input_vgpr_demand": 256,
+                  "vgprs": 144,
+                  "sgprs": 108,
+                  "spilled_vgprs": 0,
+                  "scratch_bytes_per_wave": 0,
+                  "waves": 7,
+                  "code_bytes": 3076,
+                  "buffer_ops": 0,
+                  "waitcnt": 0
+                }
+              },
+              {
+                "control": {
+                  "shape": 1,
+                  "variant": 0,
+                  "changed_values": 0,
+                  "after_vgpr_demand": 256,
+                  "wave": 64,
+                  "pressure": 192,
+                  "input_vgpr_demand": 256,
+                  "vgprs": 200,
+                  "sgprs": 108,
+                  "spilled_vgprs": 0,
+                  "scratch_bytes_per_wave": 0,
+                  "waves": 2,
+                  "code_bytes": 2820,
+                  "buffer_ops": 0,
+                  "waitcnt": 0
+                },
+                "candidate": {
+                  "shape": 1,
+                  "variant": 2,
+                  "changed_values": 64,
+                  "after_vgpr_demand": 168,
+                  "wave": 64,
+                  "pressure": 192,
+                  "input_vgpr_demand": 256,
+                  "vgprs": 168,
+                  "sgprs": 108,
+                  "spilled_vgprs": 0,
+                  "scratch_bytes_per_wave": 0,
+                  "waves": 3,
+                  "code_bytes": 3076,
+                  "buffer_ops": 0,
+                  "waitcnt": 0
+                }
+              }
+            ],
+            "reason": "A diagnostic 128-VGPR threshold admitted two 192-pressure two-use arms with 256 extra encoded bytes and no spill improvement. This wider policy is rejected and absent from the runtime patch."
+          },
+          "production_hook_header_sha256": "ac934cfc465571ea3f9ce207d9b27ce441cf9565f70e72d970feb7196cee6ec7",
+          "historical_evidence": {
+            "id": "C09",
+            "title": "Bounded recomputation before allocation",
+            "status": "bounded_opt_in_runtime_candidate_implemented_and_pc_verified",
+            "branches": [
+              {
+                "ref": "pc-next/c09-bounded-recomputation",
+                "commit": "f9714bd10dc0a182284b3ac1731f449258da724f",
+                "control": "a6c323a55ca22df44891aecb6945713dc9ba10ad"
+              }
+            ],
+            "commits": [
+              "f9714bd10dc0a182284b3ac1731f449258da724f"
+            ],
+            "controls": [
+              "a6c323a55ca22df44891aecb6945713dc9ba10ad"
+            ],
+            "report": "docs/experiments/pc-next-c09-bounded-recompute.json",
+            "checks": {
+              "actual_aco_arms": 216,
+              "pre_post_cpu_graph_comparisons": 55296,
+              "candidate_comparisons": 144,
+              "changed_arms": 6,
+              "smaller_encoding_pairs": 6,
+              "larger_encoding_pairs": 0,
+              "fewer_spilled_vgpr_pairs": 6,
+              "diagnostic_broader_pressure_control": false,
+              "native_execution": false,
+              "invalid_define_combinations_rejected": 3
+            },
+            "executable_checks": [
+              "driver/mesa/check_aco_recompute.py"
+            ],
+            "checker_sources_sha256": {
+              "driver/mesa/check_aco_recompute.py": "6b0bf51f9588e026534f47ab7f08adf8f7d1b85b2b1d0fb30a7877b678c96157",
+              "driver/mesa/corpus/aco_recompute.cpp": "8bdedfc9e17030785f648dfe4c211e05567e7c916810c779b50a5cceb52a7feb",
+              "driver/mesa/corpus/bounded_recompute.h": "91e6a7e4054924f1e98a47ac2c97d85acb69918320444091c532974e4ef13b73",
+              "driver/mesa/prepare_recompute_patch.py": "d365cd49900884290dacfd6cb00339aaa3af32f881eaab53c2074023c1b998b5"
+            },
+            "checked_worktree_sources_sha256": {
+              "driver/mesa/check_aco_recompute.py": "0ddda63cc481032720e5b3d6208f1ab2dda2ba96e39b94e2e19870a94996a407",
+              "driver/mesa/corpus/aco_recompute.cpp": "49609fb5e4428b8507cb1798e4748bc546e7df2957cc31bb74183741f3b80354",
+              "driver/mesa/corpus/bounded_recompute.h": "91e6a7e4054924f1e98a47ac2c97d85acb69918320444091c532974e4ef13b73",
+              "driver/mesa/prepare_recompute_patch.py": "d365cd49900884290dacfd6cb00339aaa3af32f881eaab53c2074023c1b998b5"
+            },
+            "actual_production_vs_model_scope": "Actual ACO production-phase candidate header, validators, allocator, scheduling, lowering and host encoding plus CPU bit/memory oracle; synthetic programs, not GPU execution or full production shader qualification. The exact helper is in an opt-in source patch; target TU crosscompiled.",
+            "disposition": "Adopt only as an explicit opt-in experiment under strict pressure/input-lifetime/use-count/format/block bounds. Reject the wider 128-pressure policy after two encoded-size regressions. No GPU speed claim.",
+            "runtime_source_delta": true,
+            "patches": [
+              {
+                "name": "pc-c09-bounded-recompute.patch",
+                "sha256": "04fbeec582c237f66dc2947e19b813b30ade0f44d018a444d158c54b6af01330"
+              }
+            ],
+            "defines": [
+              "RADV_PS5_EXPERIMENT_BOUNDED_RECOMPUTE=1",
+              "RADV_PS5_EXPERIMENT_RECOMPUTE_TWO_USES=1"
+            ],
+            "artifacts": [
+              ".local/pc-c09-production-phase",
+              ".local/pc-c09-production-phase-broader",
+              ".local/c09-target-two-uses-v2",
+              ".local/pc-c09-invalid-switches"
+            ],
+            "remaining_native_gates": [
+              "Root must build the complete final composed two-stage opt-in recipe after integration",
+              "Broader production shader coverage, conditional/divergent CFG, hardware shader semantics and performance are not established",
+              "PS5 execution requires fresh explicit owner authorization and a qualified adapter/runtime; no native test is authorized here"
+            ],
+            "target_crosscompile": {
+              "downstream_revision": "a6c323a55ca22df44891aecb6945713dc9ba10ad",
+              "downstream_tracked_dirty": true,
+              "downstream_diff_sha256": "57c9a326085803bd1f5ee66ab1127b71c807d68b6033a6f670f917bd535c6b81",
+              "source_input_identity_sha256": "73499d2212c720ded8b31ce78cdf73314c45ce7dfa351dba7e08a43efe460898",
+              "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+              "archiver_sha256": "e738388e0705179f88f4c3df22656b4cf7901e87bf378d5f7fda56be66c49db5",
+              "compile_database_sha256": "500350fbb44fa5a1c2b144dc91b663b1bfe146bcca0ac7e3e9714db0da538d11",
+              "complete_dependency_inventory": true,
+              "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+              "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+              "archive_sha256": "627317a37a13d4f1bb24d84a781610f5d4f53d1be10b2c039ff4b2fe7eb89bca",
+              "changed_members": [
+                [
+                  "aco_interface.cpp.o",
+                  0
+                ]
+              ],
+              "rebuilt_members": [
+                [
+                  "aco_interface.cpp.o",
+                  0
+                ]
+              ],
+              "patched_paths": [
+                "src/amd/compiler/aco_interface.cpp",
+                "src/amd/compiler/aco_ps5_bounded_recompute.h"
+              ],
+              "fresh_compiler_dependencies": true,
+              "dependency_closure_passes": {
+                "aco_interface.cpp.o#0": 1
+              },
+              "dependency_report_sha256": "46b2d5f2f42cd35637880dc3c73817ab2ba06c4095cd576999f43928cdc083aa",
+              "patches": [
+                {
+                  "name": "pc-c09-bounded-recompute.patch",
+                  "sha256": "04fbeec582c237f66dc2947e19b813b30ade0f44d018a444d158c54b6af01330"
+                }
+              ],
+              "experimental_defines": [
+                "RADV_PS5_EXPERIMENT_BOUNDED_RECOMPUTE=1",
+                "RADV_PS5_EXPERIMENT_RECOMPUTE_TWO_USES=1"
+              ],
+              "manifest_sha256": "bdd1e71b72f9e547bd60b346c59e47a87b01aa333b93b2a4bda3e631c4802fdb",
+              "target_object_sha256": "8fa931b3c58b5057b1ff07a4f9b8d83ad24dd05a9c797d6a611f840bf6fde3bc",
+              "artifact": ".local/c09-target-two-uses-v2",
+              "scope": "One affected PS5-target compiler translation unit and 704-member archive layout; not the complete two-stage integrated profile build",
+              "source_revision_note": "Precommit tracked-dirty build at a6c323a55ca22df44891aecb6945713dc9ba10ad; the exact patch, source/header inputs, tools, commands and dirty diff hashes are retained in the private manifest. No claim that the later report commit was the compiled revision."
+            },
+            "profile": "offline-integrated-vector-h3-recompute",
+            "rejected_broader_policy": {
+              "summary": {
+                "actual_aco_arms": 216,
+                "pre_post_cpu_graph_comparisons": 55296,
+                "candidate_comparisons": 144,
+                "changed_arms": 12,
+                "smaller_encoding_pairs": 6,
+                "larger_encoding_pairs": 2,
+                "fewer_spilled_vgpr_pairs": 6,
+                "diagnostic_broader_pressure_control": true,
+                "native_execution": false
+              },
+              "regression_pairs": [
+                {
+                  "control": {
+                    "shape": 1,
+                    "variant": 0,
+                    "changed_values": 0,
+                    "after_vgpr_demand": 256,
+                    "wave": 32,
+                    "pressure": 192,
+                    "input_vgpr_demand": 256,
+                    "vgprs": 208,
+                    "sgprs": 108,
+                    "spilled_vgprs": 0,
+                    "scratch_bytes_per_wave": 0,
+                    "waves": 4,
+                    "code_bytes": 2820,
+                    "buffer_ops": 0,
+                    "waitcnt": 0
+                  },
+                  "candidate": {
+                    "shape": 1,
+                    "variant": 2,
+                    "changed_values": 64,
+                    "after_vgpr_demand": 144,
+                    "wave": 32,
+                    "pressure": 192,
+                    "input_vgpr_demand": 256,
+                    "vgprs": 144,
+                    "sgprs": 108,
+                    "spilled_vgprs": 0,
+                    "scratch_bytes_per_wave": 0,
+                    "waves": 7,
+                    "code_bytes": 3076,
+                    "buffer_ops": 0,
+                    "waitcnt": 0
+                  }
+                },
+                {
+                  "control": {
+                    "shape": 1,
+                    "variant": 0,
+                    "changed_values": 0,
+                    "after_vgpr_demand": 256,
+                    "wave": 64,
+                    "pressure": 192,
+                    "input_vgpr_demand": 256,
+                    "vgprs": 200,
+                    "sgprs": 108,
+                    "spilled_vgprs": 0,
+                    "scratch_bytes_per_wave": 0,
+                    "waves": 2,
+                    "code_bytes": 2820,
+                    "buffer_ops": 0,
+                    "waitcnt": 0
+                  },
+                  "candidate": {
+                    "shape": 1,
+                    "variant": 2,
+                    "changed_values": 64,
+                    "after_vgpr_demand": 168,
+                    "wave": 64,
+                    "pressure": 192,
+                    "input_vgpr_demand": 256,
+                    "vgprs": 168,
+                    "sgprs": 108,
+                    "spilled_vgprs": 0,
+                    "scratch_bytes_per_wave": 0,
+                    "waves": 3,
+                    "code_bytes": 3076,
+                    "buffer_ops": 0,
+                    "waitcnt": 0
+                  }
+                }
+              ],
+              "reason": "A diagnostic 128-VGPR threshold admitted two 192-pressure two-use arms with 256 extra encoded bytes and no spill improvement. This wider policy is rejected and absent from the runtime patch."
+            },
+            "production_hook_header_sha256": "91e6a7e4054924f1e98a47ac2c97d85acb69918320444091c532974e4ef13b73",
+            "admission_status": "Superseded: old04fb patch must not be admitted without the mandatory constraint correction"
+          },
+          "related_reports": [
+            "docs/experiments/pc-next-c09-bounded-recompute.json",
+            "docs/experiments/pc-next-c09-nir-pipeline-integration.json"
+          ],
+          "superseded_patch_sha256": [
+            "04fbeec582c237f66dc2947e19b813b30ade0f44d018a444d158c54b6af01330",
+            "32ec26a9d14b1c7b21e36d96ba5e517554c92184788494ec084a93d4bf273185"
+          ],
+          "superseded_patches_admissible": false
+        }
+      ],
+      "pc_evidence_available": true,
       "new_runtime_source_patch": true,
       "native_execution": false,
       "native_speedup": null
@@ -523,8 +1396,72 @@
         "native_execution": false,
         "native_speedup": null
       },
-      "verification_units": [],
-      "pc_evidence_available": false,
+      "verification_units": [
+        {
+          "id": "C12",
+          "title": "Exact ISA operands and independent CPU references",
+          "status": "expanded_host_operand_matrix_and_cpu_references_complete_capabilities_unchanged",
+          "branches": [
+            {
+              "ref": "pc-next/c12-operand-reference-matrix",
+              "commit": "8f7cef0553c8ad156c41f130c349590fc63f2f8d",
+              "control": "ae567420daca9f7afc13100c19f0bc1d6c87087f"
+            },
+            {
+              "ref": "pc-next/c12-matrix-provenance",
+              "commit": "7fae27fc7ccf0aaa474dae758c90c29a258ee002",
+              "control": "f9714bd10dc0a182284b3ac1731f449258da724f"
+            }
+          ],
+          "commits": [
+            "8f7cef0553c8ad156c41f130c349590fc63f2f8d",
+            "7fae27fc7ccf0aaa474dae758c90c29a258ee002"
+          ],
+          "controls": [
+            "ae567420daca9f7afc13100c19f0bc1d6c87087f",
+            "f9714bd10dc0a182284b3ac1731f449258da724f"
+          ],
+          "report": "docs/experiments/pc-next-c12-operand-matrix.json",
+          "checks": {
+            "exact_operand_target_tool_cases": 192,
+            "accepted_and_disassembled": 82,
+            "capability_changes": 0,
+            "hardware_execution": false,
+            "half_conversion_crosschecks": 65536,
+            "packed_dot_cpu_crosschecks": 524288,
+            "sequential_half_dot_references_prepared": 4096
+          },
+          "executable_checks": [
+            "driver/mesa/check_opcode_operands.py",
+            "driver/mesa/check_instruction_references.py"
+          ],
+          "checker_sources_sha256": {
+            "driver/mesa/check_opcode_operands.py": "5b1b480760e779c61571b4302060faf37f3897292c1a0500fe77d4646a3379d4",
+            "driver/mesa/check_instruction_references.py": "5cbed94a163decfae10ff82db273afb8ae9acc6352b0243b7c2159acea828937"
+          },
+          "checked_worktree_sources_sha256": {
+            "driver/mesa/check_opcode_operands.py": "5b1b480760e779c61571b4302060faf37f3897292c1a0500fe77d4646a3379d4",
+            "driver/mesa/check_instruction_references.py": "5cbed94a163decfae10ff82db273afb8ae9acc6352b0243b7c2159acea828937"
+          },
+          "actual_production_vs_model_scope": "Host assembler/disassembler acceptance only; CPU F16 and integer-dot references are independent checks. Sequential floating-dot reference data is prepared, not a proof of native dot semantics. LLVM-mingw AMDGPU backend absence is distinct from ISA rejection.",
+          "disposition": "All unknown/unsupported capabilities remain excluded. Tool acceptance does not establish PS5 ISA semantics, hazards, rounding or throughput.",
+          "runtime_source_delta": false,
+          "patches": [],
+          "defines": [],
+          "artifacts": [
+            ".local/pc-c12-reproducible-matrix",
+            ".local/pc-c12-cpu-references"
+          ],
+          "remaining_native_gates": [
+            "Host acceptance does not establish PS5 ISA support, hazards, rounding or speed",
+            "GPU-dot equivalence to sequential floating reference remains unqualified",
+            "Unsupported capabilities stay disabled; any future bounded hardware fixture requires fresh owner authorization"
+          ],
+          "toolchain_target_unavailable_cases": 64,
+          "limited_future_fixture": "docs/experiments/pc-next-c12-limited-numeric-fixture.json"
+        }
+      ],
+      "pc_evidence_available": true,
       "new_runtime_source_patch": false,
       "native_execution": false,
       "native_speedup": null
@@ -1276,6 +2213,31 @@
           "remaining_gates": [
             "All prior native/public ABI/performance gates remain unchanged; no GPU/PS5 qualification."
           ]
+        },
+        {
+          "branch": "pc-next/v03-abi3-standalone-link",
+          "commit": "162df635c21c3459279e62a3410047e5e11ffe6d",
+          "report": "docs/experiments/pc-next-v03-abi3-standalone-link.md"
+        },
+        {
+          "branch": "pc-next/v03-corpus-sdk-finite",
+          "commit": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+          "report": "docs/experiments/pc-next-v03-corpus-sdk-finite.md"
+        },
+        {
+          "branch": "pc-next/v03-symbol-tool-closure",
+          "commit": "b0610034c203082d405886f5903d55820e94944a",
+          "report": "docs/experiments/pc-next-v03-symbol-tool-closure.md"
+        },
+        {
+          "branch": "pc-next/v03-postvalidation-per-use-proof",
+          "commit": "0d52e6842047439df5348883c809e2579a07f441",
+          "report": "docs/experiments/pc-next-v03-postvalidation-guard-proof-20261023.md"
+        },
+        {
+          "branch": "pc-next/v03-complete-link-proof",
+          "commit": "41c1b71f8dba5b9471feaa46b6ac2b18429043d5",
+          "report": "docs/experiments/pc-next-v03-complete-link-proof-20261023.md"
         }
       ],
       "pc_evidence_available": true,
@@ -1597,13 +2559,1777 @@
     }
   ],
   "full_archive": {
-    "status": "running_not_complete"
+    "schema": "ps5-A01-full-PC-archive-verification-v2",
+    "date": "2026-10-23",
+    "status": "passed",
+    "branch": "pc-next/a01-full-archive-results",
+    "coordinator_branch": "pc-next/a01-parallel-complete-archive",
+    "source_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+    "source_tracked_dirty": false,
+    "archive_assembly_source_revision": "44db53271607d6a2cee6b4334eff219ba3499f1b",
+    "assembly_tool_sha256": "c6d63e8ea758de81045b6ea647daf86d9b2b758feafb69f64647f2b5e488b637",
+    "mandatory_assembly_correction_branch": "pc-next/a01-archive-body-alignment",
+    "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+    "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+    "archive_sha256": "57f8926bd2c1181b93933609ac40622a126f53de1c5abbf9104601ee1af62848",
+    "archive_bytes": 273389124,
+    "manifest_sha256": "6182f9f94679c025bca0edcdd550381097d9376809c629976ce0dfba583d93da",
+    "patches": [
+      {
+        "name": "0001-ps5-validate-completion-snapshot.patch",
+        "sha256": "a58bb6294c84427e8b26066658ebc82277b8717493d6d095083b01f17c4eae8e"
+      }
+    ],
+    "defines": [],
+    "original_member_occurrences": 704,
+    "rebuilt_member_occurrences": 704,
+    "changed_member_occurrences": 697,
+    "member_order_and_occurrences_preserved": true,
+    "every_member_matches_compiled_object": true,
+    "compiled_translation_units": 704,
+    "full_MD_commands": 704,
+    "actual_compiler_invocations": 704,
+    "closure_pass_histogram": {
+      "1": 704
+    },
+    "object_shards": 4,
+    "workers": null,
+    "worker_count_scope": "The failed original parent did not publish a completed aggregate worker-count receipt; four successful shard commands/exits are retained, but original concurrency is not claimed. Reassembly launches no compiler workers.",
+    "shard_manifest_sha256": [
+      "a9c75336f099df7fc76ce2a8ba51409cc932199397bb2d5abb3bbe3fb833a9e0",
+      "780041528ddf0fd90f3c97c0df962258ed8e232c2e54974a5c15a22c77628764",
+      "165e3ba0f7e3c2165066e2e747879aae54a7b085d782f9ef97429e586c81e731",
+      "d2296b785d6ff72ca01deebaaef1d97fe0f58192e027d66511ad23ade752d4f1"
+    ],
+    "dependency_file_hash_checks": 463070,
+    "compiler_package_identity_sha256": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+    "archiver_sha256": "e738388e0705179f88f4c3df22656b4cf7901e87bf378d5f7fda56be66c49db5",
+    "public_sdk_revision": null,
+    "sdk_revision_scope": "The unpacked SDK has no captured Git revision; every consumed SDK header is content-bound in the private dependency inventory",
+    "toolchain_boundary_policy": "Full content hashes at global boundaries; toolchain metadata plus actual TU/header content hashes around each compiler invocation; not a whole-OS snapshot",
+    "toolchain_metadata_checks": 1408,
+    "compile_database_sha256": "500350fbb44fa5a1c2b144dc91b663b1bfe146bcca0ac7e3e9714db0da538d11",
+    "initial_free_bytes": 4804087808,
+    "before_launch_free_bytes": null,
+    "fresh_compile": true,
+    "failed_old_objects_reused": false,
+    "completed_fresh_shard_objects_revalidated_and_reused": true,
+    "new_compiler_invocations_during_reassembly": 0,
+    "initial_aggregate_index_exit_code": 1,
+    "recovered_aggregate_index_exit_code": 0,
+    "initial_index_failure_receipt_sha256": "07ac205a3c46efcb22a8a4d4a148ee1423ebad6da3cdb03c561a1c2348054aed",
+    "historical_failed_attempt": "docs/experiments/pc-a01-interrupted-full-build.json",
+    "earlier_coordinator_preparations": [
+      {
+        "attempt": "001",
+        "status": "canceled_before_child_launch_for_independent_review_corrections",
+        "compiled_objects": 0
+      },
+      {
+        "attempt": "002",
+        "status": "all_four_shards_rejected_missing_dependencies_after_logical_database_path_was_canonicalized",
+        "compiled_objects": 0
+      }
+    ],
+    "scope": "Every pristine generic archive occurrence rebuilt with the completion-snapshot control patch; combined profiles have separate two-stage builds",
+    "complete_dependency_inventory": true,
+    "application_relinked": false,
+    "PS5_connections": 0,
+    "native_execution": false,
+    "CI": false,
+    "persistent_caches_enabled": false
   },
-  "profile_builds": [],
+  "profile_builds": [
+    {
+      "profile": "offline-integrated-vector-bounded",
+      "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "first_stage_archive_sha256": "ed747c8e05e7da77a13d5129929aa11d9ff0729bcef5a96243cd362f4e4e5325",
+      "final_archive_sha256": "0659668538b439c55622091d3025c829b4cb05a34e9f8ec92343ea880d079366",
+      "cache_identity_sha256": "9818e5b85f8b3c2acf5bc0405636ee78c73026873142b0945a5a6037273332ac",
+      "static_patch_names": [
+        "0001-ps5-validate-completion-snapshot.patch",
+        "0002-ps5-monotonic-sync.patch",
+        "0003-ps5-batch-completion-scan.patch",
+        "0004-ps5-deadline-backoff.patch",
+        "0005-ps5-platform-init-errors.patch",
+        "0006-ps5-shared-queue-faults.patch",
+        "0007-ps5-transactional-shared-state.patch",
+        "0008-ps5-checked-memory-and-command-sizes.patch",
+        "0009-ps5-immutable-submission-plans.patch",
+        "0011-ps5-bounded-command-chunk-reuse.patch",
+        "0010-ps5-transactional-memory-cleanup.patch",
+        "0012-ps5-bounded-submission-memory-reuse.patch",
+        "0013-ps5-bounded-sequence-reconstruction.patch",
+        "0008-ps5-versioned-adapter-contract.patch",
+        "0009-ps5-explicit-capability-profile.patch",
+        "0009-ps5-granule-word-search.patch",
+        "m08-ps5-imported-placed-ownership.patch",
+        "m06-ps5-single-pool-budget.patch",
+        "0014-ps5-checked-cleanup-adapter-contract.patch",
+        "0011-ps5-keep-persistent-caches-disabled.patch",
+        "0013-ps5-clock-helper-lifetime-and-errors.patch",
+        "0016-ps5-limit-reused-command-capacity.patch",
+        "0017-ps5-integrated-idle-marker-poll.patch",
+        "0015-ps5-integrated-submit-telemetry.patch",
+        "0012-ps5-vector-half-bounded-licm.patch"
+      ],
+      "defines": [
+        "RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1",
+        "RADV_PS5_EXPERIMENT_BOUNDED_LICM=1"
+      ],
+      "adapter": {
+        "schema": "ps5-platform-adapter-v3",
+        "abi": 3,
+        "source_verified": true,
+        "object_verified": true,
+        "required_symbols_verified": true,
+        "native_runtime_qualified": false,
+        "console_execution": false,
+        "CI": false
+      },
+      "cache_identity": {
+        "cache_identity_inputs_verified": true,
+        "persistent_caches_must_remain_disabled": true,
+        "native_cache_compatibility_qualified": false,
+        "console_execution": false,
+        "CI": false
+      },
+      "persistent_caches_enabled": false,
+      "application_relinked": false,
+      "profile_activated": false,
+      "console_access": false,
+      "native_execution": false,
+      "CI": false,
+      "profile_manifest_sha256": "7cef2aa0ed61b982a9a8b31ed6bfb597891ffb97f07bbb22e14fd7f1f7786470",
+      "build_source_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39"
+    },
+    {
+      "profile": "offline-integrated-control",
+      "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "first_stage_archive_sha256": "e0c2d07fdb9840bb744c9a20678346cc963c18acd9eeb0d827fb3cfa2eee34ca",
+      "final_archive_sha256": "2cc8e1e8959905c1c0af4ca54582dba3a5f3b89c55353562d87640b0c49bbc18",
+      "cache_identity_sha256": "56c18e49cbf33d81a87364a727fa3d5cb71ebc087c6447e6bc5200fdde13c1b3",
+      "static_patch_names": [
+        "0001-ps5-validate-completion-snapshot.patch",
+        "0002-ps5-monotonic-sync.patch",
+        "0003-ps5-batch-completion-scan.patch",
+        "0004-ps5-deadline-backoff.patch",
+        "0005-ps5-platform-init-errors.patch",
+        "0006-ps5-shared-queue-faults.patch",
+        "0007-ps5-transactional-shared-state.patch",
+        "0008-ps5-checked-memory-and-command-sizes.patch",
+        "0009-ps5-immutable-submission-plans.patch",
+        "0011-ps5-bounded-command-chunk-reuse.patch",
+        "0010-ps5-transactional-memory-cleanup.patch",
+        "0012-ps5-bounded-submission-memory-reuse.patch",
+        "0013-ps5-bounded-sequence-reconstruction.patch",
+        "0008-ps5-versioned-adapter-contract.patch",
+        "0009-ps5-explicit-capability-profile.patch",
+        "0009-ps5-granule-word-search.patch",
+        "m08-ps5-imported-placed-ownership.patch",
+        "m06-ps5-single-pool-budget.patch",
+        "0014-ps5-checked-cleanup-adapter-contract.patch",
+        "0011-ps5-keep-persistent-caches-disabled.patch",
+        "0013-ps5-clock-helper-lifetime-and-errors.patch",
+        "0016-ps5-limit-reused-command-capacity.patch",
+        "0017-ps5-integrated-idle-marker-poll.patch",
+        "0015-ps5-integrated-submit-telemetry.patch",
+        "0001-ps5-combine-half-select-late-licm.patch"
+      ],
+      "defines": [
+        "RADV_PS5_EXPERIMENT_FP16_SELECT=1",
+        "RADV_PS5_EXPERIMENT_LATE_LICM=1"
+      ],
+      "adapter": {
+        "schema": "ps5-platform-adapter-v3",
+        "abi": 3,
+        "source_verified": true,
+        "object_verified": true,
+        "required_symbols_verified": true,
+        "native_runtime_qualified": false,
+        "console_execution": false,
+        "CI": false
+      },
+      "cache_identity": {
+        "cache_identity_inputs_verified": true,
+        "persistent_caches_must_remain_disabled": true,
+        "native_cache_compatibility_qualified": false,
+        "console_execution": false,
+        "CI": false
+      },
+      "persistent_caches_enabled": false,
+      "application_relinked": false,
+      "profile_activated": false,
+      "console_access": false,
+      "native_execution": false,
+      "CI": false,
+      "profile_manifest_sha256": "c6614ff8a02c19ca763b1496a6d764302c138b9967af5045b2bebc5ef7cd61ec",
+      "build_source_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3"
+    },
+    {
+      "profile": "offline-integrated-vector-h3-recompute",
+      "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "first_stage_archive_sha256": "2db474259fc2261116c331e31d650af5dd0c75c7c3efdc3d093897b0a223b480",
+      "final_archive_sha256": "29a1258365d57b7199a94b6e30c3e7e66963f90cdbab086d2d691812cd2483f2",
+      "cache_identity_sha256": "eab826ba7df958655f62cc00b4256fa7e3375e47552a0fd64d071507c11c94f7",
+      "static_patch_names": [
+        "0001-ps5-validate-completion-snapshot.patch",
+        "0002-ps5-monotonic-sync.patch",
+        "0003-ps5-batch-completion-scan.patch",
+        "0004-ps5-deadline-backoff.patch",
+        "0005-ps5-platform-init-errors.patch",
+        "0006-ps5-shared-queue-faults.patch",
+        "0007-ps5-transactional-shared-state.patch",
+        "0008-ps5-checked-memory-and-command-sizes.patch",
+        "0009-ps5-immutable-submission-plans.patch",
+        "0011-ps5-bounded-command-chunk-reuse.patch",
+        "0010-ps5-transactional-memory-cleanup.patch",
+        "0012-ps5-bounded-submission-memory-reuse.patch",
+        "0013-ps5-bounded-sequence-reconstruction.patch",
+        "0008-ps5-versioned-adapter-contract.patch",
+        "0009-ps5-explicit-capability-profile.patch",
+        "0009-ps5-granule-word-search.patch",
+        "m08-ps5-imported-placed-ownership.patch",
+        "m06-ps5-single-pool-budget.patch",
+        "0014-ps5-checked-cleanup-adapter-contract.patch",
+        "0011-ps5-keep-persistent-caches-disabled.patch",
+        "0013-ps5-clock-helper-lifetime-and-errors.patch",
+        "0016-ps5-limit-reused-command-capacity.patch",
+        "0017-ps5-integrated-idle-marker-poll.patch",
+        "0015-ps5-integrated-submit-telemetry.patch",
+        "0013-ps5-vector-half-existing-licm.patch",
+        "pc-c09-bounded-recompute.patch"
+      ],
+      "defines": [
+        "RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1",
+        "RADV_PS5_EXPERIMENT_LATE_LICM=1",
+        "RADV_PS5_EXPERIMENT_BOUNDED_RECOMPUTE=1",
+        "RADV_PS5_EXPERIMENT_RECOMPUTE_TWO_USES=1"
+      ],
+      "adapter": {
+        "schema": "ps5-platform-adapter-v3",
+        "abi": 3,
+        "source_verified": true,
+        "object_verified": true,
+        "required_symbols_verified": true,
+        "native_runtime_qualified": false,
+        "console_execution": false,
+        "CI": false
+      },
+      "cache_identity": {
+        "cache_identity_inputs_verified": true,
+        "persistent_caches_must_remain_disabled": true,
+        "native_cache_compatibility_qualified": false,
+        "console_execution": false,
+        "CI": false
+      },
+      "persistent_caches_enabled": false,
+      "application_relinked": false,
+      "profile_activated": false,
+      "console_access": false,
+      "native_execution": false,
+      "CI": false,
+      "profile_manifest_sha256": "249452dd7d4900df23328a0b339e077ccc7be9c5a403d5b07d1be76a627202ed",
+      "build_source_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39"
+    },
+    {
+      "profile": "offline-integrated-vector-h3",
+      "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "first_stage_archive_sha256": "e0c9bc6be5366b029e5f09d4193918d968de3710497562dabe0970770352cef2",
+      "final_archive_sha256": "427a915f26d89cf3a6b9346c2888dd759fb517f94efcbf5a3babf011253812c8",
+      "cache_identity_sha256": "200b637ba45b330f260eb6e40f4a677bb6f128bfc3a5a6227643315e393e6db9",
+      "static_patch_names": [
+        "0001-ps5-validate-completion-snapshot.patch",
+        "0002-ps5-monotonic-sync.patch",
+        "0003-ps5-batch-completion-scan.patch",
+        "0004-ps5-deadline-backoff.patch",
+        "0005-ps5-platform-init-errors.patch",
+        "0006-ps5-shared-queue-faults.patch",
+        "0007-ps5-transactional-shared-state.patch",
+        "0008-ps5-checked-memory-and-command-sizes.patch",
+        "0009-ps5-immutable-submission-plans.patch",
+        "0011-ps5-bounded-command-chunk-reuse.patch",
+        "0010-ps5-transactional-memory-cleanup.patch",
+        "0012-ps5-bounded-submission-memory-reuse.patch",
+        "0013-ps5-bounded-sequence-reconstruction.patch",
+        "0008-ps5-versioned-adapter-contract.patch",
+        "0009-ps5-explicit-capability-profile.patch",
+        "0009-ps5-granule-word-search.patch",
+        "m08-ps5-imported-placed-ownership.patch",
+        "m06-ps5-single-pool-budget.patch",
+        "0014-ps5-checked-cleanup-adapter-contract.patch",
+        "0011-ps5-keep-persistent-caches-disabled.patch",
+        "0013-ps5-clock-helper-lifetime-and-errors.patch",
+        "0016-ps5-limit-reused-command-capacity.patch",
+        "0017-ps5-integrated-idle-marker-poll.patch",
+        "0015-ps5-integrated-submit-telemetry.patch",
+        "0013-ps5-vector-half-existing-licm.patch"
+      ],
+      "defines": [
+        "RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1",
+        "RADV_PS5_EXPERIMENT_LATE_LICM=1"
+      ],
+      "adapter": {
+        "schema": "ps5-platform-adapter-v3",
+        "abi": 3,
+        "source_verified": true,
+        "object_verified": true,
+        "required_symbols_verified": true,
+        "native_runtime_qualified": false,
+        "console_execution": false,
+        "CI": false
+      },
+      "cache_identity": {
+        "cache_identity_inputs_verified": true,
+        "persistent_caches_must_remain_disabled": true,
+        "native_cache_compatibility_qualified": false,
+        "console_execution": false,
+        "CI": false
+      },
+      "persistent_caches_enabled": false,
+      "application_relinked": false,
+      "profile_activated": false,
+      "console_access": false,
+      "native_execution": false,
+      "CI": false,
+      "profile_manifest_sha256": "39e401a70ce4e86cd9e001f221a7f347aa38d35d18b9ef68ee51bafbf8b8d295",
+      "build_source_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3"
+    }
+  ],
+  "profile_archive_verification": {
+    "schema": "ps5-PC-profile-archive-verification-v1",
+    "source_revisions": {
+      "pc-build-control": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+      "pc-build-vector-h3": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+      "pc-build-bounded": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+      "pc-build-recompute": "f8a8c2a8fd76b9879052812320141f6573d36b39"
+    },
+    "profiles": [
+      {
+        "profile": "offline-integrated-control",
+        "stages": [
+          {
+            "stage": "first-stage",
+            "archive_sha256": "e0c2d07fdb9840bb744c9a20678346cc963c18acd9eeb0d827fb3cfa2eee34ca",
+            "rebuilt_member_occurrences": 8,
+            "changed_member_occurrences": 8,
+            "total_member_occurrences": 704,
+            "member_order_and_occurrences_preserved": true,
+            "every_selected_body_matches_actual_compiled_object": true,
+            "fresh_compiler_dependencies": true,
+            "complete_dependency_inventory": true,
+            "source_input_identity_sha256": "e42f72dd98a1eec16ec1eac2c92111704a8852917f2863dcb7675004d9141312",
+            "source_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+            "source_tracked_dirty": false,
+            "manifest_sha256": "703b78128f79cb38d9ea69c4b5f2d100aa184c88112dae8dc7126091d259113b"
+          },
+          {
+            "stage": "second-stage",
+            "archive_sha256": "2cc8e1e8959905c1c0af4ca54582dba3a5f3b89c55353562d87640b0c49bbc18",
+            "rebuilt_member_occurrences": 8,
+            "changed_member_occurrences": 8,
+            "total_member_occurrences": 704,
+            "member_order_and_occurrences_preserved": true,
+            "every_selected_body_matches_actual_compiled_object": true,
+            "fresh_compiler_dependencies": true,
+            "complete_dependency_inventory": true,
+            "source_input_identity_sha256": "49ce228fcf6028a11faa35f7fd87ed68d11de0bc1e11aa0d84c1f96510fea191",
+            "source_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+            "source_tracked_dirty": false,
+            "manifest_sha256": "430b284d16149dbfc54a4365dbf955ff45f2396a640ad5fe24eb9cbc4c5e8412"
+          }
+        ],
+        "ABI": {
+          "schema": "ps5-platform-adapter-v3",
+          "abi": 3,
+          "source_verified": true,
+          "object_verified": true,
+          "required_symbols_verified": true,
+          "native_runtime_qualified": false,
+          "console_execution": false,
+          "CI": false
+        },
+        "cache_identity": {
+          "cache_identity_inputs_verified": true,
+          "persistent_caches_must_remain_disabled": true,
+          "native_cache_compatibility_qualified": false,
+          "console_execution": false,
+          "CI": false
+        },
+        "persistent_caches_enabled": false,
+        "native_execution": false,
+        "CI": false
+      },
+      {
+        "profile": "offline-integrated-vector-h3",
+        "stages": [
+          {
+            "stage": "first-stage",
+            "archive_sha256": "e0c9bc6be5366b029e5f09d4193918d968de3710497562dabe0970770352cef2",
+            "rebuilt_member_occurrences": 8,
+            "changed_member_occurrences": 8,
+            "total_member_occurrences": 704,
+            "member_order_and_occurrences_preserved": true,
+            "every_selected_body_matches_actual_compiled_object": true,
+            "fresh_compiler_dependencies": true,
+            "complete_dependency_inventory": true,
+            "source_input_identity_sha256": "ac4abe936e500bd40d5b70ff083988054a202530c782290bd830eced0961aeeb",
+            "source_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+            "source_tracked_dirty": false,
+            "manifest_sha256": "c3078b8a12424e10d220faa0f66a09f2b43547a899e43be538112c8a3e7ab6c3"
+          },
+          {
+            "stage": "second-stage",
+            "archive_sha256": "427a915f26d89cf3a6b9346c2888dd759fb517f94efcbf5a3babf011253812c8",
+            "rebuilt_member_occurrences": 8,
+            "changed_member_occurrences": 8,
+            "total_member_occurrences": 704,
+            "member_order_and_occurrences_preserved": true,
+            "every_selected_body_matches_actual_compiled_object": true,
+            "fresh_compiler_dependencies": true,
+            "complete_dependency_inventory": true,
+            "source_input_identity_sha256": "7d9968150d7b947b487d93009ed827f9ad37c9db1b69d1d0f3fe13be52d8ffe7",
+            "source_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+            "source_tracked_dirty": false,
+            "manifest_sha256": "2827b5623dd68b2c3c008980c78f0719287349d80246b180fadc7cf8846c9c2c"
+          }
+        ],
+        "ABI": {
+          "schema": "ps5-platform-adapter-v3",
+          "abi": 3,
+          "source_verified": true,
+          "object_verified": true,
+          "required_symbols_verified": true,
+          "native_runtime_qualified": false,
+          "console_execution": false,
+          "CI": false
+        },
+        "cache_identity": {
+          "cache_identity_inputs_verified": true,
+          "persistent_caches_must_remain_disabled": true,
+          "native_cache_compatibility_qualified": false,
+          "console_execution": false,
+          "CI": false
+        },
+        "persistent_caches_enabled": false,
+        "native_execution": false,
+        "CI": false
+      },
+      {
+        "profile": "offline-integrated-vector-bounded",
+        "stages": [
+          {
+            "stage": "first-stage",
+            "archive_sha256": "ed747c8e05e7da77a13d5129929aa11d9ff0729bcef5a96243cd362f4e4e5325",
+            "rebuilt_member_occurrences": 8,
+            "changed_member_occurrences": 8,
+            "total_member_occurrences": 704,
+            "member_order_and_occurrences_preserved": true,
+            "every_selected_body_matches_actual_compiled_object": true,
+            "fresh_compiler_dependencies": true,
+            "complete_dependency_inventory": true,
+            "source_input_identity_sha256": "8d5c31a57989c6725fb8722e64277667b8323c70137fdeadc91956962ac7abd4",
+            "source_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+            "source_tracked_dirty": false,
+            "manifest_sha256": "9e38a2002dc0b5557bdcbd5e768f5142065628ad72c4a46b4f1e17461d0c20fa"
+          },
+          {
+            "stage": "second-stage",
+            "archive_sha256": "0659668538b439c55622091d3025c829b4cb05a34e9f8ec92343ea880d079366",
+            "rebuilt_member_occurrences": 8,
+            "changed_member_occurrences": 8,
+            "total_member_occurrences": 704,
+            "member_order_and_occurrences_preserved": true,
+            "every_selected_body_matches_actual_compiled_object": true,
+            "fresh_compiler_dependencies": true,
+            "complete_dependency_inventory": true,
+            "source_input_identity_sha256": "40a22b37119576a0ad2f5dbdda8d54e922b58d92f75c7d217075a27c4217bde1",
+            "source_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+            "source_tracked_dirty": false,
+            "manifest_sha256": "b0baa4136ec1a0e6fde0efda381e0d74e73ae859f32d6e362d1b882b6e1da70f"
+          }
+        ],
+        "ABI": {
+          "schema": "ps5-platform-adapter-v3",
+          "abi": 3,
+          "source_verified": true,
+          "object_verified": true,
+          "required_symbols_verified": true,
+          "native_runtime_qualified": false,
+          "console_execution": false,
+          "CI": false
+        },
+        "cache_identity": {
+          "cache_identity_inputs_verified": true,
+          "persistent_caches_must_remain_disabled": true,
+          "native_cache_compatibility_qualified": false,
+          "console_execution": false,
+          "CI": false
+        },
+        "persistent_caches_enabled": false,
+        "native_execution": false,
+        "CI": false
+      },
+      {
+        "profile": "offline-integrated-vector-h3-recompute",
+        "stages": [
+          {
+            "stage": "first-stage",
+            "archive_sha256": "2db474259fc2261116c331e31d650af5dd0c75c7c3efdc3d093897b0a223b480",
+            "rebuilt_member_occurrences": 9,
+            "changed_member_occurrences": 9,
+            "total_member_occurrences": 704,
+            "member_order_and_occurrences_preserved": true,
+            "every_selected_body_matches_actual_compiled_object": true,
+            "fresh_compiler_dependencies": true,
+            "complete_dependency_inventory": true,
+            "source_input_identity_sha256": "dc20f98913212040cdad381b899190ecee622f1aa72070d291c7109cc0c02380",
+            "source_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+            "source_tracked_dirty": false,
+            "manifest_sha256": "59bfe911bc0f4ca70eb3e2b2c499c59addacb229f9f25afef4e67badc74ba1cd"
+          },
+          {
+            "stage": "second-stage",
+            "archive_sha256": "29a1258365d57b7199a94b6e30c3e7e66963f90cdbab086d2d691812cd2483f2",
+            "rebuilt_member_occurrences": 9,
+            "changed_member_occurrences": 9,
+            "total_member_occurrences": 704,
+            "member_order_and_occurrences_preserved": true,
+            "every_selected_body_matches_actual_compiled_object": true,
+            "fresh_compiler_dependencies": true,
+            "complete_dependency_inventory": true,
+            "source_input_identity_sha256": "d4b1a7230d7e040c5b0d1a57f3a712a4c4e8700fc79c605588bb3abd07e687f3",
+            "source_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+            "source_tracked_dirty": false,
+            "manifest_sha256": "ca3f536c64d89cc1008fed20c6096b946f7a7d8af788867d6d2147b1de58aa16"
+          }
+        ],
+        "ABI": {
+          "schema": "ps5-platform-adapter-v3",
+          "abi": 3,
+          "source_verified": true,
+          "object_verified": true,
+          "required_symbols_verified": true,
+          "native_runtime_qualified": false,
+          "console_execution": false,
+          "CI": false
+        },
+        "cache_identity": {
+          "cache_identity_inputs_verified": true,
+          "persistent_caches_must_remain_disabled": true,
+          "native_cache_compatibility_qualified": false,
+          "console_execution": false,
+          "CI": false
+        },
+        "persistent_caches_enabled": false,
+        "native_execution": false,
+        "CI": false
+      }
+    ],
+    "total_profiles": 4,
+    "base_member_occurrences": 704,
+    "passed": true,
+    "PS5_connections": 0,
+    "native_execution": false,
+    "CI": false
+  },
+  "standalone_link_evidence": {
+    "schema": "ps5-complete-local-ABI3-artifact-link-proof-v2",
+    "date": "2026-10-23",
+    "branch": "pc-next/v03-complete-link-proof",
+    "control_commit": "0d52e6842047439df5348883c809e2579a07f441",
+    "actual_link_control": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+    "completed_artifact_links": 8,
+    "total_profiles": 4,
+    "artifacts_rehashed": true,
+    "actual_postvalidation_session_exit_code": 0,
+    "upstream_mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+    "pristine_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+    "counts": {
+      "artifact_pairs": 8,
+      "profiles": 4,
+      "unique_artifact_bodies_rehashed": 232,
+      "stage_files_rehashed": 152,
+      "wrapper_generated_entries_relocated_and_rehashed": 96,
+      "raw_PIE_bounded_checks": 8,
+      "upstream_ELF_SELF_checks": 16,
+      "host_SELF_integrity_checks": 16,
+      "ABI_NM_inspections": 4,
+      "total_static_processes": 36,
+      "exact_profile_bindings_recomputed": 4,
+      "pristine_first_final_ordered_layout_comparisons": 8,
+      "archive_members_each": 704
+    },
+    "private_postvalidation_result": ".local/v03-all-eight-postvalidation-002/result.private.json",
+    "private_postvalidation_result_sha256": "529888fad150f65a9e8a0e22f80e7736562d86bc505d05e5adc344250d747c16",
+    "reviewed_private_sources_sha256": {
+      ".local/postvalidate_all_eight_002.py": "247c7d2ba79118b6aaf23a86ea142fba5ba0819afd127d6a37575842a6c0a84b",
+      ".local/v03_per_use_guard_002.py": "635e22bb0fd8034bd3b4d899670c29a2c9d5ee90e7fca3fe6bf5223862beb1f3",
+      ".local/test_v03_per_use_guard_002.py": "dc8721256b48f12ced17fbc594b26b379c25703a6ceca35766b1396523f44cfe"
+    },
+    "rows": [
+      {
+        "profile": "offline-integrated-control",
+        "fixture": "minimal",
+        "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+        "private_manifest": ".local/v03-link-control-minimal-001/manifest.private.json",
+        "private_manifest_sha256": "16a5f75c7eafd1bc0ac2bbe982a46099fc21ece44a35783363e3e1277d5aa8e6",
+        "session_exit_code": 0,
+        "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+        "profile_manifest_sha256": "c6614ff8a02c19ca763b1496a6d764302c138b9967af5045b2bebc5ef7cd61ec",
+        "driver_archive_sha256": "2cc8e1e8959905c1c0af4ca54582dba3a5f3b89c55353562d87640b0c49bbc18",
+        "cache_identity_sha256": "56c18e49cbf33d81a87364a727fa3d5cb71ebc087c6447e6bc5200fdde13c1b3",
+        "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+        "generic_ABI": 3,
+        "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+        "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+        "link_validator_revision": "162df635c21c3459279e62a3410047e5e11ffe6d",
+        "named_source_sha256": {
+          "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+          "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+          "benchmarks/vulkan_minimal/main.c": "6e6f805c51f7685b9e5a7864930e3b4b85accb63cd752c7964215860bf166d0b"
+        },
+        "artifact_sha256": {
+          "llvm-pie.elf": "452778ef94f8442b5d605c6290a18ed84aa7b658c3b6310eacabb8e469cc9efe",
+          "eboot.elf": "a76ef8c46fe932b2c23b1250bc6f8f7d6cd40acbe04e1b33de4f847476a05038",
+          "inspect.txt": "60cff3e587a5a2fbfff3b93a053184d7a2cc832cb928f193d9eefc07e1d21b7c",
+          "stage-manifest.json": "a2963d0165059e51d53671847775724994f4ba9b8584669fae36b2cb0b9b0fcf",
+          "title/PPSA99190/eboot.bin": "f6257694f2769372e799e9c2d8d1aa1d79fde0920a619bb481e6f1e7449608b1",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "free_C_bytes_before_resumed_start": null,
+        "postvalidation": {
+          "profile": "offline-integrated-control",
+          "fixture": "minimal",
+          "private_manifest": ".local/v03-link-control-minimal-001/manifest.private.json",
+          "private_manifest_sha256": "16a5f75c7eafd1bc0ac2bbe982a46099fc21ece44a35783363e3e1277d5aa8e6",
+          "unique_artifact_bodies_rehashed": 30,
+          "generated_manifest_entries_relocated_and_rehashed": 13,
+          "stage_files_rehashed": 19,
+          "raw_PIE": {
+            "program_headers": 5,
+            "LOAD_segments": 4
+          },
+          "upstream_converted_ELF_and_app_SELF_checks": 2,
+          "host_app_and_runtime_SELF_integrity_checks": 2,
+          "exact_profile_archive_cache_ABI_SDK_binding": true,
+          "pristine_first_final_member_order_verified": true,
+          "artifact_sha256": {
+            "llvm-pie.elf": "452778ef94f8442b5d605c6290a18ed84aa7b658c3b6310eacabb8e469cc9efe",
+            "eboot.elf": "a76ef8c46fe932b2c23b1250bc6f8f7d6cd40acbe04e1b33de4f847476a05038",
+            "inspect.txt": "60cff3e587a5a2fbfff3b93a053184d7a2cc832cb928f193d9eefc07e1d21b7c",
+            "stage-manifest.json": "a2963d0165059e51d53671847775724994f4ba9b8584669fae36b2cb0b9b0fcf",
+            "title/PPSA99190/eboot.bin": "f6257694f2769372e799e9c2d8d1aa1d79fde0920a619bb481e6f1e7449608b1",
+            "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+          },
+          "link_validator_revision": "162df635c21c3459279e62a3410047e5e11ffe6d",
+          "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+          "historical_current_source_differences": []
+        }
+      },
+      {
+        "profile": "offline-integrated-control",
+        "fixture": "corpus",
+        "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+        "private_manifest": ".local/v03-link-control-corpus-002/manifest.private.json",
+        "private_manifest_sha256": "257d7e7c3cd66ce0f6500c738d4588d5c88c44e0acfde1328739a097eb1552f1",
+        "session_exit_code": 0,
+        "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+        "profile_manifest_sha256": "c6614ff8a02c19ca763b1496a6d764302c138b9967af5045b2bebc5ef7cd61ec",
+        "driver_archive_sha256": "2cc8e1e8959905c1c0af4ca54582dba3a5f3b89c55353562d87640b0c49bbc18",
+        "cache_identity_sha256": "56c18e49cbf33d81a87364a727fa3d5cb71ebc087c6447e6bc5200fdde13c1b3",
+        "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+        "generic_ABI": 3,
+        "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+        "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+        "link_validator_revision": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+        "named_source_sha256": {
+          "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+          "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+          "driver/mesa/corpus/corpus_runner.c": "d5a46914820baea0bb2eb67dea242350435428a18d31aba626dd8d6bcb82554d",
+          "driver/mesa/standalone_corpus_native.c": "4b7697a9e942a3d7153c49e4dcf9fced948aab2e9108ed69c24cf42be9970027"
+        },
+        "artifact_sha256": {
+          "llvm-pie.elf": "0be2ebe793264d610ef3a63fdced1982ff8f642be5383a188d2dbd6181ff9718",
+          "eboot.elf": "6e003138d3783f56fb347bb346afaadf2c8596902d3b589b4298c2c25d33e5ec",
+          "inspect.txt": "46bf08614878785aa1205a44a0a8987d13940a315d8969ce3f688999e59f36c7",
+          "stage-manifest.json": "ce0b1f6e7e7c77b802455a60e1e3e3611ec50233afb5753e8add8c2aed038a2b",
+          "title/PPSA99190/eboot.bin": "f3d144e2a38d72ea8cff415fcb73373bf139d385268299d2a8a1ab0930fe7e2d",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "free_C_bytes_before_resumed_start": 7628288000,
+        "postvalidation": {
+          "profile": "offline-integrated-control",
+          "fixture": "corpus",
+          "private_manifest": ".local/v03-link-control-corpus-002/manifest.private.json",
+          "private_manifest_sha256": "257d7e7c3cd66ce0f6500c738d4588d5c88c44e0acfde1328739a097eb1552f1",
+          "unique_artifact_bodies_rehashed": 28,
+          "generated_manifest_entries_relocated_and_rehashed": 11,
+          "stage_files_rehashed": 19,
+          "raw_PIE": {
+            "program_headers": 5,
+            "LOAD_segments": 4
+          },
+          "upstream_converted_ELF_and_app_SELF_checks": 2,
+          "host_app_and_runtime_SELF_integrity_checks": 2,
+          "exact_profile_archive_cache_ABI_SDK_binding": true,
+          "pristine_first_final_member_order_verified": true,
+          "artifact_sha256": {
+            "llvm-pie.elf": "0be2ebe793264d610ef3a63fdced1982ff8f642be5383a188d2dbd6181ff9718",
+            "eboot.elf": "6e003138d3783f56fb347bb346afaadf2c8596902d3b589b4298c2c25d33e5ec",
+            "inspect.txt": "46bf08614878785aa1205a44a0a8987d13940a315d8969ce3f688999e59f36c7",
+            "stage-manifest.json": "ce0b1f6e7e7c77b802455a60e1e3e3611ec50233afb5753e8add8c2aed038a2b",
+            "title/PPSA99190/eboot.bin": "f3d144e2a38d72ea8cff415fcb73373bf139d385268299d2a8a1ab0930fe7e2d",
+            "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+          },
+          "link_validator_revision": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+          "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+          "historical_current_source_differences": []
+        }
+      },
+      {
+        "profile": "offline-integrated-vector-h3",
+        "fixture": "minimal",
+        "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+        "private_manifest": ".local/v03-link-vector-h3-minimal-002/manifest.private.json",
+        "private_manifest_sha256": "468ad32b6fd40eba746f1fcce02e9cd6f9351e229ed491645c28dbc1a0923c97",
+        "session_exit_code": 0,
+        "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+        "profile_manifest_sha256": "39e401a70ce4e86cd9e001f221a7f347aa38d35d18b9ef68ee51bafbf8b8d295",
+        "driver_archive_sha256": "427a915f26d89cf3a6b9346c2888dd759fb517f94efcbf5a3babf011253812c8",
+        "cache_identity_sha256": "200b637ba45b330f260eb6e40f4a677bb6f128bfc3a5a6227643315e393e6db9",
+        "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+        "generic_ABI": 3,
+        "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+        "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+        "link_validator_revision": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+        "named_source_sha256": {
+          "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+          "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+          "benchmarks/vulkan_minimal/main.c": "6e6f805c51f7685b9e5a7864930e3b4b85accb63cd752c7964215860bf166d0b"
+        },
+        "artifact_sha256": {
+          "llvm-pie.elf": "98b99e856a4e16da8c2d581aec4f7097e6b8a7d6ff21615e77c48628309350a2",
+          "eboot.elf": "ddb7802a1983a9763833f6302a1a61c5b0fb1f55c2f361030f8c05e86a9cc730",
+          "inspect.txt": "11ed0106cd2b2d6bede24f9d8e8c6c665eb7dec3b9777d90624f618e8ce46005",
+          "stage-manifest.json": "d363d1988732027504b43a5bf08610415a1114826c6f032a51968db98a99379d",
+          "title/PPSA99190/eboot.bin": "320c5d236a660cf102fd0429aaa67435f6f8ff16cf3e518d1979234e213910ae",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "free_C_bytes_before_resumed_start": 7627538432,
+        "postvalidation": {
+          "profile": "offline-integrated-vector-h3",
+          "fixture": "minimal",
+          "private_manifest": ".local/v03-link-vector-h3-minimal-002/manifest.private.json",
+          "private_manifest_sha256": "468ad32b6fd40eba746f1fcce02e9cd6f9351e229ed491645c28dbc1a0923c97",
+          "unique_artifact_bodies_rehashed": 30,
+          "generated_manifest_entries_relocated_and_rehashed": 13,
+          "stage_files_rehashed": 19,
+          "raw_PIE": {
+            "program_headers": 5,
+            "LOAD_segments": 4
+          },
+          "upstream_converted_ELF_and_app_SELF_checks": 2,
+          "host_app_and_runtime_SELF_integrity_checks": 2,
+          "exact_profile_archive_cache_ABI_SDK_binding": true,
+          "pristine_first_final_member_order_verified": true,
+          "artifact_sha256": {
+            "llvm-pie.elf": "98b99e856a4e16da8c2d581aec4f7097e6b8a7d6ff21615e77c48628309350a2",
+            "eboot.elf": "ddb7802a1983a9763833f6302a1a61c5b0fb1f55c2f361030f8c05e86a9cc730",
+            "inspect.txt": "11ed0106cd2b2d6bede24f9d8e8c6c665eb7dec3b9777d90624f618e8ce46005",
+            "stage-manifest.json": "d363d1988732027504b43a5bf08610415a1114826c6f032a51968db98a99379d",
+            "title/PPSA99190/eboot.bin": "320c5d236a660cf102fd0429aaa67435f6f8ff16cf3e518d1979234e213910ae",
+            "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+          },
+          "link_validator_revision": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+          "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+          "historical_current_source_differences": []
+        }
+      },
+      {
+        "profile": "offline-integrated-vector-h3",
+        "fixture": "corpus",
+        "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+        "private_manifest": ".local/v03-link-vector-h3-corpus-001/manifest.private.json",
+        "private_manifest_sha256": "11a5c708180594882d00c8ae04fcd68fd3f93e0d491a2926eeaea0d6bf5ffdb2",
+        "session_exit_code": 0,
+        "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+        "profile_manifest_sha256": "39e401a70ce4e86cd9e001f221a7f347aa38d35d18b9ef68ee51bafbf8b8d295",
+        "driver_archive_sha256": "427a915f26d89cf3a6b9346c2888dd759fb517f94efcbf5a3babf011253812c8",
+        "cache_identity_sha256": "200b637ba45b330f260eb6e40f4a677bb6f128bfc3a5a6227643315e393e6db9",
+        "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+        "generic_ABI": 3,
+        "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+        "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+        "link_validator_revision": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+        "named_source_sha256": {
+          "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+          "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+          "driver/mesa/corpus/corpus_runner.c": "d5a46914820baea0bb2eb67dea242350435428a18d31aba626dd8d6bcb82554d",
+          "driver/mesa/standalone_corpus_native.c": "4b7697a9e942a3d7153c49e4dcf9fced948aab2e9108ed69c24cf42be9970027"
+        },
+        "artifact_sha256": {
+          "llvm-pie.elf": "a1d0f36715055e26ec8c6d896d75f4afc0f8b3e5207de6ae18bef0c8a8ba225e",
+          "eboot.elf": "4eae7d043cac5d833a4d0d7c9a32441178971a41e8bc195396e7b2b67c93e9bd",
+          "inspect.txt": "f12255e05c255dbb149785c92b50f78a2b7277cf1a5eb18fa5c88606de837b96",
+          "stage-manifest.json": "58957857832dc7d7974dc5fe8c4edc305477ebcb0032fdde9fff7ba2423fffbc",
+          "title/PPSA99190/eboot.bin": "acc8be3dabc88d9263bde3e0c8ef392de05d866db797d35b32c019cf7de4f8a0",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "free_C_bytes_before_resumed_start": 7315693568,
+        "postvalidation": {
+          "profile": "offline-integrated-vector-h3",
+          "fixture": "corpus",
+          "private_manifest": ".local/v03-link-vector-h3-corpus-001/manifest.private.json",
+          "private_manifest_sha256": "11a5c708180594882d00c8ae04fcd68fd3f93e0d491a2926eeaea0d6bf5ffdb2",
+          "unique_artifact_bodies_rehashed": 28,
+          "generated_manifest_entries_relocated_and_rehashed": 11,
+          "stage_files_rehashed": 19,
+          "raw_PIE": {
+            "program_headers": 5,
+            "LOAD_segments": 4
+          },
+          "upstream_converted_ELF_and_app_SELF_checks": 2,
+          "host_app_and_runtime_SELF_integrity_checks": 2,
+          "exact_profile_archive_cache_ABI_SDK_binding": true,
+          "pristine_first_final_member_order_verified": true,
+          "artifact_sha256": {
+            "llvm-pie.elf": "a1d0f36715055e26ec8c6d896d75f4afc0f8b3e5207de6ae18bef0c8a8ba225e",
+            "eboot.elf": "4eae7d043cac5d833a4d0d7c9a32441178971a41e8bc195396e7b2b67c93e9bd",
+            "inspect.txt": "f12255e05c255dbb149785c92b50f78a2b7277cf1a5eb18fa5c88606de837b96",
+            "stage-manifest.json": "58957857832dc7d7974dc5fe8c4edc305477ebcb0032fdde9fff7ba2423fffbc",
+            "title/PPSA99190/eboot.bin": "acc8be3dabc88d9263bde3e0c8ef392de05d866db797d35b32c019cf7de4f8a0",
+            "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+          },
+          "link_validator_revision": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+          "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+          "historical_current_source_differences": []
+        }
+      },
+      {
+        "profile": "offline-integrated-vector-bounded",
+        "fixture": "minimal",
+        "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+        "private_manifest": ".local/v03-link-bounded-minimal-001/manifest.private.json",
+        "private_manifest_sha256": "2765856875d2aba227b544f149334b595f49b1dede3d728502e062cd09cd5090",
+        "session_exit_code": 0,
+        "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+        "profile_manifest_sha256": "7cef2aa0ed61b982a9a8b31ed6bfb597891ffb97f07bbb22e14fd7f1f7786470",
+        "driver_archive_sha256": "0659668538b439c55622091d3025c829b4cb05a34e9f8ec92343ea880d079366",
+        "cache_identity_sha256": "9818e5b85f8b3c2acf5bc0405636ee78c73026873142b0945a5a6037273332ac",
+        "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+        "generic_ABI": 3,
+        "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+        "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+        "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+        "named_source_sha256": {
+          "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+          "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+          "benchmarks/vulkan_minimal/main.c": "6e6f805c51f7685b9e5a7864930e3b4b85accb63cd752c7964215860bf166d0b"
+        },
+        "artifact_sha256": {
+          "llvm-pie.elf": "c5b9c61b19d6331b136fdab638412f14fe94b061f92b9ea07d389af3368dc93b",
+          "eboot.elf": "5978b1ea4af6b62cfe2a139c5062056c703fe3734c8f6c6cfdc0ba8aef0d9734",
+          "inspect.txt": "41af80b043655b9582dd9c41265eeb8a6358cde9316f727892c30ba59d7dc662",
+          "stage-manifest.json": "63016a22046d184984a04047f90d2ec540b327fb5942d015157fb0e6fb09385e",
+          "title/PPSA99190/eboot.bin": "138bd9196db3ad4f2b07e6e1dfc0d896092c7d3dcf69661f4d8acc2c96099323",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "free_C_bytes_before_resumed_start": 5907144704,
+        "postvalidation": {
+          "profile": "offline-integrated-vector-bounded",
+          "fixture": "minimal",
+          "private_manifest": ".local/v03-link-bounded-minimal-001/manifest.private.json",
+          "private_manifest_sha256": "2765856875d2aba227b544f149334b595f49b1dede3d728502e062cd09cd5090",
+          "unique_artifact_bodies_rehashed": 30,
+          "generated_manifest_entries_relocated_and_rehashed": 13,
+          "stage_files_rehashed": 19,
+          "raw_PIE": {
+            "program_headers": 5,
+            "LOAD_segments": 4
+          },
+          "upstream_converted_ELF_and_app_SELF_checks": 2,
+          "host_app_and_runtime_SELF_integrity_checks": 2,
+          "exact_profile_archive_cache_ABI_SDK_binding": true,
+          "pristine_first_final_member_order_verified": true,
+          "artifact_sha256": {
+            "llvm-pie.elf": "c5b9c61b19d6331b136fdab638412f14fe94b061f92b9ea07d389af3368dc93b",
+            "eboot.elf": "5978b1ea4af6b62cfe2a139c5062056c703fe3734c8f6c6cfdc0ba8aef0d9734",
+            "inspect.txt": "41af80b043655b9582dd9c41265eeb8a6358cde9316f727892c30ba59d7dc662",
+            "stage-manifest.json": "63016a22046d184984a04047f90d2ec540b327fb5942d015157fb0e6fb09385e",
+            "title/PPSA99190/eboot.bin": "138bd9196db3ad4f2b07e6e1dfc0d896092c7d3dcf69661f4d8acc2c96099323",
+            "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+          },
+          "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+          "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+          "historical_current_source_differences": []
+        }
+      },
+      {
+        "profile": "offline-integrated-vector-bounded",
+        "fixture": "corpus",
+        "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+        "private_manifest": ".local/v03-link-bounded-corpus-001/manifest.private.json",
+        "private_manifest_sha256": "4579e3d2737ee9825801a4e0d215bc363c5bcaa5cf31147ca12b5d789b85e310",
+        "session_exit_code": 0,
+        "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+        "profile_manifest_sha256": "7cef2aa0ed61b982a9a8b31ed6bfb597891ffb97f07bbb22e14fd7f1f7786470",
+        "driver_archive_sha256": "0659668538b439c55622091d3025c829b4cb05a34e9f8ec92343ea880d079366",
+        "cache_identity_sha256": "9818e5b85f8b3c2acf5bc0405636ee78c73026873142b0945a5a6037273332ac",
+        "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+        "generic_ABI": 3,
+        "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+        "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+        "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+        "named_source_sha256": {
+          "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+          "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+          "driver/mesa/corpus/corpus_runner.c": "d5a46914820baea0bb2eb67dea242350435428a18d31aba626dd8d6bcb82554d",
+          "driver/mesa/standalone_corpus_native.c": "4b7697a9e942a3d7153c49e4dcf9fced948aab2e9108ed69c24cf42be9970027"
+        },
+        "artifact_sha256": {
+          "llvm-pie.elf": "2883e4dcbeb08de262ae7e3cdeb830da34ed58205012d2c01ea577dc1c60f078",
+          "eboot.elf": "322d6f2051ce4625bf2790f8e17f615f24ae506efcff5fbe5d07f68463fdea8d",
+          "inspect.txt": "4e88100a8c5cf511e3573a24568481a33c9152291af161dad1de7116f2416983",
+          "stage-manifest.json": "94aa2b96809065a72b41b6ca12826678be36c9090a66d95b4458b57b9e3c1720",
+          "title/PPSA99190/eboot.bin": "82243b73829e67ee614b309592d24ba62bb8f97d1d0a89b3b350e305d432b1cd",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "free_C_bytes_before_resumed_start": 5906972672,
+        "postvalidation": {
+          "profile": "offline-integrated-vector-bounded",
+          "fixture": "corpus",
+          "private_manifest": ".local/v03-link-bounded-corpus-001/manifest.private.json",
+          "private_manifest_sha256": "4579e3d2737ee9825801a4e0d215bc363c5bcaa5cf31147ca12b5d789b85e310",
+          "unique_artifact_bodies_rehashed": 28,
+          "generated_manifest_entries_relocated_and_rehashed": 11,
+          "stage_files_rehashed": 19,
+          "raw_PIE": {
+            "program_headers": 5,
+            "LOAD_segments": 4
+          },
+          "upstream_converted_ELF_and_app_SELF_checks": 2,
+          "host_app_and_runtime_SELF_integrity_checks": 2,
+          "exact_profile_archive_cache_ABI_SDK_binding": true,
+          "pristine_first_final_member_order_verified": true,
+          "artifact_sha256": {
+            "llvm-pie.elf": "2883e4dcbeb08de262ae7e3cdeb830da34ed58205012d2c01ea577dc1c60f078",
+            "eboot.elf": "322d6f2051ce4625bf2790f8e17f615f24ae506efcff5fbe5d07f68463fdea8d",
+            "inspect.txt": "4e88100a8c5cf511e3573a24568481a33c9152291af161dad1de7116f2416983",
+            "stage-manifest.json": "94aa2b96809065a72b41b6ca12826678be36c9090a66d95b4458b57b9e3c1720",
+            "title/PPSA99190/eboot.bin": "82243b73829e67ee614b309592d24ba62bb8f97d1d0a89b3b350e305d432b1cd",
+            "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+          },
+          "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+          "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+          "historical_current_source_differences": []
+        }
+      },
+      {
+        "profile": "offline-integrated-vector-h3-recompute",
+        "fixture": "minimal",
+        "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+        "private_manifest": ".local/v03-link-recompute-minimal-001/manifest.private.json",
+        "private_manifest_sha256": "5e60fb112ae384bb4b44e54d86daaf0cbd9c54c9f2bcc08e834278ef74e185bb",
+        "session_exit_code": 0,
+        "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+        "profile_manifest_sha256": "249452dd7d4900df23328a0b339e077ccc7be9c5a403d5b07d1be76a627202ed",
+        "driver_archive_sha256": "29a1258365d57b7199a94b6e30c3e7e66963f90cdbab086d2d691812cd2483f2",
+        "cache_identity_sha256": "eab826ba7df958655f62cc00b4256fa7e3375e47552a0fd64d071507c11c94f7",
+        "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+        "generic_ABI": 3,
+        "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+        "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+        "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+        "named_source_sha256": {
+          "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+          "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+          "benchmarks/vulkan_minimal/main.c": "6e6f805c51f7685b9e5a7864930e3b4b85accb63cd752c7964215860bf166d0b"
+        },
+        "artifact_sha256": {
+          "llvm-pie.elf": "9ecb896a75c5315f46f877925bf72291c24ef25fcb0a96e7961c2876b412d7fe",
+          "eboot.elf": "97e6a3f6e9ebe69905f19cb5d34bbd29cedb97e637a61e7638c3528889c50de9",
+          "inspect.txt": "1d62aafa7572acb848eee3ba0849029c2d5ff6b4a7fa5128c814513dc2c016ef",
+          "stage-manifest.json": "bf7f8439ce9e2ae798899d32a5eb2fe6adbcd552d85542dde7ce79c55aedc99a",
+          "title/PPSA99190/eboot.bin": "8d3862abf69e350d98631a615b88f12d37d582fadcc43985cea5973d4aed7f4f",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "free_C_bytes_before_resumed_start": 5506244608,
+        "postvalidation": {
+          "profile": "offline-integrated-vector-h3-recompute",
+          "fixture": "minimal",
+          "private_manifest": ".local/v03-link-recompute-minimal-001/manifest.private.json",
+          "private_manifest_sha256": "5e60fb112ae384bb4b44e54d86daaf0cbd9c54c9f2bcc08e834278ef74e185bb",
+          "unique_artifact_bodies_rehashed": 30,
+          "generated_manifest_entries_relocated_and_rehashed": 13,
+          "stage_files_rehashed": 19,
+          "raw_PIE": {
+            "program_headers": 5,
+            "LOAD_segments": 4
+          },
+          "upstream_converted_ELF_and_app_SELF_checks": 2,
+          "host_app_and_runtime_SELF_integrity_checks": 2,
+          "exact_profile_archive_cache_ABI_SDK_binding": true,
+          "pristine_first_final_member_order_verified": true,
+          "artifact_sha256": {
+            "llvm-pie.elf": "9ecb896a75c5315f46f877925bf72291c24ef25fcb0a96e7961c2876b412d7fe",
+            "eboot.elf": "97e6a3f6e9ebe69905f19cb5d34bbd29cedb97e637a61e7638c3528889c50de9",
+            "inspect.txt": "1d62aafa7572acb848eee3ba0849029c2d5ff6b4a7fa5128c814513dc2c016ef",
+            "stage-manifest.json": "bf7f8439ce9e2ae798899d32a5eb2fe6adbcd552d85542dde7ce79c55aedc99a",
+            "title/PPSA99190/eboot.bin": "8d3862abf69e350d98631a615b88f12d37d582fadcc43985cea5973d4aed7f4f",
+            "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+          },
+          "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+          "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+          "historical_current_source_differences": []
+        }
+      },
+      {
+        "profile": "offline-integrated-vector-h3-recompute",
+        "fixture": "corpus",
+        "status": "local_compile_link_package_and_corrected_static_postvalidation_passed",
+        "private_manifest": ".local/v03-link-recompute-corpus-001/manifest.private.json",
+        "private_manifest_sha256": "3d0ef01d391dcb09c5ea2bf321735243c9c7f4be07b6e971d16245b1fcf8cfc3",
+        "session_exit_code": 0,
+        "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+        "profile_manifest_sha256": "249452dd7d4900df23328a0b339e077ccc7be9c5a403d5b07d1be76a627202ed",
+        "driver_archive_sha256": "29a1258365d57b7199a94b6e30c3e7e66963f90cdbab086d2d691812cd2483f2",
+        "cache_identity_sha256": "eab826ba7df958655f62cc00b4256fa7e3375e47552a0fd64d071507c11c94f7",
+        "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+        "generic_ABI": 3,
+        "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+        "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+        "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+        "named_source_sha256": {
+          "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+          "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+          "driver/mesa/corpus/corpus_runner.c": "d5a46914820baea0bb2eb67dea242350435428a18d31aba626dd8d6bcb82554d",
+          "driver/mesa/standalone_corpus_native.c": "4b7697a9e942a3d7153c49e4dcf9fced948aab2e9108ed69c24cf42be9970027"
+        },
+        "artifact_sha256": {
+          "llvm-pie.elf": "8f3fbe9de2ebdcc90644e450fe6ae7d6fe6537b5ccf776e603a00de7f58b0923",
+          "eboot.elf": "5add69e1024127978440facae4a043164893c1b800d871dbba3445ccef3d0a5b",
+          "inspect.txt": "995c337c1ea45f3c24f7d115a91a972f39847d67df42b38468c6eaf9011f6abb",
+          "stage-manifest.json": "b632344dc83167a7afb88a91a79ffb9c99005e6ea2485a618d6a982984fddf2f",
+          "title/PPSA99190/eboot.bin": "7513f5b53a7132c91df507c1fbd5c50b8acc5f025c9e42105e5ecc48a76b3e2d",
+          "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+        },
+        "free_C_bytes_before_resumed_start": 5506240512,
+        "postvalidation": {
+          "profile": "offline-integrated-vector-h3-recompute",
+          "fixture": "corpus",
+          "private_manifest": ".local/v03-link-recompute-corpus-001/manifest.private.json",
+          "private_manifest_sha256": "3d0ef01d391dcb09c5ea2bf321735243c9c7f4be07b6e971d16245b1fcf8cfc3",
+          "unique_artifact_bodies_rehashed": 28,
+          "generated_manifest_entries_relocated_and_rehashed": 11,
+          "stage_files_rehashed": 19,
+          "raw_PIE": {
+            "program_headers": 5,
+            "LOAD_segments": 4
+          },
+          "upstream_converted_ELF_and_app_SELF_checks": 2,
+          "host_app_and_runtime_SELF_integrity_checks": 2,
+          "exact_profile_archive_cache_ABI_SDK_binding": true,
+          "pristine_first_final_member_order_verified": true,
+          "artifact_sha256": {
+            "llvm-pie.elf": "8f3fbe9de2ebdcc90644e450fe6ae7d6fe6537b5ccf776e603a00de7f58b0923",
+            "eboot.elf": "5add69e1024127978440facae4a043164893c1b800d871dbba3445ccef3d0a5b",
+            "inspect.txt": "995c337c1ea45f3c24f7d115a91a972f39847d67df42b38468c6eaf9011f6abb",
+            "stage-manifest.json": "b632344dc83167a7afb88a91a79ffb9c99005e6ea2485a618d6a982984fddf2f",
+            "title/PPSA99190/eboot.bin": "7513f5b53a7132c91df507c1fbd5c50b8acc5f025c9e42105e5ecc48a76b3e2d",
+            "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+          },
+          "link_validator_revision": "fd6574c085c832c808cb0a46a76f7eed81f23071",
+          "driver_build_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+          "historical_current_source_differences": []
+        }
+      }
+    ],
+    "static_process_logs": [
+      {
+        "label": "ABI-control-NM",
+        "exit_code": 0,
+        "stdout_sha256": "65f3706f7448b79520715a03b877cdfa18af9d0be684191e1ed2eccaf5586f11",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "224a0a61cdbff2433a3da77dfa34737cb8e3bf2c4d205ec9d8731a8e1342a098",
+        "consumed_files": 13,
+        "local_DLL_inventory_counts": [
+          11
+        ]
+      },
+      {
+        "label": "ABI-bounded-NM",
+        "exit_code": 0,
+        "stdout_sha256": "65f3706f7448b79520715a03b877cdfa18af9d0be684191e1ed2eccaf5586f11",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "17b867ed1e3b8dbe2b8699dcad42724f5ca4f11a199be7958a61fa159009dd06",
+        "consumed_files": 13,
+        "local_DLL_inventory_counts": [
+          11
+        ]
+      },
+      {
+        "label": "ABI-vector-h3-NM",
+        "exit_code": 0,
+        "stdout_sha256": "65f3706f7448b79520715a03b877cdfa18af9d0be684191e1ed2eccaf5586f11",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "bda77f119e0971e16e8356197678cc40c0245245232682738824e359214ead6f",
+        "consumed_files": 13,
+        "local_DLL_inventory_counts": [
+          11
+        ]
+      },
+      {
+        "label": "ABI-recompute-NM",
+        "exit_code": 0,
+        "stdout_sha256": "aabd5da960e2e3fa259698c50fc5e72984753b308d038b7790b4d90e3dc31a87",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "47949712015ce7b16831cfaee2ac0e8d2811b6e1e9a170f4fc39b4b711faba23",
+        "consumed_files": 13,
+        "local_DLL_inventory_counts": [
+          11
+        ]
+      },
+      {
+        "label": "0-upstream-converted-ELF",
+        "exit_code": 0,
+        "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "e0a8365675bcd5e5c3ccd4765ced7b4eba63226450c0866c1e38cda380230bd0",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "0-upstream-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "76c14cacb0d5a6d5fde7c66a712fd222e236a76c406f7aa32b77fbc2f0232c06",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "0-host-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "60cff3e587a5a2fbfff3b93a053184d7a2cc832cb928f193d9eefc07e1d21b7c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "8e7a2e9d26e9dd10bb8377221ad8894793324affcc5322132d031a10253e7af9",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      },
+      {
+        "label": "0-host-runtime-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "4fa074085e8005fd169cb7dba61669a6221a1679eb6947d22f6fda6da83fb5aa",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      },
+      {
+        "label": "1-upstream-converted-ELF",
+        "exit_code": 0,
+        "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "08cfe63f5d4a5bb66394b506de8223a44907804559de9b8125fd5641008dcd20",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "1-upstream-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "f5e97f911309426457408d0aef586f96a12e11e50e707a160d686d366f8fd192",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "1-host-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "46bf08614878785aa1205a44a0a8987d13940a315d8969ce3f688999e59f36c7",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "d7a63671362c6fae3af7e343d74646e608daf784d32fdfa854fc88d64cb10fa5",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      },
+      {
+        "label": "1-host-runtime-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "75cc470242329b2405641b949a1714f588f7539bbe3d95a6cf022c21c39adf0c",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      },
+      {
+        "label": "2-upstream-converted-ELF",
+        "exit_code": 0,
+        "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "f39b7b6e7596e0e376fd6d6e39d4b08ed1e7d668e4bd9478c3f001df31818b72",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "2-upstream-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "de9d4a0d0f92a73fb4b59c0c53e452e38cfc3bb4ecce4f8fb5bcf6bee2e41db2",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "2-host-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "11ed0106cd2b2d6bede24f9d8e8c6c665eb7dec3b9777d90624f618e8ce46005",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "b9b18c6496dbf23d8d84e1d91833d46317dda5291fd035cc27834e78e4602aee",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      },
+      {
+        "label": "2-host-runtime-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "0bf3b222546c4b01933a575ef2a84fa30a05cf414f50b6b66881149a53b657ee",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      },
+      {
+        "label": "3-upstream-converted-ELF",
+        "exit_code": 0,
+        "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "f697503b0bcbb8e11e248a06661e3e2651916fc6e5487ad1778f89e16b64452c",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "3-upstream-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "7cabc707e7890cbecd462a07155a5b3ac68acf2307336fcbe11f2694866271be",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "3-host-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "f12255e05c255dbb149785c92b50f78a2b7277cf1a5eb18fa5c88606de837b96",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "7c59adc1a8dab13815f0b815a0ca03fda44c8303e9be83a62a119ea7409d8f42",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      },
+      {
+        "label": "3-host-runtime-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "d4df884ff431b96593d363df3783d55caee4b51018d7e9463301a1da745ab94f",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      },
+      {
+        "label": "4-upstream-converted-ELF",
+        "exit_code": 0,
+        "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "338c833e7463ff37a6b12f760ae00212df34ee65b64cc66b8f8f566a4207a378",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "4-upstream-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "f3147e0271dbf0d275ea151f0dd2702bf74977c99ffc814607b2de895a2e6f6f",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "4-host-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "41af80b043655b9582dd9c41265eeb8a6358cde9316f727892c30ba59d7dc662",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "217164e27c566f69c98d9fc021e5d851ec61d424d112589b415901a6ccf90af4",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      },
+      {
+        "label": "4-host-runtime-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "68d0ce344786f6c1dfce891fde6ab1d49f876c2ca7b124fc9caf3654b7a33c64",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      },
+      {
+        "label": "5-upstream-converted-ELF",
+        "exit_code": 0,
+        "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "0202f0994daa726febf30e9a26fbb56cdaa5757faaeec45a45504d65430745b2",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "5-upstream-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "3ee7faad2bd6fc046fb808131ab7df4c71697a63c9f3b35514d5c08a971335bc",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "5-host-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "4e88100a8c5cf511e3573a24568481a33c9152291af161dad1de7116f2416983",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "1b29f2b05c8e8d5c1f7e6b186404439fdfcbdc68ca496215037f2e733b710f6d",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      },
+      {
+        "label": "5-host-runtime-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "37bc370372bbc382ab499913d982f0666408139a74f758766568c76ec137cb77",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      },
+      {
+        "label": "6-upstream-converted-ELF",
+        "exit_code": 0,
+        "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "18d2facb3910c944b9db96aae4d13210aa16420c96b24016048c6dab79f61ffe",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "6-upstream-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "e2ab814260f8549e89155bbfeda613cd4b12fc6ec0ba83f3f222883ab459b460",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "6-host-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "1d62aafa7572acb848eee3ba0849029c2d5ff6b4a7fa5128c814513dc2c016ef",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "eabb87157f72f4a6d4296bea7e53edf372ad8557b6c452b3c7d1f4779cdbd19b",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      },
+      {
+        "label": "6-host-runtime-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "fd252eac3b324627ec56ac6565d85a817fa9b64850b341b45922fffa15504fd5",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      },
+      {
+        "label": "7-upstream-converted-ELF",
+        "exit_code": 0,
+        "stdout_sha256": "3c9d7224adc19ddb7b761a04827bc353a957c1e7f31fee8dcc0042fa79ad1a1b",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "9c382e8bb08fb987a19031fc28a4b468434a29787f58bd529988f23dff7d2015",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "7-upstream-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "76cf2932c3f534b69ccd90572371bcb9033a29e80aa90979d0e55f3f4e6967dc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "22755778194b7d0f51f1c65b34c0b2935206882cef591cf9b957bf7a93839deb",
+        "consumed_files": 7,
+        "local_DLL_inventory_counts": [
+          4,
+          0
+        ]
+      },
+      {
+        "label": "7-host-app-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "995c337c1ea45f3c24f7d115a91a972f39847d67df42b38468c6eaf9011f6abb",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "3b4f644f5b7ac367cd9df5443808c31dd22dbf249c7c6e799b0f64a68ef78dd4",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      },
+      {
+        "label": "7-host-runtime-SELF",
+        "exit_code": 0,
+        "stdout_sha256": "081e6e18deaa7f56887817bc38a6057066b0e2ff50adc309d95c1c499227b614",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "per_use_input_proof_sha256": "8b7fc9584dcd6c6a05219ec1025239be1b73405cec6828594b5ffdfade665ca3",
+        "consumed_files": 26,
+        "local_DLL_inventory_counts": [
+          0,
+          24
+        ]
+      }
+    ],
+    "original_NM_package_pin_scopes": [
+      {
+        "profile": "offline-integrated-control",
+        "fixture": "minimal",
+        "retained_original_package_DLLs": [
+          "libLLVM-23.dll",
+          "libc++.dll",
+          "libclang-cpp.dll",
+          "libunwind.dll"
+        ],
+        "additional_current_directory_DLLs": [
+          "libclang_rt.asan_dynamic-x86_64.dll",
+          "libffi-8.dll",
+          "liblldb.dll",
+          "libomp.dll",
+          "libpython3.14.dll",
+          "libpython3.dll",
+          "libwinpthread-1.dll"
+        ]
+      },
+      {
+        "profile": "offline-integrated-control",
+        "fixture": "corpus",
+        "retained_original_package_DLLs": [
+          "libLLVM-23.dll",
+          "libc++.dll",
+          "libclang-cpp.dll",
+          "libunwind.dll"
+        ],
+        "additional_current_directory_DLLs": [
+          "libclang_rt.asan_dynamic-x86_64.dll",
+          "libffi-8.dll",
+          "liblldb.dll",
+          "libomp.dll",
+          "libpython3.14.dll",
+          "libpython3.dll",
+          "libwinpthread-1.dll"
+        ]
+      },
+      {
+        "profile": "offline-integrated-vector-h3",
+        "fixture": "minimal",
+        "retained_original_package_DLLs": [
+          "libLLVM-23.dll",
+          "libc++.dll",
+          "libclang-cpp.dll",
+          "libunwind.dll"
+        ],
+        "additional_current_directory_DLLs": [
+          "libclang_rt.asan_dynamic-x86_64.dll",
+          "libffi-8.dll",
+          "liblldb.dll",
+          "libomp.dll",
+          "libpython3.14.dll",
+          "libpython3.dll",
+          "libwinpthread-1.dll"
+        ]
+      },
+      {
+        "profile": "offline-integrated-vector-h3",
+        "fixture": "corpus",
+        "retained_original_package_DLLs": [
+          "libLLVM-23.dll",
+          "libc++.dll",
+          "libclang-cpp.dll",
+          "libunwind.dll"
+        ],
+        "additional_current_directory_DLLs": [
+          "libclang_rt.asan_dynamic-x86_64.dll",
+          "libffi-8.dll",
+          "liblldb.dll",
+          "libomp.dll",
+          "libpython3.14.dll",
+          "libpython3.dll",
+          "libwinpthread-1.dll"
+        ]
+      },
+      {
+        "profile": "offline-integrated-vector-bounded",
+        "fixture": "minimal",
+        "retained_original_package_DLLs": [
+          "libLLVM-23.dll",
+          "libc++.dll",
+          "libclang-cpp.dll",
+          "libunwind.dll"
+        ],
+        "additional_current_directory_DLLs": [
+          "libclang_rt.asan_dynamic-x86_64.dll",
+          "libffi-8.dll",
+          "liblldb.dll",
+          "libomp.dll",
+          "libpython3.14.dll",
+          "libpython3.dll",
+          "libwinpthread-1.dll"
+        ]
+      },
+      {
+        "profile": "offline-integrated-vector-bounded",
+        "fixture": "corpus",
+        "retained_original_package_DLLs": [
+          "libLLVM-23.dll",
+          "libc++.dll",
+          "libclang-cpp.dll",
+          "libunwind.dll"
+        ],
+        "additional_current_directory_DLLs": [
+          "libclang_rt.asan_dynamic-x86_64.dll",
+          "libffi-8.dll",
+          "liblldb.dll",
+          "libomp.dll",
+          "libpython3.14.dll",
+          "libpython3.dll",
+          "libwinpthread-1.dll"
+        ]
+      },
+      {
+        "profile": "offline-integrated-vector-h3-recompute",
+        "fixture": "minimal",
+        "retained_original_package_DLLs": [
+          "libLLVM-23.dll",
+          "libc++.dll",
+          "libclang-cpp.dll",
+          "libunwind.dll"
+        ],
+        "additional_current_directory_DLLs": [
+          "libclang_rt.asan_dynamic-x86_64.dll",
+          "libffi-8.dll",
+          "liblldb.dll",
+          "libomp.dll",
+          "libpython3.14.dll",
+          "libpython3.dll",
+          "libwinpthread-1.dll"
+        ]
+      },
+      {
+        "profile": "offline-integrated-vector-h3-recompute",
+        "fixture": "corpus",
+        "retained_original_package_DLLs": [
+          "libLLVM-23.dll",
+          "libc++.dll",
+          "libclang-cpp.dll",
+          "libunwind.dll"
+        ],
+        "additional_current_directory_DLLs": [
+          "libclang_rt.asan_dynamic-x86_64.dll",
+          "libffi-8.dll",
+          "liblldb.dll",
+          "libomp.dll",
+          "libpython3.14.dll",
+          "libpython3.dll",
+          "libwinpthread-1.dll"
+        ]
+      }
+    ],
+    "accepted_current_LLVM_directory_DLLs": {
+      "libLLVM-23.dll": "7913a4fecb6172756dbb35d08ac487fb0b0f0642e7adee166305984f3fa96511",
+      "libc++.dll": "81fb50f0866840d7e5a1d35d48cf31adc02f623a61d8b77daf62881e1e59401b",
+      "libclang-cpp.dll": "de0e788d706e25df582ffba132c50ed57568cb669d09acd78cba84b0b5a04d48",
+      "libclang_rt.asan_dynamic-x86_64.dll": "23f93e1d3f4b13a5a8447f78c2bcd08ab1c98fd891ea785b8fa395030d17c05d",
+      "libffi-8.dll": "ea32ce9aad2fd63ca7064b23a3b3ac68e98ea73b8fe171d2cfc9e9a10ce7fc85",
+      "liblldb.dll": "e9d268f9156fac6b7bd4cf299a0f3881d4e5de07b99652cbb5632ad6048e71cb",
+      "libomp.dll": "2bbae398a027e33936be6882daa010533934c4daa40013e3077a31cbb5876b79",
+      "libpython3.14.dll": "37f48732aaa305ad257f8d09ab26f03c03573fb0aea02273048014c0d3e06fd1",
+      "libpython3.dll": "6368eeb3c56200a7aa9033cc49a71b8bae3545dccb903f2b70056d464b052865",
+      "libunwind.dll": "b0636a4281610124704adb2be2edf5642e830d86c68b7f27dbc9c8154705a780",
+      "libwinpthread-1.dll": "7658f9e5e89213af287d342c554b8abcb5b2700b4a44d02184b56004b104ceec"
+    },
+    "DLL_scope_explanation": "All eight original manifests retain the same four compiler-package DLL pins. The corrected checker compares those pins and separately fixes eleven current LLVM-directory DLLs by name/hash, including seven additional directory files. Original pins are not missing.",
+    "policies": {
+      "full_snapshot": "Complete build/profile/SDK/source entry and final snapshots; not rehashed around every static subprocess",
+      "per_use": "Entry-bound content hashes of exact inspected file, tool/validator and local packager DLL inventory before and after every static process",
+      "runtime_limits": "Windows system DLLs and Python standard-library/extension files outside executable-adjacent local DLL inventories are not cryptographically inventoried; hermetic execution and adversarial race elimination are not claimed",
+      "historical_before_use_limit": "Original artifact builders and first-four postchecker did not establish the complete NM/SELF adjacent-DLL/CWD before-use closure; their manifests remain historical, and this corrected all-eight run revalidates the artifacts without relinking"
+    },
+    "guard_evidence": "pc-next-v03-postvalidation-guard-proof-20261023.json",
+    "guard_evidence_commit": "0d52e6842047439df5348883c809e2579a07f441",
+    "preserved_prior_failed_links": [
+      {
+        "private_directory": ".local/.v03-link-control-corpus-001.partial-5c4342b08bde45d08f911274f892c54a",
+        "status": "incomplete_not_published",
+        "cause": "Pinned public SDK isfinite qualified _Generic associations rejected by strict C11 Clang",
+        "resolution": "Native-entry-only compatibility fix 17c07c9; exact old/fixed target and IEEE-bit CPU regressions recorded separately",
+        "counted_as_pass": false
+      },
+      {
+        "private_directory": ".local/.v03-link-vector-h3-minimal-001.partial-93c0a98325264a1faf19bbcd12937edc",
+        "status": "incomplete_not_published",
+        "cause": "C: capacity exhaustion during ld.lld output",
+        "resolution": "Explicitly authorized closed generated aggregate cleanup, then fresh output002 with capacity guard",
+        "counted_as_pass": false
+      }
+    ],
+    "earlier_first_four_evidence": "pc-next-v03-first-profiles-link-proof-20261023.json",
+    "original_artifacts_relinked_for_this_postvalidation": false,
+    "production_driver_or_application_modified": false,
+    "SDK_toolchain_modified": false,
+    "persistent_caches_enabled": false,
+    "target_native_executions": 0,
+    "GPU_executions": 0,
+    "PS5_connections": 0,
+    "console_health_queries": 0,
+    "deployment": false,
+    "network": false,
+    "CI": false,
+    "native_runtime_qualified": false,
+    "achieved_GPU_speedup": null,
+    "qualification": "PC compilation/link/package, actual source/ABI/cache/artifact binding and corrected static inspection only; no target/native correctness, speed, stability or client-adapter compatibility qualification"
+  },
+  "final_unit_tests": {
+    "normal": 248,
+    "optimized": 248
+  },
+  "final_unit_test_source_revision": "d24991a1113353ae67a83878461a41d04f9c3859",
+  "preparation_unit_tests": {
+    "normal": 232,
+    "optimized": 232,
+    "source_revision": "f8a8c2a8fd76b9879052812320141f6573d36b39",
+    "without_skips": true
+  },
+  "new_runtime_source_delta_candidate_ids": [
+    "C09"
+  ],
+  "cumulative_runtime_source_delta_candidate_ids": [
+    "A04",
+    "A05",
+    "C01",
+    "C02",
+    "C09",
+    "C10",
+    "C11",
+    "M01",
+    "M02",
+    "M04",
+    "M05",
+    "M06",
+    "M08",
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q04",
+    "Q05",
+    "Q06",
+    "Q07",
+    "Q08",
+    "Q09",
+    "Q12",
+    "V01",
+    "V02"
+  ],
+  "C09_current_patch_sha256": "0c37d38250421aca783d35df662340258aeb12dd78364e87af40b71d9ec571a8",
+  "C09_superseded_not_admissible_alone_patch_sha256": "04fbeec582c237f66dc2947e19b813b30ade0f44d018a444d158c54b6af01330",
   "evidence_lanes": {
     "memory": "docs/experiments/pc-memory-transfer-coverage.json",
     "platform": "docs/experiments/pc-next-platform-offline-coverage-20261023.json",
-    "compiler": null
+    "compiler": "docs/experiments/pc-next-compiler-followup-20261023.json"
   },
   "boundaries": {
     "PS5_connections": 0,
@@ -1617,5 +4343,5 @@
     "default_activation": false
   },
   "counting_note": "Cases and modes in different fixtures overlap; do not sum them as independent GPU tests.",
-  "status": "in_progress_until_full_archive_profiles_and_final_audit_complete"
+  "status": "PC_work_complete_native_prohibited"
 }
