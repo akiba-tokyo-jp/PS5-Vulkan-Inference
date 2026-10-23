@@ -12,7 +12,7 @@ import subprocess
 
 from build_checks import require,atomic_directory_output
 from build_idle_marker import ARCHIVE_SHA,PIN,ROOT,members,run,sha,windows_argv
-from build_plan import changed_paths,dependency_report,full_dependency_command,make_dependencies,overlay_command,patch_commands,select_closure,source_entries
+from build_plan import changed_paths,dependency_build_directory,dependency_report,full_dependency_command,make_dependencies,overlay_command,patch_commands,select_closure,source_entries
 from build_provenance import ControlInputSnapshot,capture,capture_compilers,prefix_maps
 from dependency_snapshot import unit_paths,verify_dependencies
 
@@ -124,7 +124,7 @@ def build(args):
     mapped=source_entries(entries,before,windows_argv)
     report=getattr(args,'dependency_report',None)
     dependencies=dependency_report(controls.read(report,'dependency-report').decode('utf-8'),
-                                   args.compile_commands.parent) if report else None
+                                   dependency_build_directory(entries,args.compile_commands)) if report else None
     rebuild_all=getattr(args,'rebuild_all',False)
     if rebuild_all:
         require(set(mapped)==set(before),'Complete rebuild needs a source entry for every archive member')

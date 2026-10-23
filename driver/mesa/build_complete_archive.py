@@ -294,7 +294,7 @@ def prepare(args):
     commands = []
     for index, shard in enumerate(shards):
         command = [sys.executable, str(HERE / 'build_members.py'), '--mesa-source', str(args.mesa_source.resolve()),
-            '--compile-commands', str(args.compile_commands.resolve()), '--archive', str(args.archive.resolve()),
+            '--compile-commands', str(args.compile_commands.absolute()), '--archive', str(args.archive.resolve()),
             '--llvm-ar', str(args.llvm_ar.resolve()), '--out', str(shard), '--objects-only', '--rebuild-all',
             '--object-shard-count', str(args.shard_count), '--object-shard-index', str(index),
             '--expected-base-sha256', args.expected_base_sha256]

@@ -3,6 +3,7 @@
 from pathlib import Path, PurePosixPath
 from functools import lru_cache
 import hashlib
+import os
 import re
 
 from build_checks import require
@@ -61,7 +62,33 @@ def changed_paths(text):
 @lru_cache(maxsize=None)
 def absolute(path,directory):
     path=Path(path)
-    return (path if path.is_absolute() else Path(directory)/path).resolve()
+    # Normalize parent components in the compiler's lexical working directory
+    # before resolving a Windows junction or other filesystem alias.
+    joined=path if path.is_absolute() else Path(directory)/path
+    return (Path(os.path.abspath(joined)) if os.name=='nt' else joined).resolve()
+
+
+def dependency_build_directory(entries,compile_database):
+    """Use the captured compiler working directory, not a relocated DB alias.
+
+    Ninja's report is relative to its original build directory. Canonicalizing
+    a database through a junction can move that apparent directory to another
+    drive while source paths containing '..' still refer to the logical tree.
+    Admit one unambiguous absolute declared directory with the same physical
+    build identity. Never guess a replacement for a missing dependency.
+    """
+    require(type(entries)==list and entries,'Compile database is empty')
+    directories=set()
+    for entry in entries:
+        require(type(entry)==dict and type(entry.get('directory'))==str and
+                Path(entry['directory']).is_absolute(),
+                'Compile entries require absolute working directories')
+        directories.add(Path(os.path.abspath(entry['directory'])))
+    require(len(directories)==1,'Dependency report needs one unambiguous declared build directory')
+    directory=directories.pop()
+    require(directory.is_dir() and directory.resolve()==Path(compile_database).parent.resolve(),
+            'Declared build directory differs from the compile database location')
+    return directory
 
 
 def dependency_report(text,build_directory):
