@@ -21,6 +21,12 @@ struct radv_ps5_queue { int unused; };
 static uint64_t now,last_clock,step,deadline;
 static unsigned polls,sleeps,max_sleep,mode,reset_seen;
 static bool progressed;
+static bool queue_fault;
+enum radv_ps5_fault_reason { RADV_PS5_FAULT_WAIT=1 };
+#if HAS_QUEUE_FAULT_HANDLING
+static inline bool radv_ps5_queue_is_lost(struct radv_ps5_queue *q) { (void)q;return queue_fault; }
+static inline void radv_ps5_queue_fail(struct radv_ps5_queue *q,enum radv_ps5_fault_reason r) { (void)q;(void)r;queue_fault=true; }
+#endif
 static uint64_t os_time_get_nano(void) { last_clock=now;now+=step;return last_clock; }
 static uint64_t radv_ps5_queue_poll(struct radv_ps5_queue *q) {
  (void)q;polls++;
@@ -37,7 +43,7 @@ static void radv_ps5_sleep_us(unsigned us) {
 }
 static void reset(unsigned scenario,uint64_t timeout) {
  now=last_clock=0;step=1000;deadline=timeout;mode=scenario;
- polls=sleeps=max_sleep=reset_seen=0;progressed=false;
+ polls=sleeps=max_sleep=reset_seen=0;progressed=false;queue_fault=false;(void)queue_fault;
 }
 '''
 MAIN=r'''
@@ -71,7 +77,8 @@ def main(args):
     require(not out.exists(),'Use a fresh output directory')
     out.mkdir(parents=True)
     source=out/'wait.c'
-    source.write_text(PREFIX+constants+'\n'+text[start:at]+MAIN)
+    guard='#define HAS_QUEUE_FAULT_HANDLING '+str(int('radv_ps5_queue_is_lost(' in text))+'\n'
+    source.write_text(guard+PREFIX+constants+'\n'+text[start:at]+MAIN)
     compiled=subprocess.run([str(args.clang),'-std=c11','-O2','-Wall','-Wextra','-Werror',str(source),
                              '-o',str(out/'wait.exe')],capture_output=True)
     (out/'compile.private.log').write_bytes(compiled.stdout+compiled.stderr)

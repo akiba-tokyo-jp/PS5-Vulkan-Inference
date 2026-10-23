@@ -35,6 +35,12 @@ static struct radv_ps5_sync states[16];
 static uint64_t completed,now_ns,condition_deadline;
 static unsigned polls,sleeps,condition_waits,locks;
 static int condition_mode;
+static bool queue_fault;
+enum radv_ps5_fault_reason { RADV_PS5_FAULT_HOST_SYNC=1 };
+#if HAS_QUEUE_FAULT_HANDLING
+static inline bool radv_ps5_queue_is_lost(struct radv_ps5_queue *q) { (void)q;return queue_fault; }
+static inline void radv_ps5_queue_fail(struct radv_ps5_queue *q,enum radv_ps5_fault_reason r) { (void)q;(void)r;queue_fault=true; }
+#endif
 static struct radv_ps5_queue *radv_ps5_sync_queue(void) { return &queue; }
 static struct radv_ps5_sync *radv_ps5_sync(struct vk_sync *s) { return (struct radv_ps5_sync *)s; }
 static uint64_t radv_ps5_queue_poll(struct radv_ps5_queue *q) { (void)q; polls++; return completed; }
@@ -54,7 +60,7 @@ static int u_cnd_monotonic_timedwait(int *c,int *m,const struct timespec *t) {
 }
 static void reset(void) {
  completed=0;now_ns=UINT64_C(1000000000);condition_deadline=0;
- polls=sleeps=condition_waits=locks=0;condition_mode=0;
+ polls=sleeps=condition_waits=locks=0;condition_mode=0;queue_fault=false;(void)queue_fault;
  for(unsigned i=0;i<16;i++) states[i]=(struct radv_ps5_sync){0};
 }
 '''
@@ -143,7 +149,8 @@ def main(args):
     out.mkdir(parents=True)
     source=args.patched_source.read_text()
     batched='sampled_completion' in source
-    test=PREFIX+extract(source,'radv_ps5_sync_ready')+extract(source,'radv_ps5_sync_wait_many')+MAIN
+    guard='#define HAS_QUEUE_FAULT_HANDLING '+str(int('radv_ps5_queue_is_lost(' in source))+'\n'
+    test=guard+PREFIX+extract(source,'radv_ps5_sync_ready')+extract(source,'radv_ps5_sync_wait_many')+MAIN
     test=test.replace('@BUSY_POLLS@','2' if batched else '32').replace('@READY_POLLS@','0' if batched else '15')
     (out/'stub.c').write_text(test)
     entries=json.loads((args.host_build/'compile_commands.json').read_text())

@@ -24,6 +24,10 @@ typedef int once_flag;
 #define p_atomic_read(p) (*(p))
 #define p_atomic_set(p,v) (*(p)=(v))
 #define p_atomic_add(p,v) (*(p)+=(v))
+#if HAS_PLATFORM_FAULT_CALLBACK
+static int fixture_cmpxchg(int *p,int old,int value) { int before=*p;if(before==old)*p=value;return before; }
+#endif
+#define p_atomic_cmpxchg(p,o,v) fixture_cmpxchg((p),(o),(v))
 static unsigned init_calls,destroy_calls,agc_calls,flush_calls,signal_calls,suspend_calls;
 static unsigned fail_mtx,fail_cond,fail_thread,fail_signal,fail_lock;
 static int agc_result,suspend_result;
@@ -106,7 +110,13 @@ def main(args):
     winsys=args.winsys_source.read_text()
     start=platform.index('static uint64_t radv_ps5_submit_ns[3];')
     end=platform.index('\nvoid\nradv_ps5_submit_times(',start)
-    code=PREFIX+extract_function(winsys,'static bool\nradv_ps5_queue_init_locks(')+platform[start:end]+MAIN
+    callback=''
+    if 'static void (*radv_ps5_platform_error_callback)' in platform:
+        left=platform.index('static void (*radv_ps5_platform_error_callback)')
+        right=platform.index('\nuint64_t\nradv_ps5_now_ns(',left)
+        callback=platform[left:right]
+    guard='#define HAS_PLATFORM_FAULT_CALLBACK '+str(int(bool(callback)))+'\n'
+    code=guard+PREFIX+callback+extract_function(winsys,'static bool\nradv_ps5_queue_init_locks(')+platform[start:end]+MAIN
     out=args.out.resolve()
     require(not out.exists(),'Use a fresh output directory')
     out.mkdir(parents=True)
