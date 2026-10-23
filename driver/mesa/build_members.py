@@ -58,6 +58,55 @@ def replace_occurrences(base,output,replacements,llvm_ar):
     run([llvm_ar,'s',output])
 
 
+def select_object_shard(selected,args):
+    """Partition the complete sorted selection; ordinary archive builds stay whole."""
+    objects_only=getattr(args,'objects_only',False)
+    count=getattr(args,'object_shard_count',None)
+    index=getattr(args,'object_shard_index',None)
+    require(type(objects_only)==bool,'Invalid objects-only build switch')
+    ordered=dict(sorted(selected.items()))
+    if not objects_only:
+        require(count is None and index is None,'Object shard arguments require objects-only mode')
+        return ordered,None
+    require(getattr(args,'rebuild_all',False) is True,'Objects-only mode requires a complete rebuild selection')
+    require(type(count)==int and 2<=count<=8 and type(index)==int and 0<=index<count,
+            'Select 2 through 8 object shards and an in-range shard index')
+    require(count<=len(ordered),'Object shard count exceeds the complete member inventory')
+    keys=list(ordered)[index::count]
+    return {key:ordered[key] for key in keys},dict(count=count,index=index,total_member_occurrences=len(ordered))
+
+
+def object_path(out,key):
+    return out/key[0] if key[1]==0 else out/('occurrence-'+str(key[1]))/key[0]
+
+
+def compiled_object_records(selected,objects,controls):
+    require(len(selected)==len(objects),'Compiled object inventory is incomplete')
+    records=[]
+    for key,obj in zip(sorted(selected),objects):
+        with obj.open('rb') as stream:
+            require(stream.read(4)==b'\x7fELF','Compiled object is not an ELF image')
+        controls.add(obj,'compiled-object')
+        records.append(dict(member=list(key),sha256=controls.sha256(obj),bytes=obj.stat().st_size))
+    return records
+
+
+def verify_compiled_replacements(after,selected,objects):
+    require(len(selected)==len(objects),'Replacement object inventory is incomplete')
+    for key,obj in zip(sorted(selected),objects):
+        require(key in after and after[key]==sha(obj),
+                'Selected archive occurrence differs from the actual compiled object')
+
+
+def output_fields(shard,compiled,archive_digest=None,changed=None):
+    require(compiled,'Completed object inventory is empty')
+    if shard is not None:
+        require(archive_digest is None and changed is None,'An object shard cannot claim a completed aggregate archive')
+    return dict(schema='ps5-selected-mesa-objects-v1' if shard is not None else 'ps5-selected-mesa-members-v2',
+                archive_sha256=archive_digest,changed_members=changed,
+                object_shard=shard,compiled_objects=compiled)
+
+
 @atomic_directory_output
 def build(args):
     controls=ControlInputSnapshot()
@@ -79,7 +128,7 @@ def build(args):
     rebuild_all=getattr(args,'rebuild_all',False)
     if rebuild_all:
         require(set(mapped)==set(before),'Complete rebuild needs a source entry for every archive member')
-    selected=dict(sorted(select_closure(mapped,paths,source,dependencies,rebuild_all).items()))
+    selected,shard=select_object_shard(select_closure(mapped,paths,source,dependencies,rebuild_all),args)
     compilers={Path(item['command'][0]) for item in selected.values()}
     capture_compilers(compilers,controls)
     args.llvm_ar=args.llvm_ar.resolve()
@@ -147,7 +196,7 @@ def build(args):
         require('--target=x86_64-sie-ps5' in command and '-DNDEBUG' in command,
                 'Expected a release PS5 cross-compile command')
         name=key[0]
-        obj=out/name if key[1]==0 else out/('occurrence-'+str(key[1]))/name
+        obj=object_path(out,key)
         obj.parent.mkdir(parents=True,exist_ok=True)
         command[command.index('-o')+1]=str(obj)
         depfile=obj.with_suffix(obj.suffix+'.d')
@@ -193,26 +242,31 @@ def build(args):
         objects.append(obj)
         commands.append(command)
         rebuilt.append(list(key))
-    archive=out/'libvulkan_radeon.experimental.a'
+    compiled_records=compiled_object_records(selected,objects,controls)
     dependency_checks+=verify_dependencies(dependency_snapshot)
     controls.verify()
-    if (any(key[1]>0 or (key[0],1) in before for key in selected) or
-            sum(len(str(path))+3 for path in objects)>20000):
-        replace_occurrences(args.archive,archive,dict(zip(sorted(selected),objects)),args.llvm_ar)
-    else:
-        shutil.copyfile(args.archive,archive)
-        run([args.llvm_ar,'r',archive,*objects])
-    after=members(archive)
+    archive_digest,changed=None,None
+    if shard is None:
+        archive=out/'libvulkan_radeon.experimental.a'
+        if (any(key[1]>0 or (key[0],1) in before for key in selected) or
+                sum(len(str(path))+3 for path in objects)>20000):
+            replace_occurrences(args.archive,archive,dict(zip(sorted(selected),objects)),args.llvm_ar)
+        else:
+            shutil.copyfile(args.archive,archive)
+            run([args.llvm_ar,'r',archive,*objects])
+        after=members(archive)
+        require_same_member_layout(before,after)
+        verify_compiled_replacements(after,selected,objects)
+        changed=[k for k in before if before[k]!=after[k]]
+        require(set(changed)<=set(selected),'An unselected archive member changed')
+        archive_digest=sha(archive)
     controls.verify()
-    require_same_member_layout(before,after)
-    changed=[k for k in before if before[k]!=after[k]]
-    require(set(changed)<=set(selected),'An unselected archive member changed')
     require(sha(args.archive)==expected,'Original archive changed during preparation')
     dependency_checks+=verify_dependencies(dependency_snapshot)
     provenance=capture(ROOT,source,work,args.compile_commands,selected,commands,patches,
                        args.define,expected,getattr(args,'profile','custom'),args.llvm_ar,controls)
-    manifest=dict(schema='ps5-selected-mesa-members-v2',mesa_commit=PIN,
-        base_archive_sha256=expected,archive_sha256=sha(archive),changed_members=changed,
+    manifest=dict(**output_fields(shard,compiled_records,archive_digest,changed),mesa_commit=PIN,
+        base_archive_sha256=expected,
         rebuilt_members=rebuilt,original_source_sha256=source_hashes,patched_paths=sorted(paths),
         external_source_dependencies_sha256=external_inputs,
         dependency_closure_used=dependencies is not None,
@@ -225,6 +279,9 @@ def build(args):
         experimental_defines=args.define,commands=commands,source_checkout_modified=False,
         provenance=provenance,
         console_execution=False,CI=False)
+    if shard is not None:
+        manifest.update(dependency_snapshot_sha256=dict(dependency_snapshot),
+                        preparation_output_directory=str(out))
     (out/'manifest.private.json').write_text(json.dumps(manifest,indent=2)+'\n')
     controls.verify()
     verify_dependencies(dependency_snapshot)
@@ -241,4 +298,7 @@ if __name__=='__main__':
     parser.add_argument('--expected-base-sha256')
     parser.add_argument('--dependency-report',type=Path)
     parser.add_argument('--rebuild-all',action='store_true')
+    parser.add_argument('--objects-only',action='store_true')
+    parser.add_argument('--object-shard-count',type=int)
+    parser.add_argument('--object-shard-index',type=int)
     build(parser.parse_args())
