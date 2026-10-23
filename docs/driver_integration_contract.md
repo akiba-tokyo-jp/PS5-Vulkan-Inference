@@ -31,7 +31,32 @@ Uncertain non-regression intervals remain uncertain. Qualified selectable code
 can be merged without declaring every client, precision mode or long context
 qualified. The experiment branches retain each independent factor and control.
 
-## Build-time profiles
+## Offline ABI 3 runtime candidates
+
+The architecture follow-up is on `review-next/combined-offline-driver`; its
+[offline coverage report](experiments/driver-development-offline-coverage-20261023.md)
+does not qualify a native release. The explicit recipes in
+`driver/mesa/development_profiles.json` use `build_development_profile.py` and
+the pristine generic archive. They are distinct from the historical compiler-only
+profiles below and are not activated in any client.
+
+The new runtime requires ABI 3, checked worker initialization, shared-fault
+callback and checked memory/virtual-range/placed-unmap cleanup. A generic
+adapter passing source/object, ELF and strong-symbol gates does not qualify a
+preserved application-native adapter. That adapter must be rebuilt against the
+matching headers, pass the same capability/provenance gates, and record exact
+application relink provenance before any separately authorized native test.
+Never preserve an old allocator object while assuming the new cleanup contract.
+
+The two-stage cache identity binds the complete compiled dependency/command set,
+explicit profile, capability record and exact adapter identity. Only the verified
+generated UUID insertion may differ in stage two. Persistent caches remain
+disabled; no serialized cache writer is introduced. General H3 and bounded LICM
+are alternative policies, and the required Q05 capacity-bound follow-up cannot
+be omitted. Resource visibility, required zeroing and uncertain-fault retention
+remain mandatory. See [manual recipes](experiments/offline-development-integration.md).
+
+## Historical compiler-only build-time profiles
 
 `driver/mesa/build_profile.py` exposes platform/compiler mechanisms through an
 explicit profile. It starts from pristine matching archive members, checks the

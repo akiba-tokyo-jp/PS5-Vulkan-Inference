@@ -47,8 +47,25 @@ needs no further work. Replacement-level designs and every identified candidate,
 including deferred and client-owned ideas, are retained in the
 [source-audit inventory](docs/experiments/driver-architecture-review-20261022.json).
 The current owner instruction prohibits console testing. This review used
-source/public documentation and CPU-only stubs; it changed no runtime code,
+source/public documentation and CPU-only stubs; that review changed no runtime code,
 driver activation or cache policy and started no CI.
+
+## Offline development after the architecture review
+
+The [complete 51-candidate development report](docs/experiments/driver-development-offline-coverage-20261023.md)
+records independent verification branches, implemented source changes, existing
+mechanisms retained after checks, and missing public-contract/client boundaries.
+The combined candidate is on `review-next/combined-offline-driver`; it is not a
+new native-qualified release or an activated application driver.
+
+All three explicit development recipes cross-compiled all eight affected
+translation units on PC in two stages and passed generic ABI 3 adapter and exact
+semantic cache-identity checks. Nineteen composed-source CPU check groups also
+passed. Historical H3 and bounded LICM remain alternatives; the historical idle
+mechanism is preserved. Source revisions, archive identities,
+host evidence and remaining native gates are in the report. PS5 connections,
+native execution, application relinks and CI were zero; persistent caches stay
+disabled. See [offline integration recipes](docs/experiments/offline-development-integration.md).
 
 ## Integrated shared-driver improvements
 

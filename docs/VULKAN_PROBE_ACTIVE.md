@@ -5,29 +5,35 @@ This page describes PS5 Vulkan Inference, the derivative of
 upstream active page is [historical context](https://github.com/mihawk-99/PS5_Vulkan/blob/f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed/docs/VULKAN_PROBE_ACTIVE.md),
 not this fork's task queue.
 
-## Current task: offline architecture and implementation audit
+## Current task: offline driver development before native admission
 
-The owner's current instruction prohibits real-console testing and supersedes
-earlier native authorization. The
-[2026-10-22 architecture review](ps5_driver_architecture_review.md) and
-[51-candidate inventory](experiments/driver-architecture-review-20261022.json)
-record source findings, public PS5/AMD specifications and historical driver
-design comparisons. Replacement-level build, platform, queue and allocator
-designs are included. Eight candidates are correctness/release prerequisites,
-13 are next shared-driver work, 20 need an attributed opportunity, and 10 are
-conditional research or another scope. These are candidates, not achieved
-speedups or newly qualified implementations.
+The owner's current instruction prohibits PS5 testing and supersedes earlier
+native authorization. The architecture audit's 51 candidates now have explicit
+implementation or source-backed dispositions in the
+[complete offline report](experiments/driver-development-offline-coverage-20261023.md)
+and [coverage ledger](experiments/driver-development-offline-coverage-20261023.json).
+Independent verification branches preserve controls and rollback. New runtime
+candidates remain outside main's native-qualified source selection.
 
-CPU-only extracted sync control flow recorded 32 polls over two passes for 16
-incomplete waits, 15 unnecessary polls in a host-ready WAIT_ANY case, and the
-monotonic numeric deadline supplied to a default-clock condition. The last
-finding also depends on the inspected POSIX implementation and clock contract;
-the stub did not test real pthread timing or console behavior. No console
-connection, native build/execution, relink, deployment or CI occurred. Runtime
-source and disabled persistent-cache policy are unchanged. The prior results
-below remain historical bounded evidence, not new checks under this task.
+All three combined development recipes cross-compiled eight affected units on
+PC in two stages. Exact source revisions and archive identities are in the report.
+Generic ABI 3 adapter, strong-symbol/source/object and exact semantic cache
+binding passed. Nineteen composed-source CPU check groups also passed.
+Seventy-one utility checks passed normally and under `python -O`. The report
+separates actual extracted-function/host NIR/ACO evidence from unperformed GPU
+checks. Historical H3 and idle behavior are retained; bounded LICM remains an
+independent alternative. No native speedup is assigned to this work.
 
-## Completed bounded current-profile revalidation
+PS5 connections/health queries, native execution, application relinks, deployment
+and CI were zero. Persistent caches remain disabled. No active executable or
+service was changed by this task. See the
+[offline integration recipes](experiments/offline-development-integration.md).
+
+## Historical bounded native revalidation
+
+The following restoration and service statements belong to the recorded native
+test series. They are not a new health query or a claim about live service state
+during the offline task.
 
 The [current-profile report](experiments/current-driver-revalidation.md) and
 [selected measurements](experiments/current-driver-revalidation-results.json)

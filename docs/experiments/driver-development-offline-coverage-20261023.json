@@ -1,0 +1,1508 @@
+{
+  "schema": "ps5-driver-development-offline-coverage-v1",
+  "date": "2026-10-23",
+  "candidate_count": 51,
+  "source_build_revisions": [
+    "0b98b38",
+    "675c828",
+    "f911b07"
+  ],
+  "integration_branch": "review-next/combined-offline-driver",
+  "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "runtime_source_delta_candidate_ids": [
+    "A04",
+    "A05",
+    "C01",
+    "C02",
+    "C10",
+    "C11",
+    "M01",
+    "M02",
+    "M04",
+    "M05",
+    "M06",
+    "M08",
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q04",
+    "Q05",
+    "Q06",
+    "Q07",
+    "Q08",
+    "Q09",
+    "Q12",
+    "V01",
+    "V02"
+  ],
+  "counting_note": "Candidate IDs are not unique patch counts: Q06 and the narrow M02 class share one mechanism. Tooling/corpus work is recorded separately from runtime changes.",
+  "boundary": {
+    "PS5_connections": 0,
+    "PS5_health_queries": 0,
+    "native_execution": false,
+    "application_relinked": false,
+    "deployment": false,
+    "CI": false,
+    "persistent_caches_enabled": false,
+    "default_profile_activated": false
+  },
+  "builds": [
+    {
+      "profile": "offline-integrated-control",
+      "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "first_stage_archive_sha256": "e0c2d07fdb9840bb744c9a20678346cc963c18acd9eeb0d827fb3cfa2eee34ca",
+      "final_archive_sha256": "e0c0273c4bbd59584628d9cf1d7ede42a675c9d25ce6da54961097bfe60271d2",
+      "cache_identity_sha256": "7cbfe38ee795b72402a705d27e837be9cc5939c47d6cb4a05ca237d40409e376",
+      "static_patch_names": [
+        "0001-ps5-validate-completion-snapshot.patch",
+        "0002-ps5-monotonic-sync.patch",
+        "0003-ps5-batch-completion-scan.patch",
+        "0004-ps5-deadline-backoff.patch",
+        "0005-ps5-platform-init-errors.patch",
+        "0006-ps5-shared-queue-faults.patch",
+        "0007-ps5-transactional-shared-state.patch",
+        "0008-ps5-checked-memory-and-command-sizes.patch",
+        "0009-ps5-immutable-submission-plans.patch",
+        "0011-ps5-bounded-command-chunk-reuse.patch",
+        "0010-ps5-transactional-memory-cleanup.patch",
+        "0012-ps5-bounded-submission-memory-reuse.patch",
+        "0013-ps5-bounded-sequence-reconstruction.patch",
+        "0008-ps5-versioned-adapter-contract.patch",
+        "0009-ps5-explicit-capability-profile.patch",
+        "0009-ps5-granule-word-search.patch",
+        "m08-ps5-imported-placed-ownership.patch",
+        "m06-ps5-single-pool-budget.patch",
+        "0014-ps5-checked-cleanup-adapter-contract.patch",
+        "0011-ps5-keep-persistent-caches-disabled.patch",
+        "0013-ps5-clock-helper-lifetime-and-errors.patch",
+        "0016-ps5-limit-reused-command-capacity.patch",
+        "0017-ps5-integrated-idle-marker-poll.patch",
+        "0015-ps5-integrated-submit-telemetry.patch",
+        "0001-ps5-combine-half-select-late-licm.patch"
+      ],
+      "defines": [
+        "RADV_PS5_EXPERIMENT_FP16_SELECT=1",
+        "RADV_PS5_EXPERIMENT_LATE_LICM=1"
+      ],
+      "adapter": {
+        "schema": "ps5-platform-adapter-v3",
+        "abi": 3,
+        "source_verified": true,
+        "object_verified": true,
+        "required_symbols_verified": true,
+        "native_runtime_qualified": false,
+        "console_execution": false,
+        "CI": false
+      },
+      "cache_identity": {
+        "cache_identity_inputs_verified": true,
+        "persistent_caches_must_remain_disabled": true,
+        "native_cache_compatibility_qualified": false,
+        "console_execution": false,
+        "CI": false
+      },
+      "source_revision": "675c828",
+      "affected_translation_units": 8,
+      "original_archive_member_occurrences": 704,
+      "member_layout_preserved": true,
+      "unchanged_member_occurrences": 696
+    },
+    {
+      "profile": "offline-integrated-vector-h3",
+      "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "first_stage_archive_sha256": "e0c9bc6be5366b029e5f09d4193918d968de3710497562dabe0970770352cef2",
+      "final_archive_sha256": "8db7bcc8db256e145cc0adb0005c15e37c4f0d6fe97e810e7db826ffc7295040",
+      "cache_identity_sha256": "5a663afc4eb57aea4d7dac9acb2ce9a00e4f35d0c170ac4fbc923831796492ab",
+      "static_patch_names": [
+        "0001-ps5-validate-completion-snapshot.patch",
+        "0002-ps5-monotonic-sync.patch",
+        "0003-ps5-batch-completion-scan.patch",
+        "0004-ps5-deadline-backoff.patch",
+        "0005-ps5-platform-init-errors.patch",
+        "0006-ps5-shared-queue-faults.patch",
+        "0007-ps5-transactional-shared-state.patch",
+        "0008-ps5-checked-memory-and-command-sizes.patch",
+        "0009-ps5-immutable-submission-plans.patch",
+        "0011-ps5-bounded-command-chunk-reuse.patch",
+        "0010-ps5-transactional-memory-cleanup.patch",
+        "0012-ps5-bounded-submission-memory-reuse.patch",
+        "0013-ps5-bounded-sequence-reconstruction.patch",
+        "0008-ps5-versioned-adapter-contract.patch",
+        "0009-ps5-explicit-capability-profile.patch",
+        "0009-ps5-granule-word-search.patch",
+        "m08-ps5-imported-placed-ownership.patch",
+        "m06-ps5-single-pool-budget.patch",
+        "0014-ps5-checked-cleanup-adapter-contract.patch",
+        "0011-ps5-keep-persistent-caches-disabled.patch",
+        "0013-ps5-clock-helper-lifetime-and-errors.patch",
+        "0016-ps5-limit-reused-command-capacity.patch",
+        "0017-ps5-integrated-idle-marker-poll.patch",
+        "0015-ps5-integrated-submit-telemetry.patch",
+        "0013-ps5-vector-half-existing-licm.patch"
+      ],
+      "defines": [
+        "RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1",
+        "RADV_PS5_EXPERIMENT_LATE_LICM=1"
+      ],
+      "adapter": {
+        "schema": "ps5-platform-adapter-v3",
+        "abi": 3,
+        "source_verified": true,
+        "object_verified": true,
+        "required_symbols_verified": true,
+        "native_runtime_qualified": false,
+        "console_execution": false,
+        "CI": false
+      },
+      "cache_identity": {
+        "cache_identity_inputs_verified": true,
+        "persistent_caches_must_remain_disabled": true,
+        "native_cache_compatibility_qualified": false,
+        "console_execution": false,
+        "CI": false
+      },
+      "source_revision": "0b98b38",
+      "affected_translation_units": 8,
+      "original_archive_member_occurrences": 704,
+      "member_layout_preserved": true,
+      "unchanged_member_occurrences": 696
+    },
+    {
+      "profile": "offline-integrated-vector-bounded",
+      "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+      "first_stage_archive_sha256": "ed747c8e05e7da77a13d5129929aa11d9ff0729bcef5a96243cd362f4e4e5325",
+      "final_archive_sha256": "5d4ed424f3167815b97b2d53ed94a61d13340695dae084477af31df8a5be9812",
+      "cache_identity_sha256": "a4d8ba1c25c11eb9f3a4bb3b01691ec330c1ba33ebc4f99aaeb2a3ce7ade3841",
+      "static_patch_names": [
+        "0001-ps5-validate-completion-snapshot.patch",
+        "0002-ps5-monotonic-sync.patch",
+        "0003-ps5-batch-completion-scan.patch",
+        "0004-ps5-deadline-backoff.patch",
+        "0005-ps5-platform-init-errors.patch",
+        "0006-ps5-shared-queue-faults.patch",
+        "0007-ps5-transactional-shared-state.patch",
+        "0008-ps5-checked-memory-and-command-sizes.patch",
+        "0009-ps5-immutable-submission-plans.patch",
+        "0011-ps5-bounded-command-chunk-reuse.patch",
+        "0010-ps5-transactional-memory-cleanup.patch",
+        "0012-ps5-bounded-submission-memory-reuse.patch",
+        "0013-ps5-bounded-sequence-reconstruction.patch",
+        "0008-ps5-versioned-adapter-contract.patch",
+        "0009-ps5-explicit-capability-profile.patch",
+        "0009-ps5-granule-word-search.patch",
+        "m08-ps5-imported-placed-ownership.patch",
+        "m06-ps5-single-pool-budget.patch",
+        "0014-ps5-checked-cleanup-adapter-contract.patch",
+        "0011-ps5-keep-persistent-caches-disabled.patch",
+        "0013-ps5-clock-helper-lifetime-and-errors.patch",
+        "0016-ps5-limit-reused-command-capacity.patch",
+        "0017-ps5-integrated-idle-marker-poll.patch",
+        "0015-ps5-integrated-submit-telemetry.patch",
+        "0012-ps5-vector-half-bounded-licm.patch"
+      ],
+      "defines": [
+        "RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1",
+        "RADV_PS5_EXPERIMENT_BOUNDED_LICM=1"
+      ],
+      "adapter": {
+        "schema": "ps5-platform-adapter-v3",
+        "abi": 3,
+        "source_verified": true,
+        "object_verified": true,
+        "required_symbols_verified": true,
+        "native_runtime_qualified": false,
+        "console_execution": false,
+        "CI": false
+      },
+      "cache_identity": {
+        "cache_identity_inputs_verified": true,
+        "persistent_caches_must_remain_disabled": true,
+        "native_cache_compatibility_qualified": false,
+        "console_execution": false,
+        "CI": false
+      },
+      "source_revision": "f911b07",
+      "affected_translation_units": 8,
+      "original_archive_member_occurrences": 704,
+      "member_layout_preserved": true,
+      "unchanged_member_occurrences": 696
+    }
+  ],
+  "combined_CPU_checks": {
+    "report": "docs/experiments/combined-source-cpu-checks-20261023.md",
+    "groups": 19,
+    "all_passed": true,
+    "source_file_count": 223,
+    "source_tree_sha256": "1a50ebda03cb5c1269801b316dd4887d5ad0d00514c320f10a06dbbc64ec32b3"
+  },
+  "utility_tests": {
+    "normal": 71,
+    "python_optimized": 71
+  },
+  "retained_build_preparation_failure": {
+    "profile": "offline-integrated-vector-bounded",
+    "cause": "Windows Git could not open a captured patch at an absolute path length of 260 characters; no object was compiled in that failed staging.",
+    "resolution": "A fresh short output path passed the same patch check and complete two-stage build; failed staging remains private.",
+    "runtime_defect": false
+  },
+  "candidates": [
+    {
+      "id": "A01",
+      "status": "implemented_offline_checked",
+      "branch": "experiment/a01-dependency-build",
+      "commits": [
+        "1c9893e",
+        "94d101d",
+        "080aa7a"
+      ],
+      "checks": [
+        "Dependency closure and duplicate occurrences",
+        "Fresh compiler dependency files and pinned overlay stabilization",
+        "Input snapshots and unsupported implicit-input rejection"
+      ],
+      "report": "docs/experiments/a01-dependency-build.md",
+      "remaining": "Authorized native standalone correctness, numeric, stability and performance gates; no console operations allowed in this task.",
+      "branches": [
+        "experiment/a01-dependency-build",
+        "fix/a01-fresh-compiler-dependencies",
+        "fix/a01-a03-control-input-drift"
+      ],
+      "title": "Dependency-aware driver build foundation",
+      "priority": "P1",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "A02",
+      "status": "implemented_offline_checked",
+      "branch": "experiment/a02-build-guards",
+      "commits": [
+        "7cf36b6"
+      ],
+      "checks": [
+        "Operational guards active under python -O",
+        "Transactional output and retained failed staging"
+      ],
+      "report": "docs/experiments/a02-build-guards.md",
+      "remaining": "Authorized native standalone correctness, numeric, stability and performance gates; no console operations allowed in this task.",
+      "title": "Fail-closed build and composition checks",
+      "priority": "P0",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "A03",
+      "status": "implemented_offline_checked",
+      "branch": "experiment/a03-build-provenance",
+      "commits": [
+        "6516812",
+        "94d101d",
+        "080aa7a"
+      ],
+      "checks": [
+        "Canonical actual inputs and compiler/SDK hashes",
+        "Two byte-identical initial crossbuilds",
+        "Control input drift rejection"
+      ],
+      "report": "docs/experiments/a03-build-provenance.md",
+      "remaining": "Authorized native standalone correctness, numeric, stability and performance gates; no console operations allowed in this task.",
+      "branches": [
+        "experiment/a03-build-provenance",
+        "fix/a01-fresh-compiler-dependencies",
+        "fix/a01-a03-control-input-drift"
+      ],
+      "title": "Complete source and toolchain provenance",
+      "priority": "P1",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "A04",
+      "status": "implemented-offline-checked-native-adapter-qualification-pending",
+      "branches": [
+        "experiment/a04-platform-contract",
+        "experiment/a04-checked-cleanup-contract",
+        "fix/a04-strong-adapter-symbols"
+      ],
+      "commits": [
+        "405f388",
+        "9e3ea4a",
+        "88c7c6a"
+      ],
+      "patches": [
+        "0008-ps5-versioned-adapter-contract.patch",
+        "0014-ps5-checked-cleanup-adapter-contract.patch"
+      ],
+      "checks": {
+        "ABI2_actual_CPU_cases": 11,
+        "ABI3_actual_CPU_cases": 15,
+        "manifest_test_methods_normal_and_optimized": 6,
+        "ABI2_actual_PS5_crosscompile_on_PC": "passed",
+        "ABI3_complete_cumulative_crosscompile": "passed",
+        "actual_generic_ABI3_archive_source_object_and_strong_symbols": "passed"
+      },
+      "remaining": "Every preserved native adapter must implement ABI 3 and all checked cleanup symbols, then pass source/object provenance and client relink gates; no client was switched.",
+      "evidence_ledger": "docs/experiments/platform-development-offline-disposition.json",
+      "followup_integration_commits": [
+        "0b98b38"
+      ],
+      "report": "docs/experiments/a04-platform-contract.md",
+      "title": "Versioned platform and allocator adapter contract",
+      "priority": "P1",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "A05",
+      "status": "implemented-offline-checked-native-pending",
+      "branches": [
+        "experiment/a05-explicit-capabilities"
+      ],
+      "commits": [
+        "207412c"
+      ],
+      "patches": [
+        "0009-ps5-explicit-capability-profile.patch"
+      ],
+      "checks": {
+        "test_methods_normal_and_optimized": 3,
+        "actual_PS5_crosscompile_on_PC": "passed"
+      },
+      "remaining": "Original PS5 compatibility profile only; automatic hardware-revision discovery is unavailable. Public/provisional/observed/negative traits remain distinct. Unknown explicit revisions fail closed.",
+      "evidence_ledger": "docs/experiments/platform-development-offline-disposition.json",
+      "report": "docs/experiments/a05-explicit-capabilities.md",
+      "title": "Explicit PS5 capability and revision model",
+      "priority": "P1",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "A06",
+      "status": "implemented_registry_complete_and_profiles_validated",
+      "branches": [
+        "experiment/a06-patch-lifecycle"
+      ],
+      "commits": [
+        "eb6763b"
+      ],
+      "patches": [],
+      "checks": {
+        "test_methods_normal_and_optimized": 4
+      },
+      "remaining": "Future unknown patches still require explicit dependency/conflict/digest review; native acceptance is separate.",
+      "evidence_ledger": "docs/experiments/platform-development-offline-disposition.json",
+      "report": "docs/experiments/a06-patch-lifecycle.md",
+      "title": "Maintainable upstream and patch lifecycle",
+      "priority": "P2",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "Q01",
+      "status": "implemented_offline_checked",
+      "branch": "experiment/q01-monotonic-waits",
+      "commits": [
+        "01fb34a"
+      ],
+      "checks": [
+        "10 actual CPU stub cases",
+        "2 real Mesa host condition/C11 cases",
+        "Release PS5 closure crosscompiled on PC"
+      ],
+      "report": "docs/experiments/q01-monotonic-waits.md",
+      "remaining": "Authorized native standalone correctness, numeric, stability and performance gates; no console operations allowed in this task.",
+      "title": "Monotonic condition-variable deadlines",
+      "priority": "P0",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "Q02",
+      "status": "implemented_offline_checked",
+      "branch": "experiment/q02-batched-completion-scan",
+      "commits": [
+        "3d0bb59"
+      ],
+      "checks": [
+        "16-wait two-pass marker samples32 to2",
+        "Host-ready WAIT_ANY samples15 to0",
+        "Release PS5 closure crosscompiled on PC"
+      ],
+      "report": "docs/experiments/q02-batched-completion-scan.md",
+      "remaining": "Authorized native standalone correctness, numeric, stability and performance gates; no console operations allowed in this task.",
+      "title": "One completion sample per wait scan",
+      "priority": "P1",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "Q03",
+      "status": "implemented_offline_checked",
+      "branch": "experiment/q03-deadline-backoff",
+      "commits": [
+        "f31b912"
+      ],
+      "checks": [
+        "8 actual fake-clock wait cases including overflow/progress/watchdog",
+        "12 sync/real condition cases",
+        "Release PS5 closure crosscompiled on PC"
+      ],
+      "report": "docs/experiments/q03-deadline-backoff.md",
+      "remaining": "Authorized native standalone correctness, numeric, stability and performance gates; no console operations allowed in this task.",
+      "title": "Deadline-aware adaptive wait policy",
+      "priority": "P2",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "Q04",
+      "status": "implemented_offline_checked",
+      "branch": "review-next/q04-immutable-submission-plans",
+      "commits": [
+        "b352721"
+      ],
+      "checks": [
+        "50000 actual planner/reference cases",
+        "7 bounds/allocation failures",
+        "No small-plan metadata heap allocations",
+        "Release PS5 closure crosscompiled on PC"
+      ],
+      "report": "docs/experiments/q04-immutable-submission-plans.md",
+      "remaining": "Authorized native standalone correctness, numeric, stability and performance gates; no console operations allowed in this task.",
+      "title": "Immutable submission plans outside the queue lock",
+      "priority": "P1",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "Q05",
+      "status": "implemented_offline_checked_with_required_followup",
+      "branch": "review-next/q05-command-chunk-reuse",
+      "commits": [
+        "fed0a62",
+        "50c227e"
+      ],
+      "checks": [
+        "10000 warm record/reset cycles with zero extra allocations",
+        "25 lifecycle/capacity checks",
+        "Four cached chunks <=2MiB per stream",
+        "Release PS5 closure crosscompiled on PC"
+      ],
+      "report": "docs/experiments/q05-command-chunk-reuse.md",
+      "remaining": "Authorized native standalone correctness, numeric, stability and performance gates; no console operations allowed in this task.",
+      "branches": [
+        "review-next/q05-command-chunk-reuse",
+        "fix/q05-reuse-capacity-bound"
+      ],
+      "title": "Bounded command-stream chunk reuse",
+      "priority": "P2",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "Q06",
+      "status": "implemented_offline_checked",
+      "branch": "review-next/q06-submission-memory-reuse",
+      "commits": [
+        "1c78b4f"
+      ],
+      "checks": [
+        "50000 actual ownership claims",
+        "10000 warm dedicated cycles with zero extra Direct allocation",
+        "Overlap waits3 to1",
+        "Fault retains two allocations",
+        "One completed internal slot <=16MiB per process"
+      ],
+      "report": "docs/experiments/q06-submission-memory-reuse.md",
+      "remaining": "Authorized native standalone correctness, numeric, stability and performance gates; no console operations allowed in this task.",
+      "title": "Submission-ring retirement and oversized-buffer reuse",
+      "priority": "P2",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "Q07",
+      "status": "implemented_offline_checked",
+      "branch": "experiment/q07-platform-initialization",
+      "commits": [
+        "78e2d65"
+      ],
+      "checks": [
+        "25 actual initialization failure cases",
+        "Release PS5 closure crosscompiled on PC"
+      ],
+      "report": "docs/experiments/q07-platform-initialization.md",
+      "remaining": "Authorized native standalone correctness, numeric, stability and performance gates; no console operations allowed in this task.",
+      "title": "Reliable kick-worker initialization and lifecycle",
+      "priority": "P0",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "Q08",
+      "status": "implemented_offline_checked",
+      "branch": "experiment/q08-shared-queue-faults",
+      "commits": [
+        "51483b6"
+      ],
+      "checks": [
+        "8 real CPU threads/80000 actual fault calls/one notification",
+        "First fault retained",
+        "Actual ring/BO ownership checks",
+        "Release PS5 closure crosscompiled on PC"
+      ],
+      "report": "docs/experiments/q08-shared-queue-faults.md",
+      "remaining": "Authorized native standalone correctness, numeric, stability and performance gates; no console operations allowed in this task.",
+      "title": "Explicit queue submission and fault state machine",
+      "priority": "P0",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "Q09",
+      "status": "implemented_offline_checked",
+      "branch": "experiment/q09-transactional-state",
+      "commits": [
+        "f3ed924"
+      ],
+      "checks": [
+        "9 actual setter/wait/cache-state cases",
+        "Failed programming never published",
+        "Release PS5 closure crosscompiled on PC"
+      ],
+      "report": "docs/experiments/q09-transactional-state.md",
+      "remaining": "Authorized native standalone correctness, numeric, stability and performance gates; no console operations allowed in this task.",
+      "title": "Transactional shared GPU-state programming",
+      "priority": "P0",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "Q10",
+      "status": "existing_point_reuse_retained_no_runtime_replacement_justified",
+      "branch": "review-next/q10-existing-timeline-reuse-validation",
+      "commits": [
+        "a560b9f",
+        "17f623d"
+      ],
+      "checks": [
+        "10000 warm cycles/324616 point reuses/64-point high-water",
+        "Zero warm allocation/init",
+        "Normal and UBSan",
+        "Real GC and full wait-before-signal remain unqualified"
+      ],
+      "report": "docs/experiments/q10-timeline-reuse.md",
+      "remaining": "Keep existing pooled timeline implementation; full real GC, scheduling, wait-before-signal and native semantics are unqualified.",
+      "title": "Timeline and wait-before-signal scheduling foundation",
+      "priority": "P3",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "Q11",
+      "status": "blocked_public_async_contract_inventoried",
+      "branch": "review-next/q11-public-async-contract",
+      "commits": [
+        "465a977"
+      ],
+      "checks": [
+        "10 public AGC declarations",
+        "One graphics-ring policy and GFX-only submission guard",
+        "No complete public async lifecycle/submission/visibility contract"
+      ],
+      "report": "docs/experiments/q11-public-async-contract.md",
+      "remaining": "Public compute-queue creation, submission, synchronization/visibility, address and teardown contracts are required before an optional backend can be implemented.",
+      "title": "Real asynchronous compute backend",
+      "priority": "P3",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "Q12",
+      "status": "implemented_offline_checked",
+      "branch": "review-next/q12-sequence-lifetime-proof",
+      "commits": [
+        "9d48cfc",
+        "7fe9d91"
+      ],
+      "checks": [
+        "500000 actual marker reference cases",
+        "500000 actual sequence admission cases",
+        "10 explicit wrap/stale/race/rejection cases",
+        "Historical idle mechanism preserved by context adaptation"
+      ],
+      "report": "docs/experiments/q12-sequence-lifetime-proof.md",
+      "remaining": "Authorized native standalone correctness, numeric, stability and performance gates; no console operations allowed in this task.",
+      "branches": [
+        "review-next/q12-sequence-lifetime-proof",
+        "fix/q12-idle-composition"
+      ],
+      "title": "Sequence, locking and shared-resource lifetime proof",
+      "priority": "P1",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "M01",
+      "status": "implemented_pc_checked",
+      "branch": "review-next/m01-faster-virtual-range-allocator",
+      "implementation_or_audit_commit": "84854f4e62403afdbe4008366d66f514a43d402c",
+      "patches": [
+        "0009-ps5-granule-word-search.patch"
+      ],
+      "actual_checks": {
+        "actual_function_oracle_operations": 512357,
+        "exhaustive_maps": 1022,
+        "boundary_cases": 44688,
+        "random_steps": 240000,
+        "categories_not_additive": true,
+        "ordinary_and_ubsan_pass": true,
+        "largest_observed_candidate_bitmap_accesses": 4096
+      },
+      "remaining_gate_or_boundary": "Native allocation/map behavior, real fragmentation, retained-memory accounting and end-to-end non-regression remain pending.",
+      "report": "docs/experiments/m01-granule-word-search.md",
+      "native_execution": false,
+      "achieved_native_speedup": null,
+      "evidence_ledger": "docs/experiments/memory-development-results.json",
+      "title": "Faster virtual-range allocator",
+      "priority": "P1",
+      "runtime_source_delta": true,
+      "native_speedup": null
+    },
+    {
+      "id": "M02",
+      "status": "implemented_narrow_internal_class_broader_pooling_conditional",
+      "branch": "review-next/q06-submission-memory-reuse",
+      "implementation_or_audit_commit": "1c78b4f",
+      "patches": [
+        "0012-ps5-bounded-submission-memory-reuse.patch"
+      ],
+      "actual_checks": {
+        "evidence_executor": "root Q06; report inspected, not rerun by memory lane",
+        "actual_claim_ownership_cases": 50000,
+        "actual_warm_dedicated_reuse_cycles": 10000,
+        "additional_warm_direct_allocations": 0,
+        "overlap_waits_control": 3,
+        "overlap_waits_candidate": 1,
+        "cleanup_failure_retained_allocations": 2,
+        "release_crosscompiled_units": 5
+      },
+      "remaining_gate_or_boundary": "One completed internal Direct block <=16 MiB per process only; external/imported/sparse/placed/replay BO caching and general small arenas remain excluded. Report retention outside BO counters; native pressure, benefit and non-regression pending.",
+      "report": "docs/experiments/m02-internal-direct-reuse.md",
+      "native_execution": false,
+      "achieved_native_speedup": null,
+      "audit_branch": "review-next/m02-internal-direct-reuse-contract",
+      "audit_commit": "dbacdf60059f58041a9228c3e8bb059d099abe39",
+      "evidence_ledger": "docs/experiments/memory-development-results.json",
+      "branches": [
+        "review-next/m02-internal-direct-reuse-contract",
+        "review-next/q06-submission-memory-reuse"
+      ],
+      "title": "Bounded Direct-memory reuse and small-allocation arenas",
+      "priority": "P2",
+      "runtime_source_delta": true,
+      "native_speedup": null
+    },
+    {
+      "id": "M03",
+      "status": "source_audit_retain_existing_global_wait",
+      "branch": "review-next/m03-per-bo-completion-disposition",
+      "implementation_or_audit_commit": "4c8fadb4d889df70177f4819dcd5178c14fc727c",
+      "patches": [],
+      "actual_checks": {
+        "normal_tree_bo_idle_callback_dispatches": 1,
+        "dispatches_outside_utrace": 0,
+        "source_revision": "1ba9874f478657ccf6da72ce55f0260164cc0bd0"
+      },
+      "remaining_gate_or_boundary": "No real hot consumer justifies universal last-use tracking; require complete primary/secondary/BDA lifetime accounting and a measured consumer before reopening.",
+      "report": "docs/experiments/m03-bo-wait-disposition.md",
+      "native_execution": false,
+      "achieved_native_speedup": null,
+      "evidence_ledger": "docs/experiments/memory-development-results.json",
+      "title": "Per-BO completion tracking where it is used",
+      "priority": "P3",
+      "runtime_source_delta": false,
+      "native_speedup": null
+    },
+    {
+      "id": "M04",
+      "status": "implemented_pc_checked",
+      "branch": "review-next/m04-transactional-unmap-free-and-quarantine",
+      "implementation_or_audit_commit": "3069a2a44386d0f5c93f16e7c832cd658db88d14",
+      "patches": [
+        "0010-ps5-transactional-memory-cleanup.patch"
+      ],
+      "actual_checks": {
+        "actual_cleanup_scenarios": 32,
+        "allocation_rollback_scenarios_included_in_total": 6,
+        "retained_cleanup_retry_checks": 4,
+        "failed_cleanup_retains_accounting": true,
+        "final_composition_release_crosscompiled_units": 6
+      },
+      "remaining_gate_or_boundary": "Native cleanup/alias/Direct-release semantics remain unqualified. Old adapters need checked cleanup symbols and capability; failed ownership stays until ordinary OS close.",
+      "report": "docs/experiments/m04-transactional-cleanup.md",
+      "native_execution": false,
+      "achieved_native_speedup": null,
+      "additional_verification_commit": "a96fee887e1fbc20fdc6390c73eb0c66ef4381d7",
+      "evidence_ledger": "docs/experiments/memory-development-results.json",
+      "branches": [
+        "review-next/m04-transactional-unmap-free-and-quarantine",
+        "review-next/m04-construction-rollback-checks"
+      ],
+      "title": "Transactional unmap/free and quarantine",
+      "priority": "P0",
+      "runtime_source_delta": true,
+      "native_speedup": null
+    },
+    {
+      "id": "M05",
+      "status": "implemented_pc_checked",
+      "branch": "review-next/m05-checked-sizes-alignments-and-submission-count",
+      "implementation_or_audit_commit": "ff3f524dae79e301fc227c139899b7f3ac68a0c7",
+      "patches": [
+        "0008-ps5-checked-memory-and-command-sizes.patch"
+      ],
+      "actual_checks": {
+        "actual_alignment_property_cases": 200000,
+        "boundary_cases": 21,
+        "invalid_growth_allocations": 0,
+        "preamble_and_unit_totals_widened": true,
+        "final_composition_release_crosscompiled_units": 6
+      },
+      "remaining_gate_or_boundary": "Compose widened counts and growth guards into Q04/Q05 without dropping them; native valid-boundary behavior remains pending.",
+      "report": "docs/experiments/m05-checked-sizes.md",
+      "native_execution": false,
+      "achieved_native_speedup": null,
+      "evidence_ledger": "docs/experiments/memory-development-results.json",
+      "title": "Checked sizes, alignments and submission counts",
+      "priority": "P0",
+      "runtime_source_delta": true,
+      "native_speedup": null
+    },
+    {
+      "id": "M06",
+      "status": "implemented_pc_checked",
+      "branch": "review-next/m06-unified-pool-heap-budget-accounting",
+      "implementation_or_audit_commit": "2f413fc260453c98694cd6d2e2a188a145085947",
+      "patches": [
+        "m06-ps5-single-pool-budget.patch"
+      ],
+      "actual_checks": {
+        "actual_apu_budget_layout_cases": 20000,
+        "control_double_count_reproduced": true,
+        "physical_driver_counted_once": true,
+        "advertised_heap_layout_unchanged": true,
+        "final_composition_release_crosscompiled_units": 6
+      },
+      "remaining_gate_or_boundary": "First fix preserves the existing visible logical-class assignment and both heap policies; native budget/client pressure compatibility and broader per-class attribution remain pending.",
+      "report": "docs/experiments/m06-single-pool-budget.md",
+      "native_execution": false,
+      "achieved_native_speedup": null,
+      "evidence_ledger": "docs/experiments/memory-development-results.json",
+      "title": "Unified-pool heap-budget accounting",
+      "priority": "P1",
+      "runtime_source_delta": true,
+      "native_speedup": null
+    },
+    {
+      "id": "M07",
+      "status": "existing_buffer_coalescing_credited_additional_coalescing_conditional",
+      "branch": "review-next/m07-sparse-coalescing-disposition",
+      "implementation_or_audit_commit": "f771110acbff303ff9943d0467b49e617cbdbe21",
+      "patches": [],
+      "actual_checks": {
+        "source_audit": true,
+        "existing_adjacent_buffer_bind_and_unbind_coalescing": true,
+        "opaque_image_binds_remain_per_bind": true,
+        "prior_binding_rollback_ledger": false
+      },
+      "remaining_gate_or_boundary": "Need an identified remaining sparse client/opportunity and transactional prior-map journal before adding coalescing; keep wait-before-bind and non-PRT shared-block semantics.",
+      "report": "docs/experiments/m07-sparse-binding-disposition.md",
+      "native_execution": false,
+      "achieved_native_speedup": null,
+      "evidence_ledger": "docs/experiments/memory-development-results.json",
+      "title": "Sparse-binding range coalescing",
+      "priority": "P3",
+      "runtime_source_delta": false,
+      "native_speedup": null
+    },
+    {
+      "id": "M08",
+      "status": "implemented_pc_checked",
+      "branch": "review-next/m08-imported-and-placed-mapping-ownership",
+      "implementation_or_audit_commit": "345ed8fdd26faefd6e9b0ca7f9514700a8cfe2d4",
+      "patches": [
+        "m08-ps5-imported-placed-ownership.patch"
+      ],
+      "actual_checks": {
+        "actual_mapping_scenarios": 19,
+        "metadata_failure_precedes_permission_change": true,
+        "imported_ownership_preserved": true,
+        "placed_gpu_va_unchanged": true,
+        "final_composition_release_crosscompiled_units": 6
+      },
+      "remaining_gate_or_boundary": "Native permission and alias behavior remain pending; lifetime checks do not qualify cache visibility. Imports do not transfer physical ownership or promise permission restoration.",
+      "report": "docs/experiments/m08-mapping-ownership.md",
+      "native_execution": false,
+      "achieved_native_speedup": null,
+      "evidence_ledger": "docs/experiments/memory-development-results.json",
+      "title": "Imported and placed mapping ownership contract",
+      "priority": "P2",
+      "runtime_source_delta": true,
+      "native_speedup": null
+    },
+    {
+      "id": "T01",
+      "status": "source_route_audit_thresholds_unchanged",
+      "branch": "review-next/t01-copy-fill-routing-audit",
+      "implementation_or_audit_commit": "772d68b330f966ece48b0766ccd39bae85a1774a",
+      "patches": [],
+      "actual_checks": {
+        "compute_buffer_threshold_bytes": 4096,
+        "inline_update_threshold_bytes": 1024,
+        "inactive_ps5_dgpu_pcie_override": true,
+        "exposed_ps5_sdma_transfer_route": false
+      },
+      "remaining_gate_or_boundary": "Need authorized size/alignment/flag crossover measurements including pipeline-first-use and upload cost; do not tune inactive desktop branches.",
+      "report": "docs/experiments/t01-copy-routing-audit.md",
+      "native_execution": false,
+      "achieved_native_speedup": null,
+      "evidence_ledger": "docs/experiments/memory-development-results.json",
+      "title": "PS5-specific copy/fill routing thresholds",
+      "priority": "P2",
+      "runtime_source_delta": false,
+      "native_speedup": null
+    },
+    {
+      "id": "T02",
+      "status": "source_visibility_matrix_conservative_actions_retained",
+      "branch": "review-next/t02-visibility-contract-audit",
+      "implementation_or_audit_commit": "bdd0d47b5efa55163dfdc4ea08a3bd403c5a0815",
+      "patches": [],
+      "actual_checks": {
+        "producer_consumer_matrix": true,
+        "command_marker_clock_zero_paths_mapped": true,
+        "mapped_range_api_noops_recorded": true,
+        "new_flush_removal_or_batching": false
+      },
+      "remaining_gate_or_boundary": "No redundant-range proof or target visibility corpus; preserve explicit flushes, coherent-memory contract, required completion actions and alias/import distinctions.",
+      "report": "docs/experiments/t02-visibility-contract-audit.md",
+      "native_execution": false,
+      "achieved_native_speedup": null,
+      "evidence_ledger": "docs/experiments/memory-development-results.json",
+      "title": "Explicit CPU/GPU visibility matrix and range batching",
+      "priority": "P1",
+      "runtime_source_delta": false,
+      "native_speedup": null
+    },
+    {
+      "id": "T03",
+      "status": "source_required_zero_audit_control_retained",
+      "branch": "review-next/t03-required-zero-initialization-audit",
+      "implementation_or_audit_commit": "f7f4b602909de7ab276b612b9156ac75b71e13b1",
+      "patches": [],
+      "actual_checks": {
+        "gtt_or_zero_vram_clear_and_flush_retained": true,
+        "shared_sparse_zero_block_distinguished": true,
+        "new_clean_state_cache": false
+      },
+      "remaining_gate_or_boundary": "Completion is not cleanliness. Keep required BO clearing; any internal command reuse must overwrite every submitted dword. Need byte/dirty coverage, failure, first-access and native readback before broader zero avoidance.",
+      "report": "docs/experiments/t03-zero-initialization-audit.md",
+      "native_execution": false,
+      "achieved_native_speedup": null,
+      "evidence_ledger": "docs/experiments/memory-development-results.json",
+      "title": "Required zero-initialization without redundant work",
+      "priority": "P2",
+      "runtime_source_delta": false,
+      "native_speedup": null
+    },
+    {
+      "id": "T04",
+      "status": "source_barrier_attribution_no_action_removed",
+      "branch": "review-next/t04-barrier-semantic-attribution-audit",
+      "implementation_or_audit_commit": "129d9ad577f4b7ba9d9046b67a87896a1cd31aa2",
+      "patches": [],
+      "actual_checks": {
+        "resource_dma_meta_submission_completion_boundaries_mapped": true,
+        "existing_flush_bitmask_merging_credited": true,
+        "barrier_or_cache_elimination": false
+      },
+      "remaining_gate_or_boundary": "No complete dependency/packet implication proof; preserve RAW/WAR/WAW, host, image, alias and multi-part ordering until justified and later natively qualified.",
+      "report": "docs/experiments/t04-barrier-semantics-audit.md",
+      "native_execution": false,
+      "achieved_native_speedup": null,
+      "evidence_ledger": "docs/experiments/memory-development-results.json",
+      "title": "Barrier and cache-action audit with semantic attribution",
+      "priority": "P2",
+      "runtime_source_delta": false,
+      "native_speedup": null
+    },
+    {
+      "id": "C01",
+      "status": "implemented_selectable_runtime_unqualified",
+      "branch": "experiment/c01-vector-half-select",
+      "commit": "9af4763",
+      "control": "mixed-fma scalar H1; control profile",
+      "patches": [
+        "0010-ps5-vector-half-select.patch"
+      ],
+      "defines": [
+        "RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1"
+      ],
+      "checks": [
+        "36 actual NIR structural cases",
+        "408 actual replacement-graph channel values",
+        "131072 host half encoding/condition cases",
+        "PS5 shader TU crosscompile"
+      ],
+      "artifacts": [
+        ".local/c01-vector-condition-final",
+        ".local/c01-cross"
+      ],
+      "report": "c01-vector-half-select.md",
+      "remaining": [
+        "Full-pipeline ISA/register/compile-cost comparison",
+        "Authorized native numeric and performance qualification"
+      ],
+      "evidence_ledger": "docs/experiments/compiler-offline-ledger-20261023.json",
+      "title": "Extend proven half-input conversion folding",
+      "priority": "P2",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "C02",
+      "status": "implemented_selectable_cost_alternative_runtime_unqualified",
+      "branch": "experiment/c02-bounded-late-licm",
+      "commit": "de11a60",
+      "control": "Existing late-licm H3; bounded filter is an alternative",
+      "patches": [
+        "0011-ps5-bounded-late-licm.patch"
+      ],
+      "defines": [
+        "RADV_PS5_EXPERIMENT_BOUNDED_LICM=1"
+      ],
+      "checks": [
+        "20 paired actual NIR LICM shape/idempotence cases",
+        "PS5 shader TU crosscompile"
+      ],
+      "artifacts": [
+        ".local/c02-bounded-nir",
+        ".local/c02-cross"
+      ],
+      "report": "c02-bounded-late-licm.md",
+      "remaining": [
+        "Full-pipeline invocation/cost/resource comparison",
+        "Authorized native numeric and performance qualification"
+      ],
+      "evidence_ledger": "docs/experiments/compiler-offline-ledger-20261023.json",
+      "title": "Pass placement and bounded invariant motion",
+      "priority": "P2",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "C03",
+      "status": "existing_occupancy_aware_scheduler_retained_no_override_justified",
+      "branch": "experiment/c03-aco-resource-corpus",
+      "commit": "cacbcc0",
+      "control": "Pinned ACO scheduler enabled/disabled in a CPU fixture",
+      "patches": [],
+      "defines": [],
+      "checks": [
+        "Actual ACO IR/live-variable/allocated-register validation",
+        "12 wave/pressure/scheduler arms encoded",
+        "No resource/code difference in the initial zero-spill corpus"
+      ],
+      "artifacts": [
+        ".local/host-aco",
+        ".local/c03-aco-corpus-5"
+      ],
+      "report": "c03-aco-resource-corpus.md",
+      "remaining": [
+        "A specific demonstrated scheduling problem is required before a cost-policy change"
+      ],
+      "evidence_ledger": "docs/experiments/compiler-offline-ledger-20261023.json",
+      "title": "PS5-aware ACO scheduling cost policy",
+      "priority": "P2",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "C04",
+      "status": "existing_per_shader_policy_retained_no_override_justified",
+      "branch": "experiment/c04-per-shader-policy-checks",
+      "commit": "f67a0a0",
+      "control": "Existing subgroup metadata and WGP exclusions",
+      "patches": [],
+      "defines": [],
+      "checks": [
+        "24 actual subgroup metadata cases",
+        "6 extracted WGP control-flow decisions with explicit LDS test adapter",
+        "Both-wave actual ACO resource corpus"
+      ],
+      "artifacts": [
+        ".local/c04-policy-final"
+      ],
+      "report": "c04-per-shader-policy.md",
+      "remaining": [
+        "No full chooser test is claimed; a reduced exploratory chooser fixture failed",
+        "No topology or universal wave winner established"
+      ],
+      "evidence_ledger": "docs/experiments/compiler-offline-ledger-20261023.json",
+      "title": "Per-shader wave and CU/WGP decisions",
+      "priority": "P2",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "C05",
+      "status": "existing_vectorization_retained_no_missing_rule_demonstrated",
+      "branch": "experiment/c05-vector-memory-corpus",
+      "commit": "0bc576c",
+      "control": "Actual NIR vectorizer with pinned AMD legality callback",
+      "patches": [],
+      "defines": [],
+      "checks": [
+        "5 aligned/misaligned/volatile/barrier/robust-tail shapes",
+        "Identical NIR access byte sets",
+        "Existing legal combinations observed"
+      ],
+      "artifacts": [
+        ".local/c05-memory-final2"
+      ],
+      "report": "c05-vector-memory-corpus.md",
+      "remaining": [
+        "A specific missed legal memory pattern is required before a new vectorization rule"
+      ],
+      "evidence_ledger": "docs/experiments/compiler-offline-ledger-20261023.json",
+      "title": "Legal vector-load and store formation",
+      "priority": "P2",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "C06",
+      "status": "existing_unpack_lowering_retained_no_new_rule_justified",
+      "branch": "experiment/c06-quantized-unpack-corpus",
+      "commit": "3d7b1c5",
+      "control": "Existing NIR integer unpack, conversion and floating scale",
+      "patches": [],
+      "defines": [],
+      "checks": [
+        "2 existing dynamic byte-extract combines",
+        "10752 actual NIR numeric cases",
+        "Signed/unsigned Q4/Q8 domains; normal/NaN/inf/signed-zero/denormal scales"
+      ],
+      "artifacts": [
+        ".local/c06-unpack"
+      ],
+      "report": "c06-quantized-unpack-corpus.md",
+      "remaining": [
+        "Whole quantization block formats and GPU floating behavior are unqualified",
+        "Accelerated dots remain excluded"
+      ],
+      "evidence_ledger": "docs/experiments/compiler-offline-ledger-20261023.json",
+      "title": "Quantized unpack and scale instruction combining",
+      "priority": "P2",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "C07",
+      "status": "existing_uniformity_and_memory_proof_retained",
+      "branch": "experiment/c07-uniform-memory-corpus",
+      "commit": "95c3ae2",
+      "control": "Actual NIR divergence with pinned AMD SMEM flagging",
+      "patches": [],
+      "defines": [],
+      "checks": [
+        "7 uniform/divergent/mutable/volatile/coherent/atomic/LLVM cases",
+        "Uniform mutable loads correctly remain off SMEM"
+      ],
+      "artifacts": [
+        ".local/c07-uniform-final"
+      ],
+      "report": "c07-uniform-memory-corpus.md",
+      "remaining": [
+        "No specific scalar-selection defect demonstrated; physical cache ordering is unqualified"
+      ],
+      "evidence_ledger": "docs/experiments/compiler-offline-ledger-20261023.json",
+      "title": "Uniform address and scalar-memory selection",
+      "priority": "P2",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "C08",
+      "status": "existing_subgroup_lowering_retained_no_lds_rewrite_justified",
+      "branch": "experiment/c08-subgroup-lane-corpus",
+      "commit": "80396ca",
+      "control": "Actual NIR relative-shuffle lowering",
+      "patches": [],
+      "defines": [],
+      "checks": [
+        "10 Wave32/64 shuffle shapes",
+        "648 defined active-lane values",
+        "0 shared-memory/barrier operations in the lowered fixture"
+      ],
+      "artifacts": [
+        ".local/c08-lanes"
+      ],
+      "report": "c08-subgroup-lane-corpus.md",
+      "remaining": [
+        "Inactive-source values are undefined and excluded",
+        "No physical LDS bank characterization or floating reduction reassociation"
+      ],
+      "evidence_ledger": "docs/experiments/compiler-offline-ledger-20261023.json",
+      "title": "Subgroup lowering and LDS-aware lane operations",
+      "priority": "P2",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "C09",
+      "status": "spill_resource_instrumentation_implemented_allocator_retained",
+      "branch": "experiment/c09-scratch-pressure-corpus",
+      "commit": "2bed5b7",
+      "control": "Pinned allocator, buffer-scratch ABI and scheduler",
+      "patches": [],
+      "defines": [],
+      "checks": [
+        "16 actual ACO arms pass IR/live-variable/RA/host encoding",
+        "Zero-spill controls and 65-spill forced-pressure cases",
+        "0 flat-scratch instructions"
+      ],
+      "artifacts": [
+        ".local/c09-scratch-final2",
+        "c09-aco-resource-results.json"
+      ],
+      "report": "c09-scratch-pressure-corpus.md",
+      "remaining": [
+        "No better recomputation/allocation heuristic demonstrated",
+        "Native scratch behavior and runtime performance remain unqualified"
+      ],
+      "evidence_ledger": "docs/experiments/compiler-offline-ledger-20261023.json",
+      "title": "Scratch and register-pressure reduction",
+      "priority": "P2",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "C10",
+      "status": "implemented-generator-and-second-stage-gate-offline-checked-native-pending",
+      "branches": [
+        "experiment/c10-profile-cache-identity",
+        "fix/c10-second-stage-identity-gate",
+        "fix/c10-semantic-second-stage-binding"
+      ],
+      "commits": [
+        "9bdb8f1",
+        "78592a5",
+        "37abef7"
+      ],
+      "patches": [
+        "0010-ps5-profile-cache-identity.patch (generated from each exact completed first-stage build)"
+      ],
+      "checks": {
+        "test_methods": 5,
+        "generated_shared_UUID_object_PS5_crosscompile_on_PC": "passed",
+        "semantic_identity_test_methods_normal_and_optimized": 12,
+        "complete_two_stage_semantic_binding": "passed for all three explicit development recipes"
+      },
+      "remaining": "Native UUID/cache compatibility remains unqualified; persistent caches stay disabled.",
+      "evidence_ledger": "docs/experiments/platform-development-offline-disposition.json",
+      "followup_integration_commits": [
+        "c09e3aa",
+        "0b98b38"
+      ],
+      "report": "docs/experiments/c10-profile-cache-identity.md",
+      "title": "Profile-derived shader and pipeline cache identity",
+      "priority": "P0",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "C11",
+      "status": "disabled-persistence-guard-implemented-activation-deferred",
+      "branches": [
+        "experiment/c11-disabled-persistence-guard"
+      ],
+      "commits": [
+        "a2d0c6e"
+      ],
+      "patches": [
+        "0011-ps5-keep-persistent-caches-disabled.patch"
+      ],
+      "checks": {
+        "test_methods_normal_and_optimized": 2,
+        "actual_PS5_crosscompile_on_PC": "passed"
+      },
+      "remaining": "No writer or compile thread pool added. Disk pointers stay null; serialized pipeline file read/write remains client-owned and needs an explicit disabled declaration. Activation needs separately authorized identity, corruption, storage, concurrency and matched cold-start gates.",
+      "evidence_ledger": "docs/experiments/platform-development-offline-disposition.json",
+      "report": "docs/experiments/c11-disabled-persistence-guard.md",
+      "title": "Qualified persistent cache and compile concurrency",
+      "priority": "P2",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "C12",
+      "status": "host_research_implemented_capabilities_unchanged",
+      "branch": "experiment/c12-host-opcode-matrix",
+      "commit": "d4f66c6",
+      "control": "Existing PS5 capability exclusions and retained unsigned-dot negative result",
+      "patches": [],
+      "defines": [],
+      "checks": [
+        "24 explicit gfx1013/gfx1030 assembly forms",
+        "13 host encoding/disassembly round trips",
+        "No hardware execution or feature enablement"
+      ],
+      "artifacts": [
+        ".local/c12-encoding",
+        "c12-host-opcode-results.json"
+      ],
+      "report": "c12-host-opcode-matrix.md",
+      "remaining": [
+        "Host encoding does not prove PS5 support",
+        "Fresh owner authorization and bounded hardware qualification would be required to change exclusions"
+      ],
+      "evidence_ledger": "docs/experiments/compiler-offline-ledger-20261023.json",
+      "title": "Instruction-by-instruction PS5 capability research",
+      "priority": "P3",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "V01",
+      "status": "submit-and-platform-observer-implemented-offline-checked-other-counters-opportunity-dependent",
+      "branches": [
+        "experiment/v01-opt-in-telemetry",
+        "fix/v01-checked-count-composition",
+        "fix/v01-planner-composition"
+      ],
+      "commits": [
+        "9b6f9c9",
+        "a770fd8"
+      ],
+      "patches": [
+        "0012-ps5-opt-in-submit-telemetry.patch"
+      ],
+      "checks": {
+        "actual_CPU_modes": 2,
+        "disabled_observer_clock_calls": 0,
+        "actual_default_PS5_crosscompile_on_PC": "passed",
+        "actual_opt_in_PS5_translation_units_crosscompiled_on_PC": 2
+      },
+      "optional_define": "RADV_PS5_EXPERIMENT_TELEMETRY=1",
+      "remaining": "Default builds omit the define. Opt-in aggregate observer is separate from timing cohorts; hardware busy/bandwidth remain null. Allocation/cache-line/lock/resource extensions need attributed call sites and the same disabled-path gate.",
+      "evidence_ledger": "docs/experiments/platform-development-offline-disposition.json",
+      "followup_integration_commits": [
+        "d2592ce",
+        "0b98b38"
+      ],
+      "report": "docs/experiments/v01-opt-in-telemetry.md",
+      "title": "Optional structured driver telemetry",
+      "priority": "P1",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "V02",
+      "status": "implemented-offline-checked-native-timing-validation-pending",
+      "branches": [
+        "experiment/v02-clock-lifetime-errors"
+      ],
+      "commits": [
+        "bbc4a22"
+      ],
+      "patches": [
+        "0013-ps5-clock-helper-lifetime-and-errors.patch"
+      ],
+      "checks": {
+        "actual_CPU_cases": 8,
+        "actual_PS5_crosscompile_on_PC": "passed"
+      },
+      "remaining": "Use in-stream operation timestamps. Calibration still submits and holds the lock. Native valid-bit/wrap/deviation/perturbation and error propagation tests need authorization; 10 ns counter ticks are not claimed accuracy.",
+      "evidence_ledger": "docs/experiments/platform-development-offline-disposition.json",
+      "report": "docs/experiments/v02-clock-lifetime-errors.md",
+      "title": "Non-intrusive timestamp and calibration semantics",
+      "priority": "P1",
+      "runtime_source_delta": true,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "V03",
+      "status": "corpus-and-runner-source-implemented-host-references-and-SPIRV-checked-native-link-and-run-pending",
+      "branches": [
+        "experiment/v03-independent-compute-corpus"
+      ],
+      "commits": [
+        "526db59"
+      ],
+      "patches": [],
+      "checks": {
+        "CPU_reference_cases_prepared": 13,
+        "GLSL_shaders_compiled_and_SPIRV_validated": 5,
+        "independent_reference_test_methods_normal_and_optimized": 4,
+        "runner_strict_C_syntax_check": "passed",
+        "runner_PS5_target_object_crosscompile_on_PC": "passed"
+      },
+      "remaining": "The standalone runner has not been linked into a PS5 title or executed. Future 15-pair cohorts require at least one-second batches and complete readbacks. Synthetic Q4 is not GGML Q4_0; historical LLM quality failures stay failed.",
+      "evidence_ledger": "docs/experiments/platform-development-offline-disposition.json",
+      "report": "docs/experiments/v03-independent-compute-corpus.md",
+      "title": "Workload-independent compiler and driver corpus",
+      "priority": "P1",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "X01",
+      "status": "research-only-public-contract-blocked",
+      "implementation": "No new native compute backend",
+      "reason": "The Vulkan winsys already submits PM4 through public native AGC service declarations. Direct compute queue ownership, initialization, hazards and coexistence cannot be inferred from a submission function or private Sony SDK.",
+      "admission": "Provide publicly usable queue/shader ABI, license provenance, ownership and synchronization model, host encoding/link fixtures, then separately authorize a bounded standalone A/B against the same SPIR-V-derived arithmetic.",
+      "evidence_ledger": "docs/experiments/platform-development-offline-disposition.json",
+      "branch": "review-next/x01-direct-native-agc-compute-comparison",
+      "commits": [
+        "73ee099ab56c22be27affb177ae0ccd83ca84c4b",
+        "786706cc518b842f79c6d4385cdacfd70a14bc1d"
+      ],
+      "report": "docs/experiments/x01-public-boundary.md",
+      "title": "Direct native AGC compute comparison",
+      "priority": "P3",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "X02",
+      "status": "research-only-missing-runtime-driver-contract",
+      "implementation": "No ROCm or HIP runtime port",
+      "reason": "The current native platform supplies neither Linux KFD/HSA agents and queues nor a qualified AMDGPU/HSA code-object loading and memory-fault contract. A GPU family resemblance does not provide those interfaces.",
+      "admission": "Establish publicly reusable code-object/compiler target, runtime queue and memory APIs, ABI licensing, CPU-only loader tests and a maintenance/performance budget before any console permission is requested. Reuse algorithm source through a supported Vulkan backend first.",
+      "evidence_ledger": "docs/experiments/platform-development-offline-disposition.json",
+      "branch": "review-next/x02-rocm-and-hip-runtime-portability",
+      "commits": [
+        "923a64272cd6675975762cad43c36630072d9603",
+        "d69836de08b7ab27e542cab9096e6f74fa821c12"
+      ],
+      "report": "docs/experiments/x02-public-boundary.md",
+      "title": "ROCm and HIP runtime portability",
+      "priority": "P3",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "X03",
+      "status": "research-only-alternative-toolchain-boundary",
+      "implementation": "No CUDA binary execution or compatibility runtime",
+      "reason": "HIP source translation does not supply missing PS5 HIP/HSA runtime semantics. CUDA native binaries target a different ISA, and a new compatibility stack has no demonstrated reuse or economic advantage over the existing shared Vulkan path.",
+      "admission": "Choose a bounded source-level kernel subset with usable licensing, translate to a supported backend, compare full numerical semantics and quantify engineering cost; runtime support must satisfy X02 before HIP execution can be claimed.",
+      "evidence_ledger": "docs/experiments/platform-development-offline-disposition.json",
+      "branch": "review-next/x03-cuda-compatibility-or-source-translation",
+      "commits": [
+        "f4c9e653240d18c5b1150fc5887e2e3daa6e20c0",
+        "34b64a39ad3fde7b6167da464ac52eed392b1eee"
+      ],
+      "report": "docs/experiments/x03-public-boundary.md",
+      "title": "CUDA compatibility or source translation",
+      "priority": "P3",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "X04",
+      "status": "research-only-separate-IO-platform-boundary",
+      "implementation": "No new SSD, decompressor or special-unit driver",
+      "reason": "No public native service contract in the inspected driver exposes PS5 storage/decompression hardware as a general matrix accelerator. Weight-loading gains would be IO/startup results and cannot be credited to warm GPU instruction throughput.",
+      "admission": "Identify a public licensed API, owned buffers, completion and coherency guarantees; prepare host IO failure/format fixtures and separately measure load and warm compute phases under later authorization.",
+      "evidence_ledger": "docs/experiments/platform-development-offline-disposition.json",
+      "branch": "review-next/x04-ssd-i-o-and-non-compute-special-hardware",
+      "commits": [
+        "9a1e36c038c4ae82c000b2430e10470cdf7f6128",
+        "f75983d5c897f5ee6edb692a735311564b714e60"
+      ],
+      "report": "docs/experiments/x04-public-boundary.md",
+      "title": "SSD I/O and non-compute special hardware",
+      "priority": "P3",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "X05",
+      "status": "client-owned-kernel-and-graph-scope",
+      "implementation": "No MOSS/LLM graph, attention, LoRA, ControlNet or KV-cache rewrite",
+      "reason": "Graph fusion, quantization layout, weight reuse and model-specific GPU kernels belong to clients; this task changes shared compiler/runtime mechanisms without a model-name selector.",
+      "admission": "A client session may optimize against the explicit driver profile with its own algorithm/quality oracle. Any shared compiler proposal must first show independent corpus benefit and non-regression.",
+      "evidence_ledger": "docs/experiments/platform-development-offline-disposition.json",
+      "branch": "review-next/x05-ai-kernel-and-application-opportunities-kept-",
+      "commits": [
+        "acb8b1033676fd0e803e575afb58c0c4cda1686a",
+        "cc9454d4229934eb982aff070eb83ba9463f1eb3"
+      ],
+      "report": "docs/experiments/x05-public-boundary.md",
+      "title": "AI kernel and application opportunities kept separate",
+      "priority": "P2",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    },
+    {
+      "id": "X06",
+      "status": "distributed-client-and-transport-scope",
+      "implementation": "No multi-console transport or distributed inference",
+      "reason": "A local Vulkan device does not expose another PS5 as coherent GPU memory. Distribution requires separately owned transport, scheduling, model partitioning and failure recovery.",
+      "admission": "Specify public transport and per-console ownership, transfer/compute overlap and failure semantics; validate a CPU transport model and cost model before any separately authorized multi-console program.",
+      "evidence_ledger": "docs/experiments/platform-development-offline-disposition.json",
+      "branch": "review-next/x06-multiple-ps5-inference-boundary",
+      "commits": [
+        "b3d978efbb6e1d94e20d7082a4dbb1efa4c29865",
+        "05eb47dc9ca1d042ddda3eb51d4040115461c477"
+      ],
+      "report": "docs/experiments/x06-public-boundary.md",
+      "title": "Multiple-PS5 inference boundary",
+      "priority": "P3",
+      "runtime_source_delta": false,
+      "native_execution": false,
+      "native_speedup": null
+    }
+  ]
+}

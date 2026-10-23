@@ -44,7 +44,7 @@ python -B -X utf8 driver/mesa/build_development_profile.py `
   --mesa-source <pinned-mesa> --compile-commands <native-compile-database> `
   --archive <pristine-generic-archive> --llvm-ar <matching-llvm-ar> `
   --dependency-report <captured-valid-ninja-dependencies> `
-  --profile offline-integrated-vector-h3 --out .local/offline-vector-h3
+  --profile offline-integrated-vector-h3 --out .local/vh1
 ```
 
 This runs manual PC cross-compilation and CPU validation only. It performs no
@@ -53,6 +53,10 @@ optional `--telemetry` selects a distinct identity and the explicit diagnostic
 define; it is absent by default. Local binaries, manifests and source overlays
 must remain private. The final coverage report records actual completed runs
 separately from these reproducible recipes.
+
+Keep the fresh output path short on Windows: nested atomic staging names and
+captured patch names can otherwise reach Git's path-length limit before
+compilation. Failed staging is retained; use another fresh output directory.
 
 Native admission remains a later, separately authorized stage: begin with the
 independent standalone corpus, exact artifacts, output/numeric comparisons and

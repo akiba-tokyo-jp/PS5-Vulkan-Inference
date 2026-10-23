@@ -16,6 +16,11 @@ are not rewritten as new evidence.
 - [Driver architecture review](ps5_driver_architecture_review.md): 51 source,
   hardware and historical-design candidates, including subsystem replacements,
   priorities, offline evidence, adoption and rollback criteria.
+- [Complete offline development coverage](experiments/driver-development-offline-coverage-20261023.md):
+  all 51 candidate dispositions, independent branches, source changes, PC evidence
+  and the unperformed native gate.
+- [Offline integration recipes](experiments/offline-development-integration.md):
+  selectable combined candidates, ABI 3, exact two-stage cache binding and rollback.
 - [AI specification](ps5_ai_gpu_optimization_spec.md): architecture, features,
   alternatives, proposals, estimates, benchmarks, and rollback.
 - [GPU hardware and instruction study](ps5_gpu_hardware_optimization.md): PS5

@@ -13,15 +13,34 @@ application/kernel tuning belongs to its own development work. See the
 [compiler results](../../docs/experiments/hardware-compiler-qualification.md) and
 [cumulative results](../../docs/experiments/hardware-cumulative-idle.md).
 
+## Offline architecture candidates
+
+The new candidates and all 51 audit dispositions are recorded in the
+[offline coverage report](../../docs/experiments/driver-development-offline-coverage-20261023.md).
+`build_development_profile.py` prepares explicit full runtime/compiler candidates
+from the pristine generic archive, checks the complete dependency closure and
+ABI 3 generic adapter, generates the profile cache identity, and verifies the
+exact second-stage semantic inputs. See the
+[integration recipes](../../docs/experiments/offline-development-integration.md).
+These candidates have no native qualification or default activation. Preserve
+disabled persistence and require matching source/object/ABI and relink provenance
+for every future application-native adapter. The legacy compiler-only builder
+below preserves client-native objects; that behavior is not sufficient for the
+new runtime/allocator ABI.
+
 ## Select a mechanism, not a model
 
 | Profile | Driver/compiler content |
 | --- | --- |
 | `control` | Completion-snapshot correctness prerequisite |
 | `mixed-fma` | Control plus H1 half-select conversion reduction |
+| `vector-fma` | Optional vector half-select candidate; native qualification pending |
 | `late-licm` | Control plus H3 conservative late LICM |
+| `bounded-late-licm` | Optional bounded LICM alternative to H3; native qualification pending |
 | `combined` | Control plus H1 followed by H3 |
 | `cumulative-idle` | Combined plus cached already-observed idle completion |
+| `cumulative-vector-licm-idle` | Vector half candidate plus historical H3 and idle |
+| `cumulative-vector-bounded-idle` | Vector half candidate plus bounded LICM replacing H3, and idle |
 
 `build_profile.py` applies the selected patches to pristine pinned sources and
 rebuilds only affected members using the supplied native compile database. It
@@ -81,8 +100,9 @@ qualified scope honestly. A hot-query gain is not universal inference speed.
 
 Persistent shader and pipeline caches must remain disabled before client
 backend initialization for the current profile builds. A cache-enabled release
-needs a distinct verified compiler/driver cache identity; it is not established
-by this single-member procedure. Match model/precision/cache conditions in a
+needs native qualification of a distinct compiler/driver cache identity; the
+historical compiler-only procedure does not provide it. The new offline recipe
+verifies identity inputs on PC without qualifying native cache reuse. Match model/precision/cache conditions in a
 comparison, but do not add model-specific behavior to the driver.
 
 Preserve client platform/allocator members and native GPU-visible allocation,
