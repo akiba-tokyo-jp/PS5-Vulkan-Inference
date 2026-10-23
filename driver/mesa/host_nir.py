@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Compile and run a focused CPU-only NIR fixture using existing host inputs."""
+import json
+from pathlib import Path
+import re
+import subprocess
+
+from build_checks import require
+from build_idle_marker import windows_argv
+
+
+def compile_and_run(host_build, out, source, headers=None, extra_objects=()):
+    """Read configured commands without invoking Ninja, a GPU, or a build graph."""
+    host_build, out = Path(host_build).resolve(), Path(out).resolve()
+    require(not out.exists(), 'Host fixture output must be a fresh directory')
+    out.mkdir(parents=True)
+    (out / 'test.c').write_text(source, encoding='utf-8')
+    for name, contents in (headers or {}).items():
+        require(Path(name).name == name, 'Fixture header must be a single file name')
+        (out / name).write_text(contents, encoding='utf-8')
+    entries = json.loads((host_build / 'compile_commands.json').read_text(encoding='utf-8'))
+    matching = [entry for entry in entries if entry['file'].endswith('nir_opt_phi_precision.c')]
+    require(len(matching) == 1, 'Expected one configured host NIR compile command')
+    entry = matching[0]
+    command = windows_argv(entry['command'])
+    for flag, path in [('-o', out / 'test.obj'), ('-MF', out / 'test.d'), ('-c', out / 'test.c')]:
+        require(flag in command, 'Missing configured compiler flag: ' + flag)
+        command[command.index(flag) + 1] = str(path)
+    command += ['-I' + str(out), '-UNDEBUG']
+    _run(command, entry['directory'], out / 'compile.private.log')
+    ninja = (host_build / 'build.ninja').read_text(encoding='utf-8')
+    block = re.search(r'^build src/compiler/clc/mesa_clc\.exe:.*(?:\n [^\n]*)*', ninja, re.M)
+    require(block is not None, 'Missing configured host link inputs')
+    arguments = re.search(r'^ LINK_ARGS = (.*)$', block[0], re.M)
+    require(arguments is not None, 'Missing host link arguments')
+    args = arguments[1].replace('$:', ':').replace('$$', '$')
+    link = [str(Path(command[0]).with_name('clang++.exe')), '-o', str(out / 'test.exe'),
+            str(out / 'test.obj'), *map(str, extra_objects), *windows_argv(args)]
+    _run(link, host_build, out / 'link.private.log')
+    result = _run([str(out / 'test.exe')], host_build, out / 'run.private.log')
+    (out / 'result.txt').write_bytes(result)
+    return result
+
+
+def _run(command, cwd, log):
+    process = subprocess.run(command, cwd=cwd, capture_output=True)
+    log.write_bytes(process.stdout + process.stderr)
+    require(process.returncode == 0,
+            str(log.name) + ': ' + (process.stdout + process.stderr).decode('utf-8', 'replace')[-5000:])
+    return process.stdout
+
+
+def extract_function(source, name):
+    text = Path(source).read_text(encoding='utf-8')
+    start = text.index('static bool\n' + name + '(')
+    end = text.index('\n#endif', start)
+    return text[start:end]

@@ -23,6 +23,8 @@ DEFINES = ['RADV_PS5_EXPERIMENT_FP16_SELECT=1', 'RADV_PS5_EXPERIMENT_LATE_LICM=1
 PROFILES = {
     'control': ([SNAPSHOT], []),
     'mixed-fma': ([SNAPSHOT, HALF], DEFINES[:1]),
+    'vector-fma': ([SNAPSHOT, '0010-ps5-vector-half-select.patch'],
+                   ['RADV_PS5_EXPERIMENT_FP16_VECTOR_SELECT=1']),
     'late-licm': ([SNAPSHOT, LICM], DEFINES[1:]),
     'combined': ([SNAPSHOT, COMBINED], DEFINES),
     'cumulative-idle': ([SNAPSHOT, IDLE, COMBINED], DEFINES),
