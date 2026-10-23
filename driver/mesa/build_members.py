@@ -12,6 +12,7 @@ import subprocess
 from build_checks import require,atomic_directory_output
 from build_idle_marker import ARCHIVE_SHA,PIN,ROOT,members,run,sha,windows_argv
 from build_plan import changed_paths,dependency_report,overlay_command,select_closure,source_entries
+from build_provenance import capture,prefix_maps
 
 
 def pinned_sources(source,paths):
@@ -72,7 +73,7 @@ def build(args):
     rebuild_all=getattr(args,'rebuild_all',False)
     if rebuild_all:
         require(set(mapped)==set(before),'Complete rebuild needs a source entry for every archive member')
-    selected=select_closure(mapped,paths,source,dependencies,rebuild_all)
+    selected=dict(sorted(select_closure(mapped,paths,source,dependencies,rebuild_all).items()))
     out.mkdir(parents=True)
     work=out/'source'
     source_hashes={}
@@ -106,6 +107,8 @@ def build(args):
         run(cmd[:2]+['--check']+cmd[2:],ROOT)
         run(cmd,ROOT)
     objects,commands,rebuilt=[],[],[]
+    dependency_paths=set().union(*(item['dependencies'] | {item['source']} for item in selected.values()))
+    dependency_snapshot={str(p):sha(p) for p in dependency_paths}
     for key,item in sorted(selected.items()):
         entry=item['entry']
         command=overlay_command(item['command'],entry['directory'],source,work)
@@ -126,6 +129,8 @@ def build(args):
         for define in args.define:
             require(re.fullmatch(r'RADV_PS5_EXPERIMENT_[A-Z0-9_]+=1',define),'Invalid experiment define')
             command.append('-D'+define)
+        sdk=Path(command[command.index('-isysroot')+1]) if '-isysroot' in command else None
+        command+=prefix_maps(source,work,args.compile_commands.parent,sdk)
         proc=subprocess.run(command,cwd=entry['directory'],capture_output=True)
         (out/(name+'.private.log')).write_bytes(proc.stdout+proc.stderr)
         require(proc.returncode==0,proc.stderr.decode('utf-8','replace')[-3500:])
@@ -144,6 +149,10 @@ def build(args):
     changed=[k for k in before if before[k]!=after[k]]
     require(set(changed)<=set(selected),'An unselected archive member changed')
     require(sha(args.archive)==expected,'Original archive changed during preparation')
+    require(dependency_snapshot=={str(p):sha(p) for p in dependency_paths},
+            'A compilation dependency changed during preparation')
+    provenance=capture(ROOT,source,work,args.compile_commands,selected,commands,patches,
+                       args.define,expected,getattr(args,'profile','custom'),args.llvm_ar)
     manifest=dict(schema='ps5-selected-mesa-members-v2',mesa_commit=PIN,
         base_archive_sha256=expected,archive_sha256=sha(archive),changed_members=changed,
         rebuilt_members=rebuilt,original_source_sha256=source_hashes,patched_paths=sorted(paths),
@@ -151,9 +160,11 @@ def build(args):
         dependency_closure_used=dependencies is not None,dependency_report_sha256=sha(report) if report else None,
         rebuild_all=rebuild_all,patches=[dict(name=p.name,sha256=sha(p)) for p in patches],
         experimental_defines=args.define,commands=commands,source_checkout_modified=False,
+        provenance=provenance,
         console_execution=False,CI=False)
     (out/'manifest.private.json').write_text(json.dumps(manifest,indent=2)+'\n')
-    print(json.dumps({k:v for k,v in manifest.items() if k not in ('commands','original_source_sha256')}))
+    print(json.dumps({k:v for k,v in manifest.items() if k not in (
+        'commands','original_source_sha256','provenance','external_source_dependencies_sha256')}))
 
 
 if __name__=='__main__':
