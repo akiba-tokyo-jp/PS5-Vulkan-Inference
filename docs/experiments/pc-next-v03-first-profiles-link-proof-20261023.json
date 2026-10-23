@@ -1,0 +1,173 @@
+{
+  "schema": "ps5-first-two-profiles-local-link-proof-v1",
+  "date": "2026-10-23",
+  "branch": "pc-next/v03-first-profiles-link-evidence",
+  "control_commit": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+  "upstream_mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+  "profile_count": 2,
+  "completed_fixture_profile_pairs": 4,
+  "profiles": [
+    {
+      "profile": "offline-integrated-control",
+      "fixture": "minimal",
+      "status": "completed_local_compile_link_package_and_static_inspection",
+      "private_manifest": ".local/v03-link-control-minimal-001/manifest.private.json",
+      "private_manifest_sha256": "16a5f75c7eafd1bc0ac2bbe982a46099fc21ece44a35783363e3e1277d5aa8e6",
+      "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+      "profile_manifest_sha256": "c6614ff8a02c19ca763b1496a6d764302c138b9967af5045b2bebc5ef7cd61ec",
+      "driver_archive_sha256": "2cc8e1e8959905c1c0af4ca54582dba3a5f3b89c55353562d87640b0c49bbc18",
+      "cache_identity_sha256": "56c18e49cbf33d81a87364a727fa3d5cb71ebc087c6447e6bc5200fdde13c1b3",
+      "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+      "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+      "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+      "link_validator_revision": "162df635c21c3459279e62a3410047e5e11ffe6d",
+      "named_source_sha256": {
+        "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+        "benchmarks/vulkan_minimal/main.c": "6e6f805c51f7685b9e5a7864930e3b4b85accb63cd752c7964215860bf166d0b",
+        "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172"
+      },
+      "artifact_sha256": {
+        "llvm-pie.elf": "452778ef94f8442b5d605c6290a18ed84aa7b658c3b6310eacabb8e469cc9efe",
+        "eboot.elf": "a76ef8c46fe932b2c23b1250bc6f8f7d6cd40acbe04e1b33de4f847476a05038",
+        "inspect.txt": "60cff3e587a5a2fbfff3b93a053184d7a2cc832cb928f193d9eefc07e1d21b7c",
+        "stage-manifest.json": "a2963d0165059e51d53671847775724994f4ba9b8584669fae36b2cb0b9b0fcf",
+        "title/PPSA99190/eboot.bin": "f6257694f2769372e799e9c2d8d1aa1d79fde0920a619bb481e6f1e7449608b1",
+        "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+      },
+      "free_C_bytes_before_resumed_start": null,
+      "session_exit_code": 0
+    },
+    {
+      "profile": "offline-integrated-control",
+      "fixture": "corpus",
+      "status": "completed_local_compile_link_package_and_static_inspection",
+      "private_manifest": ".local/v03-link-control-corpus-002/manifest.private.json",
+      "private_manifest_sha256": "257d7e7c3cd66ce0f6500c738d4588d5c88c44e0acfde1328739a097eb1552f1",
+      "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+      "profile_manifest_sha256": "c6614ff8a02c19ca763b1496a6d764302c138b9967af5045b2bebc5ef7cd61ec",
+      "driver_archive_sha256": "2cc8e1e8959905c1c0af4ca54582dba3a5f3b89c55353562d87640b0c49bbc18",
+      "cache_identity_sha256": "56c18e49cbf33d81a87364a727fa3d5cb71ebc087c6447e6bc5200fdde13c1b3",
+      "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+      "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+      "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+      "link_validator_revision": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+      "named_source_sha256": {
+        "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+        "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+        "driver/mesa/corpus/corpus_runner.c": "d5a46914820baea0bb2eb67dea242350435428a18d31aba626dd8d6bcb82554d",
+        "driver/mesa/standalone_corpus_native.c": "4b7697a9e942a3d7153c49e4dcf9fced948aab2e9108ed69c24cf42be9970027"
+      },
+      "artifact_sha256": {
+        "llvm-pie.elf": "0be2ebe793264d610ef3a63fdced1982ff8f642be5383a188d2dbd6181ff9718",
+        "eboot.elf": "6e003138d3783f56fb347bb346afaadf2c8596902d3b589b4298c2c25d33e5ec",
+        "inspect.txt": "46bf08614878785aa1205a44a0a8987d13940a315d8969ce3f688999e59f36c7",
+        "stage-manifest.json": "ce0b1f6e7e7c77b802455a60e1e3e3611ec50233afb5753e8add8c2aed038a2b",
+        "title/PPSA99190/eboot.bin": "f3d144e2a38d72ea8cff415fcb73373bf139d385268299d2a8a1ab0930fe7e2d",
+        "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+      },
+      "free_C_bytes_before_resumed_start": 7628288000,
+      "session_exit_code": 0
+    },
+    {
+      "profile": "offline-integrated-vector-h3",
+      "fixture": "minimal",
+      "status": "completed_local_compile_link_package_and_static_inspection",
+      "private_manifest": ".local/v03-link-vector-h3-minimal-002/manifest.private.json",
+      "private_manifest_sha256": "468ad32b6fd40eba746f1fcce02e9cd6f9351e229ed491645c28dbc1a0923c97",
+      "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+      "profile_manifest_sha256": "39e401a70ce4e86cd9e001f221a7f347aa38d35d18b9ef68ee51bafbf8b8d295",
+      "driver_archive_sha256": "427a915f26d89cf3a6b9346c2888dd759fb517f94efcbf5a3babf011253812c8",
+      "cache_identity_sha256": "200b637ba45b330f260eb6e40f4a677bb6f128bfc3a5a6227643315e393e6db9",
+      "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+      "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+      "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+      "link_validator_revision": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+      "named_source_sha256": {
+        "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+        "benchmarks/vulkan_minimal/main.c": "6e6f805c51f7685b9e5a7864930e3b4b85accb63cd752c7964215860bf166d0b",
+        "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172"
+      },
+      "artifact_sha256": {
+        "llvm-pie.elf": "98b99e856a4e16da8c2d581aec4f7097e6b8a7d6ff21615e77c48628309350a2",
+        "eboot.elf": "ddb7802a1983a9763833f6302a1a61c5b0fb1f55c2f361030f8c05e86a9cc730",
+        "inspect.txt": "11ed0106cd2b2d6bede24f9d8e8c6c665eb7dec3b9777d90624f618e8ce46005",
+        "stage-manifest.json": "d363d1988732027504b43a5bf08610415a1114826c6f032a51968db98a99379d",
+        "title/PPSA99190/eboot.bin": "320c5d236a660cf102fd0429aaa67435f6f8ff16cf3e518d1979234e213910ae",
+        "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+      },
+      "free_C_bytes_before_resumed_start": 7627538432,
+      "session_exit_code": 0
+    },
+    {
+      "profile": "offline-integrated-vector-h3",
+      "fixture": "corpus",
+      "status": "completed_local_compile_link_package_and_static_inspection",
+      "private_manifest": ".local/v03-link-vector-h3-corpus-001/manifest.private.json",
+      "private_manifest_sha256": "11a5c708180594882d00c8ae04fcd68fd3f93e0d491a2926eeaea0d6bf5ffdb2",
+      "driver_build_revision": "ba2fab8f0b0f5512e93ebf41dc81c6dcb7e0dba3",
+      "profile_manifest_sha256": "39e401a70ce4e86cd9e001f221a7f347aa38d35d18b9ef68ee51bafbf8b8d295",
+      "driver_archive_sha256": "427a915f26d89cf3a6b9346c2888dd759fb517f94efcbf5a3babf011253812c8",
+      "cache_identity_sha256": "200b637ba45b330f260eb6e40f4a677bb6f128bfc3a5a6227643315e393e6db9",
+      "compiler_semantic_identity": "ed242ea1aab0fa7d9fcc935e8f1782693f4bba81e84331977d91d41bed922455",
+      "generic_adapter_contract_sha256": "d7b0385150818e51dd7c9c43b119cfb7666941b8a1fa718df4383d065c2408fc",
+      "generic_adapter_object_sha256": "ad19571fddab2e41db84a2375362416bac7e32f3e44d73b224b75d7299ebe303",
+      "link_validator_revision": "17c07c9d9d78d8f9727361fedabd55dd525004c6",
+      "named_source_sha256": {
+        "benchmarks/vulkan_minimal/build.ps1": "c38a82b7b4df7b7c66ca0a40237f0cf34caa7a866e10cbbed316f98543bac7af",
+        "driver/mesa/build_standalone_artifact.py": "f01fd622efaf4ec49a6351c5854cadf3cf7d6892d7104a517f6e5e1b32599172",
+        "driver/mesa/corpus/corpus_runner.c": "d5a46914820baea0bb2eb67dea242350435428a18d31aba626dd8d6bcb82554d",
+        "driver/mesa/standalone_corpus_native.c": "4b7697a9e942a3d7153c49e4dcf9fced948aab2e9108ed69c24cf42be9970027"
+      },
+      "artifact_sha256": {
+        "llvm-pie.elf": "a1d0f36715055e26ec8c6d896d75f4afc0f8b3e5207de6ae18bef0c8a8ba225e",
+        "eboot.elf": "4eae7d043cac5d833a4d0d7c9a32441178971a41e8bc195396e7b2b67c93e9bd",
+        "inspect.txt": "f12255e05c255dbb149785c92b50f78a2b7277cf1a5eb18fa5c88606de837b96",
+        "stage-manifest.json": "58957857832dc7d7974dc5fe8c4edc305477ebcb0032fdde9fff7ba2423fffbc",
+        "title/PPSA99190/eboot.bin": "acc8be3dabc88d9263bde3e0c8ef392de05d866db797d35b32c019cf7de4f8a0",
+        "title/PPSA99190/sce_module/libc.prx": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"
+      },
+      "free_C_bytes_before_resumed_start": 7315693568,
+      "session_exit_code": 0
+    }
+  ],
+  "prior_failed_attempts": [
+    {
+      "private_directory": ".local/.v03-link-control-corpus-001.partial-5c4342b08bde45d08f911274f892c54a",
+      "status": "incomplete_not_published",
+      "cause": "Pinned public SDK isfinite qualified _Generic associations rejected by strict C11 Clang",
+      "resolution": "Native-entry-only compatibility fix 17c07c9; exact old/fixed target and IEEE-bit CPU regressions recorded separately",
+      "counted_as_pass": false
+    },
+    {
+      "private_directory": ".local/.v03-link-vector-h3-minimal-001.partial-93c0a98325264a1faf19bbcd12937edc",
+      "status": "incomplete_not_published",
+      "cause": "C: capacity exhaustion during ld.lld output",
+      "resolution": "Explicitly authorized closed generated aggregate cleanup, then fresh output002 with capacity guard",
+      "counted_as_pass": false
+    }
+  ],
+  "wrapper_gates": {
+    "exact_completed_profile_hash": true,
+    "actual_stage_archive_hashes": true,
+    "generic_ABI": 3,
+    "source_object_ELF_and_strong_symbols": true,
+    "two_stage_cache_binding": true,
+    "current_SDK_dependencies_match_driver": true,
+    "inputs_rechecked_at_publication": true,
+    "archive_member_count": 704,
+    "member_set_and_unique_adapter_checked": true,
+    "archive_member_order_checked_by_this_wrapper": false
+  },
+  "separate_root_artifact_and_order_postvalidation": "pending; this report does not replace it",
+  "later_two_profiles": "Not supplied yet and not included in these four completed pairs",
+  "native_execution": false,
+  "PS5_connections": 0,
+  "deployment": false,
+  "network": false,
+  "CI": false,
+  "application_modified": false,
+  "persistent_caches": "disabled",
+  "achieved_GPU_speedup": null,
+  "native_runtime_qualified": false,
+  "raw_binaries_and_absolute_host_paths": "Private .local artifacts only; not included in this report"
+}
