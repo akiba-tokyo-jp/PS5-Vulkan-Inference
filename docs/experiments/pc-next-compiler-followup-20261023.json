@@ -3,8 +3,8 @@
   "date": "2026-10-23",
   "base": "197d11e11c34ccb47d018455af71cdabd6c7c57f",
   "mesa_pin": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
-  "integration_branch": "pc-next/compiler-lane-integration",
-  "code_head": "7fae27fc7ccf0aaa474dae758c90c29a258ee002",
+  "integration_branch": "pc-next/compiler-lane-final-integration",
+  "code_head": "a3ffaf7f451ac14d8fcd3c4c7f8fc07c4949b1e9",
   "stacking": "Sequential stack; each named branch is retained at its independent verification commit. Branch controls are explicit in each entry. No branch is a native-qualified deployment.",
   "hash_scope": "checker_sources_sha256 hashes normalized Git blobs at code_head; checked_worktree_sources_sha256 hashes exact local working-tree bytes used for report handoff. Line endings may differ.",
   "supporting_tool_commit": {
@@ -18,7 +18,11 @@
     "four_profile_selections_valid": true,
     "three_existing_profiles_unchanged": true,
     "shared_runtime_patch_list_unchanged": true,
-    "all_candidate_branch_refs_match": true
+    "all_candidate_branch_refs_match": true,
+    "mandatory_constraint_fix_recorded": true,
+    "real_public_NIR_entry_recorded": true,
+    "superseded_C09_hashes_not_admissible": true,
+    "all_156_public_entry_output_files_rechecked": true
   },
   "candidates": [
     {
@@ -341,55 +345,128 @@
     {
       "id": "C09",
       "title": "Bounded recomputation before allocation",
-      "status": "bounded_opt_in_runtime_candidate_implemented_and_pc_verified",
+      "status": "corrected_opt_in_runtime_candidate_and_actual_public_NIR_entry_PC_verified",
       "branches": [
         {
           "ref": "pc-next/c09-bounded-recomputation",
           "commit": "f9714bd10dc0a182284b3ac1731f449258da724f",
           "control": "a6c323a55ca22df44891aecb6945713dc9ba10ad"
+        },
+        {
+          "ref": "pc-next/c09-preserve-operand-constraints",
+          "commit": "ae26f09cac27dcc330c76217bb51f6b2d77a47a3",
+          "control": "702dbf30fed914a684bf95192381c9751a5c49dc"
+        },
+        {
+          "ref": "pc-next/c09-nir-pipeline-integration",
+          "commit": "a3ffaf7f451ac14d8fcd3c4c7f8fc07c4949b1e9",
+          "control": "ae26f09cac27dcc330c76217bb51f6b2d77a47a3"
         }
       ],
       "commits": [
-        "f9714bd10dc0a182284b3ac1731f449258da724f"
+        "f9714bd10dc0a182284b3ac1731f449258da724f",
+        "ae26f09cac27dcc330c76217bb51f6b2d77a47a3",
+        "a3ffaf7f451ac14d8fcd3c4c7f8fc07c4949b1e9"
       ],
       "controls": [
-        "a6c323a55ca22df44891aecb6945713dc9ba10ad"
+        "a6c323a55ca22df44891aecb6945713dc9ba10ad",
+        "702dbf30fed914a684bf95192381c9751a5c49dc",
+        "ae26f09cac27dcc330c76217bb51f6b2d77a47a3"
       ],
-      "report": "docs/experiments/pc-next-c09-bounded-recompute.json",
+      "report": "docs/experiments/pc-next-c09-operand-constraints.json",
       "checks": {
-        "actual_aco_arms": 216,
-        "pre_post_cpu_graph_comparisons": 55296,
-        "candidate_comparisons": 144,
-        "changed_arms": 6,
-        "smaller_encoding_pairs": 6,
-        "larger_encoding_pairs": 0,
-        "fewer_spilled_vgpr_pairs": 6,
-        "diagnostic_broader_pressure_control": false,
-        "native_execution": false,
-        "invalid_define_combinations_rejected": 3
+        "corrected_actual_ACO": {
+          "actual_aco_arms": 288,
+          "pre_post_cpu_graph_comparisons": 73728,
+          "candidate_comparisons": 192,
+          "changed_arms": 6,
+          "smaller_encoding_pairs": 6,
+          "larger_encoding_pairs": 0,
+          "fewer_spilled_vgpr_pairs": 6,
+          "constrained_use_arms": 72,
+          "constrained_rewrites": 0,
+          "diagnostic_broader_pressure_control": false,
+          "native_execution": false
+        },
+        "corrected_python_optimized_ACO": {
+          "actual_aco_arms": 288,
+          "pre_post_cpu_graph_comparisons": 73728,
+          "candidate_comparisons": 192,
+          "changed_arms": 6,
+          "smaller_encoding_pairs": 6,
+          "larger_encoding_pairs": 0,
+          "fewer_spilled_vgpr_pairs": 6,
+          "constrained_use_arms": 72,
+          "constrained_rewrites": 0,
+          "diagnostic_broader_pressure_control": false,
+          "native_execution": false
+        },
+        "historical_216_resource_records_identical": true,
+        "historical_admission_negative_control": {
+          "returncode": 1,
+          "expected_rejection": true,
+          "reason": "historical unconstrained admission/operand replacement must fail constraint regressions"
+        },
+        "actual_public_NIR_entry": {
+          "actual_public_entry_arms": 156,
+          "unique_nir_shapes": 52,
+          "control_candidate_pairs": 52,
+          "observer_equivalence_pairs": 52,
+          "nir_cpu_numeric_comparisons_per_variant": 110848,
+          "transformed_values": 0,
+          "observer_hook_calls": 52,
+          "identical_encoding_and_ir_pairs": 52,
+          "identical_resources_pairs": 52,
+          "original_host_objects_unchanged": true,
+          "runtime_patch_sha256": "0c37d38250421aca783d35df662340258aeb12dd78364e87af40b71d9ec571a8",
+          "native_execution": false,
+          "total_repeated_cpu_nir_numeric_comparisons": 332544,
+          "actual_IR_live_RA_debug_validation": true,
+          "guard_observations": {
+            "below_or_equal_actual_vgpr_limit": 52,
+            "min_vgpr_demand": 32,
+            "max_vgpr_demand": 96,
+            "allocation_limits": [
+              256
+            ],
+            "block_counts": [
+              1
+            ]
+          },
+          "postrun_byte_size_and_hash_checks": 156
+        }
       },
       "executable_checks": [
-        "driver/mesa/check_aco_recompute.py"
+        "driver/mesa/check_aco_recompute.py",
+        "driver/mesa/check_c09_nir_pipeline.py"
       ],
       "checker_sources_sha256": {
-        "driver/mesa/check_aco_recompute.py": "6b0bf51f9588e026534f47ab7f08adf8f7d1b85b2b1d0fb30a7877b678c96157",
-        "driver/mesa/corpus/aco_recompute.cpp": "8bdedfc9e17030785f648dfe4c211e05567e7c916810c779b50a5cceb52a7feb",
-        "driver/mesa/corpus/bounded_recompute.h": "91e6a7e4054924f1e98a47ac2c97d85acb69918320444091c532974e4ef13b73",
-        "driver/mesa/prepare_recompute_patch.py": "d365cd49900884290dacfd6cb00339aaa3af32f881eaab53c2074023c1b998b5"
+        "driver/mesa/check_aco_recompute.py": "95b1dbcb8f447c22c388d84b7de39c278bb520b5980467fc5205a212ed434e22",
+        "driver/mesa/corpus/aco_recompute.cpp": "2b720f710cf3fcca46da0a36d8709b5604f9cf6c34f2fd1e47ada433b1f08375",
+        "driver/mesa/corpus/bounded_recompute.h": "ac934cfc465571ea3f9ce207d9b27ce441cf9565f70e72d970feb7196cee6ec7",
+        "driver/mesa/prepare_recompute_patch.py": "d365cd49900884290dacfd6cb00339aaa3af32f881eaab53c2074023c1b998b5",
+        "driver/mesa/check_c09_nir_pipeline.py": "76681a3fad05577432d80fe828e181dcfbb524a005caeef4fbe4203dae909f54",
+        "driver/mesa/corpus/nir_pipeline_capture.h": "a6e1fa74c3d073a6d62b06ef0c100db1e82db6566f72f1db272237f351236d00",
+        "driver/mesa/corpus/dynamic_quantized.cpp": "e3b8043566401d0aebb16c485e405cb5761f391a81f520407d9736b4c9f8b80d",
+        "driver/mesa/host_nir.py": "cb70bfdf0adf49ccf916332bb78610e4ebb465cee285bf4c99071087014f1f55"
       },
       "checked_worktree_sources_sha256": {
-        "driver/mesa/check_aco_recompute.py": "0ddda63cc481032720e5b3d6208f1ab2dda2ba96e39b94e2e19870a94996a407",
-        "driver/mesa/corpus/aco_recompute.cpp": "49609fb5e4428b8507cb1798e4748bc546e7df2957cc31bb74183741f3b80354",
-        "driver/mesa/corpus/bounded_recompute.h": "91e6a7e4054924f1e98a47ac2c97d85acb69918320444091c532974e4ef13b73",
-        "driver/mesa/prepare_recompute_patch.py": "d365cd49900884290dacfd6cb00339aaa3af32f881eaab53c2074023c1b998b5"
+        "driver/mesa/check_aco_recompute.py": "95b1dbcb8f447c22c388d84b7de39c278bb520b5980467fc5205a212ed434e22",
+        "driver/mesa/corpus/aco_recompute.cpp": "2b720f710cf3fcca46da0a36d8709b5604f9cf6c34f2fd1e47ada433b1f08375",
+        "driver/mesa/corpus/bounded_recompute.h": "ac934cfc465571ea3f9ce207d9b27ce441cf9565f70e72d970feb7196cee6ec7",
+        "driver/mesa/prepare_recompute_patch.py": "d365cd49900884290dacfd6cb00339aaa3af32f881eaab53c2074023c1b998b5",
+        "driver/mesa/check_c09_nir_pipeline.py": "76681a3fad05577432d80fe828e181dcfbb524a005caeef4fbe4203dae909f54",
+        "driver/mesa/corpus/nir_pipeline_capture.h": "a6e1fa74c3d073a6d62b06ef0c100db1e82db6566f72f1db272237f351236d00",
+        "driver/mesa/corpus/dynamic_quantized.cpp": "e3b8043566401d0aebb16c485e405cb5761f391a81f520407d9736b4c9f8b80d",
+        "driver/mesa/host_nir.py": "cb70bfdf0adf49ccf916332bb78610e4ebb465cee285bf4c99071087014f1f55"
       },
-      "actual_production_vs_model_scope": "Actual ACO production-phase candidate header, validators, allocator, scheduling, lowering and host encoding plus CPU bit/memory oracle; synthetic programs, not GPU execution or full production shader qualification. The exact helper is in an opt-in source patch; target TU crosscompiled.",
-      "disposition": "Adopt only as an explicit opt-in experiment under strict pressure/input-lifetime/use-count/format/block bounds. Reject the wider 128-pressure policy after two encoded-size regressions. No GPU speed claim.",
+      "actual_production_vs_model_scope": "Actual synthetic ACO high-pressure/resource pipeline plus actual aco_compile_shader public entry for52 finite NIR inputs. CPU graph/numeric oracles and encoded-byte/IR/resource comparisons execute onPC; GPU instructions are data only. This is not complete RADV SPIR-V/application coverage or native qualification.",
+      "disposition": "Opt-in only with the mandatory whole-program constrained-consumer guard and annotation-preserving setTemp. Reject the historical broad128 cost policy and setTemp-only allocator extension. Real public-entry NIR cases perform zero transformations naturally at demand32-96 versus limit256; no GPU speed claim.",
       "runtime_source_delta": true,
       "patches": [
         {
           "name": "pc-c09-bounded-recompute.patch",
-          "sha256": "04fbeec582c237f66dc2947e19b813b30ade0f44d018a444d158c54b6af01330"
+          "sha256": "0c37d38250421aca783d35df662340258aeb12dd78364e87af40b71d9ec571a8"
         }
       ],
       "defines": [
@@ -397,28 +474,28 @@
         "RADV_PS5_EXPERIMENT_RECOMPUTE_TWO_USES=1"
       ],
       "artifacts": [
-        ".local/pc-c09-production-phase",
-        ".local/pc-c09-production-phase-broader",
-        ".local/c09-target-two-uses-v2",
-        ".local/pc-c09-invalid-switches"
+        ".local/pc-c09-constraints-guarded",
+        ".local/pc-c09-constraints-guarded-O",
+        ".local/pc-c09-constraint-loss-negative",
+        ".local/c09-target-constraints-guarded",
+        ".local/pc-c09-nir-public-entry-6"
       ],
       "remaining_native_gates": [
-        "Root must build the complete final composed two-stage opt-in recipe after integration",
-        "Broader production shader coverage, conditional/divergent CFG, hardware shader semantics and performance are not established",
-        "PS5 execution requires fresh explicit owner authorization and a qualified adapter/runtime; no native test is authorized here"
+        "Final composed profile-build results are supplied separately by the integration owner; this lane does not substitute for them",
+        "Synthetic ACO and finite NIR are not complete RADV/application coverage; constrained allocation contexts remain rejected",
+        "Native instruction semantics, NaN/denorm/hazard behavior, real GPU correctness and performance remain unauthorized/unqualified"
       ],
       "target_crosscompile": {
-        "downstream_revision": "a6c323a55ca22df44891aecb6945713dc9ba10ad",
+        "downstream_revision": "702dbf30fed914a684bf95192381c9751a5c49dc",
         "downstream_tracked_dirty": true,
-        "downstream_diff_sha256": "57c9a326085803bd1f5ee66ab1127b71c807d68b6033a6f670f917bd535c6b81",
-        "source_input_identity_sha256": "73499d2212c720ded8b31ce78cdf73314c45ce7dfa351dba7e08a43efe460898",
+        "downstream_diff_sha256": "a5a45a8b442232a12a9ce8048cddbfc6a84fc1909078aa5b5638647b98a67797",
+        "source_input_identity_sha256": "038fa75387925b55425f179243f3a955be0cb74af5fa2321f07f3b3e20416aa2",
         "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
         "archiver_sha256": "e738388e0705179f88f4c3df22656b4cf7901e87bf378d5f7fda56be66c49db5",
-        "compile_database_sha256": "500350fbb44fa5a1c2b144dc91b663b1bfe146bcca0ac7e3e9714db0da538d11",
         "complete_dependency_inventory": true,
         "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
         "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
-        "archive_sha256": "627317a37a13d4f1bb24d84a781610f5d4f53d1be10b2c039ff4b2fe7eb89bca",
+        "archive_sha256": "555cf0003a9bd1c5768d9bd7e49116e735a16e62861f40af383dabc0913a340b",
         "changed_members": [
           [
             "aco_interface.cpp.o",
@@ -439,22 +516,19 @@
         "dependency_closure_passes": {
           "aco_interface.cpp.o#0": 1
         },
-        "dependency_report_sha256": "46b2d5f2f42cd35637880dc3c73817ab2ba06c4095cd576999f43928cdc083aa",
         "patches": [
           {
             "name": "pc-c09-bounded-recompute.patch",
-            "sha256": "04fbeec582c237f66dc2947e19b813b30ade0f44d018a444d158c54b6af01330"
+            "sha256": "0c37d38250421aca783d35df662340258aeb12dd78364e87af40b71d9ec571a8"
           }
         ],
         "experimental_defines": [
           "RADV_PS5_EXPERIMENT_BOUNDED_RECOMPUTE=1",
           "RADV_PS5_EXPERIMENT_RECOMPUTE_TWO_USES=1"
         ],
-        "manifest_sha256": "bdd1e71b72f9e547bd60b346c59e47a87b01aa333b93b2a4bda3e631c4802fdb",
-        "target_object_sha256": "8fa931b3c58b5057b1ff07a4f9b8d83ad24dd05a9c797d6a611f840bf6fde3bc",
-        "artifact": ".local/c09-target-two-uses-v2",
-        "scope": "One affected PS5-target compiler translation unit and 704-member archive layout; not the complete two-stage integrated profile build",
-        "source_revision_note": "Precommit tracked-dirty build at a6c323a55ca22df44891aecb6945713dc9ba10ad; the exact patch, source/header inputs, tools, commands and dirty diff hashes are retained in the private manifest. No claim that the later report commit was the compiled revision."
+        "manifest_sha256": "f783538f4f1b2db5a9e88bd00b039dba0947cd8bebd57dbfbe32ee15d5b8f8ff",
+        "object_sha256": "fb4bf71a8c8c4ee14b8b22ed51ca6859cf91e9bc1d62495c94508ec2098639d4",
+        "artifact": ".local/c09-target-constraints-guarded"
       },
       "profile": "offline-integrated-vector-h3-recompute",
       "rejected_broader_policy": {
@@ -545,7 +619,226 @@
         ],
         "reason": "A diagnostic 128-VGPR threshold admitted two 192-pressure two-use arms with 256 extra encoded bytes and no spill improvement. This wider policy is rejected and absent from the runtime patch."
       },
-      "production_hook_header_sha256": "91e6a7e4054924f1e98a47ac2c97d85acb69918320444091c532974e4ef13b73"
+      "production_hook_header_sha256": "ac934cfc465571ea3f9ce207d9b27ce441cf9565f70e72d970feb7196cee6ec7",
+      "historical_evidence": {
+        "id": "C09",
+        "title": "Bounded recomputation before allocation",
+        "status": "bounded_opt_in_runtime_candidate_implemented_and_pc_verified",
+        "branches": [
+          {
+            "ref": "pc-next/c09-bounded-recomputation",
+            "commit": "f9714bd10dc0a182284b3ac1731f449258da724f",
+            "control": "a6c323a55ca22df44891aecb6945713dc9ba10ad"
+          }
+        ],
+        "commits": [
+          "f9714bd10dc0a182284b3ac1731f449258da724f"
+        ],
+        "controls": [
+          "a6c323a55ca22df44891aecb6945713dc9ba10ad"
+        ],
+        "report": "docs/experiments/pc-next-c09-bounded-recompute.json",
+        "checks": {
+          "actual_aco_arms": 216,
+          "pre_post_cpu_graph_comparisons": 55296,
+          "candidate_comparisons": 144,
+          "changed_arms": 6,
+          "smaller_encoding_pairs": 6,
+          "larger_encoding_pairs": 0,
+          "fewer_spilled_vgpr_pairs": 6,
+          "diagnostic_broader_pressure_control": false,
+          "native_execution": false,
+          "invalid_define_combinations_rejected": 3
+        },
+        "executable_checks": [
+          "driver/mesa/check_aco_recompute.py"
+        ],
+        "checker_sources_sha256": {
+          "driver/mesa/check_aco_recompute.py": "6b0bf51f9588e026534f47ab7f08adf8f7d1b85b2b1d0fb30a7877b678c96157",
+          "driver/mesa/corpus/aco_recompute.cpp": "8bdedfc9e17030785f648dfe4c211e05567e7c916810c779b50a5cceb52a7feb",
+          "driver/mesa/corpus/bounded_recompute.h": "91e6a7e4054924f1e98a47ac2c97d85acb69918320444091c532974e4ef13b73",
+          "driver/mesa/prepare_recompute_patch.py": "d365cd49900884290dacfd6cb00339aaa3af32f881eaab53c2074023c1b998b5"
+        },
+        "checked_worktree_sources_sha256": {
+          "driver/mesa/check_aco_recompute.py": "0ddda63cc481032720e5b3d6208f1ab2dda2ba96e39b94e2e19870a94996a407",
+          "driver/mesa/corpus/aco_recompute.cpp": "49609fb5e4428b8507cb1798e4748bc546e7df2957cc31bb74183741f3b80354",
+          "driver/mesa/corpus/bounded_recompute.h": "91e6a7e4054924f1e98a47ac2c97d85acb69918320444091c532974e4ef13b73",
+          "driver/mesa/prepare_recompute_patch.py": "d365cd49900884290dacfd6cb00339aaa3af32f881eaab53c2074023c1b998b5"
+        },
+        "actual_production_vs_model_scope": "Actual ACO production-phase candidate header, validators, allocator, scheduling, lowering and host encoding plus CPU bit/memory oracle; synthetic programs, not GPU execution or full production shader qualification. The exact helper is in an opt-in source patch; target TU crosscompiled.",
+        "disposition": "Adopt only as an explicit opt-in experiment under strict pressure/input-lifetime/use-count/format/block bounds. Reject the wider 128-pressure policy after two encoded-size regressions. No GPU speed claim.",
+        "runtime_source_delta": true,
+        "patches": [
+          {
+            "name": "pc-c09-bounded-recompute.patch",
+            "sha256": "04fbeec582c237f66dc2947e19b813b30ade0f44d018a444d158c54b6af01330"
+          }
+        ],
+        "defines": [
+          "RADV_PS5_EXPERIMENT_BOUNDED_RECOMPUTE=1",
+          "RADV_PS5_EXPERIMENT_RECOMPUTE_TWO_USES=1"
+        ],
+        "artifacts": [
+          ".local/pc-c09-production-phase",
+          ".local/pc-c09-production-phase-broader",
+          ".local/c09-target-two-uses-v2",
+          ".local/pc-c09-invalid-switches"
+        ],
+        "remaining_native_gates": [
+          "Root must build the complete final composed two-stage opt-in recipe after integration",
+          "Broader production shader coverage, conditional/divergent CFG, hardware shader semantics and performance are not established",
+          "PS5 execution requires fresh explicit owner authorization and a qualified adapter/runtime; no native test is authorized here"
+        ],
+        "target_crosscompile": {
+          "downstream_revision": "a6c323a55ca22df44891aecb6945713dc9ba10ad",
+          "downstream_tracked_dirty": true,
+          "downstream_diff_sha256": "57c9a326085803bd1f5ee66ab1127b71c807d68b6033a6f670f917bd535c6b81",
+          "source_input_identity_sha256": "73499d2212c720ded8b31ce78cdf73314c45ce7dfa351dba7e08a43efe460898",
+          "compiler_sha256": "ee85bef2c733e24a26c22be3df94bd631cf9528a048fce91241c182a936737fe",
+          "archiver_sha256": "e738388e0705179f88f4c3df22656b4cf7901e87bf378d5f7fda56be66c49db5",
+          "compile_database_sha256": "500350fbb44fa5a1c2b144dc91b663b1bfe146bcca0ac7e3e9714db0da538d11",
+          "complete_dependency_inventory": true,
+          "mesa_commit": "1ba9874f478657ccf6da72ce55f0260164cc0bd0",
+          "base_archive_sha256": "149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa",
+          "archive_sha256": "627317a37a13d4f1bb24d84a781610f5d4f53d1be10b2c039ff4b2fe7eb89bca",
+          "changed_members": [
+            [
+              "aco_interface.cpp.o",
+              0
+            ]
+          ],
+          "rebuilt_members": [
+            [
+              "aco_interface.cpp.o",
+              0
+            ]
+          ],
+          "patched_paths": [
+            "src/amd/compiler/aco_interface.cpp",
+            "src/amd/compiler/aco_ps5_bounded_recompute.h"
+          ],
+          "fresh_compiler_dependencies": true,
+          "dependency_closure_passes": {
+            "aco_interface.cpp.o#0": 1
+          },
+          "dependency_report_sha256": "46b2d5f2f42cd35637880dc3c73817ab2ba06c4095cd576999f43928cdc083aa",
+          "patches": [
+            {
+              "name": "pc-c09-bounded-recompute.patch",
+              "sha256": "04fbeec582c237f66dc2947e19b813b30ade0f44d018a444d158c54b6af01330"
+            }
+          ],
+          "experimental_defines": [
+            "RADV_PS5_EXPERIMENT_BOUNDED_RECOMPUTE=1",
+            "RADV_PS5_EXPERIMENT_RECOMPUTE_TWO_USES=1"
+          ],
+          "manifest_sha256": "bdd1e71b72f9e547bd60b346c59e47a87b01aa333b93b2a4bda3e631c4802fdb",
+          "target_object_sha256": "8fa931b3c58b5057b1ff07a4f9b8d83ad24dd05a9c797d6a611f840bf6fde3bc",
+          "artifact": ".local/c09-target-two-uses-v2",
+          "scope": "One affected PS5-target compiler translation unit and 704-member archive layout; not the complete two-stage integrated profile build",
+          "source_revision_note": "Precommit tracked-dirty build at a6c323a55ca22df44891aecb6945713dc9ba10ad; the exact patch, source/header inputs, tools, commands and dirty diff hashes are retained in the private manifest. No claim that the later report commit was the compiled revision."
+        },
+        "profile": "offline-integrated-vector-h3-recompute",
+        "rejected_broader_policy": {
+          "summary": {
+            "actual_aco_arms": 216,
+            "pre_post_cpu_graph_comparisons": 55296,
+            "candidate_comparisons": 144,
+            "changed_arms": 12,
+            "smaller_encoding_pairs": 6,
+            "larger_encoding_pairs": 2,
+            "fewer_spilled_vgpr_pairs": 6,
+            "diagnostic_broader_pressure_control": true,
+            "native_execution": false
+          },
+          "regression_pairs": [
+            {
+              "control": {
+                "shape": 1,
+                "variant": 0,
+                "changed_values": 0,
+                "after_vgpr_demand": 256,
+                "wave": 32,
+                "pressure": 192,
+                "input_vgpr_demand": 256,
+                "vgprs": 208,
+                "sgprs": 108,
+                "spilled_vgprs": 0,
+                "scratch_bytes_per_wave": 0,
+                "waves": 4,
+                "code_bytes": 2820,
+                "buffer_ops": 0,
+                "waitcnt": 0
+              },
+              "candidate": {
+                "shape": 1,
+                "variant": 2,
+                "changed_values": 64,
+                "after_vgpr_demand": 144,
+                "wave": 32,
+                "pressure": 192,
+                "input_vgpr_demand": 256,
+                "vgprs": 144,
+                "sgprs": 108,
+                "spilled_vgprs": 0,
+                "scratch_bytes_per_wave": 0,
+                "waves": 7,
+                "code_bytes": 3076,
+                "buffer_ops": 0,
+                "waitcnt": 0
+              }
+            },
+            {
+              "control": {
+                "shape": 1,
+                "variant": 0,
+                "changed_values": 0,
+                "after_vgpr_demand": 256,
+                "wave": 64,
+                "pressure": 192,
+                "input_vgpr_demand": 256,
+                "vgprs": 200,
+                "sgprs": 108,
+                "spilled_vgprs": 0,
+                "scratch_bytes_per_wave": 0,
+                "waves": 2,
+                "code_bytes": 2820,
+                "buffer_ops": 0,
+                "waitcnt": 0
+              },
+              "candidate": {
+                "shape": 1,
+                "variant": 2,
+                "changed_values": 64,
+                "after_vgpr_demand": 168,
+                "wave": 64,
+                "pressure": 192,
+                "input_vgpr_demand": 256,
+                "vgprs": 168,
+                "sgprs": 108,
+                "spilled_vgprs": 0,
+                "scratch_bytes_per_wave": 0,
+                "waves": 3,
+                "code_bytes": 3076,
+                "buffer_ops": 0,
+                "waitcnt": 0
+              }
+            }
+          ],
+          "reason": "A diagnostic 128-VGPR threshold admitted two 192-pressure two-use arms with 256 extra encoded bytes and no spill improvement. This wider policy is rejected and absent from the runtime patch."
+        },
+        "production_hook_header_sha256": "91e6a7e4054924f1e98a47ac2c97d85acb69918320444091c532974e4ef13b73",
+        "admission_status": "Superseded: old04fb patch must not be admitted without the mandatory constraint correction"
+      },
+      "related_reports": [
+        "docs/experiments/pc-next-c09-bounded-recompute.json",
+        "docs/experiments/pc-next-c09-nir-pipeline-integration.json"
+      ],
+      "superseded_patch_sha256": [
+        "04fbeec582c237f66dc2947e19b813b30ade0f44d018a444d158c54b6af01330",
+        "32ec26a9d14b1c7b21e36d96ba5e517554c92184788494ec084a93d4bf273185"
+      ],
+      "superseded_patches_admissible": false
     },
     {
       "id": "C12",
@@ -622,5 +915,42 @@
     "application_changes": false,
     "default_profile_activation": false
   },
-  "interpretation": "New executable PC evidence is not proof that no further optimization exists. Only C09 adds runtime source, explicitly opt-in. Final composed profile builds belong to integration and are not claimed by this lane."
+  "interpretation": "New executable PC evidence is not proof that no further optimization exists. Only C09 adds runtime source, explicitly opt-in. Final composed profile builds belong to integration and are not claimed by this lane.",
+  "initial_ledger_commit": "702dbf30fed914a684bf95192381c9751a5c49dc",
+  "initial_code_head": "7fae27fc7ccf0aaa474dae758c90c29a258ee002",
+  "mandatory_followups": [
+    {
+      "ref": "pc-next/c09-preserve-operand-constraints",
+      "commit": "ae26f09cac27dcc330c76217bb51f6b2d77a47a3",
+      "control": "702dbf30fed914a684bf95192381c9751a5c49dc"
+    },
+    {
+      "ref": "pc-next/c09-nir-pipeline-integration",
+      "commit": "a3ffaf7f451ac14d8fcd3c4c7f8fc07c4949b1e9",
+      "control": "ae26f09cac27dcc330c76217bb51f6b2d77a47a3"
+    }
+  ],
+  "runtime_patch_admission": {
+    "name": "pc-c09-bounded-recompute.patch",
+    "sha256": "0c37d38250421aca783d35df662340258aeb12dd78364e87af40b71d9ec571a8",
+    "superseded_hashes": [
+      "04fbeec582c237f66dc2947e19b813b30ade0f44d018a444d158c54b6af01330",
+      "32ec26a9d14b1c7b21e36d96ba5e517554c92184788494ec084a93d4bf273185"
+    ],
+    "old_hashes_admissible": false,
+    "default_activation": false,
+    "qualified_scope": "Explicit opt-in PC experiment only; no native qualification"
+  },
+  "closed_generated_archive_cleanup": [
+    {
+      "path": ".local/c09-target-two-uses-v2/libvulkan_radeon.experimental.a",
+      "bytes": 273755278,
+      "sha256": "627317a37a13d4f1bb24d84a781610f5d4f53d1be10b2c039ff4b2fe7eb89bca",
+      "reason": "Explicitly authorized removal of CLOSED superseded pre-constraint C09 generated aggregate archive after disk exhaustion; source/object/manifest/dependency/log inputs retained for reconstruction",
+      "patch_sha256": "04fbeec582c237f66dc2947e19b813b30ade0f44d018a444d158c54b6af01330",
+      "immutable_baseline_and_corrected_archive_preserved": true,
+      "provenance_file": ".local/c09-target-two-uses-v2/archive-removal.private.json"
+    }
+  ],
+  "cleanup_note": "Integration separately removed the closed rejected setTemp-only aggregate archive; all source/object/manifest/log evidence remains. No original baseline, corrected target archive or active profile output was deleted."
 }
