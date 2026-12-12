@@ -100,6 +100,23 @@ See the [current cumulative report](experiments/hardware-cumulative-idle.md)
 and [client contract](driver_integration_contract.md). Source integration does
 not silently enable every profile or claim all tail/client gates passed.
 
+## Downstream LLM client observations (2026-12-12)
+
+The standalone `PS5-Qwen-Flash-Next` OpenAI-compatible HTTP/SSE server (Title
+`PPSA99191`, `qwen3.8-flash-next`, `n_ctx = 2048`) links qualified revision
+`872cc1264ad8ba5d6b888b092968fa5858a38c58` (`cumulative-idle` profile,
+persistent shader/pipeline caches disabled) and maintains **17/17** exact greedy
+token parity across its 17-request single-turn, 2-session multi-turn, and
+761-token long-prefill recovery suite. Two isolated driver rebuilds evaluated on
+that live HTTP workload after request-scoped GPU boundary coalescing — PS5
+winsys 32-pause spin polling + 50..200 us adaptive backoff + batch sync scan +
+2 MiB CS chunk reuse (`150,884.5 -> 151,349.0 ms`, `+464.6 ms`) and Mesa NIR
+vector half-select + ACO bounded two-use recompute (`150,884.5 -> 150,860.6 ms`,
+`-23.8 ms`) — preserved **17/17** parity but remained within measurement noise
+because each GGML split completes in <1.5 ms within the initial 20K-dword CS
+buffer and uses multi-block loops; neither was adopted, leaving `872cc126…` /
+`cumulative-idle` unchanged.
+
 ## Remaining qualifications
 
 Full CTS for these artifacts, larger production LLMs, model/context coverage
