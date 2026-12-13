@@ -174,6 +174,16 @@ validated back-to-back on top of `cumulative-gl2-mid-split`:
    (`+7.5%`)**, and **17-request suite total `122,706.39 -> 121,623.09 ms`
    (`-1,083.30 ms`)**.
 
+Combined in production on `PS5-Qwen-Flash-Next` (`main` baseline
+`c2_c6_wave64_router_qsa_pairs_primary_preadv`, pinning `PS5-Vulkan-Inference`
+`d03eaf7e66a2595517e17b1b7bbc02823625d8b0` / `cumulative-compute-gl2-cache` with
+Blake3 `RADV_PS5_PROFILE_CACHE_ID` isolation), warm restarts achieve **139/139
+(100%)** persistent pipeline-cache hits (`misses = 0`) and **17/17** exact
+greedy parity across the 17-request HTTP/SSE suite (`80,611.8 ms` with warm
+12-slot NVMe SSD prefix cache; `109,685.2 ms` cold SSD prefix; `30.22–34.16
+tok/s` Direct-RAM exact-prefix decode; `3,121.8 ms` / `14.598 tok/s` `R0_cold`
+first request; `28,202.2 ms` / `26.98 tok/s` 761-token `LP2` prefill).
+
 ## Remaining qualifications
 
 Full CTS for these artifacts, larger production LLMs, model/context coverage

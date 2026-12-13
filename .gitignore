@@ -4,6 +4,8 @@
 
 .local/
 .deps/
+vendor/PS5_Mesa/
+*.private.*
 .env
 __pycache__/
 *.pyc

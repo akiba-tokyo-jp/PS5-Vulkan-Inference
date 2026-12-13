@@ -1,86 +1,81 @@
 # Instructions for this downstream repository
 
-This repository is an unofficial derivative of
-[mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan). Read
-[UPSTREAM.md](UPSTREAM.md) for attribution. The task in the human prompt is the
-assignment; imported graphics roadmaps and old run logs are context.
-
-## Read order
-
-1. This file.
-2. [README.md](README.md) and [DOWNSTREAM.md](DOWNSTREAM.md).
-3. [docs/VULKAN_PROBE_PLAN.md](docs/VULKAN_PROBE_PLAN.md) for driver invariants.
-4. [docs/VULKAN_PROBE_ACTIVE.md](docs/VULKAN_PROBE_ACTIVE.md) for current status.
-5. The specific guide from [docs/README.md](docs/README.md) needed for the task.
-
-Historical upstream references identify their source commit. Do not start
-Dolphin, game, CTS, or deployment work merely because an imported page lists it.
-Use summaries and source references for status; do not read every historical
-log merely to answer whether a current gate passed.
-
-## Language and provenance
-
 Write project-authored documentation, diagrams, comments, user-facing program
-messages, and new commit/PR descriptions in English. Converse with the owner
-in their preferred language. Keep API names, measured values, source pins,
-legal notices, and immutable experimental baselines intact.
+messages, and new commit/PR descriptions in English. Converse with the owner in
+their preferred language. Keep API names, measured values, source pins, legal
+notices, and immutable experimental baselines intact.
 
-Credit upstream implementation and measurements explicitly. Distinguish source
-inspection, host checks, native execution, quality acceptance, and estimates.
-Preserve the failed LLM CPU-reference NRMSE gate and unresolved tail intervals.
-Exact GPU A/B equality is a driver-delta result, not broad model-quality proof.
-Selectable source integration does not imply universal default activation.
+## Current baseline and navigation
 
-## Branches and edits
+This repository is an unofficial downstream derivative of
+[mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan)
+(`f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed`) and
+[mihawk-99/PS5_Mesa](https://github.com/mihawk-99/PS5_Mesa)
+(`1ba9874f478657ccf6da72ce55f0260164cc0bd0`). Read [UPSTREAM.md](UPSTREAM.md)
+and [DOWNSTREAM.md](DOWNSTREAM.md) for attribution and layer boundaries.
 
-Use one branch per independent improvement and preserve its common control.
-Main integrates accepted selectable shared-driver source and maintained
-documentation. Keep each unqualified implementation and its control on an
-independent branch. Standalone driver benefit and non-regression determine
-source acceptance; unchanged MOSS generation time is not a veto. Keep source
-integration separate from default activation and full-client quality acceptance. Never rewrite published history or baseline tags.
-Check the existing worktree before editing and retain unrelated user changes.
+`main` integrates selectable shared PS5 Mesa/RADV driver profiles built via
+[`driver/mesa/build_profile.py`](driver/mesa/build_profile.py) against the
+[driver integration contract](docs/driver_integration_contract.md). The current
+full cumulative profile is **`cumulative-compute-gl2-cache`** (combining
+completion-snapshot correctness, sequence-checked idle completion, `H1`
+packed-half select, `H3` conservative late LICM, lightweight `BOTTOM_OF_PIPE_TS`
+completion `GCR` + mid-chain `GL2` retention, non-graphics compute queue
+CB/DB/EOP elision + barrier `GL2` retention, and opt-in Blake3
+`RADV_PS5_PROFILE_CACHE_ID`-isolated persistent `disk_cache` /
+`VkPipelineCache` UUIDs).
 
-Keep current results in the active status and qualification report, stable
-requirements in the specification, and raw immutable evidence in its original
-files. Historical source detail remains available at the imported commit.
-Do not silently alter old measurements to make a new candidate appear faster.
+Complete historical progression, statistical cohorts, and excluded trials live
+in [docs/VULKAN_PROBE_ACTIVE.md](docs/VULKAN_PROBE_ACTIVE.md),
+[docs/experiments/current-driver-revalidation.md](docs/experiments/current-driver-revalidation.md),
+and [docs/README.md](docs/README.md). Read
+[docs/VULKAN_PROBE_PLAN.md](docs/VULKAN_PROBE_PLAN.md) for driver invariants.
+Do not start Dolphin, game, CTS, or deployment work merely because an imported
+upstream page lists it.
 
-## CI prohibition
+## Evidence, branches, and edits
 
-GitHub Actions must remain disabled. Never dispatch a workflow, run `make ci`,
-or start any other CI. Manual, focused host builds/checks are permitted for the
-authorized task. Documentation changes need language/link/provenance checks,
-not GPU execution or application performance reruns.
+* Credit upstream implementation and measurements explicitly. Distinguish source
+  inspection, host checks, native execution, quality acceptance, and estimates.
+* Preserve the failed Small-LLM CPU-reference NRMSE gate (`1.159915% > 1%` / 5
+  of 6 expanded cases) and unresolved tail intervals. Exact GPU A/B equality is
+  a driver-delta result, not broad model-quality proof.
+* Keep one branch per independent experimental factor with an immutable common
+  control (`experiment/hw-*`, `fix/*`). Standalone driver benefit and bounded
+  non-regression determine source acceptance; unchanged MOSS whole-image time is
+  not a veto. Selectable source integration does not imply universal default
+  activation, and un-scoped persistent caches stay disabled whenever
+  `RADV_PS5_PROFILE_CACHE_ID` is unset.
+* Never rewrite published history or baseline tags (`ai-gpu-experiments-v1`),
+  and never silently alter old measurements to make a new candidate appear
+  faster. Check the existing worktree before editing and retain unrelated user
+  changes.
 
-Before a push, verify repository privacy, disabled Actions, and the outgoing
-files. Never publish raw prompts, credentials or credential hashes, addresses,
-model weights, runtime binaries, console dumps, proprietary SDK content, or
-ignored local files. Preserve third-party licenses and per-file SPDX notices.
+## CI prohibition and public-release hygiene
 
-## Authorized driver development
+GitHub Actions must remain disabled (`enabled: false`). Never dispatch a
+workflow, run `make ci`, or start any other CI. Manual, focused host checks are
+permitted for the authorized task; documentation edits need link/provenance
+checks rather than console GPU execution.
 
-The owner previously confirmed MOSS completion and authorized bounded shared
-Vulkan/RADV driver development and verification. That authorization does not
-make console operations necessary for unrelated documentation work. Start a
-new implementation test with a standalone, model-independent Vulkan fixture.
-Application-specific FFN/kernel tuning is a separate scope.
+Before every commit or push to this public repository, verify disabled Actions
+and inspect all outgoing files. Never publish raw prompts, credentials or
+credential hashes, LAN/console addresses, local workstation paths, model
+weights, runtime binaries, console dumps, proprietary SDK content, `*.private.*`
+artifacts, or ignored local files. Preserve third-party licenses and per-file
+SPDX notices.
 
-Require an idle GPU, one identified native title, exact expected artifacts,
-successful fences before resource reuse, and durable captured results. Never
-overlap GPU titles. Use normal registered-title launch and ordinary shutdown.
-Uncertain submit/wait completion retains the resource graph for normal OS close.
-Do not use Unix force-kill, ptrace, deliberate invalid PM4/hangs, manual GPU
-release/reset, firmware changes, system registration changes, or speculative
-automatic retries of ambiguous operations.
+## Native GPU verification invariants
 
-Preserve the original application artifact and settings. After testing, restore
-the original SELF, validate its numerical admission, owner identity and idle
-native/gateway state, and disclose a fresh lazy-load state when applicable.
-Keep host success separate from console success and completed tests separate
-from accepted optimizations.
+Start any authorized new driver test with a standalone, model-independent Vulkan
+fixture; application-specific FFN/kernel tuning belongs to the client. Require
+an idle GPU, one identified native title, exact expected artifacts, successful
+fences before resource reuse, and durable captured results. Never overlap GPU
+titles. Use normal registered-title launch and ordinary OS shutdown; uncertain
+submit/wait completion retains the resource graph until ordinary OS close. Do
+not use Unix force-kill, ptrace, deliberate invalid PM4/hangs, manual GPU
+release/reset, firmware/registration changes, or speculative automatic retries.
 
-## Work organization
-
-Complete the authorized task and report concrete results and limitations.
-Batch documentation edits and run checks appropriate to the change.
+After console testing, restore the original application SELF and settings,
+validate numerical admission, owner identity, and idle state, and disclose any
+fresh lazy-load state.

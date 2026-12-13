@@ -6,81 +6,130 @@
 
 ## English
 
-**An unofficial downstream derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan), focused on reusable PS5 Vulkan/RADV driver improvements for image generation and LLM inference.**
+Unofficial downstream derivative of [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan) (`f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed`) and [mihawk-99/PS5_Mesa](https://github.com/mihawk-99/PS5_Mesa) (Mesa 26.2.0 `1ba9874f478657ccf6da72ce55f0260164cc0bd0`), providing reusable **PS5 Vulkan / RADV** compiler, submission/completion, compute-barrier, and profile-scoped shader-cache mechanisms for native PS5 LLM inference and image generation.
 
-Upstream PS5 Vulkan drivers, hardware probes, native tooling, and graphics history originate from [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan) (`f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed`) and [mihawk-99/PS5_Mesa](https://github.com/mihawk-99/PS5_Mesa) (Mesa 26.2.0 `1ba9874f478657ccf6da72ce55f0260164cc0bd0`). Read [UPSTREAM.md](UPSTREAM.md) and [DOWNSTREAM.md](DOWNSTREAM.md) for attribution and scope. Native RADV is linked statically into each PS5 title; this private repository does not install a desktop driver, modify PS5 firmware, or claim Sony/AMD/upstream endorsement.
+Native RADV (`libvulkan_radeon.experimental.a`) is statically linked into each PS5 title. This repository does not install a desktop driver, modify PS5 firmware, distribute proprietary SDKs, runtime binaries, or model weights, or claim Sony, AMD, Khronos, Mesa, or upstream endorsement. Read [UPSTREAM.md](UPSTREAM.md), [DOWNSTREAM.md](DOWNSTREAM.md), and the [documentation index](docs/README.md).
 
 ```mermaid
 flowchart TD
-  A[Vulkan Client: MOSS / llama.cpp / GGML] --> B[Vulkan API]
+  A["Vulkan Client (llama.cpp / GGML / MOSS)"] --> B[Vulkan API]
   B --> C[Statically Linked PS5 RADV]
   D[SPIR-V Shaders] --> E[Mesa NIR & ACO]
   E --> C
-  C --> F[PS5 Winsys: Memory, Submit, Completion]
+  C --> F["PS5 Winsys (Memory, Submit, Completion)"]
   F --> G[PS5 AGC & Kernel Services]
   G --> H[PS5 Custom AMD GPU & Shared GDDR6]
 ```
 
-### Integrated Selectable Driver Profiles & Measured Effects
+### Current Driver Architecture (`cumulative-compute-gl2-cache`)
 
-Shared driver profiles are selected explicitly via [`driver/mesa/build_profile.py`](driver/mesa/build_profile.py) against the [driver integration contract](docs/driver_integration_contract.md) (un-scoped persistent shader/pipeline caches remain disabled by default unless a client pins `RADV_PS5_PROFILE_CACHE_ID` on `cumulative-compute-gl2-cache`):
+Shared driver profiles are built explicitly via [`driver/mesa/build_profile.py`](driver/mesa/build_profile.py) against the [driver integration contract](docs/driver_integration_contract.md), replacing only the targeted archive members (`8 / 704` on `cumulative-compute-gl2-cache`) while preserving client-native platform and allocator objects (`radv_device.c.o`, `radv_device_memory.c.o`, `radv_physical_device.c.o`) byte-for-byte:
 
-| Profile / Mechanism | Fixed 15-block 256x256 FP16->F32 GPU time (Wave32 / Wave64) | Matrix <=5% noninferiority | Key completion / generic result |
-| --- | ---: | ---: | --- |
-| `H1` (packed-half select before F32 widening) | **-12.824% / -14.254%** | 23/24 (1 inconclusive) | 1,048,576 half-encoding diagnostic outputs exact |
-| `H3` (conservative late LICM addressing) | **-8.002% / -12.743%** | 24/24 | Exact integer, copy, and reference GEMM readbacks |
-| `cumulative-idle` (`H1 + H3` + sequence-checked cached idle completion) | **-19.182% / -24.056%** (initial 5-pair: -19.28% / -23.08%) | 24/24 | Completed-fence hot query median **350.306 ns -> 31.585 ns** (**-90.953%**); 33/42 generic metrics noninferior, 9 inconclusive, 0 regressions >5% |
-| `cumulative-gl2-mid-split` (`cumulative-idle` + `BOTTOM_OF_PIPE_TS` `GCR=0x000/0x200` + mid-chain preamble `GL2` retention) | Inherits `H1 + H3` compiler profile | Inherits `cumulative-idle` | Live PS5 `qwen3.8-flash-next` 17-request suite **122,706.39 -> 122,247.01 ms** (**-459.38 ms**, **17/17** exact greedy parity; `D1` intermediate `122,367.63 ms`) |
-| `cumulative-compute-gl2` (`cumulative-gl2-mid-split` + non-graphics compute queue CB/DB EOP wait elision & barrier `GL2` retention) | Inherits `H1 + H3` compiler profile | Inherits `cumulative-idle` | Live PS5 `qwen3.8-flash-next` 17-request suite **122,706.39 -> 119,476.77 ms** (**-3,229.62 ms** vs `cumulative-idle`, **-2,770.24 ms** vs `D1B`, **17/17** rows faster & **17/17** exact parity; `R2`/`R4` exact decode **24.420 / 24.680 tok/s**, **+12.0% / +13.0%**) |
-| `cumulative-compute-gl2-cache` (`cumulative-compute-gl2` + Blake3 `RADV_PS5_PROFILE_CACHE_ID`-isolated `disk_cache` & `VkPipelineCache` UUID) | Inherits `H1 + H3` compiler profile | Inherits `cumulative-idle` | Standalone `D2` qualification: **157/157 (100%)** warm pipeline hits, **0** cross-profile hits, `R0_cold` TTFT **4,989.2 -> 4,180.8 ms (-808.4 ms / -16.2%)**, 17-request suite **122,706.39 -> 121,623.09 ms (-1,083.30 ms)**, **17/17** exact parity |
+* **Completion-Snapshot Correctness & Sequence-Checked Idle Fast Path** (`winsys_ps5_radv_ps5_winsys.c.o`): rechecks the submitted sequence around marker sampling (`5/24 -> 0/24` false completions in deterministic schedules) and short-circuits completed-fence queries when the sampled sequence is already observed idle.
+* **NIR/ACO Half-Select & Conservative Late LICM Compiler Passes** (`radv_shader.c.o`): folds packed-half selection before F32 widening (`H1`) and hoists conservative loop-invariant addressing (`H3`) while preserving F32 accumulation, subgroup contracts, and SPIR-V floating-point controls.
+* **Lightweight `BOTTOM_OF_PIPE_TS` Completion `GCR` & Mid-Chain `GL2` Retention** (`winsys_ps5_radv_ps5_cs.c.o`, `radv_queue.c.o`): retires unobserved submissions (`signal_count == 0`) with `GCR=0x000` and host-signaled submissions with `GCR=0x200` (`GL2_WB` without `GL2_INV`), omits redundant non-waiting `INV_ICACHE`, and retains shared 4 MiB `GL2` across consecutive unobserved mid-chain preambles (`INV_SCACHE | INV_VCACHE`).
+* **Non-Graphics Compute Queue CB/DB/EOP Elision & Barrier `GL2` Retention** (`radv_cmd_buffer.c.o`, `meta_radv_meta_buffer.c.o`): on non-graphics compute/transfer queues (`queue_family_index != 0` mapped onto `RADV_QUEUE_GENERAL`), omits unreachable 16-RB CB/DB metadata flushes, `PS_PARTIAL_FLUSH`, and `CACHE_FLUSH_AND_INV_TS_EVENT` DRAM EOP polling stalls, and retains shared `GL2` across GPU-internal buffer barriers while honoring `HOST_WRITE` (`INV_L2`), `HOST_READ` (`WB_L2`), and non-MEC `<4 KiB` `PKT3_WRITE_DATA` (`MEM_GRBM`).
+* **Blake3 Profile-Scoped Persistent Shader & Pipeline Cache** (`disk_cache.c.o`, `vk_pipeline_cache.c.o`): keeps persistent caches **disabled by default**, and when a qualified client explicitly sets `RADV_PS5_PROFILE_CACHE_ID`, derives a Blake3-isolated `disk_cache` `driver_id` and `VkPipelineCache` header UUID with lock-free atomic hit/miss/put telemetry (`radv_ps5_disk_cache_get_stats()`).
 
-Detailed statistical cohorts and intervals: [current driver revalidation](docs/experiments/current-driver-revalidation.md), [performance JSON](docs/experiments/current-driver-revalidation-performance.json), [cumulative report](docs/experiments/hardware-cumulative-idle.md), [compiler qualification](docs/experiments/hardware-compiler-qualification.md), and [submit/wait qualification](docs/experiments/submit-wait-qualification.md).
+Single-factor and intermediate profiles (`control`, `mixed-fma`, `late-licm`, `combined`, `cumulative-idle`, `cumulative-gl2-mid-split`, `cumulative-compute-gl2`) remain selectable in [`driver/mesa/build_profile.py`](driver/mesa/build_profile.py) for rollback and isolated A/B verification. Step-by-step progression, statistical cohorts, and excluded trials live in [current status](docs/VULKAN_PROBE_ACTIVE.md), [driver revalidation](docs/experiments/current-driver-revalidation.md), and the [experiment guide](docs/experiments/README.md).
 
-### Downstream Client Validation & Known Limits
+### Current Measured Results & Client Status
 
-* **MOSS Image**: 12/12 generated images bit-identical with zero warm pool growth; whole-image medians (`44.855207 s` control, `44.862632 s` H1, `44.839622 s` H3 vs `44.839066 s` existing) show no practical whole-image speedup.
-* **Small-LLM driver delta & CPU-reference gate**: 46,656,000 compared GPU output values (7,392,000 in the initial series) match 100% across driver profiles, and two 30-minute continuous-submission soaks (4,673,547+ submissions) passed with zero errors. However, **5 of 6 expanded LLM CPU-reference cases fail equally on both profiles** (initial NRMSE `1.159915% > 1%` limit).
-* **PS5 Qwen Flash Next (`qwen3.8-flash-next`, Title `PPSA99191`, `n_ctx = 2048`, 2026-12-12 .. 2026-12-13)**: validated selectable profiles `cumulative-gl2-mid-split`, `cumulative-compute-gl2`, and `cumulative-compute-gl2-cache` on the live 17-request HTTP/SSE suite (**17/17** exact greedy parity): `D1B` (`cumulative-gl2-mid-split`) reduced suite time `122,706.39 -> 122,247.01 ms` (`-459.38 ms`); `D3B2` (`cumulative-compute-gl2`) cut suite time to **`119,476.77 ms` (`-3,229.62 ms`)** across all 17/17 requests and lifted exact-prefix decode `R2`/`R4` to **`24.420 / 24.680 tok/s`** (`+12.0% / +13.0%`); and `D2` (`RADV_PS5_PROFILE_CACHE_ID`-isolated persistent shader/pipeline cache) achieved **157/157 (100%)** warm restart pipeline hits with **0** cross-profile collisions, cutting `R0_cold` first-request prefill/TTFT `4,989.2 -> 4,180.8 ms` (`-808.4 ms` / `-16.2%`) and standalone suite total `122,706.39 -> 121,623.09 ms` (`-1,083.30 ms`). Neutral/slower trials (`D3A` `122,304.95 ms`, `D3C` `119,668.38 ms`, earlier winsys backoff and NIR/ACO recompute trials) were excluded.
-* **Unqualified scopes**: microbenchmark or fence-query gains do not imply universal inference speedup, and selectable source integration does not change default activation. Un-scoped persistent caches remain disabled whenever `RADV_PS5_PROFILE_CACHE_ID` is unset; the interrupted 1,800-second repeated-lifecycle gate, unresolved tail intervals, and full Vulkan CTS remain unqualified.
+| Validation scope | Workload / cohort | Current measured result |
+| --- | --- | --- |
+| Standalone matrix compute (`H1 + H3` compiler profile) | 256x256 FP16->F32, 15 paired 4-profile blocks | **-19.182% (Wave32) / -24.056% (Wave64)** GPU time vs `control`; **24/24** matrix conditions <=5% noninferior; exact numeric & half-encoding readbacks |
+| Fence completion & generic Vulkan suite (`cumulative-idle`) | 15 alternating launch pairs + two 30-min submission soaks | Completed-fence hot query **350.306 ns -> 31.585 ns (-90.953%)**; **35/42** generic metrics <=5% noninferior, 7 inconclusive, **0** regressions >5%; **4,674,919+** soak submissions with **0** errors |
+| [PS5 Qwen Flash Next](https://github.com/akiba-tokyo-jp/PS5-Qwen-Flash-Next) (isolated driver delta) | `qwen3.8-flash-next`, `n_ctx = 2048`, 17-request HTTP/SSE suite | Compute `GL2`/EOP elision cut suite **-3,229.62 ms** (**+12.0% / +13.0%** exact-prefix decode); Blake3 profile cache hit **157/157 (100%)** on warm restart (**0** cross-profile hits, **-808.4 ms / -16.2%** `R0_cold` TTFT); **17/17** exact greedy parity |
+| [PS5 Qwen Flash Next](https://github.com/akiba-tokyo-jp/PS5-Qwen-Flash-Next) (current production pin) | Pinned `cumulative-compute-gl2-cache` + current Qwen Wave64/SLRU/SSD-prefix runtime | **139/139 (100%)** warm shader cache hits (`0` misses), **30.22–34.16 tok/s** Direct-RAM exact-prefix decode, **80,611.8 ms** (warm SSD) / **109,685.2 ms** (cold SSD) 17-request suite, **17/17** exact greedy parity |
+| Small-LLM regression & MOSS Image compatibility | 6 LLM pairs (15M / 1.1B) & 12 MOSS generations | **46,656,000 / 46,656,000** GPU A/B scalars exact across driver profiles (**5/6 CPU-reference NRMSE cases fail equally on both profiles**, initial `1.159915% > 1%`); MOSS **12/12** images bit-identical (`~44.84 s`, zero warm pool growth) |
 
-### Branches, Reproduction & License
+> **Qualification boundaries:** Isolated kernel or fence-query gains do not imply universal inference speedup, and selectable source integration does not change default runtime activation. Persistent shader/pipeline caches remain disabled whenever `RADV_PS5_PROFILE_CACHE_ID` is unset. The failed Small-LLM CPU-reference NRMSE gate, interrupted 1,800-second repeated-lifecycle gate, remaining inconclusive generic tail intervals, and full Vulkan CTS remain unqualified.
 
-* **Branches**: `main` integrates selectable shared-driver profiles, manual qualification tools, and maintained documentation ([active status](docs/VULKAN_PROBE_ACTIVE.md), [validation principles](docs/VULKAN_PROBE_PLAN.md), [hardware study](docs/ps5_gpu_hardware_optimization.md), [docs index](docs/README.md)). Isolated factor/control branches (`fix/ps5-completion-snapshot`, `experiment/ai-submit-wait-qualification`, `experiment/hw-validation`, `experiment/hw-mixed-fma`, `experiment/hw-q4-loads`, `experiment/hw-combined`, `experiment/hw-cumulative-idle`, etc.) are indexed in the [experiment guide](docs/experiments/README.md) and [integration ledger](docs/experiments/hardware-integration-ledger.md).
-* **Workflow & CI prohibition**: follow [getting started](docs/GETTING_STARTED.md) with pinned inputs, a single active native GPU owner, and restoration of the original SELF after console tests. **GitHub Actions and all CI (`make ci`) are strictly disabled and prohibited.**
-* **License**: inherited GPL-3.0-or-later notices apply alongside component-specific licenses (Mesa MIT patches, LGPL-2.1-or-later broker); see [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), and [UPSTREAM.md](UPSTREAM.md). No proprietary Sony SDK, console runtime binary, credential, model weight, or raw capture is distributed here.
+### Build, Host Checks & License
+
+Offline profile build (requires pinned `PS5_Mesa` `1ba9874f478657ccf6da72ce55f0260164cc0bd0`, pristine reference archive SHA-256 `149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa`, and client compile database; performs zero console/GPU access or CI — see [`driver/mesa/README.md`](driver/mesa/README.md)):
+
+```powershell
+python driver/mesa/build_profile.py `
+  --mesa-source $mesaSource `
+  --compile-commands $nativeCompileDatabase `
+  --archive $clientPristineArchive `
+  --original-reference $pinnedGenericReference `
+  --expected-base-sha256 $clientArchiveSha256 `
+  --llvm-ar $llvmAr `
+  --profile cumulative-compute-gl2-cache `
+  --out .local/profile-build
+```
+
+Offline host regression tests (Python 3.11+, zero console traffic; **GitHub Actions and all CI including `make ci` are strictly disabled and prohibited**):
+
+```powershell
+python -B -m unittest tests/test_driver_profiles.py tests/test_ai_experiment.py tests/test_vulkan_minimal_summary.py -v
+python -B -m unittest discover -s tools -p "test_*.py" -v
+```
+
+* [`driver/mesa/`](driver/mesa/) — Selectable RADV/NIR/ACO/cache patch series, `build_profile.py`, and host verification scripts
+* [`benchmarks/`](benchmarks/vulkan_minimal/README.md) & [`tests/`](tests/) — Minimal Vulkan, hardware-compiler, Small-LLM, and MOSS qualification fixtures plus offline contract tests
+* [`docs/`](docs/README.md) — [Integration contract](docs/driver_integration_contract.md), [active status](docs/VULKAN_PROBE_ACTIVE.md), [PS5 GPU hardware study](docs/ps5_gpu_hardware_optimization.md), [getting started](docs/GETTING_STARTED.md), and upstream references
+
+Inherited [GPL-3.0-or-later](LICENSE) terms apply alongside component-specific licenses (Mesa MIT patches, LGPL-2.1-or-later graphics broker, and third-party notices in [NOTICE.md](NOTICE.md) and [UPSTREAM.md](UPSTREAM.md)). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
 ## 日本語
 
-**[mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan) から派生した非公式ダウンストリームリポジトリであり、画像生成およびLLM推論向けの再利用可能な PS5 Vulkan / RADV ドライバ改善を扱います。**
+[mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan)（`f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed`）および [mihawk-99/PS5_Mesa](https://github.com/mihawk-99/PS5_Mesa)（Mesa 26.2.0 `1ba9874f478657ccf6da72ce55f0260164cc0bd0`）から派生した非公式ダウンストリームリポジトリであり、PS5ネイティブLLM推論および画像生成向けの再利用可能な **PS5 Vulkan / RADV** コンパイラ・Submit/完了同期・Computeバリア・プロファイル分離型シェーダキャッシュ機構を提供します。
 
-ベースとなるPS5 Vulkanドライバ・ハードウェアプローブ・ネイティブツール群は上流の [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan)（`f410e67a0241b3e8edcdbcd2a9b285dfc4a412ed`）および [mihawk-99/PS5_Mesa](https://github.com/mihawk-99/PS5_Mesa)（Mesa 26.2.0 `1ba9874f478657ccf6da72ce55f0260164cc0bd0`）に由来します（帰属と責務境界は [UPSTREAM.md](UPSTREAM.md)・[DOWNSTREAM.md](DOWNSTREAM.md) を参照）。RADVは各PS5タイトルへ静的リンクされる構成であり、PC用ドライバの導入やPS5ファームウェアの改変は行いません。
+ネイティブRADV（`libvulkan_radeon.experimental.a`）は各PS5タイトルへ静的リンクされます。本リポジトリはPC用ドライバの導入やPS5ファームウェアの改変を行わず、プロプライエタリSDK・実機バイナリ・モデル重み・認証情報も一切配布しません（帰属と責務境界は [UPSTREAM.md](UPSTREAM.md)・[DOWNSTREAM.md](DOWNSTREAM.md)・[ドキュメント索引](docs/README.md) を参照）。
 
-### 統合済み選択式ドライバプロファイルと単体実測効果
+### 現在の最新ドライバ構成（`cumulative-compute-gl2-cache`）
 
-共通ドライバプロファイルは [ドライバ統合契約](docs/driver_integration_contract.md) に基づき [`driver/mesa/build_profile.py`](driver/mesa/build_profile.py) で明示的に選択します（`cumulative-compute-gl2-cache` でクライアントが `RADV_PS5_PROFILE_CACHE_ID` を明示指定する場合を除き、永続シェーダ／パイプラインキャッシュはデフォルト無効維持）：
+共通ドライバプロファイルは [ドライバ統合契約](docs/driver_integration_contract.md) に基づき [`driver/mesa/build_profile.py`](driver/mesa/build_profile.py) で明示的にビルドします。クライアント固有のプラットフォーム／アロケータ部材（`radv_device.c.o`, `radv_device_memory.c.o`, `radv_physical_device.c.o`）をバイト単位で温存したまま、対象アーカイブ部材（`cumulative-compute-gl2-cache` では `704` 部材中 `8` 部材）のみを差し替えます：
 
-| プロファイル / 機構 | 固定15ブロック 256x256 FP16->F32 GPU時間短縮（Wave32 / Wave64） | 行列 <=5% 非劣性判定 | 完了同期・汎用検証結果 |
-| --- | ---: | ---: | --- |
-| `H1`（F32拡張前のpacked-half選択畳み込み） | **-12.824% / -14.254%** | 23/24（1件不確定） | 1,048,576個のhalfエンコード診断出力が完全一致 |
-| `H3`（保守的後期LICMアドレッシング） | **-8.002% / -12.743%** | 24/24 | 整数・コピー・参照GEMM読み戻しが完全一致 |
-| `cumulative-idle`（`H1 + H3` ＋ 順序再確認付きアイドル完了キャッシュ） | **-19.182% / -24.056%**（初回5組：-19.28% / -23.08%） | 24/24 | 完了済みフェンス問い合わせ相当中央値 **350.306 ns -> 31.585 ns**（**-90.953%**）、汎用42指標中33件非劣性・9件不確定・5%超悪化0件 |
-| `cumulative-gl2-mid-split`（`cumulative-idle` ＋ `BOTTOM_OF_PIPE_TS` `GCR=0x000/0x200` ＋ 中間Submitプリアンブル `GL2` 保持） | `H1 + H3` コンパイラ構成を継承 | `cumulative-idle` を継承 | PS5実機 `qwen3.8-flash-next` 17リクエスト総時間 **122,706.39 -> 122,247.01 ms**（**-459.38 ms**、**17/17** Greedy完全一致、中間段階 `D1` `122,367.63 ms`） |
-| `cumulative-compute-gl2`（`cumulative-gl2-mid-split` ＋ 非グラフィックスComputeキューCB/DB EOP待機省略＆バリア `GL2` 保持） | `H1 + H3` コンパイラ構成を継承 | `cumulative-idle` を継承 | PS5実機 `qwen3.8-flash-next` 17リクエスト総時間 **122,706.39 -> 119,476.77 ms**（`cumulative-idle` 比 **-3,229.62 ms**、`D1B` 比 **-2,770.24 ms**、**17/17** 全リクエスト高速化＆**17/17** 完全一致、`R2`/`R4` Exact Decode **24.420 / 24.680 tok/s**・**+12.0% / +13.0%**） |
-| `cumulative-compute-gl2-cache`（`cumulative-compute-gl2` ＋ Blake3 `RADV_PS5_PROFILE_CACHE_ID` 分離型 `disk_cache` & `VkPipelineCache` UUID） | `H1 + H3` コンパイラ構成を継承 | `cumulative-idle` を継承 | `D2` 単体認定：ウォーム再起動 **157/157（100%）** パイプラインヒット・異プロファイル衝突 **0件**、`R0_cold` 初回TTFT **4,989.2 -> 4,180.8 ms（-808.4 ms / -16.2%）**、17リクエスト総時間 **122,706.39 -> 121,623.09 ms（-1,083.30 ms）**、**17/17** 完全一致 |
+* **完了スナップショット整合性修正＆順序再確認付きアイドル完了高速経路**（`winsys_ps5_radv_ps5_winsys.c.o`）：マーカー読み取り前後のSubmit順序再検証により擬似完了（決定的スケジュール検証で `5/24 -> 0/24`）を解消し、確認済みアイドル順序に対する完了済みフェンス問い合わせを高速応答します。
+* **NIR/ACO Half選択畳み込み＆保守的後期LICMパス**（`radv_shader.c.o`）：F32アキュムレーション・Subgroup契約・SPIR-V浮動小数点制御を維持したまま、F32拡張前のpacked-half選択畳み込み（`H1`）および保守的ループ不変アドレスホイスト（`H3`）を適用します。
+* **軽量 `BOTTOM_OF_PIPE_TS` 完了 `GCR` ＆ 中間Submit間 `GL2` 保持**（`winsys_ps5_radv_ps5_cs.c.o`, `radv_queue.c.o`）：ホスト未監視Submit（`signal_count == 0`）を `GCR=0x000`、シグナル付きSubmitを `GCR=0x200`（`GL2_INV` なしの `GL2_WB`）で完了させ、待機なしプリアンブルの冗長な `INV_ICACHE` を省略するとともに、連続する中間Submitプリアンブル（`INV_SCACHE | INV_VCACHE`）間で共有4 MiB `GL2` を保持します。
+* **非グラフィックスComputeキューCB/DB/EOP待機省略＆バリア間 `GL2` 保持**（`radv_cmd_buffer.c.o`, `meta_radv_meta_buffer.c.o`）：非グラフィックスCompute/Transferキュー（`RADV_QUEUE_GENERAL` にマップされる `queue_family_index != 0`）において、到達不能な16-RB CB/DBメタデータフラッシュ・`PS_PARTIAL_FLUSH`・`CACHE_FLUSH_AND_INV_TS_EVENT` DRAMポーリング待機を省略し、`HOST_WRITE`（`INV_L2`）・`HOST_READ`（`WB_L2`）・`<4 KiB` `PKT3_WRITE_DATA`（`MEM_GRBM`）を厳守しつつGPU内部バッファバリア間で共有 `GL2` を維持します。
+* **Blake3 プロファイル分離型永続シェーダ／パイプラインキャッシュ**（`disk_cache.c.o`, `vk_pipeline_cache.c.o`）：永続キャッシュを **デフォルト無効** に維持した上で、クライアントが `RADV_PS5_PROFILE_CACHE_ID` を明示指定した場合のみBlake3で分離された `disk_cache` `driver_id` と `VkPipelineCache` ヘッダUUIDを導出し、ロックフリー統計（`radv_ps5_disk_cache_get_stats()`）を公開します。
 
-各検証の統計詳細：[現行ドライバ再検証](docs/experiments/current-driver-revalidation.md)・[性能JSON](docs/experiments/current-driver-revalidation-performance.json)・[累積プロファイル報告](docs/experiments/hardware-cumulative-idle.md)・[コンパイラ検証報告](docs/experiments/hardware-compiler-qualification.md)・[Submit/Wait検証報告](docs/experiments/submit-wait-qualification.md)。
+ロールバックおよび単一因子A/B検証用として中間プロファイル（`control`, `mixed-fma`, `late-licm`, `combined`, `cumulative-idle`, `cumulative-gl2-mid-split`, `cumulative-compute-gl2`）も [`driver/mesa/build_profile.py`](driver/mesa/build_profile.py) から選択可能です。段階別の検証経緯・統計区間・不採用試行の詳細は [現在のステータス](docs/VULKAN_PROBE_ACTIVE.md)・[現行ドライバ再検証](docs/experiments/current-driver-revalidation.md)・[実験ガイド](docs/experiments/README.md) を参照してください。
 
-### クライアント実機検証と既知の制約・未認定範囲
+### 現在の実測効果とクライアント検証状況
 
-* **MOSS Image**：生成画像12枚すべてが完全一致しメモリプール増大もゼロ。画像生成全体の中央値（制御 `44.855207 s`、H1 `44.862632 s`、H3 `44.839622 s` vs 既存 `44.839066 s`）に実用上の短縮はありません。
-* **小規模LLMドライバ差分とCPU参照ゲート**：46,656,000個のGPU出力値（初回シリーズ7,392,000個）がプロファイル間で100%一致し、30分連続サブミット耐久2本（計4,673,547回以上）もエラーゼロで完走しました。一方、**CPU参照NRMSEゲート（初回 `1.159915% > 1%` 上限、拡張6ケース中5ケース）は両プロファイル同等に不通過** です。
-* **PS5 Qwen Flash Next（`qwen3.8-flash-next`、Title `PPSA99191`、`n_ctx = 2048`、2026-12-12 .. 2026-12-13）**：スタンドアロンOpenAI互換HTTP/SSEサーバーの17リクエスト実機スイート上で選択式プロファイル `cumulative-gl2-mid-split`・`cumulative-compute-gl2`・`cumulative-compute-gl2-cache` を検証し、全段階で **17/17 Greedy完全一致** を確認しました。`D1B`（`cumulative-gl2-mid-split`）で総時間を `122,706.39 -> 122,247.01 ms`（`-459.38 ms`）、`D3B2`（`cumulative-compute-gl2`）で **`119,476.77 ms`（`-3,229.62 ms`、17/17全リクエスト高速化、Exact-prefix `R2`/`R4` `24.420 / 24.680 tok/s`）** へ短縮し、さらに `D2`（`RADV_PS5_PROFILE_CACHE_ID` によるプロファイル分離型永続シェーダ／パイプラインキャッシュ）単体でウォーム再起動時 **157/157（100%）** キャッシュヒット（異プロファイル誤ヒット0件）・初回 `R0_cold` TTFT **`4,989.2 -> 4,180.8 ms`（`-808.4 ms` / `-16.2%`）**・17リクエスト総時間 `122,706.39 -> 121,623.09 ms`（`-1,083.30 ms`）を達成しました。中立／減速だった試行（`D3A` `122,304.95 ms`、`D3C` `119,668.38 ms`、先行winsysバックオフおよびNIR/ACO再計算試行）はすべて除外しています。
-* **未認定範囲と注意事項**：単体カーネルやフェンス問い合わせの短縮は全推論ワークロードの高速化を保証するものではなく、選択式ソース統合はデフォルト有効化を意味しません。`RADV_PS5_PROFILE_CACHE_ID` 未指定時の無分離永続キャッシュは引き続き無効維持となり、中断された1,800秒反復ライフサイクルゲート、一部テールレイテンシ区間、およびフルVulkan CTSは未認定です。
+| 検証対象 | ワークロード / コホート | 現在の実測結果 |
+| --- | --- | --- |
+| 単体行列演算（`H1 + H3` コンパイラ構成） | 256x256 FP16->F32（15ブロック4プロファイル比較） | `control` 比 **-19.182%（Wave32）/ -24.056%（Wave64）** GPU時間短縮、全 **24/24** 行列条件で <=5% 非劣性、数値・half診断出力完全一致 |
+| フェンス完了同期＆汎用Vulkanスイート（`cumulative-idle`） | 交互15ペア起動 ＋ 30分連続Submit耐久×2本 | 完了済みフェンス問い合わせ中央値 **350.306 ns -> 31.585 ns（-90.953%）**、汎用42指標中 **35件** 非劣性・7件不確定・5%超悪化 **0件**、連続耐久 **4,674,919回超** エラー **0件** |
+| [PS5 Qwen Flash Next](https://github.com/akiba-tokyo-jp/PS5-Qwen-Flash-Next)（ドライバ単体差分） | `qwen3.8-flash-next`（`n_ctx = 2048`、17リクエストHTTP/SSE） | Compute `GL2`/EOP最適化で総時間 **-3,229.62 ms**（Exact Decode **+12.0% / +13.0%**）、Blake3分離キャッシュでウォーム再起動 **157/157（100%）** ヒット（異プロファイル衝突 **0件**・初回 `R0_cold` TTFT **-808.4 ms / -16.2%**）、**17/17** Greedy完全一致 |
+| [PS5 Qwen Flash Next](https://github.com/akiba-tokyo-jp/PS5-Qwen-Flash-Next)（現行本番ピン構成） | `cumulative-compute-gl2-cache` ＋ 現行Qwen Wave64/SLRU/SSD Prefixランタイム | ウォームシェーダキャッシュ **139/139（100%）** ヒット（ミス `0`）、Direct-RAM Exact-prefix Decode **30.22〜34.16 tok/s**、17リクエスト総時間 **80,611.8 ms**（SSDウォーム）/ **109,685.2 ms**（SSD空）、**17/17** 完全一致 |
+| 小規模LLM回帰＆MOSS Image互換性 | LLM 6ペア（15M / 1.1B）＆ MOSS画像生成12枚 | プロファイル間GPU出力 **46,656,000 / 46,656,000** 完全一致（**CPU参照NRMSEゲートは6ケース中5ケースで両プロファイル同等に不通過**、初回 `1.159915% > 1%`）、MOSS画像 **12/12枚** ビット完全一致（約 `44.84 s`・メモリプール増大ゼロ） |
 
-### ブランチ構成・再現手順・ライセンス
+> **認定範囲と制約に関する注記：** 単体カーネルやフェンス問い合わせの短縮は全推論ワークロードの高速化を保証するものではなく、選択式ソース統合はデフォルト有効化を意味しません。`RADV_PS5_PROFILE_CACHE_ID` 未指定時の永続シェーダ／パイプラインキャッシュは引き続き無効維持となり、小規模LLMのCPU参照NRMSEゲート、中断された1,800秒反復ライフサイクルゲート、一部汎用テール区間、およびフルVulkan CTSは未認定です。
 
-* **ブランチとドキュメント**：`main` は選択式共通ドライバ実装・手動検証ツール・技術仕様（[現在のステータス](docs/VULKAN_PROBE_ACTIVE.md)・[検証原則](docs/VULKAN_PROBE_PLAN.md)・[PS5 GPUハードウェア調査](docs/ps5_gpu_hardware_optimization.md)・[ドキュメント索引](docs/README.md)）を保持し、各実験因子と対照群は個別ブランチ（`fix/ps5-completion-snapshot`, `experiment/ai-submit-wait-qualification`, `experiment/hw-*` 等：[実験ガイド](docs/experiments/README.md)・[統合台帳](docs/experiments/hardware-integration-ledger.md)）に分離されています。
-* **運用ルール・CI禁止**：[導入手順](docs/GETTING_STARTED.md) に従い、入力リビジョン固定・単一ネイティブGPUオーナー・実機テスト後の元SELF復元を徹底してください。**GitHub ActionsおよびあらゆるCI（`make ci` 含む）の実行は禁止・無効化されています。**
-* **ライセンス**：上流継承の GPL-3.0-or-later に加え、各コンポーネントの個別ライセンス（Mesa由来MITパッチ、LGPL-2.1-or-later ブローカ等）が適用されます（[LICENSE](LICENSE)・[NOTICE.md](NOTICE.md)・[UPSTREAM.md](UPSTREAM.md)）。Sony製プロプライエタリSDK、実機バイナリ、認証情報、モデル重み、非公開生キャプチャは一切配布していません。
+### ビルド・ホスト検証・ライセンス
+
+オフラインプロファイルビルド（固定 `PS5_Mesa` `1ba9874f478657ccf6da72ce55f0260164cc0bd0`・基準アーカイブ SHA-256 `149ad31788c0c8bc78de971f0f95b931832f3db94eafda38b28bdf2aff1218fa`・コンパイルDBを入力とし、実機通信やCIは一切行いません。詳細は [`driver/mesa/README.md`](driver/mesa/README.md)）：
+
+```powershell
+python driver/mesa/build_profile.py `
+  --mesa-source $mesaSource `
+  --compile-commands $nativeCompileDatabase `
+  --archive $clientPristineArchive `
+  --original-reference $pinnedGenericReference `
+  --expected-base-sha256 $clientArchiveSha256 `
+  --llvm-ar $llvmAr `
+  --profile cumulative-compute-gl2-cache `
+  --out .local/profile-build
+```
+
+ホストPC単体で実行可能なオフライン回帰テスト（Python 3.11+、PS5実機通信なし。**GitHub Actionsおよび `make ci` を含むあらゆるCIの実行は厳禁・無効化されています**）：
+
+```powershell
+python -B -m unittest tests/test_driver_profiles.py tests/test_ai_experiment.py tests/test_vulkan_minimal_summary.py -v
+python -B -m unittest discover -s tools -p "test_*.py" -v
+```
+
+* [`driver/mesa/`](driver/mesa/) — 選択式 RADV/NIR/ACO/キャッシュパッチ群、`build_profile.py`、ホスト検証スクリプト
+* [`benchmarks/`](benchmarks/vulkan_minimal/README.md)・[`tests/`](tests/) — 最小Vulkan・コンパイラ・小規模LLM・MOSS検証フィクスチャおよびオフライン契約テスト
+* [`docs/`](docs/README.md) — [ドライバ統合契約](docs/driver_integration_contract.md)、[現在のステータス](docs/VULKAN_PROBE_ACTIVE.md)、[PS5 GPUハードウェア調査](docs/ps5_gpu_hardware_optimization.md)、[導入手順](docs/GETTING_STARTED.md)、上流継承資料
+* **ライセンス**：上流継承の [GPL-3.0-or-later](LICENSE) に加え、各コンポーネントの個別ライセンス（Mesa由来MITパッチ、LGPL-2.1-or-later グラフィックスブローカ等：[NOTICE.md](NOTICE.md)・[UPSTREAM.md](UPSTREAM.md)）が適用されます。コントリビューション規約は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。

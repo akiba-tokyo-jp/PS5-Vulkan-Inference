@@ -2,7 +2,7 @@
 
 This is the inference-driver derivative of
 [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan), with the source
-chain recorded in [UPSTREAM.md](UPSTREAM.md). `origin` denotes this private
+chain recorded in [UPSTREAM.md](UPSTREAM.md). `origin` denotes this downstream
 repository and `upstream` denotes the original PS5_Vulkan project.
 
 ## Responsibilities

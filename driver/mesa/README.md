@@ -17,11 +17,14 @@ application/kernel tuning belongs to its own development work. See the
 
 | Profile | Driver/compiler content |
 | --- | --- |
-| `control` | Completion-snapshot correctness prerequisite |
-| `mixed-fma` | Control plus H1 half-select conversion reduction |
-| `late-licm` | Control plus H3 conservative late LICM |
+| `control` | Completion-snapshot correctness prerequisite (`winsys_ps5_radv_ps5_winsys.c.o`) |
+| `mixed-fma` | Control plus H1 half-select conversion reduction (`radv_shader.c.o`) |
+| `late-licm` | Control plus H3 conservative late LICM (`radv_shader.c.o`) |
 | `combined` | Control plus H1 followed by H3 |
-| `cumulative-idle` | Combined plus cached already-observed idle completion |
+| `cumulative-idle` | Combined plus sequence-checked cached already-observed idle completion |
+| `cumulative-gl2-mid-split` | `cumulative-idle` plus lightweight `BOTTOM_OF_PIPE_TS` completion `GCR` (`0x000` / `0x200`), non-waiting `INV_ICACHE` elision, and mid-chain unobserved-submit `GL2` retention (`radv_queue.c.o`, `winsys_ps5_radv_ps5_cs.c.o`) |
+| `cumulative-compute-gl2` | `cumulative-gl2-mid-split` plus non-graphics compute queue CB/DB/EOP flush elision and GPU-internal buffer-barrier `GL2` retention (`meta_radv_meta_buffer.c.o`, `radv_cmd_buffer.c.o`) |
+| `cumulative-compute-gl2-cache` | `cumulative-compute-gl2` plus opt-in Blake3 `RADV_PS5_PROFILE_CACHE_ID`-isolated `disk_cache` and `VkPipelineCache` UUID derivation (`disk_cache.c.o`, `vk_pipeline_cache.c.o`) |
 
 `build_profile.py` applies the selected patches to pristine pinned sources and
 rebuilds only affected members using the supplied native compile database. It
@@ -41,7 +44,7 @@ python driver/mesa/build_profile.py `
   --original-reference $pinnedGenericReference `
   --expected-base-sha256 $clientArchiveSha256 `
   --llvm-ar $llvmAr `
-  --profile combined `
+  --profile cumulative-compute-gl2-cache `
   --out .local/profile-build-new
 ```
 
@@ -79,11 +82,15 @@ qualified scope honestly. A hot-query gain is not universal inference speed.
 
 ## Cache, lifetime and deployment contract
 
-Persistent shader and pipeline caches must remain disabled before client
-backend initialization for the current profile builds. A cache-enabled release
-needs a distinct verified compiler/driver cache identity; it is not established
-by this single-member procedure. Match model/precision/cache conditions in a
-comparison, but do not add model-specific behavior to the driver.
+Generic persistent shader and pipeline caches remain disabled by default before
+client backend initialization. Under `cumulative-compute-gl2-cache`, a qualified
+client may opt into persistent caching only by setting a non-empty
+`RADV_PS5_PROFILE_CACHE_ID` matching its locked compiler/driver profile digest
+before Vulkan device initialization, which derives a Blake3-isolated `disk_cache`
+`driver_id` and `VkPipelineCache` header UUID; without `RADV_PS5_PROFILE_CACHE_ID`,
+persistent caches stay disabled and create zero cache files. Match
+model/precision/cache conditions in a comparison, and never add model-specific
+behavior to the driver.
 
 Preserve client platform/allocator members and native GPU-visible allocation,
 shader/table windows, dependency/visibility barriers and successful completion
