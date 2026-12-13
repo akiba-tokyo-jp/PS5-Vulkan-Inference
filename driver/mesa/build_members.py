@@ -12,6 +12,9 @@ import subprocess
 from build_idle_marker import PIN, ROOT, members, run, sha, windows_argv
 
 
+ALLOWED_MESA_PREFIXES = ('src/amd/', 'src/util/', 'src/vulkan/runtime/')
+
+
 def build(args):
     source, out = args.mesa_source.resolve(), args.out.resolve()
     assert out.is_relative_to(ROOT) and out != ROOT and not out.exists()
@@ -24,7 +27,7 @@ def build(args):
         assert pairs and all(a == b for a, b in pairs)
         for a, _ in pairs:
             p = Path(a)
-            assert not p.is_absolute() and '..' not in p.parts and a.startswith('src/amd/')
+            assert not p.is_absolute() and '..' not in p.parts and a.startswith(ALLOWED_MESA_PREFIXES)
             paths.add(a)
     entries = json.loads(args.compile_commands.read_text(encoding='utf-8'))
     before = members(args.archive)

@@ -47,6 +47,7 @@ does not edit the vendor checkout, deploy or run the GPU.
 | `cumulative-idle` | Combined plus the previously measured cached idle-completion path |
 | `cumulative-gl2-mid-split` | `cumulative-idle` plus unobserved-submit `BOTTOM_OF_PIPE_TS` `GCR=0x000` / signaled `GCR=0x200` (`GL2_WB` without `GL2_INV`) completion markers, non-waiting initial preamble `INV_ICACHE` elision, and mid-chain unobserved-submit `GL2` retention (`INV_SCACHE \| INV_VCACHE` without `INV_L2`) |
 | `cumulative-compute-gl2` | `cumulative-gl2-mid-split` plus non-graphics compute queue (`queue_family_index != 0` when `num_compute_queues_on_gfx > 0` and `ip[AMD_IP_COMPUTE].num_queues == 0`) CB/DB metadata + `CACHE_FLUSH_AND_INV_TS_EVENT` DRAM EOP poll elision and shared `GL2` retention across GPU-internal buffer barriers (honoring `HOST_WRITE` `INV_L2`, `HOST_READ` `WB_L2`, and non-MEC `<4 KiB` `PKT3_WRITE_DATA` `MEM_GRBM` fencing) |
+| `cumulative-compute-gl2-cache` | `cumulative-compute-gl2` plus opt-in Blake3 profile-isolated persistent `disk_cache` `driver_id` and `VkPipelineCache` header UUID derivation (`RADV_PS5_PROFILE_CACHE_ID`) and atomic hit/miss/put telemetry (`radv_ps5_disk_cache_get_stats()`) |
 
 Availability is not qualification. The current [driver report](experiments/hardware-compiler-qualification.md),
 [cumulative report](experiments/hardware-cumulative-idle.md) and
@@ -95,12 +96,17 @@ CPU/GPU visibility operation or fence because a benchmark was faster.
 
 ## Cache and runtime contract
 
-The current single-member experimental builds require persistent shader and
-pipeline caches to be disabled before backend initialization. Fresh cache-enabled
-release qualification needs a distinct verified driver/compiler cache identity;
-the profile manifest records that it is not established here. Never reuse an
-old cache across different compiler/profile binaries as a performance shortcut.
-Keep live-pipeline warm timing separate from process-cold and weight-load time.
+Generic persistent shader and pipeline caches remain disabled by default before
+backend initialization, because un-scoped builds share Mesa's base compiler UUID.
+`cumulative-compute-gl2-cache` (`profile_scoped_cache_isolation_supported: true`)
+adds opt-in Blake3 derivation of both `disk_cache`'s 32-hex `driver_id`
+(`"radv-ps5-profile-v1:"`) and `VkPipelineCache`'s 16-byte header UUID
+(`"vk-ps5-pc-uuid-v1:"`) whenever a qualified client explicitly sets a non-empty
+`RADV_PS5_PROFILE_CACHE_ID` matching its locked compiler/driver profile digest
+before Vulkan device initialization. Without `RADV_PS5_PROFILE_CACHE_ID`, caches
+must remain disabled. Never reuse an old cache across different compiler/profile
+binaries as a performance shortcut. Keep live-pipeline warm timing separate from
+process-cold and weight-load time.
 
 Keep test-output filesystem capacity separate from GPU/Direct capacity. The
 small LLM fixture saves 33,792,000 bytes per launch plus logs. Permission-denied
