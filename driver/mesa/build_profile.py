@@ -19,6 +19,7 @@ LICM = '0001-ps5-hoist-loop-invariant-addressing.patch'
 COMBINED = '0001-ps5-combine-half-select-late-licm.patch'
 IDLE = '0001-ps5-skip-idle-marker-poll.patch'
 MID_SPLIT_GL2 = '0001-ps5-retain-mid-split-gl2-and-light-eop.patch'
+COMPUTE_GL2 = '0001-ps5-elide-non-gfx-compute-cb-db-and-gl2-barriers.patch'
 DEFINES = ['RADV_PS5_EXPERIMENT_FP16_SELECT=1', 'RADV_PS5_EXPERIMENT_LATE_LICM=1']
 PROFILES = {
     'control': ([SNAPSHOT], []),
@@ -27,9 +28,16 @@ PROFILES = {
     'combined': ([SNAPSHOT, COMBINED], DEFINES),
     'cumulative-idle': ([SNAPSHOT, IDLE, COMBINED], DEFINES),
     'cumulative-gl2-mid-split': ([SNAPSHOT, IDLE, COMBINED, MID_SPLIT_GL2], DEFINES),
+    'cumulative-compute-gl2': ([SNAPSHOT, IDLE, COMBINED, MID_SPLIT_GL2, COMPUTE_GL2], DEFINES),
 }
 PROFILE_EXTRA_MEMBERS = {
     'cumulative-gl2-mid-split': ('radv_queue.c.o', 'winsys_ps5_radv_ps5_cs.c.o'),
+    'cumulative-compute-gl2': (
+        'radv_queue.c.o',
+        'winsys_ps5_radv_ps5_cs.c.o',
+        'meta_radv_meta_buffer.c.o',
+        'radv_cmd_buffer.c.o',
+    ),
 }
 
 

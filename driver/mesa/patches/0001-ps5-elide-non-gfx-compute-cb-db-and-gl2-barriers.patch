@@ -1,0 +1,117 @@
+From: PS5 Vulkan Inference downstream
+Subject: [EXPERIMENT] radv: elide CB/DB EOP waits and redundant GL2 invalidations on non-graphics compute queues
+
+Base: PS5_Mesa 1ba9874f478657ccf6da72ce55f0260164cc0bd0
+License: MIT (same as RADV)
+
+When num_compute_queues_on_gfx > 0 and ip[AMD_IP_COMPUTE].num_queues == 0,
+RADV maps the non-graphics compute+transfer queue family (queue_family_index != 0)
+onto RADV_QUEUE_GENERAL. Command buffers allocated from that non-graphics queue
+family cannot record render passes or CB/DB attachments, yet previously failed
+cmd_buffer->qf == RADV_QUEUE_COMPUTE checks and emitted CB/DB metadata flushes,
+CACHE_FLUSH_AND_INV_TS_EVENT RELEASE_MEM + WAIT_REG_MEM DRAM polling stalls,
+and GL2_WB | GL2_INV cache wipes on general compute+transfer memory barriers.
+
+Introduce radv_cmd_buffer_is_non_graphics_compute() to strip CB/DB/graphics
+flush bits in radv_emit_cache_flush(), skip unused gfx9_fence_va PFP clears in
+radv_BeginCommandBuffer(), and retain shared GL2 across GPU-internal compute
+barriers when can_skip_buffer_l2_flushes() && !rb_noncoherent_dirty, while
+honoring HOST_WRITE (INV_L2), HOST_READ (WB_L2), and non-MEC <4 KiB
+PKT3_WRITE_DATA (MEM_GRBM) L2 fencing in radv_update_memory_cp().
+diff --git a/src/amd/vulkan/meta/radv_meta_buffer.c b/src/amd/vulkan/meta/radv_meta_buffer.c
+--- a/src/amd/vulkan/meta/radv_meta_buffer.c
++++ b/src/amd/vulkan/meta/radv_meta_buffer.c
+@@ -443,10 +443,14 @@
+ 
+    assert(size < RADV_BUFFER_UPDATE_THRESHOLD);
+ 
++   if (!mec)
++      cmd_buffer->state.flush_bits |= RADV_CMD_FLAG_INV_L2;
+    radv_emit_cache_flush(cmd_buffer);
+    radeon_check_space(device->ws, cs->b, words + 4);
+ 
+    ac_emit_cp_write_data(cs->b, V_371_MICRO_ENGINE, mec ? V_371_MEMORY : V_371_MEM_GRBM, va, words, data, false);
++   if (!mec)
++      cmd_buffer->state.rb_noncoherent_dirty = true;
+ 
+    if (radv_device_fault_detection_enabled(device))
+       radv_cmd_buffer_trace_emit(cmd_buffer);
+diff --git a/src/amd/vulkan/radv_cmd_buffer.c b/src/amd/vulkan/radv_cmd_buffer.c
+--- a/src/amd/vulkan/radv_cmd_buffer.c
++++ b/src/amd/vulkan/radv_cmd_buffer.c
+@@ -7623,10 +7623,24 @@
+ }
+ 
+ static bool
+-can_skip_buffer_l2_flushes(struct radv_device *device)
++can_skip_buffer_l2_flushes(const struct radv_device *device)
+ {
+    const struct radv_physical_device *pdev = radv_device_physical(device);
+    return pdev->info.gfx_level == GFX9 || (pdev->info.gfx_level >= GFX10 && !pdev->info.tcc_rb_non_coherent);
++}
++
++static bool
++radv_cmd_buffer_is_non_graphics_compute(const struct radv_cmd_buffer *cmd_buffer)
++{
++   if (cmd_buffer->qf == RADV_QUEUE_COMPUTE)
++      return true;
++   if (cmd_buffer->qf != RADV_QUEUE_GENERAL || !cmd_buffer->vk.pool)
++      return false;
++   const struct radv_device *device = radv_cmd_buffer_device(cmd_buffer);
++   const struct radv_physical_device *pdev = radv_device_physical(device);
++   return pdev->info.num_compute_queues_on_gfx > 0 &&
++          pdev->info.ip[AMD_IP_COMPUTE].num_queues == 0 &&
++          cmd_buffer->vk.pool->queue_family_index != 0;
+ }
+ 
+ /*
+@@ -7668,7 +7682,10 @@
+    src_flags = vk_expand_src_access_flags2(src_stages, src_flags);
+ 
+    bool has_CB_meta = true, has_DB_meta = true;
+-   bool image_is_coherent = image ? radv_image_is_l2_coherent(device, image, range) : false;
++   bool image_is_coherent = image ? radv_image_is_l2_coherent(device, image, range)
++                                  : (radv_cmd_buffer_is_non_graphics_compute(cmd_buffer) &&
++                                     can_skip_buffer_l2_flushes(device) &&
++                                     !cmd_buffer->state.rb_noncoherent_dirty);
+    enum radv_cmd_flush_bits flush_bits = 0;
+ 
+    if (image) {
+@@ -7678,7 +7695,7 @@
+          has_DB_meta = false;
+    }
+ 
+-   if (src_flags & VK_ACCESS_2_COMMAND_PREPROCESS_WRITE_BIT_EXT)
++   if (src_flags & (VK_ACCESS_2_COMMAND_PREPROCESS_WRITE_BIT_EXT | VK_ACCESS_2_HOST_WRITE_BIT))
+       flush_bits |= RADV_CMD_FLAG_INV_L2;
+ 
+    if (src_flags & (VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT | VK_ACCESS_2_ACCELERATION_STRUCTURE_WRITE_BIT_KHR)) {
+@@ -7839,6 +7856,9 @@
+       if (has_DB_meta)
+          flush_bits |= RADV_CMD_FLAG_FLUSH_AND_INV_DB_META;
+    }
++
++   if (dst_flags & VK_ACCESS_2_HOST_READ_BIT)
++      flush_bits |= RADV_CMD_FLAG_WB_L2;
+ 
+    return flush_bits;
+ }
+@@ -8008,7 +8028,8 @@
+       cmd_buffer->state.cond_render.mec_inv_pred_va = radv_buffer_get_va(cmd_buffer->upload.upload_bo) + pred_offset;
+    }
+ 
+-   if (pdev->info.gfx_level >= GFX9 && cmd_buffer->qf == RADV_QUEUE_GENERAL) {
++   if (pdev->info.gfx_level >= GFX9 && cmd_buffer->qf == RADV_QUEUE_GENERAL &&
++       !radv_cmd_buffer_is_non_graphics_compute(cmd_buffer)) {
+       unsigned num_db = pdev->info.max_render_backends;
+       bool is_secure = cmd_buffer->vk.pool->flags & VK_COMMAND_POOL_CREATE_PROTECTED_BIT;
+       if (!is_secure) {
+@@ -17136,7 +17157,7 @@
+ {
+    struct radv_device *device = radv_cmd_buffer_device(cmd_buffer);
+    const struct radv_physical_device *pdev = radv_device_physical(device);
+-   bool is_compute = cmd_buffer->qf == RADV_QUEUE_COMPUTE;
++   bool is_compute = radv_cmd_buffer_is_non_graphics_compute(cmd_buffer);
+    struct radv_cmd_stream *cs = cmd_buffer->cs;
+ 
+    if (is_compute)
