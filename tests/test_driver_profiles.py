@@ -62,6 +62,34 @@ class DriverProfileContractTests(unittest.TestCase):
         )
         self.assertTrue(CLIENT_NATIVE_COMPATIBILITY_MEMBERS.isdisjoint(changed))
 
+    def test_cumulative_compute_gl2_profile_contract(self):
+        self.assertIn("cumulative-compute-gl2", BUILD_PROFILE.PROFILES)
+        patches, defines = BUILD_PROFILE.PROFILES["cumulative-compute-gl2"]
+        self.assertEqual(
+            patches,
+            [
+                "0001-ps5-validate-completion-snapshot.patch",
+                "0001-ps5-skip-idle-marker-poll.patch",
+                "0001-ps5-combine-half-select-late-licm.patch",
+                "0001-ps5-retain-mid-split-gl2-and-light-eop.patch",
+                "0001-ps5-elide-non-gfx-compute-cb-db-and-gl2-barriers.patch",
+            ],
+        )
+        self.assertEqual(defines, BUILD_PROFILE.DEFINES)
+        changed = BUILD_PROFILE.expected_changed_members("cumulative-compute-gl2")
+        self.assertEqual(
+            changed,
+            [
+                "winsys_ps5_radv_ps5_winsys.c.o",
+                "radv_shader.c.o",
+                "radv_queue.c.o",
+                "winsys_ps5_radv_ps5_cs.c.o",
+                "meta_radv_meta_buffer.c.o",
+                "radv_cmd_buffer.c.o",
+            ],
+        )
+        self.assertTrue(CLIENT_NATIVE_COMPATIBILITY_MEMBERS.isdisjoint(changed))
+
     def test_capture_isa_appends_pipeline_member_only_when_requested(self):
         for profile in BUILD_PROFILE.PROFILES:
             with self.subTest(profile=profile):

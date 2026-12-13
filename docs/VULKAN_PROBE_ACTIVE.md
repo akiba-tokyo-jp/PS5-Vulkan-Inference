@@ -129,6 +129,36 @@ were validated back-to-back on the live PS5 17-request suite against the
    `R2_exact_short` `21.805 -> 22.250 tok/s`, `R4_long_exact` `21.841 ->
    22.169 tok/s`). Integrated as selectable profile `cumulative-gl2-mid-split`.
 
+Three further RDNA2/RADV compute-barrier and dispatch experiments were then
+validated back-to-back on top of `cumulative-gl2-mid-split`:
+3. `D3A` (`cmd_buffer->qf == RADV_QUEUE_COMPUTE` buffer-barrier `GL2` retention):
+   `122,247.01 -> 122,304.95 ms` (`+57.94 ms`, **17/17** parity). Diagnostic
+   finding: because PS5 sets `num_compute_queues_on_gfx = 4` with
+   `ip[AMD_IP_COMPUTE].num_queues == 0`, RADV maps the non-graphics
+   `VK_QUEUE_COMPUTE_BIT | VK_QUEUE_TRANSFER_BIT` queue family (`queue_family_index == 1`)
+   onto `cmd_buffer->qf = RADV_QUEUE_GENERAL`. Every general `VkMemoryBarrier`
+   (`image == NULL`) therefore failed `cmd_buffer->qf == RADV_QUEUE_COMPUTE` and
+   emitted 16-RB `FLUSH_AND_INV_CB_META` + `FLUSH_AND_INV_DB_META`, full EOP
+   `CACHE_FLUSH_AND_INV_TS_EVENT` DRAM `RELEASE_MEM` + `WAIT_REG_MEM` polling,
+   `PS_PARTIAL_FLUSH`, and `GL2_WB | GL2_INV` 4 MiB L2 invalidations between
+   every pair of compute dispatches (~2,000 barriers/token).
+4. `D3B2` (`cumulative-compute-gl2`, introducing
+   `radv_cmd_buffer_is_non_graphics_compute()` to elide unreachable CB/DB/EOP
+   flushes and retain shared `GL2` across GPU-internal buffer barriers on
+   non-graphics compute queues while honoring `HOST_WRITE` `INV_L2`, `HOST_READ`
+   `WB_L2`, and non-MEC `<4 KiB` `PKT3_WRITE_DATA` `MEM_GRBM` fencing):
+   **`122,247.01 -> 119,476.77 ms`** (`-2,770.24 ms` vs `D1B`, **`-3,229.62 ms`**
+   vs `cumulative-idle`, **17/17** rows faster, **17/17** exact greedy parity;
+   `R2_exact_short` `21.805 -> 24.420 tok/s` `+12.0%`, `R4_long_exact` `21.841 ->
+   24.680 tok/s` `+13.0%`, Cohort A mean `16.462 -> 17.354 tok/s`, Cohort B mean
+   `14.794 -> 15.188 tok/s`, 761-tok `LP2` prefill `29,609.39 -> 29,460.29 ms`
+   `25.83 tok/s`). Integrated as selectable profile `cumulative-compute-gl2`.
+5. `D3C` (command-buffer deduplication of repeated compute shader `CP_DMA` L2
+   prefetches on top of `D3B2`): `119,476.77 -> 119,668.38 ms` (`+191.61 ms`,
+   **17/17** parity) — excluded because async `DST_NOWHERE` `CP_DMA` prefetches
+   helpfully re-warm shader ISA lines evicted from the 4 MiB `GL2` by large
+   matrix-vector weight reads.
+
 ## Remaining qualifications
 
 Full CTS for these artifacts, larger production LLMs, model/context coverage

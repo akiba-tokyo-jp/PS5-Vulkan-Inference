@@ -46,6 +46,7 @@ does not edit the vendor checkout, deploy or run the GPU.
 | `combined` | Control plus H1 followed by H3 |
 | `cumulative-idle` | Combined plus the previously measured cached idle-completion path |
 | `cumulative-gl2-mid-split` | `cumulative-idle` plus unobserved-submit `BOTTOM_OF_PIPE_TS` `GCR=0x000` / signaled `GCR=0x200` (`GL2_WB` without `GL2_INV`) completion markers, non-waiting initial preamble `INV_ICACHE` elision, and mid-chain unobserved-submit `GL2` retention (`INV_SCACHE \| INV_VCACHE` without `INV_L2`) |
+| `cumulative-compute-gl2` | `cumulative-gl2-mid-split` plus non-graphics compute queue (`queue_family_index != 0` when `num_compute_queues_on_gfx > 0` and `ip[AMD_IP_COMPUTE].num_queues == 0`) CB/DB metadata + `CACHE_FLUSH_AND_INV_TS_EVENT` DRAM EOP poll elision and shared `GL2` retention across GPU-internal buffer barriers (honoring `HOST_WRITE` `INV_L2`, `HOST_READ` `WB_L2`, and non-MEC `<4 KiB` `PKT3_WRITE_DATA` `MEM_GRBM` fencing) |
 
 Availability is not qualification. The current [driver report](experiments/hardware-compiler-qualification.md),
 [cumulative report](experiments/hardware-cumulative-idle.md) and
@@ -80,10 +81,17 @@ submissions (`signal_count == 0`) retire their internal ring marker with
 (`signal_count > 0`) emit `GCR=0x200` (`GL2_WB` without `GL2_INV`) so host
 coherent reads observe dirty GPU L2 lines without evicting clean L2 working
 sets, and non-waiting consecutive queue submissions retain `GL2` across
-mid-chain preambles (`INV_SCACHE | INV_VCACHE`). Resource reuse/free still
-requires proven completion; queue counts do not imply independent hardware
-queues. No client may remove a barrier, CPU/GPU visibility operation or fence
-because a benchmark was faster.
+mid-chain preambles (`INV_SCACHE | INV_VCACHE`). Under `cumulative-compute-gl2`,
+command buffers allocated from a non-graphics compute/transfer queue family
+(`queue_family_index != 0`, where Vulkan forbids render passes and CB/DB
+attachments even when `num_compute_queues_on_gfx > 0` maps the queue onto
+`RADV_QUEUE_GENERAL`) omit unreachable CB/DB metadata flushes, `PS_PARTIAL_FLUSH`,
+and `CACHE_FLUSH_AND_INV_TS_EVENT` DRAM polling stalls, and retain shared `GL2`
+on GPU-internal buffer barriers while explicitly honoring `HOST_WRITE` (`INV_L2`),
+`HOST_READ` (`WB_L2`), and non-MEC `<4 KiB` `PKT3_WRITE_DATA` (`MEM_GRBM`) L2
+invalidation. Resource reuse/free still requires proven completion; queue counts
+do not imply independent hardware queues. No client may remove a barrier,
+CPU/GPU visibility operation or fence because a benchmark was faster.
 
 ## Cache and runtime contract
 
