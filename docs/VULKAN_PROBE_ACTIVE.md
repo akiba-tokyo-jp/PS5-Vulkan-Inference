@@ -158,6 +158,21 @@ validated back-to-back on top of `cumulative-gl2-mid-split`:
    **17/17** parity) — excluded because async `DST_NOWHERE` `CP_DMA` prefetches
    helpfully re-warm shader ISA lines evicted from the 4 MiB `GL2` by large
    matrix-vector weight reads.
+6. `D2` (`0001-ps5-isolate-persistent-cache-by-profile-id.patch`, integrated on
+   top of `cumulative-compute-gl2` as `cumulative-compute-gl2-cache`): derives a
+   Blake3-scoped `disk_cache` `driver_id` and `VkPipelineCache` header UUID from
+   `RADV_PS5_PROFILE_CACHE_ID` while keeping persistent caches disabled whenever
+   no profile ID is provided. Qualified standalone on `PS5-Qwen-Flash-Next`
+   across a 5-boot + 2x17-request lifecycle protocol: disabled control created
+   `0` instances / `0` files; alternate profile ID produced a distinct 32-hex
+   `scoped_driver_id` (`8cb45517005014eb258beaa17ea99fd5` vs
+   `f520f163562b430a8b7ccbd460fad1f1`) with `0` cross-profile hits; and warm
+   process restart after populating all 79 lazily compiled `ggml-vulkan`
+   pipelines achieved **`157/157` (100%) cache hits (`misses = 0, puts_queued = 0`)**,
+   **17/17** exact greedy parity, **`R0_cold` prefill/TTFT `4,989.2 -> 4,180.8 ms`
+   (`-808.4 ms` / `-16.2%`)**, **`R0_cold` decode `11.264 -> 12.109 tok/s`
+   (`+7.5%`)**, and **17-request suite total `122,706.39 -> 121,623.09 ms`
+   (`-1,083.30 ms`)**.
 
 ## Remaining qualifications
 

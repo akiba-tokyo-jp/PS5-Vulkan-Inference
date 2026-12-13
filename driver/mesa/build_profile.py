@@ -20,6 +20,7 @@ COMBINED = '0001-ps5-combine-half-select-late-licm.patch'
 IDLE = '0001-ps5-skip-idle-marker-poll.patch'
 MID_SPLIT_GL2 = '0001-ps5-retain-mid-split-gl2-and-light-eop.patch'
 COMPUTE_GL2 = '0001-ps5-elide-non-gfx-compute-cb-db-and-gl2-barriers.patch'
+PROFILE_CACHE = '0001-ps5-isolate-persistent-cache-by-profile-id.patch'
 DEFINES = ['RADV_PS5_EXPERIMENT_FP16_SELECT=1', 'RADV_PS5_EXPERIMENT_LATE_LICM=1']
 PROFILES = {
     'control': ([SNAPSHOT], []),
@@ -29,6 +30,10 @@ PROFILES = {
     'cumulative-idle': ([SNAPSHOT, IDLE, COMBINED], DEFINES),
     'cumulative-gl2-mid-split': ([SNAPSHOT, IDLE, COMBINED, MID_SPLIT_GL2], DEFINES),
     'cumulative-compute-gl2': ([SNAPSHOT, IDLE, COMBINED, MID_SPLIT_GL2, COMPUTE_GL2], DEFINES),
+    'cumulative-compute-gl2-cache': (
+        [SNAPSHOT, IDLE, COMBINED, MID_SPLIT_GL2, COMPUTE_GL2, PROFILE_CACHE],
+        DEFINES,
+    ),
 }
 PROFILE_EXTRA_MEMBERS = {
     'cumulative-gl2-mid-split': ('radv_queue.c.o', 'winsys_ps5_radv_ps5_cs.c.o'),
@@ -38,7 +43,16 @@ PROFILE_EXTRA_MEMBERS = {
         'meta_radv_meta_buffer.c.o',
         'radv_cmd_buffer.c.o',
     ),
+    'cumulative-compute-gl2-cache': (
+        'radv_queue.c.o',
+        'winsys_ps5_radv_ps5_cs.c.o',
+        'meta_radv_meta_buffer.c.o',
+        'radv_cmd_buffer.c.o',
+        'disk_cache.c.o',
+        'vk_pipeline_cache.c.o',
+    ),
 }
+PROFILE_CACHE_ISOLATION_PROFILES = frozenset({'cumulative-compute-gl2-cache'})
 
 
 def expected_changed_members(profile: str, capture_isa: bool = False) -> list[str]:
@@ -83,6 +97,9 @@ def main():
                     client_platform_allocator_members_preserved=True,
                     persistent_shader_and_pipeline_caches_must_be_disabled=True,
                     production_cache_identity_release_qualified=False,
+                    profile_scoped_cache_isolation_supported=(
+                        args.profile in PROFILE_CACHE_ISOLATION_PROFILES
+                    ),
                     profile_selected_explicitly=True, capture_isa=args.capture_isa)
     manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
     print(json.dumps(dict(profile=args.profile, archive_sha256=manifest['archive_sha256'],

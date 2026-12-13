@@ -1,0 +1,173 @@
+From: PS5 Vulkan Inference downstream
+Subject: [EXPERIMENT] util/disk_cache, vulkan/runtime: isolate persistent shader and pipeline caches by profile ID
+
+Base: PS5_Mesa 1ba9874f478657ccf6da72ce55f0260164cc0bd0
+License: MIT (same as Mesa disk_cache and Vulkan runtime)
+
+Derive a Blake3-isolated disk_cache driver_id and VkPipelineCache header UUID
+whenever RADV_PS5_PROFILE_CACHE_ID (or compile-time RADV_PS5_COMPILER_PROFILE_ID)
+is provided, preventing cross-profile ISA collisions across selectable compiler
+and driver profiles while exposing atomic disk-cache hit/miss/put telemetry via
+radv_ps5_disk_cache_get_stats(). Persistent caches remain disabled unless a
+client explicitly supplies RADV_PS5_PROFILE_CACHE_ID and enables caching.
+diff --git a/src/util/disk_cache.c b/src/util/disk_cache.c
+--- a/src/util/disk_cache.c
++++ b/src/util/disk_cache.c
+@@ -65,6 +65,64 @@
+  */
+ #define CACHE_VERSION 1
+ 
++static uint64_t g_radv_ps5_dc_enabled_instances = 0;
++static uint64_t g_radv_ps5_dc_hits = 0;
++static uint64_t g_radv_ps5_dc_misses = 0;
++static uint64_t g_radv_ps5_dc_puts_queued = 0;
++static uint64_t g_radv_ps5_dc_puts_done = 0;
++static char g_radv_ps5_dc_scoped_id[33] = {0};
++
++void radv_ps5_disk_cache_get_stats(uint64_t *enabled_instances,
++                                   uint64_t *hits,
++                                   uint64_t *misses,
++                                   uint64_t *puts_queued,
++                                   uint64_t *puts_done,
++                                   char scoped_id_out[33]);
++
++void
++radv_ps5_disk_cache_get_stats(uint64_t *enabled_instances,
++                              uint64_t *hits,
++                              uint64_t *misses,
++                              uint64_t *puts_queued,
++                              uint64_t *puts_done,
++                              char scoped_id_out[33])
++{
++   if (enabled_instances)
++      *enabled_instances = p_atomic_read_relaxed(&g_radv_ps5_dc_enabled_instances);
++   if (hits)
++      *hits = p_atomic_read_relaxed(&g_radv_ps5_dc_hits);
++   if (misses)
++      *misses = p_atomic_read_relaxed(&g_radv_ps5_dc_misses);
++   if (puts_queued)
++      *puts_queued = p_atomic_read_relaxed(&g_radv_ps5_dc_puts_queued);
++   if (puts_done)
++      *puts_done = p_atomic_read_relaxed(&g_radv_ps5_dc_puts_done);
++   if (scoped_id_out) {
++      memcpy(scoped_id_out, g_radv_ps5_dc_scoped_id, 32);
++      scoped_id_out[32] = '\0';
++   }
++}
++
++static void
++radv_ps5_derive_profile_driver_id(const char *base_driver_id,
++                                  const char *profile_id,
++                                  char out_hex[33])
++{
++   static const char hex_digits[] = "0123456789abcdef";
++   blake3_hasher ctx;
++   uint8_t digest[BLAKE3_OUT_LEN];
++   _mesa_blake3_init(&ctx);
++   _mesa_blake3_update(&ctx, "radv-ps5-profile-v1:", 20);
++   _mesa_blake3_update(&ctx, base_driver_id, strlen(base_driver_id) + 1);
++   _mesa_blake3_update(&ctx, profile_id, strlen(profile_id));
++   _mesa_blake3_final(&ctx, digest);
++   for (unsigned i = 0; i < 16; ++i) {
++      out_hex[i * 2] = hex_digits[(digest[i] >> 4) & 0xf];
++      out_hex[i * 2 + 1] = hex_digits[digest[i] & 0xf];
++   }
++   out_hex[32] = '\0';
++}
++
+ #define DRV_KEY_CPY(_dst, _src, _src_size) \
+ do {                                       \
+    memcpy(_dst, _src, _src_size);          \
+@@ -106,6 +164,17 @@
+ 
+    uint8_t cache_version = CACHE_VERSION;
+    size_t cv_size = sizeof(cache_version);
++   char scoped_driver_id[33];
++   const char *profile_cache_id = os_get_option("RADV_PS5_PROFILE_CACHE_ID");
++#ifdef RADV_PS5_COMPILER_PROFILE_ID
++   if (!profile_cache_id || !profile_cache_id[0])
++      profile_cache_id = RADV_PS5_COMPILER_PROFILE_ID;
++#endif
++   if (profile_cache_id && profile_cache_id[0] && strcmp(driver_id, "make_check_uncompressed") != 0) {
++      radv_ps5_derive_profile_driver_id(driver_id, profile_cache_id, scoped_driver_id);
++      driver_id = scoped_driver_id;
++      memcpy(g_radv_ps5_dc_scoped_id, scoped_driver_id, 33);
++   }
+ 
+    /* A ralloc context for transient data during this invocation. */
+    local = ralloc_context(NULL);
+@@ -167,6 +236,7 @@
+       goto fail;
+ 
+    cache->path_init_failed = false;
++   p_atomic_inc(&g_radv_ps5_dc_enabled_instances);
+ 
+  path_fail:
+ 
+@@ -475,6 +545,7 @@
+ done:
+       free(filename);
+    }
++   p_atomic_inc(&g_radv_ps5_dc_puts_done);
+ }
+ 
+ struct blob_cache_entry {
+@@ -572,6 +643,7 @@
+       create_put_job(cache, key, (void*)data, size, cache_item_metadata, false);
+ 
+    if (dc_job) {
++      p_atomic_inc(&g_radv_ps5_dc_puts_queued);
+       util_queue_fence_init(&dc_job->fence);
+       util_queue_add_job(&cache->cache_queue, dc_job, &dc_job->fence,
+                          cache_put, destroy_put_job, dc_job->size);
+@@ -592,6 +664,7 @@
+       create_put_job(cache, key, data, size, cache_item_metadata, true);
+ 
+    if (dc_job) {
++      p_atomic_inc(&g_radv_ps5_dc_puts_queued);
+       util_queue_fence_init(&dc_job->fence);
+       util_queue_add_job(&cache->cache_queue, dc_job, &dc_job->fence,
+                          cache_put, destroy_put_job_nocopy, dc_job->size);
+@@ -623,6 +696,11 @@
+       }
+    }
+ 
++   if (buf)
++      p_atomic_inc(&g_radv_ps5_dc_hits);
++   else
++      p_atomic_inc(&g_radv_ps5_dc_misses);
++
+    if (unlikely(cache->stats.enabled)) {
+       if (buf)
+          p_atomic_inc(&cache->stats.hits);
+diff --git a/src/vulkan/runtime/vk_pipeline_cache.c b/src/vulkan/runtime/vk_pipeline_cache.c
+--- a/src/vulkan/runtime/vk_pipeline_cache.c
++++ b/src/vulkan/runtime/vk_pipeline_cache.c
+@@ -34,6 +34,7 @@
+ #include "util/blob.h"
+ #include "util/u_debug.h"
+ #include "util/disk_cache.h"
++#include "util/mesa-blake3.h"
+ #include "util/hash_table.h"
+ #include "util/set.h"
+ 
+@@ -650,6 +651,19 @@
+       .device_id = pdevice_props.deviceID,
+    };
+    memcpy(cache->header.uuid, pdevice_props.pipelineCacheUUID, VK_UUID_SIZE);
++   {
++      const char *profile_cache_id = os_get_option("RADV_PS5_PROFILE_CACHE_ID");
++      if (profile_cache_id && profile_cache_id[0]) {
++         blake3_hasher uuid_ctx;
++         uint8_t uuid_digest[BLAKE3_OUT_LEN];
++         _mesa_blake3_init(&uuid_ctx);
++         _mesa_blake3_update(&uuid_ctx, "vk-ps5-pc-uuid-v1:", 18);
++         _mesa_blake3_update(&uuid_ctx, cache->header.uuid, VK_UUID_SIZE);
++         _mesa_blake3_update(&uuid_ctx, profile_cache_id, strlen(profile_cache_id));
++         _mesa_blake3_final(&uuid_ctx, uuid_digest);
++         memcpy(cache->header.uuid, uuid_digest, VK_UUID_SIZE);
++      }
++   }
+ 
+    simple_mtx_init(&cache->lock, mtx_plain);
+ 
