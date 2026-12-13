@@ -45,6 +45,7 @@ does not edit the vendor checkout, deploy or run the GPU.
 | `late-licm` | Control plus H3 conservative late loop-invariant addressing |
 | `combined` | Control plus H1 followed by H3 |
 | `cumulative-idle` | Combined plus the previously measured cached idle-completion path |
+| `cumulative-gl2-mid-split` | `cumulative-idle` plus unobserved-submit `BOTTOM_OF_PIPE_TS` `GCR=0x000` / signaled `GCR=0x200` (`GL2_WB` without `GL2_INV`) completion markers, non-waiting initial preamble `INV_ICACHE` elision, and mid-chain unobserved-submit `GL2` retention (`INV_SCACHE \| INV_VCACHE` without `INV_L2`) |
 
 Availability is not qualification. The current [driver report](experiments/hardware-compiler-qualification.md),
 [cumulative report](experiments/hardware-cumulative-idle.md) and
@@ -73,9 +74,16 @@ address windows. A compatibility device name is not a desktop-GPU identity.
 
 The idle path only returns completion already observed for the sampled submitted
 sequence. Busy work still follows the required marker/flush path and the shared
-snapshot correctness check. Resource reuse/free still requires proven completion;
-queue counts do not imply independent hardware queues. No client may remove a
-barrier, CPU/GPU visibility operation or fence because a benchmark was faster.
+snapshot correctness check. Under `cumulative-gl2-mid-split`, unobserved queue
+submissions (`signal_count == 0`) retire their internal ring marker with
+`BOTTOM_OF_PIPE_TS` and `GCR=0x000`, while host-signaled submissions
+(`signal_count > 0`) emit `GCR=0x200` (`GL2_WB` without `GL2_INV`) so host
+coherent reads observe dirty GPU L2 lines without evicting clean L2 working
+sets, and non-waiting consecutive queue submissions retain `GL2` across
+mid-chain preambles (`INV_SCACHE | INV_VCACHE`). Resource reuse/free still
+requires proven completion; queue counts do not imply independent hardware
+queues. No client may remove a barrier, CPU/GPU visibility operation or fence
+because a benchmark was faster.
 
 ## Cache and runtime contract
 

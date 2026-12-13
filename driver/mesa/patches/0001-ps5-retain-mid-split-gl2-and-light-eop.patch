@@ -1,0 +1,271 @@
+From: PS5 Vulkan Inference downstream
+Subject: [EXPERIMENT] radv/ps5: tighten completion GCR and retain GL2 across unobserved mid-chain submits
+
+Base: PS5_Mesa 1ba9874f478657ccf6da72ce55f0260164cc0bd0
+License: MIT (same as RADV and the PS5 winsys)
+
+Unobserved queue submissions (signal_count == 0) write their internal ring
+retirement marker via BOTTOM_OF_PIPE_TS with GCR=0x000, while host-observable
+signaled submissions (signal_count > 0) emit BOTTOM_OF_PIPE_TS with GCR=0x200
+(GL2_WB without GL2_INV) so host coherent reads observe dirty GPU L2 lines
+without evicting clean L2 working sets. Multi-part AGC splits reuse
+continue_preamble_cs when provided, and periodic stderr submission logging is
+gated behind RADV_PS5_SUBMIT_STATS.
+
+In radv_queue.c, add an ABI-preserving per-queue mid_chain_preamble_cs that
+emits INV_SCACHE | INV_VCACHE without INV_ICACHE and without INV_L2 when
+!need_wait follows an unobserved submission, and omit redundant INV_ICACHE on
+non-waiting initial_preamble_cs when no new shader upload occurred.
+diff --git a/src/amd/vulkan/radv_queue.c b/src/amd/vulkan/radv_queue.c
+--- a/src/amd/vulkan/radv_queue.c
++++ b/src/amd/vulkan/radv_queue.c
+@@ -853,6 +853,33 @@
+    }
+ }
+ 
++struct radv_ps5_mid_chain_slot {
++   const struct radv_queue_state *owner;
++   struct radv_cmd_stream *mid_chain_preamble_cs;
++   bool last_submit_unobserved;
++};
++
++static struct radv_ps5_mid_chain_slot radv_ps5_mid_chain_slots[16];
++
++static struct radv_ps5_mid_chain_slot *
++radv_ps5_get_mid_chain_slot(const struct radv_queue_state *qs, bool alloc_if_missing)
++{
++   struct radv_ps5_mid_chain_slot *free_slot = NULL;
++   for (unsigned i = 0; i < ARRAY_SIZE(radv_ps5_mid_chain_slots); ++i) {
++      if (radv_ps5_mid_chain_slots[i].owner == qs)
++         return &radv_ps5_mid_chain_slots[i];
++      if (!free_slot && radv_ps5_mid_chain_slots[i].owner == NULL)
++         free_slot = &radv_ps5_mid_chain_slots[i];
++   }
++   if (alloc_if_missing && free_slot) {
++      free_slot->owner = qs;
++      free_slot->mid_chain_preamble_cs = NULL;
++      free_slot->last_submit_unobserved = false;
++      return free_slot;
++   }
++   return NULL;
++}
++
+ static VkResult
+ radv_update_preamble_cs(struct radv_queue_state *queue, struct radv_device *device,
+                         const struct radv_queue_ring_info *needs, bool secure)
+@@ -870,7 +897,8 @@
+    struct radeon_winsys_bo *ge_rings_bo = queue->ge_rings_bo;
+    struct radeon_winsys_bo *gds_bo = queue->gds_bo;
+    struct radeon_winsys_bo *gds_oa_bo = queue->gds_oa_bo;
+-   struct radv_cmd_stream *dest_cs[3] = {0};
++   struct radv_ps5_mid_chain_slot *mid_slot = radv_ps5_get_mid_chain_slot(queue, true);
++   struct radv_cmd_stream *dest_cs[4] = {0};
+    const uint32_t ring_bo_flags = RADEON_FLAG_NO_CPU_ACCESS | RADEON_FLAG_NO_INTERPROCESS_SHARING;
+    const uint32_t ring_bo_flags_tmz = ring_bo_flags | (secure ? RADEON_FLAG_ENCRYPTED : 0);
+    VkResult result = VK_SUCCESS;
+@@ -1034,7 +1062,7 @@
+ 
+    const enum amd_ip_type hw_ip = radv_queue_family_to_ring(pdev, queue->qf);
+ 
+-   for (int i = 0; i < 3; ++i) {
++   for (int i = 0; i < (mid_slot ? 4 : 3); ++i) {
+       enum rgp_flush_bits sqtt_flush_bits = 0;
+       struct radv_cmd_stream *cs = NULL;
+ 
+@@ -1092,12 +1120,13 @@
+          break;
+       }
+ 
+-      if (i < 2) {
+-         /* The two initial preambles have a cache flush at the beginning. */
++      if (i != 2) {
+          const enum amd_gfx_level gfx_level = pdev->info.gfx_level;
+-         enum radv_cmd_flush_bits flush_bits = RADV_CMD_FLAG_INV_ICACHE | RADV_CMD_FLAG_INV_SCACHE |
+-                                               RADV_CMD_FLAG_INV_VCACHE | RADV_CMD_FLAG_INV_L2 |
+-                                               RADV_CMD_FLAG_START_PIPELINE_STATS;
++         enum radv_cmd_flush_bits flush_bits =
++            (i == 0 ? RADV_CMD_FLAG_INV_ICACHE : 0) |
++            RADV_CMD_FLAG_INV_SCACHE | RADV_CMD_FLAG_INV_VCACHE |
++            (i != 3 ? RADV_CMD_FLAG_INV_L2 : 0) |
++            RADV_CMD_FLAG_START_PIPELINE_STATS;
+ 
+          if (i == 0) {
+             /* The full flush preamble should also wait for previous shader work to finish. */
+@@ -1122,10 +1151,14 @@
+ 
+    if (queue->continue_preamble_cs)
+       radv_destroy_cmd_stream(device, queue->continue_preamble_cs);
++   if (mid_slot && mid_slot->mid_chain_preamble_cs)
++      radv_destroy_cmd_stream(device, mid_slot->mid_chain_preamble_cs);
+ 
+    queue->initial_full_flush_preamble_cs = dest_cs[0];
+    queue->initial_preamble_cs = dest_cs[1];
+    queue->continue_preamble_cs = dest_cs[2];
++   if (mid_slot)
++      mid_slot->mid_chain_preamble_cs = dest_cs[3];
+ 
+    if (scratch_bo != queue->scratch_bo) {
+       if (queue->scratch_bo) {
+@@ -1711,9 +1744,14 @@
+    struct ac_cmdbuf *continue_preambles[5] = {0};
+    struct ac_cmdbuf *postambles[4] = {0};
+ 
++   struct radv_ps5_mid_chain_slot *q_mid_slot = radv_ps5_get_mid_chain_slot(&queue->state, false);
+    if (queue->state.qf == RADV_QUEUE_GENERAL || queue->state.qf == RADV_QUEUE_COMPUTE) {
+-      initial_preambles[num_initial_preambles++] =
+-         need_wait ? queue->state.initial_full_flush_preamble_cs->b : queue->state.initial_preamble_cs->b;
++      struct radv_cmd_stream *selected_initial =
++         need_wait ? queue->state.initial_full_flush_preamble_cs
++                   : ((q_mid_slot && q_mid_slot->last_submit_unobserved && q_mid_slot->mid_chain_preamble_cs)
++                         ? q_mid_slot->mid_chain_preamble_cs
++                         : queue->state.initial_preamble_cs);
++      initial_preambles[num_initial_preambles++] = selected_initial->b;
+ 
+       continue_preambles[num_continue_preambles++] = queue->state.continue_preamble_cs->b;
+ 
+@@ -1844,11 +1882,18 @@
+       initial_preambles[1] = !use_ace ? NULL : queue->follower_state->initial_preamble_cs->b;
+    }
+ 
++   if (q_mid_slot)
++      q_mid_slot->last_submit_unobserved = (result == VK_SUCCESS && submission->signal_count == 0 && cmd_buffer_count > 0);
+    queue->last_shader_upload_seq = MAX2(queue->last_shader_upload_seq, shader_upload_seq);
+ 
+    radv_dump_printf_data(device, stderr, true);
+ 
+ fail:
++   if (result != VK_SUCCESS) {
++      struct radv_ps5_mid_chain_slot *fail_ms = radv_ps5_get_mid_chain_slot(&queue->state, false);
++      if (fail_ms)
++         fail_ms->last_submit_unobserved = false;
++   }
+    free(cs_array);
+    if (waits != submission->waits)
+       free(waits);
+@@ -2036,6 +2081,16 @@
+       radv_destroy_cmd_stream(device, queue->initial_preamble_cs);
+    if (queue->continue_preamble_cs)
+       radv_destroy_cmd_stream(device, queue->continue_preamble_cs);
++   {
++      struct radv_ps5_mid_chain_slot *ms = radv_ps5_get_mid_chain_slot(queue, false);
++      if (ms) {
++         if (ms->mid_chain_preamble_cs)
++            radv_destroy_cmd_stream(device, ms->mid_chain_preamble_cs);
++         ms->mid_chain_preamble_cs = NULL;
++         ms->last_submit_unobserved = false;
++         ms->owner = NULL;
++      }
++   }
+    if (queue->gang_wait_preamble_cs)
+       radv_destroy_cmd_stream(device, queue->gang_wait_preamble_cs);
+    if (queue->gang_wait_postamble_cs)
+diff --git a/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c b/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_cs.c
+@@ -318,14 +318,29 @@
+  * writes the sequence number's low 32 bits -- the packet ps5vk ends every
+  * submission with (PS5_Vulkan R90), and the one the amdgpu kernel's fences are. */
+ #define RADV_PS5_COMPLETION_WORDS 8
+-#define RADV_PS5_COMPLETION_EVENT 20u
+-#define RADV_PS5_COMPLETION_GCR 0x30cu
+-
+-static void
+-radv_ps5_completion_words(uint32_t *words, uint64_t marker_address, uint32_t value)
+-{
++#define RADV_PS5_COMPLETION_EVENT_BOP_TS 40u
++#define RADV_PS5_COMPLETION_GCR_HOST_WB 0x200u
++#define RADV_PS5_COMPLETION_GCR_PIPE_NONE 0x000u
++
++static bool
++radv_ps5_submit_stats_enabled(void)
++{
++   static int cached = -1;
++   int v = p_atomic_read(&cached);
++   if (unlikely(v < 0)) {
++      const char *env = getenv("RADV_PS5_SUBMIT_STATS");
++      v = (env && env[0] && strcmp(env, "0") != 0) ? 1 : 0;
++      p_atomic_set(&cached, v);
++   }
++   return v != 0;
++}
++
++static void
++radv_ps5_completion_words(uint32_t *words, uint64_t marker_address, uint32_t value, bool host_visible_wb)
++{
++   const uint32_t gcr = host_visible_wb ? RADV_PS5_COMPLETION_GCR_HOST_WB : RADV_PS5_COMPLETION_GCR_PIPE_NONE;
+    words[0] = PKT3(PKT3_RELEASE_MEM, 6, 0);
+-   words[1] = (RADV_PS5_COMPLETION_GCR << 12) | (5u << 8) | RADV_PS5_COMPLETION_EVENT;
++   words[1] = (gcr << 12) | (5u << 8) | RADV_PS5_COMPLETION_EVENT_BOP_TS;
+    words[2] = 0x20000000u; /* DATA_SEL(1): the 32-bit value; DST_SEL(0): memory */
+    words[3] = (uint32_t)marker_address;
+    words[4] = (uint32_t)(marker_address >> 32);
+@@ -587,6 +602,11 @@
+     * into one AGC submission as long as they fit, and each further AGC
+     * submission starts with the preambles again. */
+    const uint32_t preamble_words = radv_ps5_count_streams(submit->initial_preamble_cs, submit->initial_preamble_count);
++   struct ac_cmdbuf **const part_preambles =
++      submit->continue_preamble_count ? submit->continue_preamble_cs : submit->initial_preamble_cs;
++   const unsigned part_preamble_count =
++      submit->continue_preamble_count ? submit->continue_preamble_count : submit->initial_preamble_count;
++   const uint32_t part_preamble_words = radv_ps5_count_streams(part_preambles, part_preamble_count);
+    struct util_dynarray pieces, units;
+    util_dynarray_init(&pieces, NULL);
+    util_dynarray_init(&units, NULL);
+@@ -616,17 +636,18 @@
+          too_large = true;
+       if (fill > preamble_words && fill + unit->words > room) {
+          unit->starts_part = true;
+-         count += preamble_words;
+-         fill = preamble_words;
++         count += part_preamble_words;
++         fill = part_preamble_words;
+       }
+       fill += unit->words;
+       count += unit->words;
+    }
+ 
++   const bool track_stats = radv_ps5_submit_stats_enabled();
+    const uint64_t seq = queue->submitted_seq + 1;
+-   const uint64_t claim_start = os_time_get_nano();
++   const uint64_t claim_start = track_stats ? os_time_get_nano() : 0;
+    uint32_t *const words = too_large ? NULL : radv_ps5_queue_claim(queue, count, seq);
+-   const uint64_t copy_start = os_time_get_nano();
++   const uint64_t copy_start = track_stats ? os_time_get_nano() : 0;
+    if (!words) {
+       simple_mtx_unlock(&queue->submit_lock);
+       util_dynarray_fini(&pieces);
+@@ -644,7 +665,7 @@
+       const struct radv_ps5_unit *const unit = util_dynarray_element(&units, struct radv_ps5_unit, u);
+       if (unit->starts_part) {
+          util_dynarray_append(&starts, (uint32_t)(at - words));
+-         at = radv_ps5_copy_streams(at, submit->initial_preamble_cs, submit->initial_preamble_count);
++         at = radv_ps5_copy_streams(at, part_preambles, part_preamble_count);
+       }
+       const unsigned end = u + 1 < unit_count ? util_dynarray_element(&units, struct radv_ps5_unit, u + 1)->first_piece
+                                               : util_dynarray_num_elements(&pieces, struct radv_ps5_cs_chunk);
+@@ -654,13 +675,13 @@
+          at += piece->cdw;
+       }
+    }
+-   radv_ps5_completion_words(at, (uint64_t)(uintptr_t)queue->marker, (uint32_t)seq);
++   radv_ps5_completion_words(at, (uint64_t)(uintptr_t)queue->marker, (uint32_t)seq, signal_count > 0);
+    at += RADV_PS5_COMPLETION_WORDS;
+    assert((uint32_t)(at - words) == count);
+    util_dynarray_fini(&pieces);
+    util_dynarray_fini(&units);
+ 
+-   const uint64_t copy_end = os_time_get_nano();
++   const uint64_t copy_end = track_stats ? os_time_get_nano() : 0;
+    p_atomic_set(&queue->submitted_seq, seq);
+    int submitted = 0;
+    const unsigned parts = util_dynarray_num_elements(&starts, uint32_t);
+@@ -670,7 +691,8 @@
+       submitted = radv_ps5_submit(words + start, end - start, queue->marker, (uint32_t)seq);
+    }
+    util_dynarray_fini(&starts);
+-   radv_ps5_note_submission(count, copy_start - claim_start, copy_end - copy_start);
++   if (unlikely(track_stats))
++      radv_ps5_note_submission(count, copy_start - claim_start, copy_end - copy_start);
+    simple_mtx_unlock(&queue->submit_lock);
+    if (submitted != 0) {
+       fprintf(stderr, "radv/ps5: sceAgcDriverSubmitDcb failed: 0x%08x\n", (unsigned)submitted);
