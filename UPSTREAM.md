@@ -3,8 +3,9 @@
 PS5 Vulkan Inference is an unofficial downstream derivative of
 [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan). It retains the
 upstream Git history and builds its inference-driver work on that foundation.
-The GitHub repository is independently hosted and private; descriptive
-derivation should not be confused with GitHub's formal fork-network metadata.
+The GitHub repository is independently hosted outside GitHub's formal
+fork-network metadata; descriptive derivation and explicit attribution are
+recorded below.
 
 ## Source chain
 
@@ -55,5 +56,6 @@ new test evidence.
 
 Keep the original GPL-3.0-or-later source notices, Mesa MIT terms, broker
 LGPL-2.1-or-later exception, and other third-party terms described in
-[NOTICE.md](NOTICE.md). The text of [LICENSE](LICENSE) is unchanged. Repository
-privacy does not replace these licenses or authorize removal of attribution.
+[NOTICE.md](NOTICE.md). The text of [LICENSE](LICENSE) is unchanged. Independent
+downstream hosting does not replace these licenses or authorize removal of
+attribution.

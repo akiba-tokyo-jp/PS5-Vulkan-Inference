@@ -17,7 +17,7 @@ of the original implementation, data, or assets.
 
 [LICENSE](LICENSE) retains the original GNU GPL text. Individual source headers
 and component notices govern exceptions; do not replace them with a blanket
-repository license or remove them because the repository is private.
+repository license or remove them in downstream distributions.
 
 ## Dependency and component inventory
 

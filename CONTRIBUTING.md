@@ -38,7 +38,7 @@ Retain a default-off switch for unaccepted behavior. See
 Never commit private connection details, raw logs/prompts/images, model weights,
 credentials or their hashes, extracted system modules, or generated runtime
 binaries. Keep `.local/`, `.deps/`, `build/`, and `dist/` ignored. Review staged
-files before pushing to this private repository.
+files carefully before pushing to this public repository.
 
 Keep existing copyright holders and SPDX identifiers. The repository's GPL
 notices do not replace MIT, LGPL, Apache, BSD, or other component terms. See
