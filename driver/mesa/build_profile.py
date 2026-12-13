@@ -18,6 +18,7 @@ HALF = '0001-ps5-select-half-before-f32-conversion.patch'
 LICM = '0001-ps5-hoist-loop-invariant-addressing.patch'
 COMBINED = '0001-ps5-combine-half-select-late-licm.patch'
 IDLE = '0001-ps5-skip-idle-marker-poll.patch'
+MID_SPLIT_GL2 = '0001-ps5-retain-mid-split-gl2-and-light-eop.patch'
 DEFINES = ['RADV_PS5_EXPERIMENT_FP16_SELECT=1', 'RADV_PS5_EXPERIMENT_LATE_LICM=1']
 PROFILES = {
     'control': ([SNAPSHOT], []),
@@ -25,7 +26,23 @@ PROFILES = {
     'late-licm': ([SNAPSHOT, LICM], DEFINES[1:]),
     'combined': ([SNAPSHOT, COMBINED], DEFINES),
     'cumulative-idle': ([SNAPSHOT, IDLE, COMBINED], DEFINES),
+    'cumulative-gl2-mid-split': ([SNAPSHOT, IDLE, COMBINED, MID_SPLIT_GL2], DEFINES),
 }
+PROFILE_EXTRA_MEMBERS = {
+    'cumulative-gl2-mid-split': ('radv_queue.c.o', 'winsys_ps5_radv_ps5_cs.c.o'),
+}
+
+
+def expected_changed_members(profile: str, capture_isa: bool = False) -> list[str]:
+    if profile not in PROFILES:
+        raise KeyError(f'unknown profile: {profile}')
+    changed_sources = [MEMBER]
+    if profile != 'control':
+        changed_sources.append('radv_shader.c.o')
+    changed_sources.extend(PROFILE_EXTRA_MEMBERS.get(profile, ()))
+    if capture_isa:
+        changed_sources.append('radv_pipeline.c.o')
+    return changed_sources
 
 
 def main():
@@ -40,9 +57,7 @@ def main():
     assert sha(args.original_reference) == ARCHIVE_SHA
     original, before = members(args.original_reference), members(args.archive)
     assert len(before) == len(original) == 704
-    changed_sources = [MEMBER]
-    if args.profile != 'control': changed_sources.append('radv_shader.c.o')
-    if args.capture_isa: changed_sources.append('radv_pipeline.c.o')
+    changed_sources = expected_changed_members(args.profile, args.capture_isa)
     for name in changed_sources:
         assert (name, 1) not in before and before[(name, 0)] == original[(name, 0)]
     patches, defines = PROFILES[args.profile]

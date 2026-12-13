@@ -100,22 +100,34 @@ See the [current cumulative report](experiments/hardware-cumulative-idle.md)
 and [client contract](driver_integration_contract.md). Source integration does
 not silently enable every profile or claim all tail/client gates passed.
 
-## Downstream LLM client observations (2026-12-12)
+## Downstream LLM client observations (2026-12-12 .. 2026-12-13)
 
 The standalone `PS5-Qwen-Flash-Next` OpenAI-compatible HTTP/SSE server (Title
-`PPSA99191`, `qwen3.8-flash-next`, `n_ctx = 2048`) links qualified revision
-`872cc1264ad8ba5d6b888b092968fa5858a38c58` (`cumulative-idle` profile,
+`PPSA99191`, `qwen3.8-flash-next`, `n_ctx = 2048`) initially linked qualified
+revision `872cc1264ad8ba5d6b888b092968fa5858a38c58` (`cumulative-idle` profile,
 persistent shader/pipeline caches disabled) and maintains **17/17** exact greedy
 token parity across its 17-request single-turn, 2-session multi-turn, and
-761-token long-prefill recovery suite. Two isolated driver rebuilds evaluated on
-that live HTTP workload after request-scoped GPU boundary coalescing — PS5
-winsys 32-pause spin polling + 50..200 us adaptive backoff + batch sync scan +
-2 MiB CS chunk reuse (`150,884.5 -> 151,349.0 ms`, `+464.6 ms`) and Mesa NIR
-vector half-select + ACO bounded two-use recompute (`150,884.5 -> 150,860.6 ms`,
-`-23.8 ms`) — preserved **17/17** parity but remained within measurement noise
-because each GGML split completes in <1.5 ms within the initial 20K-dword CS
-buffer and uses multi-block loops; neither was adopted, leaving `872cc126…` /
-`cumulative-idle` unchanged.
+761-token long-prefill recovery suite (`122,706.39 ms` suite total after
+application-layer KV/alloc/idle optimizations). Two earlier isolated driver
+rebuilds — PS5 winsys 32-pause spin polling + 50..200 us adaptive backoff +
+batch sync scan + 2 MiB CS chunk reuse (`150,884.5 -> 151,349.0 ms`, `+464.6 ms`)
+and Mesa NIR vector half-select + ACO bounded two-use recompute (`150,884.5 ->
+150,860.6 ms`, `-23.8 ms`) — preserved **17/17** parity but remained within
+measurement noise and were not adopted.
+
+On 2026-12-13, two scoped RADV queue/winsys completion and preamble refinements
+were validated back-to-back on the live PS5 17-request suite against the
+`122,706.39 ms` (`cumulative-idle`) control:
+1. `D1` (light `BOTTOM_OF_PIPE_TS` completion `GCR=0x000` on unobserved submits /
+   `GCR=0x200` `GL2_WB` on signaled submits + non-waiting preamble `INV_ICACHE`
+   elision + gated `RADV_PS5_SUBMIT_STATS`): `122,706.39 -> 122,367.63 ms`
+   (`-338.76 ms`, **17/17** exact greedy parity).
+2. `D1B` (`cumulative-gl2-mid-split`, adding an ABI-preserving per-queue
+   `mid_chain_preamble_cs` that emits `INV_SCACHE | INV_VCACHE` without `INV_L2`
+   on non-waiting submits immediately following an unobserved mid-chain submit):
+   `122,706.39 -> 122,247.01 ms` (`-459.38 ms`, **17/17** exact greedy parity;
+   `R2_exact_short` `21.805 -> 22.250 tok/s`, `R4_long_exact` `21.841 ->
+   22.169 tok/s`). Integrated as selectable profile `cumulative-gl2-mid-split`.
 
 ## Remaining qualifications
 
