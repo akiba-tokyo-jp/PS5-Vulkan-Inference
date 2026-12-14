@@ -18,6 +18,7 @@ HALF = '0001-ps5-select-half-before-f32-conversion.patch'
 LICM = '0001-ps5-hoist-loop-invariant-addressing.patch'
 COMBINED = '0001-ps5-combine-half-select-late-licm.patch'
 IDLE = '0001-ps5-skip-idle-marker-poll.patch'
+FENCE_WAIT_PACING = '0001-ps5-pace-fence-wait-spin-and-micro-sleep.patch'
 MID_SPLIT_GL2 = '0001-ps5-retain-mid-split-gl2-and-light-eop.patch'
 COMPUTE_GL2 = '0001-ps5-elide-non-gfx-compute-cb-db-and-gl2-barriers.patch'
 PROFILE_CACHE = '0001-ps5-isolate-persistent-cache-by-profile-id.patch'
@@ -32,6 +33,10 @@ PROFILES = {
     'cumulative-compute-gl2': ([SNAPSHOT, IDLE, COMBINED, MID_SPLIT_GL2, COMPUTE_GL2], DEFINES),
     'cumulative-compute-gl2-cache': (
         [SNAPSHOT, IDLE, COMBINED, MID_SPLIT_GL2, COMPUTE_GL2, PROFILE_CACHE],
+        DEFINES,
+    ),
+    'cumulative-compute-gl2-cache-fastwait': (
+        [SNAPSHOT, IDLE, FENCE_WAIT_PACING, COMBINED, MID_SPLIT_GL2, COMPUTE_GL2, PROFILE_CACHE],
         DEFINES,
     ),
 }
@@ -51,8 +56,19 @@ PROFILE_EXTRA_MEMBERS = {
         'disk_cache.c.o',
         'vk_pipeline_cache.c.o',
     ),
+    'cumulative-compute-gl2-cache-fastwait': (
+        'radv_queue.c.o',
+        'winsys_ps5_radv_ps5_cs.c.o',
+        'meta_radv_meta_buffer.c.o',
+        'radv_cmd_buffer.c.o',
+        'disk_cache.c.o',
+        'vk_pipeline_cache.c.o',
+    ),
 }
-PROFILE_CACHE_ISOLATION_PROFILES = frozenset({'cumulative-compute-gl2-cache'})
+PROFILE_CACHE_ISOLATION_PROFILES = frozenset({
+    'cumulative-compute-gl2-cache',
+    'cumulative-compute-gl2-cache-fastwait',
+})
 
 
 def expected_changed_members(profile: str, capture_isa: bool = False) -> list[str]:

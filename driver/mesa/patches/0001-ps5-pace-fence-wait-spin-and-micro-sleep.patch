@@ -1,0 +1,37 @@
+From: PS5 Vulkan Inference downstream
+Subject: [EXPERIMENT] ps5: pace fence-wait spin snoop and use 50 us micro-sleep
+
+Base: PS5_Mesa 1ba9874f478657ccf6da72ce55f0260164cc0bd0
+License: MIT (same as the modified PS5 winsys)
+
+During the initial 1.5 ms fence-wait spin window, radv_ps5_queue_poll()
+evicts the shared UMA sequence marker cache line before each read. Pacing
+spin iterations with 32 x86 pause instructions reduces cache-line snoop
+traffic against concurrent GPU marker writes while remaining sub-microsecond
+responsive. Once a multi-millisecond compute or prefill submission exceeds
+the 1.5 ms spin window, sleeping in 50 us micro-quanta instead of 1000 us
+avoids up to ~1 ms of post-completion wake latency per submission.
+
+No marker protocol, barrier, stall timeout, spin horizon or ring lifetime
+changes. This is an experimental selectable profile optimization.
+
+diff --git a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
+@@ -123,10 +123,12 @@ radv_ps5_queue_wait_seq(struct radv_ps5_queue *queue, uint64_t seq, uint64_t abs
+                  completed, (unsigned)(RADV_PS5_STALL_NS / 1000000000));
+          return false;
+       }
+-      if (now < spin_until)
+-         __builtin_ia32_pause();
+-      else
+-         radv_ps5_sleep_us(1000);
++      if (now < spin_until) {
++         for (unsigned p = 0; p < 32; ++p)
++            __builtin_ia32_pause();
++      } else {
++         radv_ps5_sleep_us(50);
++      }
+    }
+ }
+ 
