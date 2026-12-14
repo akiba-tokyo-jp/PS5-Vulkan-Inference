@@ -96,7 +96,7 @@ class DriverProfileContractTests(unittest.TestCase):
         self.assertIn("cumulative-compute-gl2-cache", BUILD_PROFILE.PROFILES)
         self.assertEqual(
             BUILD_PROFILE.PROFILE_CACHE_ISOLATION_PROFILES,
-            frozenset({"cumulative-compute-gl2-cache"}),
+            frozenset({"cumulative-compute-gl2-cache", "cumulative-compute-gl2-cache-fastwait"}),
         )
         patches, defines = BUILD_PROFILE.PROFILES["cumulative-compute-gl2-cache"]
         self.assertEqual(
@@ -112,6 +112,38 @@ class DriverProfileContractTests(unittest.TestCase):
         )
         self.assertEqual(defines, BUILD_PROFILE.DEFINES)
         changed = BUILD_PROFILE.expected_changed_members("cumulative-compute-gl2-cache")
+        self.assertEqual(
+            changed,
+            [
+                "winsys_ps5_radv_ps5_winsys.c.o",
+                "radv_shader.c.o",
+                "radv_queue.c.o",
+                "winsys_ps5_radv_ps5_cs.c.o",
+                "meta_radv_meta_buffer.c.o",
+                "radv_cmd_buffer.c.o",
+                "disk_cache.c.o",
+                "vk_pipeline_cache.c.o",
+            ],
+        )
+        self.assertTrue(CLIENT_NATIVE_COMPATIBILITY_MEMBERS.isdisjoint(changed))
+
+    def test_cumulative_compute_gl2_cache_fastwait_profile_contract(self):
+        self.assertIn("cumulative-compute-gl2-cache-fastwait", BUILD_PROFILE.PROFILES)
+        patches, defines = BUILD_PROFILE.PROFILES["cumulative-compute-gl2-cache-fastwait"]
+        self.assertEqual(
+            patches,
+            [
+                "0001-ps5-validate-completion-snapshot.patch",
+                "0001-ps5-skip-idle-marker-poll.patch",
+                "0001-ps5-pace-fence-wait-spin-and-micro-sleep.patch",
+                "0001-ps5-combine-half-select-late-licm.patch",
+                "0001-ps5-retain-mid-split-gl2-and-light-eop.patch",
+                "0001-ps5-elide-non-gfx-compute-cb-db-and-gl2-barriers.patch",
+                "0001-ps5-isolate-persistent-cache-by-profile-id.patch",
+            ],
+        )
+        self.assertEqual(defines, BUILD_PROFILE.DEFINES)
+        changed = BUILD_PROFILE.expected_changed_members("cumulative-compute-gl2-cache-fastwait")
         self.assertEqual(
             changed,
             [

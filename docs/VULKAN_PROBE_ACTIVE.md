@@ -100,7 +100,7 @@ See the [current cumulative report](experiments/hardware-cumulative-idle.md)
 and [client contract](driver_integration_contract.md). Source integration does
 not silently enable every profile or claim all tail/client gates passed.
 
-## Downstream LLM client observations (2026-12-12 .. 2026-12-13)
+## Downstream LLM client observations (2026-12-12 .. 2026-12-14)
 
 The standalone `PS5-Qwen-Flash-Next` OpenAI-compatible HTTP/SSE server (Title
 `PPSA99191`, `qwen3.8-flash-next`, `n_ctx = 2048`) initially linked qualified
@@ -177,12 +177,41 @@ validated back-to-back on top of `cumulative-gl2-mid-split`:
 Combined in production on `PS5-Qwen-Flash-Next` (`main` baseline
 `c2_c6_wave64_router_qsa_pairs_primary_preadv`, pinning `PS5-Vulkan-Inference`
 `d03eaf7e66a2595517e17b1b7bbc02823625d8b0` / `cumulative-compute-gl2-cache` with
-Blake3 `RADV_PS5_PROFILE_CACHE_ID` isolation), warm restarts achieve **139/139
+Blake3 `RADV_PS5_PROFILE_CACHE_ID` isolation), warm restarts achieved **139/139
 (100%)** persistent pipeline-cache hits (`misses = 0`) and **17/17** exact
 greedy parity across the 17-request HTTP/SSE suite (`80,611.8 ms` with warm
-12-slot NVMe SSD prefix cache; `109,685.2 ms` cold SSD prefix; `30.22–34.16
-tok/s` Direct-RAM exact-prefix decode; `3,121.8 ms` / `14.598 tok/s` `R0_cold`
-first request; `28,202.2 ms` / `26.98 tok/s` 761-token `LP2` prefill).
+12-slot NVMe SSD prefix cache; `109,685.2 ms` cold SSD prefix, subsequently
+reduced to `108,722.05 ms` via in-place recurrent-state and zero-copy decode
+graph views).
+
+On 2026-12-14, three architectural driver and driver-engine coordination
+mechanisms were evaluated on live PS5 against the `108,722.05 ms` cold-SSD-prefix
+baseline:
+7. `A1` (hardware PM4 `PKT3_COND_EXEC` 48-layer zero-split GPU speculative MoE
+   chaining across `radv_ps5_cs.c` / `radv_cmd_buffer.c` and Wave64 `topk_moe_f32`):
+   `108,722.05 -> 128,322.06 ms` (`+19,600.01 ms / +18.03%`, **17/17** exact
+   greedy parity) — **excluded** because top-10 sparse MoE routing at 15.1%
+   expert residency incurs `~12.0` miss bailouts/token (`6,667` bailouts across
+   `557` decode tokens, re-recording ~6x more layers on CPU) and mandatory
+   per-layer `CS_PARTIAL_FLUSH + WB_L2 + PFP_SYNC_ME` barriers serialize CP PFP
+   command prefetch behind ME shader completion even on 0-miss tokens.
+8. `A2` (`0001-ps5-pace-fence-wait-spin-and-micro-sleep.patch`, integrated as
+   selectable profile `cumulative-compute-gl2-cache-fastwait`, paired with
+   client-native `1.0 ms` unlocked atomic kick-thread spin-polling and
+   startup-prewarmed `8,192`-set dual-partition persistent `VkDescriptorSet`
+   reuse across 49 intra-pass splits): `108,722.05 -> 108,674.70 ms` (`-47.35 ms`,
+   **17/17** exact greedy parity), consistently accelerating decode across all
+   three cohorts (Cohort A `21.537 -> 21.701 tok/s`, warm-exact `26.845 ->
+   27.105 tok/s`, `R2_exact_short` `32.445 -> 32.741 tok/s`, `R4_long_exact`
+   `31.573 -> 31.944 tok/s`, `LP4_recovery_2` `19.268 -> 19.461 tok/s`).
+9. `A2 + A3` (combining `cumulative-compute-gl2-cache-fastwait` + persistent
+   descriptors + adaptive kick spin-polling with 3,968-slot Direct-RAM MoE pool
+   expansion `+384 MiB` / `3,731`-slot startup prewarm): **`108,722.05 ->
+   104,950.21 ms`** (`-3,771.84 ms / -3.47%` cold-SSD-prefix, **17/17** exact
+   greedy parity; 0-miss warm `R4_long_exact` **`36.731 tok/s`**, `R2_exact_short`
+   **`33.077–33.227 tok/s`**, Cohort A mean `22.000 tok/s` cold / `22.702 tok/s`
+   warm, Cohort B multi-turn decode `17.677 -> 18.477–18.680 tok/s`, 761-token
+   `LP2` prefill `28,208.41 -> 27,308.35 ms` / `27.87 tok/s`).
 
 ## Remaining qualifications
 
